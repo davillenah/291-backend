@@ -47,6 +47,7 @@
   "dedupe": {"opening_distance_factor": 0.6},
   "confidence": {"door_arc_gap_leaf": 0.9, "door_arc_gap": 0.8, "door_arc_only": 0.55, "door_block": 0.85, "window_lines": 0.8, "window_one_line": 0.5, "opening_gap": 0.4, "wall_pair": 0.7, "wall_thick": 0.65, "wall_layer_bonus": 0.2},
   "raster": {"colour_saturation": 45, "min_coloured_share": 0.15, "dark_levels": [110, 160], "paper_level": 235, "axis_span": 0.25, "diagonal_min_length": 2.5, "face_share": 0.9, "face_share_broken": 0.6, "width_match": 0.25, "double_line_closings": [3, 5, 9, 16, 24], "swing_max_grey": 215, "max_ink": 0.5, "max_midtones": 0.6, "max_side": 3000, "min_run_factor": 0.008, "merge_tolerance": 2, "max_runs": 250000},
+  "ignored_layers": "r[oó]tulo|cajet[ií]n|title|t[ií]tulo",
   "hints": {
     "wall": ["muro", "pared", "tabique", "wall", "mur"],
     "door": ["puerta", "pta", "door", "porte"],

@@ -60,7 +60,7 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     written = []
     for i, r in enumerate(sheet.levels, 1):
-        d = build_drawing(r.architecture, sheet=a.sheet, scale=a.scale)
+        d = build_drawing(r.architecture, sheet=a.sheet, scale=a.scale, document=src.name)
         for f in formats:
             name = f"{src.stem}.{_tag(r, i)}.plan.{f}"
             (out / name).write_bytes(WRITERS[f](d, a))
