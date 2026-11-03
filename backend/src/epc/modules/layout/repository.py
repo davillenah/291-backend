@@ -195,7 +195,7 @@ def pdf_to_png(pdf: bytes, tmp: Path) -> Optional[bytes]:
     return _pdf_with_pdfium(pdf) or _pdf_with_poppler(pdf, tmp)
 
 
-ORIGINAL_EXT = (".dxf", ".pdf", ".png", ".jpg", ".jpeg")
+ORIGINAL_EXT = (".dxf", ".pdf", ".svg", ".png", ".jpg", ".jpeg")
 ARCHITECTURE = ("architecture.json", "architecture.svg")
 
 

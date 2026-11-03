@@ -60,18 +60,45 @@ def _apply(m: Matrix, p: Tuple[float, float]) -> Tuple[float, float]:
     return (m[0] * p[0] + m[2] * p[1] + m[4], m[1] * p[0] + m[3] * p[1] + m[5])
 
 
-def _style(el) -> dict:
-    out = dict(el.attrib)
-    for part in (el.attrib.get("style") or "").split(";"):
+def _declarations(text: str) -> dict:
+    out = {}
+    for part in (text or "").split(";"):
         if ":" in part:
             k, v = part.split(":", 1)
             out[k.strip()] = v.strip()
     return out
 
 
+def css_rules(root) -> dict:
+    """The simple rules of the `<style>` of a drawing (`.cls-1 { stroke: #000 }`, `line { ... }`), by class or tag name: what a program exports its strokes as when it does not write them on each element."""
+    rules: dict = {}
+    for el in root.iter():
+        if el.tag.split("}")[-1] != "style":
+            continue
+        for sel, body in re.findall(r"([^{}]+)\{([^{}]*)\}", re.sub(r"/\*.*?\*/", "", "".join(el.itertext()), flags=re.S)):
+            for name in (x.strip() for x in sel.split(",")):
+                if re.fullmatch(r"\.?[\w-]+", name):
+                    rules.setdefault(name, {}).update(_declarations(body))
+    return rules
+
+
+def _style(el, rules: Optional[dict] = None) -> dict:
+    """The properties of an element: its attributes, then the rules of the style sheet (by tag and by class), then its own `style`."""
+    out = dict(el.attrib)
+    if rules:
+        out.update(rules.get(el.tag.split("}")[-1], {}))
+        for cls in (el.attrib.get("class") or "").split():
+            out.update(rules.get("." + cls, {}))
+    out.update(_declarations(el.attrib.get("style") or ""))
+    return out
+
+
 class _Ctx:
-    def __init__(self, prims: Primitives):
+    def __init__(self, prims: Primitives, root=None):
         self.prims, self.skipped = prims, 0
+        self.rules = css_rules(root) if root is not None else {}
+        self.ids = {el.attrib["id"]: el for el in root.iter() if "id" in el.attrib} if root is not None else {}          # what a `<use>` points at
+        self.depth = 0
         self.filled: List[Line] = []                       # the edges of shapes that are only filled (a wall drawn as a solid shape with no outline)
         self.target = prims.lines
 
@@ -247,21 +274,40 @@ def _draw(el, tag: str, ctx: _Ctx, m: Matrix, st: dict, layer: str) -> None:
     w = _stroke_width(st, m)
     if w is not None:
         _shape(el, tag, ctx, m, w, layer)
-    elif _dark_fill(st):
+    elif tag != "line" and _dark_fill(st):                              # a line has no area to fill
         ctx.target = ctx.filled
         _shape(el, tag, ctx, m, 0.0, layer)
         ctx.target = ctx.prims.lines
+
+
+def _use(el, ctx: _Ctx, m: Matrix, layer: str, st: dict) -> None:
+    """A `<use>` draws again what it points at, moved by its x and y (a symbol, a group of a library: a door, a hatch)."""
+    ref = el.attrib.get("{http://www.w3.org/1999/xlink}href") or el.attrib.get("href") or ""
+    target = ctx.ids.get(ref[1:]) if ref.startswith("#") else None
+    if target is None or ctx.depth >= 8:
+        return
+    shift = (_nums(el.attrib.get("x", "0")) or [0.0])[0], (_nums(el.attrib.get("y", "0")) or [0.0])[0]
+    inner = _mul(m, (1.0, 0.0, 0.0, 1.0, shift[0], shift[1]))
+    ctx.depth += 1
+    parts = list(target) if target.tag.split("}")[-1] == "symbol" else [target]
+    for part in parts:
+        _walk(part, ctx, inner, layer, st)
+    ctx.depth -= 1
 
 
 def _walk(el, ctx: _Ctx, m: Matrix, layer: str, inherited: dict) -> None:
     tag = el.tag.split("}")[-1]
     if tag in SKIP:
         return
-    st = {**inherited, **{k: v for k, v in _style(el).items() if k in ("stroke", "stroke-width", "font-size", "display", "fill")}}
+    props = _style(el, ctx.rules)
+    st = {**inherited, **{k: v for k, v in props.items() if k in ("stroke", "stroke-width", "font-size", "display", "fill")}}
     m = _mul(m, parse_transform(el.attrib.get("transform")))
     layer = el.attrib.get("id", layer) if tag == "g" else layer
+    if tag == "use":
+        _use(el, ctx, m, layer, st)
+        return
     if tag == "text":
-        t = _text(el, m, {**st, **_style(el)})
+        t = _text(el, m, {**st, **props})
         if t:
             ctx.prims.texts.append(t)
         return
@@ -299,7 +345,7 @@ def read_svg(data: bytes, options: Options) -> Primitives:
     except ET.ParseError:
         raise ArchError("the SVG cannot be read: it is not well-formed XML")
     prims = Primitives(source="svg", y_up=False, fit=True)
-    ctx = _Ctx(prims)
+    ctx = _Ctx(prims, root)
     _walk(root, ctx, IDENTITY, "", {})
     outlined = {edge_key(l) for l in prims.lines}
     prims.lines += [l for l in ctx.filled if edge_key(l) not in outlined]       # a shape that is filled and outlined gives its edges twice: once

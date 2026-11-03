@@ -78,6 +78,19 @@ class TestArchitecture(unittest.TestCase):
         stored = self.c.get(f"{self.base}/L0/architecture").json()
         self.assertEqual(stored["counts"], body["architecture"]["counts"])
 
+    def test_an_svg_is_kept_as_the_original_and_recognized_like_a_dxf(self):
+        from epc_arch import Options, recognize
+        from epc_arch.drawing import build_drawing
+        from epc_arch.export.export_svg import to_svg
+        flat = recognize(flat_dxf(), "flat.dxf", Options()).architecture
+        svg = to_svg(build_drawing(flat, sheet="A4", template=None)).encode("utf-8")        # a plan drawn as SVG (here by the engine itself) on a sheet
+        self.upload("plan.svg", svg)
+        body = self.c.post(f"{self.base}/L0/architecture", json={}).json()
+        self.assertEqual(body["architecture"]["source"], "svg")
+        self.assertEqual(body["architecture"]["counts"]["walls"], 6)
+        self.assertTrue(body["underlay_replaced"])                                          # the recognized SVG is the underlay: the findings are in its frame
+        self.assertIn(b"ARQ-MUROS", self.c.get(f"{self.base}/L0/underlay").content)
+
     def test_an_image_is_read_in_its_own_pixels_and_keeps_its_underlay(self):
         self.upload("flat.png", flat_png())
         body = self.c.post(f"{self.base}/L0/architecture", json={}).json()

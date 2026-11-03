@@ -503,17 +503,17 @@ def _recognize_file(src: Path, units_per_metre: Optional[float]) -> Tuple[dict, 
 
 
 def recognize_architecture(d: Path, level: str, units_per_metre: Optional[float]) -> dict:
-    """Find the walls, doors and windows of the plan the person uploaded (their file, as they sent it), keep them with the sheet and, when the plan was vector (a DXF or a PDF made from CAD), show the recognized SVG as the underlay: the engine draws it, so its frame is the one the findings are in.
+    """Find the walls, doors and windows of the plan the person uploaded (their file, as they sent it), keep them with the sheet and, when the plan was vector (a DXF, an SVG or a PDF made from CAD), show the recognized SVG as the underlay: the engine draws it, so its frame is the one the findings are in.
     An image keeps its own underlay: the findings are in its pixels."""
     level = _level(level)
     _architecture_only(d, level)
     original = repository.load_original(d, level)
     if original is None:
-        raise Invalid({"file": "upload the plan first: a DXF, a PDF or an image"})
+        raise Invalid({"file": "upload the plan first: a DXF, a PDF, an SVG or an image"})
     _edit_guard(d, _discipline_of(d, level))
     arch, svg = _recognize_file(original, units_per_metre)
     repository.save_architecture(d, level, arch, svg)
-    replaced = arch.get("source") in ("dxf", "pdf")
+    replaced = arch.get("source") in ("dxf", "pdf", "svg")
     if replaced:
         repository.save_underlay(d, level, ".svg", svg.encode("utf-8"))
     identity.audit_event("layout_architecture", target=f"{projects.project_id(d)}:{level}", org_slug=projects.read_meta(d).get("org", ""), detail={"source": arch.get("source"), **(arch.get("counts") or {})})
