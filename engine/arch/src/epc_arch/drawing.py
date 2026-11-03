@@ -1,0 +1,296 @@
+"""The common drawing: the one list of primitives (polygons, arcs, texts), each with its layer already assigned, from which SVG, DXF, PNG and PDF are all written (see `export/`).
+
+Coordinates are paper millimetres of the sheet, y down. A line's width, dash and a text's height come from the style (`epc_style.json`) through the layer, never from an exporter. The DXF
+exporter is the only one that leaves paper space: it writes model metres (`mm * scale / 1000`, y up) so that the file is read back in metres."""
+import json
+import math
+from dataclasses import dataclass, field
+from functools import lru_cache
+from pathlib import Path
+from typing import Dict, Iterator, List, Optional, Tuple
+
+from epc_arch.geometry import axis_of
+from epc_arch.model import Architecture, Opening, Wall
+from epc_arch.svgout import _clean_walls, _extent, _joined, _unit
+
+Pt = Tuple[float, float]
+PAPER = "#FFFFFF"
+STYLE_PATH = Path(__file__).with_name("epc_style.json")
+NOTE_KINDS = (("axes", "A-GRID"), ("dimensions", "A-DIM"), ("labels", "A-ANNO"))
+
+
+@dataclass(frozen=True)
+class LayerSpec:
+    name: str
+    pen: Optional[str]
+    width: float                          # paper mm (0 = the layer draws no outline)
+    linetype: str
+    aci: int
+    hex: str
+
+
+@dataclass(frozen=True)
+class Style:
+    layers: Dict[str, LayerSpec]
+    pens: Dict[str, float]
+    linetypes: Dict[str, List[float]]
+    text_styles: Dict[str, float]
+    font: dict
+    sheet: dict
+
+
+@lru_cache(maxsize=1)
+def load_style() -> Style:
+    raw = json.loads(STYLE_PATH.read_text(encoding="utf-8"))
+    layers = {d["name"]: LayerSpec(d["name"], d["pen"], raw["pens"].get(d["pen"], 0.0), d["linetype"], d["aci"], d["hex"]) for d in raw["layers"]}
+    return Style(layers, raw["pens"], raw["linetypes"], raw["text_styles"], raw["font"], raw["sheet"])
+
+
+@dataclass(frozen=True)
+class Poly:
+    """A polyline or polygon. `fill` is None (no fill), "layer" (the colour of its layer) or a hex colour; `stroke` draws the outline with the pen of its layer."""
+    points: Tuple[Pt, ...]
+    layer: str
+    closed: bool = False
+    fill: Optional[str] = None
+    stroke: bool = True
+    linetype: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class ArcItem:
+    """An arc of a circle, by the angles (degrees) of y-down paper space, going from `start` to `end` in the direction of growing angle."""
+    c: Pt
+    r: float
+    start: float
+    end: float
+    layer: str
+    linetype: Optional[str] = None
+
+
+@dataclass(frozen=True)
+class TextItem:
+    value: str
+    at: Pt                                # the baseline point
+    style: str
+    layer: str
+    anchor: str = "start"                 # start, middle or end
+    bold: bool = False
+
+
+@dataclass
+class Drawing:
+    sheet: str
+    size: Tuple[float, float]             # paper mm
+    scale: int
+    items: List[object] = field(default_factory=list)
+    warnings: List[str] = field(default_factory=list)
+    title: str = ""
+
+    def of(self, layer: str) -> List[object]:
+        return [i for i in self.items if i.layer == layer]
+
+    def layers_used(self) -> List[str]:
+        used = {i.layer for i in self.items}
+        return [n for n in load_style().layers if n in used]
+
+
+def arc_points(c: Pt, r: float, start: float, end: float, step: float = 4.0) -> List[Pt]:
+    span = (end - start) % 360.0 or 360.0
+    n = max(2, int(math.ceil(span / step)) + 1)
+    return [(c[0] + r * math.cos(math.radians(start + span * i / (n - 1))), c[1] + r * math.sin(math.radians(start + span * i / (n - 1)))) for i in range(n)]
+
+
+def dashes(points: List[Pt], pattern: List[float], closed: bool = False) -> Iterator[List[Pt]]:
+    """The 'on' pieces of a polyline drawn with a dash pattern (mm: on, off, on, off...). An empty pattern is a continuous line."""
+    pts = list(points) + ([points[0]] if closed else [])
+    if not pattern or len(pts) < 2:
+        yield pts
+        return
+    i, left, on, piece = 0, pattern[0], True, [pts[0]]
+    for a, b in zip(pts, pts[1:]):
+        seg = math.hypot(b[0] - a[0], b[1] - a[1])
+        pos = 0.0
+        while seg - pos > left:
+            pos += left
+            p = (a[0] + (b[0] - a[0]) * pos / seg, a[1] + (b[1] - a[1]) * pos / seg)
+            if on:
+                piece.append(p)
+                yield piece
+            i, on = i + 1, not on
+            left = pattern[i % len(pattern)]
+            piece = [p] if on else []
+        left -= seg - pos
+        if on:
+            piece.append(b)
+    if on and len(piece) > 1:
+        yield piece
+
+
+def hex_grey(hex_colour: str) -> float:
+    h = hex_colour.lstrip("#")
+    r, g, b = (int(h[i:i + 2], 16) for i in (0, 2, 4))
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255.0
+
+
+def text_width(value: str, height: float) -> float:
+    """Width in mm of a text of the given height. Arial is about 0.55 of its height per character; used only for anchoring where the exporter cannot do it itself."""
+    return 0.55 * height * len(value)
+
+
+class _Map:
+    """Plan units to paper millimetres."""
+
+    def __init__(self, k: float, ox: float, oy: float):
+        self.k, self.ox, self.oy = k, ox, oy
+
+    def __call__(self, p: Pt) -> Pt:
+        return (self.ox + self.k * p[0], self.oy + self.k * p[1])
+
+
+def _poly(m: _Map, pts, layer: str, **kw) -> Poly:
+    return Poly(tuple(m(p) for p in pts), layer, **kw)
+
+
+def _wall_items(w: Wall, others: List[Wall], m: _Map) -> List[Poly]:
+    ja, jb = _joined(w, others, 0.75 * w.thickness)
+    ux, uy = _unit(w)
+    ox, oy = -uy * w.thickness / 2, ux * w.thickness / 2
+    ea, eb = (w.thickness / 2 if ja else 0.0), (w.thickness / 2 if jb else 0.0)
+    a = (w.a[0] - ux * ea, w.a[1] - uy * ea)
+    b = (w.b[0] + ux * eb, w.b[1] + uy * eb)
+    quad = [(a[0] + ox, a[1] + oy), (b[0] + ox, b[1] + oy), (b[0] - ox, b[1] - oy), (a[0] - ox, a[1] - oy)]
+    return [_poly(m, quad, "A-WALL-FILL", closed=True, fill="layer", stroke=False), _poly(m, quad, "A-WALL-CUT", closed=True)]
+
+
+def _cut(o: Opening, T: float, m: _Map) -> Poly:
+    ax = axis_of(o.angle)
+    hw, ht = o.width / 2, T * 0.62
+    pts = [(o.at[0] - ax.ux * hw + ax.nx * ht, o.at[1] - ax.uy * hw + ax.ny * ht), (o.at[0] + ax.ux * hw + ax.nx * ht, o.at[1] + ax.uy * hw + ax.ny * ht),
+           (o.at[0] + ax.ux * hw - ax.nx * ht, o.at[1] + ax.uy * hw - ax.ny * ht), (o.at[0] - ax.ux * hw - ax.nx * ht, o.at[1] - ax.uy * hw - ax.ny * ht)]
+    return _poly(m, pts, "A-OPENING", closed=True, fill=PAPER, stroke=False)
+
+
+def _door_items(o: Opening, T: float, m: _Map) -> List[object]:
+    out: List[object] = []
+    ax = axis_of(o.angle)
+    if o.hinge and o.swing:
+        hx, hy = o.hinge
+        r = math.hypot(o.swing[0] - hx, o.swing[1] - hy) or o.width
+        sign = 1.0 if (o.at[0] - hx) * ax.ux + (o.at[1] - hy) * ax.uy >= 0 else -1.0
+        closed = (hx + ax.ux * sign * r, hy + ax.uy * sign * r)
+        a0 = math.degrees(math.atan2(closed[1] - hy, closed[0] - hx))
+        a1 = math.degrees(math.atan2(o.swing[1] - hy, o.swing[0] - hx))
+        cross = (closed[0] - hx) * (o.swing[1] - hy) - (closed[1] - hy) * (o.swing[0] - hx)
+        start, end = (a0, a1) if cross > 0 else (a1, a0)
+        out.append(ArcItem(m((hx, hy)), r * m.k, start, end, "A-DOOR-SWING"))
+        tk = min(T * 0.35, r * 0.05)
+        sx, sy = ax.ux * sign * tk, ax.uy * sign * tk
+        out.append(_poly(m, [(hx, hy), o.swing, (o.swing[0] + sx, o.swing[1] + sy), (hx + sx, hy + sy)], "A-DOOR", closed=True, fill=PAPER))
+    for s_ in (-1, 1):
+        c = (o.at[0] + ax.ux * s_ * o.width / 2, o.at[1] + ax.uy * s_ * o.width / 2)
+        out.append(_poly(m, [(c[0] + ax.nx * T / 2, c[1] + ax.ny * T / 2), (c[0] - ax.nx * T / 2, c[1] - ax.ny * T / 2)], "A-DOOR"))
+    return out
+
+
+def _window_items(o: Opening, T: float, m: _Map) -> List[object]:
+    ax = axis_of(o.angle)
+    hw = o.width / 2
+    at = lambda t, n: (o.at[0] + ax.ux * t + ax.nx * n, o.at[1] + ax.uy * t + ax.ny * n)          # noqa: E731
+    frame = [at(-hw, T / 2), at(hw, T / 2), at(hw, -T / 2), at(-hw, -T / 2)]
+    out: List[object] = [_poly(m, frame, "A-WINDOW", closed=True, fill=PAPER)]
+    for n in (T * 0.12, -T * 0.12):
+        out.append(_poly(m, [at(-hw, n), at(hw, n)], "A-WINDOW-GLASS"))
+    return out
+
+
+def _hole_items(o: Opening, T: float, m: _Map) -> List[Poly]:
+    ax = axis_of(o.angle)
+    hw = o.width / 2
+    a, b = (o.at[0] - ax.ux * hw, o.at[1] - ax.uy * hw), (o.at[0] + ax.ux * hw, o.at[1] + ax.uy * hw)
+    out = [_poly(m, [(a[0] + ax.nx * n, a[1] + ax.ny * n), (b[0] + ax.nx * n, b[1] + ax.ny * n)], "A-OPENING") for n in (T / 2, -T / 2)]
+    out += [_poly(m, [(p[0] + ax.nx * T / 2, p[1] + ax.ny * T / 2), (p[0] - ax.nx * T / 2, p[1] - ax.ny * T / 2)], "A-OPENING", linetype="CONTINUOUS") for p in (a, b)]
+    return out
+
+
+def _opening_items(arch: Architecture, T: float, m: _Map) -> List[object]:
+    out: List[object] = [_cut(o, T, m) for o in arch.openings]
+    for o in arch.openings:
+        out += {"door": _door_items, "window": _window_items}.get(o.kind, _hole_items)(o, T, m)
+    return out
+
+
+def _room_items(arch: Architecture, m: _Map) -> List[object]:
+    out: List[object] = []
+    for i, r in enumerate(arch.rooms):
+        for x0, y0, x1, y1 in r.rects:
+            out.append(_poly(m, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], "A-ROOM", closed=True, fill="layer", stroke=False))
+    for i, r in enumerate(arch.rooms):
+        text = f"{r.area_m2:.1f} m²".replace(".", ",") if r.area_m2 else str(i + 1)
+        out.append(TextItem(text, m(r.at), "TXT_25", "A-ROOM-TAG", "middle"))
+    return out
+
+
+def _note_items(arch: Architecture, m: _Map) -> List[object]:
+    out: List[object] = []
+    for kind, layer in NOTE_KINDS:
+        marks = arch.annotations.get(kind)
+        if marks is None:
+            continue
+        out += [_poly(m, [l.a, l.b], layer) for l in marks.lines]
+        out += [ArcItem(m(a.c), a.r * m.k, a.start, a.end, layer) for a in marks.arcs]
+        out += [TextItem(t.value, m(t.at), "TXT_18", "A-ANNO") for t in marks.texts]
+    return out
+
+
+def building_items(arch: Architecture, m: _Map) -> List[object]:
+    T = arch.wall_thickness or 1.0
+    walls = _clean_walls(arch)
+    out: List[object] = _room_items(arch, m)
+    for w in walls:
+        out += _wall_items(w, walls, m)
+    return out + _opening_items(arch, T, m) + _note_items(arch, m)
+
+
+def _scale_for(side_mm: float, free: Tuple[float, float], requested: Optional[int], style: Style) -> Tuple[int, bool]:
+    """The requested scale (1:100 by default) if the building fits the free area of the sheet, else the next standard scale that does. `side_mm` is the building at 1:1."""
+    scales = style.sheet["scales"]
+    first = requested or style.sheet["default_scale"]
+    for s in [x for x in scales if x >= first] or [first]:
+        if side_mm[0] / s <= free[0] and side_mm[1] / s <= free[1]:
+            return s, s != first
+    return scales[-1], True
+
+
+def build_drawing(arch: Architecture, style: Optional[Style] = None, sheet: Optional[str] = None, scale: Optional[int] = None) -> Drawing:
+    """The plan as a Drawing on a sheet: the building at a standard scale, centred in the free area, then the frame and title block (`export.sheet_layout`)."""
+    from epc_arch.export.sheet_layout import add_sheet
+
+    style = style or load_style()
+    name = sheet or style.sheet["default"]
+    W, H = style.sheet["sizes_mm"][name]
+    x0, y0, x1, y1 = _extent(arch, _clean_walls(arch))
+    m_per_unit = 1.0 / arch.units_per_metre if arch.units_per_metre else 20.0 / (max(arch.size) or 1.0)
+    d = Drawing(name, (float(W), float(H)), 0)
+    if not arch.units_per_metre:
+        d.warnings.append("the units of the plan are unknown: drawn to a nominal 20 m side, not to scale")
+    free = free_area(style, name)
+    box_mm = ((x1 - x0) * m_per_unit * 1000.0, (y1 - y0) * m_per_unit * 1000.0)
+    d.scale, changed = _scale_for(box_mm, (free[2] - free[0], free[3] - free[1]), scale or arch.drawing_scale, style)
+    if changed:
+        d.warnings.append(f"the plan does not fit sheet {name} at the requested scale: drawn at 1:{d.scale}")
+    k = m_per_unit * 1000.0 / d.scale
+    cx, cy = (free[0] + free[2]) / 2, (free[1] + free[3]) / 2
+    m = _Map(k, cx - k * (x0 + x1) / 2, cy - k * (y0 + y1) / 2)
+    d.items = building_items(arch, m)
+    d.title = arch.level.name.upper() if arch.level else "PLANTA ARQUITECTÓNICA"
+    add_sheet(d, arch, style, free)
+    return d
+
+
+def free_area(style: Style, sheet: str) -> Tuple[float, float, float, float]:
+    """The part of the sheet inside the frame that the title block leaves free: (x0, y0, x1, y1) in mm."""
+    W, H = style.sheet["sizes_mm"][sheet]
+    mg = style.sheet["margin_mm"]
+    bw, bh = style.sheet["block_mm"] if W >= 420 else style.sheet["block_min_mm"]
+    return (mg["left"] + 5.0, mg["other"] + 5.0, W - mg["other"] - 5.0, H - mg["other"] - bh - 5.0)
