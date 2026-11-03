@@ -101,30 +101,47 @@ def arc_points(c: Pt, r: float, start: float, end: float, step: float = 4.0) -> 
     return [(c[0] + r * math.cos(math.radians(start + span * i / (n - 1))), c[1] + r * math.sin(math.radians(start + span * i / (n - 1)))) for i in range(n)]
 
 
+class _Dasher:
+    """Walks a polyline with a dash pattern, collecting the pieces that are 'on'."""
+
+    def __init__(self, pattern: List[float], start: Pt):
+        self.pattern, self.i, self.on = pattern, 0, True
+        self.left = pattern[0]
+        self.piece: List[Pt] = [start]
+        self.done: List[List[Pt]] = []
+
+    def _flip(self, p: Pt) -> None:
+        if self.on:
+            self.piece.append(p)
+            self.done.append(self.piece)
+        self.i, self.on = self.i + 1, not self.on
+        self.left = self.pattern[self.i % len(self.pattern)]
+        self.piece = [p] if self.on else []
+
+    def segment(self, a: Pt, b: Pt) -> None:
+        seg = math.hypot(b[0] - a[0], b[1] - a[1])
+        pos = 0.0
+        while seg - pos > self.left:
+            pos += self.left
+            self._flip((a[0] + (b[0] - a[0]) * pos / seg, a[1] + (b[1] - a[1]) * pos / seg))
+        self.left -= seg - pos
+        if self.on:
+            self.piece.append(b)
+
+    def finish(self) -> List[List[Pt]]:
+        return self.done + ([self.piece] if self.on and len(self.piece) > 1 else [])
+
+
 def dashes(points: List[Pt], pattern: List[float], closed: bool = False) -> Iterator[List[Pt]]:
     """The 'on' pieces of a polyline drawn with a dash pattern (mm: on, off, on, off...). An empty pattern is a continuous line."""
     pts = list(points) + ([points[0]] if closed else [])
     if not pattern or len(pts) < 2:
         yield pts
         return
-    i, left, on, piece = 0, pattern[0], True, [pts[0]]
+    d = _Dasher(pattern, pts[0])
     for a, b in zip(pts, pts[1:]):
-        seg = math.hypot(b[0] - a[0], b[1] - a[1])
-        pos = 0.0
-        while seg - pos > left:
-            pos += left
-            p = (a[0] + (b[0] - a[0]) * pos / seg, a[1] + (b[1] - a[1]) * pos / seg)
-            if on:
-                piece.append(p)
-                yield piece
-            i, on = i + 1, not on
-            left = pattern[i % len(pattern)]
-            piece = [p] if on else []
-        left -= seg - pos
-        if on:
-            piece.append(b)
-    if on and len(piece) > 1:
-        yield piece
+        d.segment(a, b)
+    yield from d.finish()
 
 
 def hex_grey(hex_colour: str) -> float:

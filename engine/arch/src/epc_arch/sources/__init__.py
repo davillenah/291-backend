@@ -22,7 +22,7 @@ def register(cls):
 
 
 def _load() -> None:
-    from epc_arch.sources import dxf, pdf, raster       # noqa: F401  (importing them registers the readers)
+    from epc_arch.sources import dxf, pdf, raster, svg  # noqa: F401  (importing them registers the readers)
 
 
 def kinds() -> list:
@@ -30,14 +30,20 @@ def kinds() -> list:
     return sorted(_READERS)
 
 
+def _is_image(head: bytes) -> bool:
+    return head.startswith((b"\x89PNG", b"\xff\xd8\xff", b"II*\x00", b"MM\x00*", b"BM", b"RIFF"))
+
+
 def detect_kind(data: bytes, name: str = "") -> str:
     """dxf, pdf or image, from the first bytes (the extension only breaks the tie for a DXF, whose text varies)."""
     head = data[:2048]
     if head.startswith(b"%PDF"):
         return "pdf"
-    if head.startswith(b"\x89PNG") or head.startswith(b"\xff\xd8\xff") or head[:4] in (b"II*\x00", b"MM\x00*") or head[:2] == b"BM" or head[:4] == b"RIFF":
+    if _is_image(head):
         return "image"
     text = head.lower()
+    if b"<svg" in text or name.lower().endswith(".svg"):
+        return "svg"
     if name.lower().endswith(".dxf") or b"section" in text or head.startswith(b"AutoCAD Binary DXF"):
         return "dxf"
     raise ArchError("the file is not a DXF, a PDF or an image")

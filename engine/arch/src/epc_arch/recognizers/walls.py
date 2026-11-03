@@ -288,12 +288,18 @@ def _new_lines(extra: List[Candidate], primary: List[Candidate], T: float, ctx: 
     return out
 
 
+def _vouched(vouched: bool, prims: Primitives) -> bool:
+    """A vector drawing that carries no layers (a PDF) is read as one that does: its walls keep their own thickness, as in a DXF."""
+    return vouched or (prims.ink is None and not any(l.layer for l in prims.lines))
+
+
 def recognize_walls(prims: Primitives, ctx: Context) -> Tuple[List[Wall], Optional[float], bool]:
     lines, vouched = usable_lines(prims, ctx)
     cands = strongest(lines, ctx)
     T = calibrate(cands, ctx)
     if T is None:
         return [], None, vouched
+    vouched = _vouched(vouched, prims)
     # A plan often draws some walls as bands (interior, solid) and others as two lines (exterior, hollow): once the thickness is known, every strategy contributes the stretches of that thickness.
     wide = tuple(ctx.params["walls"]["band_tolerance"]) if vouched else None      # walls a layer or a picture vouches for keep their own thickness: the outer wall is thicker than the inner ones
     if wide is not None and prims.ink is None:
