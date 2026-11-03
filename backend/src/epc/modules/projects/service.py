@@ -11,7 +11,7 @@ from epc.modules.projects import repository
 from epc.modules.projects.models import NewProject
 
 PHASES = ["IC", "IB", "ID", "IE", "ASB"]          # conceptual, basic, detail, execution engineering and as-built, in the order they are worked
-LOCALES = ["es-AR", "es", "en"]
+LOCALES = ["es", "en"]
 
 
 def get_dir(client: str, code: str) -> Path:
@@ -103,7 +103,7 @@ def create(p: NewProject) -> dict:
         repository.copy_template(target)
         created = clock.now_local()
         meta = {"schema_version": "1.0", "client": p.client_name.strip(), "client_code": p.client_code, "project_code": p.project_code,
-                "project_name": p.project_name.strip(), "jurisdiction": p.jurisdiction, "locale": p.locale or jur["default_locale"],
+                "project_name": p.project_name.strip(), "jurisdiction": p.jurisdiction, "locale": p.locale or "es",
                 "methodology": p.methodology, "disciplines": p.disciplines, "phase": p.phase, "end_phase": p.end_phase, "engine_min_version": "0.1.0", "created": created}
         if owner:
             meta["org"] = owner

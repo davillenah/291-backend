@@ -47,7 +47,7 @@ class TestCreateProject(unittest.TestCase):
         d = self.root / "FORD" / "PRJ-001"
         meta = json.loads((d / ".epc" / "project.json").read_text(encoding="utf-8"))
         self.assertEqual((meta["client"], meta["client_code"], meta["project_code"]), ("Ford Argentina", "FORD", "PRJ-001"))
-        self.assertEqual(meta["locale"], "es-AR")           # default from the jurisdiction
+        self.assertEqual(meta["locale"], "es")              # Spanish by default: the language of the documents does not depend on the country
         self.assertEqual(meta["disciplines"], ["electrical", "hvac"])
         lock = json.loads((d / ".epc" / "plugins.lock").read_text(encoding="utf-8"))
         self.assertIn("aea-calc", lock["plugins"])

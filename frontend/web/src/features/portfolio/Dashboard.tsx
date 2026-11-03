@@ -6,7 +6,7 @@ import { Key, useI18n } from "@epc/ui";
 
 type Sort = "priority" | "due" | "progress" | "name";
 const HEALTH_ORDER: Record<string, number> = { delayed: 0, at_risk: 1, on_track: 2 };
-const DISCIPLINES = ["electrical", "civil", "hvac", "fire", "mechanical", "instrumentation", "telecom"];
+const DISCIPLINES = ["architecture", "electrical", "civil", "hvac", "fire", "mechanical", "instrumentation", "telecom"];
 
 export default function Dashboard() {
   const { t } = useI18n();

@@ -3,8 +3,8 @@ import { ApiError, ClientRecord, NewProjectBody, Project, ProjectOptions, api, u
 import { Badge, State } from "./components";
 import { Key, useI18n } from "./i18n";
 
-const slug = (s: string) =>
-  s.normalize("NFD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 24);
+/** A client is complete when it has what the title blocks and documents need from it: its name and its tax id. */
+const complete = (c: ClientRecord) => !!c.name.trim() && !!(c.tax_id ?? "").trim();
 
 export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Project & { plugins_locked?: number }) => void; onCancel: () => void }) {
   const { t } = useI18n();
@@ -13,16 +13,15 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
   const issuers = useApi<{ id: string; legal_name: string; default: boolean }[]>("/data/issuers");      // staff only: for customers the list is just empty           // saved clients (master data); not available to end users: the list is just empty
   const [f, setF] = useState<NewProjectBody>({
     client_name: "", client_code: "", project_code: "", project_name: "", jurisdiction: "AR", methodology: "pm2",
-    locale: "", disciplines: ["electrical"], phase: "IC", end_phase: "ASB",
+    locale: "es", disciplines: ["architecture"], phase: "IC", end_phase: "ASB",
   });
-  const [codeTouched, setCodeTouched] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [general, setGeneral] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   const jur = opts.data?.jurisdictions.find((j) => j.id === f.jurisdiction);
   useEffect(() => {
-    if (jur) setF((x) => ({ ...x, locale: jur.default_locale, disciplines: x.disciplines.filter((d) => jur.disciplines.includes(d)) }));
+    if (jur) setF((x) => ({ ...x, disciplines: x.disciplines.filter((d) => jur.disciplines.includes(d)) }));        // the language of the documents does not depend on the country
   }, [jur?.id]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (patch: Partial<NewProjectBody>) => setF((x) => ({ ...x, ...patch }));
@@ -31,8 +30,9 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     const local: Record<string, string> = {};
-    if (!f.client_name.trim()) local.client_name = t("projects.required");
-    if (!f.client_code.trim()) local.client_code = t("projects.required");
+    const client = saved.data?.find((c) => c.id === f.client_code);
+    if (!client) local.client_code = t("np.clientRequired");
+    else if (!complete(client)) local.client_code = t("np.clientIncomplete");
     if (!f.project_code.trim()) local.project_code = t("projects.required");
     if (f.disciplines.length === 0) local.disciplines = t("projects.required");
     setErrors(local);
@@ -42,9 +42,6 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
     try {
       const { issuer, ...body } = f;
       const created = await api<Project>("/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-      if (!saved.data?.some((c) => c.id.toUpperCase() === f.client_code.toUpperCase())) {          // a new client joins the client list (staff); it can be completed later in Data
-        try { await api("/data/clients", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: f.client_code.toUpperCase().slice(0, 24), name: f.client_name.trim() }) }); } catch { /* customers have no client list */ }
-      }
       if (issuer) {                                                    // the company this project issues in the name of (the default one when not chosen)
         try { await api(`/projects/${f.client_code}/${f.project_code}/parties`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ issuer, team: {} }) }); } catch { /* the default issuer stays */ }
       }
@@ -67,19 +64,13 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
       {opts.data && (
         <>
           <div className="fields">
-            {saved.data && saved.data.length > 0 && (
-              <Field label={t("np.savedClient")}>
-                <select value="" onChange={(e) => { const c = saved.data!.find((x) => x.id === e.target.value); if (c) { setCodeTouched(true); set({ client_name: c.name, client_code: c.id }); } }}>
-                  <option value="">{t("np.noSaved")}</option>
-                  {saved.data.map((c) => <option key={c.id} value={c.id}>{c.id} · {c.name}</option>)}
-                </select>
-              </Field>
-            )}
-            <Field label={t("projects.clientName")} error={errors.client_name}>
-              <input value={f.client_name} autoFocus onChange={(e) => set({ client_name: e.target.value, ...(codeTouched ? {} : { client_code: slug(e.target.value) }) })} />
-            </Field>
-            <Field label={t("projects.clientCode")} error={errors.client_code} hint={t("projects.clientCodeHelp")}>
-              <input className="mono" value={f.client_code} onChange={(e) => { setCodeTouched(true); set({ client_code: e.target.value }); }} />
+            <Field label={t("projects.clientName")} error={errors.client_code} hint={saved.data && saved.data.length === 0 ? undefined : t("np.clientHelp")}>
+              <select value={f.client_code} onChange={(e) => { const c = saved.data?.find((x) => x.id === e.target.value); set({ client_code: c?.id ?? "", client_name: c?.name ?? "" }); }}>
+                <option value="">{t("np.pickClient")}</option>
+                {saved.data?.map((c) => <option key={c.id} value={c.id}>{c.id} · {c.name}{complete(c) ? "" : ` (${t("np.incomplete")})`}</option>)}
+              </select>
+              {saved.data && saved.data.length === 0 && <small className="err">{t("np.noClients")}</small>}
+              <a className="muted" href="/data">{t("np.registerClient")}</a>
             </Field>
             {issuers.data && issuers.data.length > 0 && (
               <Field label={t("np.issuer")} hint={t("np.issuerHelp")}>
@@ -108,7 +99,7 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
             </Field>
             <Field label={t("projects.locale")} error={errors.locale}>
               <select value={f.locale} onChange={(e) => set({ locale: e.target.value })}>
-                {opts.data.locales.map((l) => <option key={l}>{l}</option>)}
+                {opts.data.locales.map((l) => <option key={l} value={l}>{t(("locale." + l) as Key) === ("locale." + l) ? l : t(("locale." + l) as Key)}</option>)}
               </select>
             </Field>
             <Field label={t("projects.phase")} error={errors.phase}>
