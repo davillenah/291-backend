@@ -60,6 +60,23 @@ def door_range(T: float, ctx: Context) -> Tuple[float, float]:
     return lo * T, hi * T
 
 
+def _meets_a_cross_wall(p: Pt, theta: float, walls: List[Wall], ctx: Context) -> bool:
+    """Does a wall end at this point on the face of a wall that crosses its line (a T), instead of ending free?"""
+    reach = ctx.params["walls"]["touch_factor"]
+    return any(angle_gap(seg_angle(q.a, q.b), theta) >= 60.0 and dist_point_segment(p, q.a, q.b) <= q.thickness * (0.5 + 0.3 * reach) for q in walls)
+
+
+def _is_a_passage(a: Pt, b: Pt, theta: float, walls: List[Wall], T: float, ctx: Context) -> bool:
+    """A line of wall that stops and starts again with each end on a cross wall is not an opening in a wall but the space between two parallel walls (a corridor that cuts the line): a door's
+    jambs are free ends."""
+    return _meets_a_cross_wall(a, theta, walls, ctx) and _meets_a_cross_wall(b, theta, walls, ctx)
+
+
+def _is_an_opening(a: Pt, b: Pt, widths: Tuple[float, float], theta: float, walls: List[Wall], T: float, ctx: Context) -> bool:
+    """Is the stretch a-b, where a line of wall stops and starts again, the width of an opening and not a passage between walls?"""
+    return widths[0] <= math.hypot(b[0] - a[0], b[1] - a[1]) <= widths[1] and not _is_a_passage(a, b, theta, walls, T, ctx)
+
+
 def find_gaps(walls: List[Wall], T: float, ctx: Context) -> List[Gap]:
     """Where a line of wall stops and starts again a door's width further on."""
     lo, hi = opening_range(T, ctx)
@@ -68,7 +85,7 @@ def find_gaps(walls: List[Wall], T: float, ctx: Context) -> List[Gap]:
         theta, ax, off, _, _ = _wall_axis(g[0])
         spans = sorted(((_wall_axis(w)[3], _wall_axis(w)[4], w.id) for w in g))
         for (_, e0, wid), (s1, _, _) in zip(spans, spans[1:]):
-            if lo <= s1 - e0 <= hi:
+            if _is_an_opening(ax.at(e0, off), ax.at(s1, off), (lo, hi), theta, walls, T, ctx):
                 out.append(Gap(ax.at((e0 + s1) / 2, off), s1 - e0, theta, off, e0, s1, wid))
     return out + end_gaps(walls, T, ctx)
 
@@ -150,12 +167,50 @@ def _nearest_wall(p: Pt, walls: List[Wall], reach: float) -> Optional[Wall]:
     return best if best is not None and dist_point_segment(p, best.a, best.b) <= reach else None
 
 
+def _covered(a: Pt, b: Pt, walls: List[Wall], T: float, samples: int = 8) -> float:
+    """The share of the stretch a-b that lies on a wall."""
+    hits = 0
+    for i in range(samples):
+        f = (i + 0.5) / samples
+        p = (a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f)
+        hits += any(dist_point_segment(p, w.a, w.b) <= 0.5 * w.thickness + 0.1 * T for w in walls)
+    return hits / samples
+
+
+def _wall_of(a: Arc, walls: List[Wall], T: float) -> Optional[Wall]:
+    """The wall a swing belongs to: the nearest to its hinge. At a corner the hinge touches two walls; the door is in the one whose line the shut leaf lies along with no wall under it (along the
+    other the leaf would lie on solid wall)."""
+    near = [w for w in walls if dist_point_segment(a.c, w.a, w.b) <= 1.2 * T]
+    if len(near) < 2:
+        return _nearest_wall(a.c, walls, 1.2 * T)
+    ends = _ends(a)
+
+    def under(w: Wall) -> float:
+        end = min(ends, key=lambda e: dist_point_line(e, w.a, w.b))
+        return _covered(a.c, end, walls, T)
+
+    return min(near, key=lambda w: (under(w), dist_point_segment(a.c, w.a, w.b)))
+
+
+def _wall_and_closed_end(a: Arc, leaf: Optional[Pt], walls: List[Wall], T: float) -> Tuple[Optional[Wall], Pt]:
+    """The wall a swing belongs to and the end of the arc where the leaf lies when shut. The open leaf is drawn to one end, so the shut one is the other, along the wall, across its gap; the wall
+    is the one that runs that way through the hinge. Without a drawn leaf, the wall is the nearest to the hinge (see `_wall_of`) and the end is the one along it."""
+    e0, e1 = _ends(a)
+    if leaf is not None:
+        shut = e1 if leaf == e0 else e0
+        theta = seg_angle(a.c, shut)
+        along = [w for w in walls if angle_gap(seg_angle(w.a, w.b), theta) <= 20.0 and dist_point_line(a.c, w.a, w.b) <= T]
+        if along:
+            return min(along, key=lambda w: dist_point_segment(shut, w.a, w.b)), shut
+    wall = _wall_of(a, walls, T)
+    return wall, min((e0, e1), key=lambda e: dist_point_line(e, wall.a, wall.b) if wall else 0.0)
+
+
 def _door_from_arc(a: Arc, walls: List[Wall], index: LineIndex, T: float, ctx: Context) -> Opening:
     cfg, conf = ctx.params["doors"], ctx.params["confidence"]
     e0, e1 = _ends(a)
-    wall = _nearest_wall(a.c, walls, 1.2 * T)
-    on_wall = min((e0, e1), key=lambda e: dist_point_line(e, wall.a, wall.b) if wall else 0.0)       # the end that lies along the wall: the other one is in the room
     leaf = _leaf(a, index, cfg)
+    wall, on_wall = _wall_and_closed_end(a, leaf, walls, T)
     at = ((a.c[0] + on_wall[0]) / 2, (a.c[1] + on_wall[1]) / 2)
     angle = seg_angle(wall.a, wall.b) if wall else seg_angle(a.c, on_wall)
     reason = "arc and leaf" if leaf else "arc"
