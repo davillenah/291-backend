@@ -8,6 +8,7 @@ from epc_arch.geometry import angle_gap, arc_point, arc_span, axis_of, dist_poin
 from epc_arch.model import Arc, Block, Line, Opening, Primitives, Wall
 from epc_arch.recognizers import Context
 from epc_arch.recognizers.swings import doors_at_wall_ends
+from epc_arch.recognizers.windows_v2 import windows_in_walls
 
 Pt = Tuple[float, float]
 
@@ -293,4 +294,5 @@ def recognize_openings(prims: Primitives, walls: List[Wall], T: float, ctx: Cont
                     used.add(i)
     found += [o for i, g in enumerate(gaps) if i not in used for o in [_opening_from_gap(g, prims.lines, walls, T, ctx)] if not (g.at_end and o.kind == "opening")]
     found += [_from_block(b, kind, walls, T, ctx) for b in prims.blocks for kind in [ctx.hints.of(b.name)] if kind in ("door", "window")]
+    found += windows_in_walls(prims.lines, walls, T, ctx, lambda at, theta: on_the_outside(Gap(at, 0.0, theta, 0.0, 0.0, 0.0, ""), walls, T))
     return _number(_dedupe(found, T, ctx), T)
