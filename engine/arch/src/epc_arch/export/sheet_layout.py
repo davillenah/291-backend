@@ -21,7 +21,7 @@ def _block(d: Drawing, arch: Architecture, style, x0: float, y0: float, x1: floa
     scale = f"1:{d.scale}" if arch.units_per_metre else "S/E"
     d.items += [TextItem(d.title, (x0 + pad, y0 + h * 0.7), "TXT_50", LAYER, bold=True),
                 TextItem(f"ESCALA {scale}", (x0 + pad, y0 + h * 1.7), "TXT_35", LAYER),
-                TextItem(arch.source, (x0 + pad, y0 + h * 2.7), "TXT_25", LAYER),
+                TextItem(d.document or arch.source, (x0 + pad, y0 + h * 2.7), "TXT_25", LAYER),
                 TextItem(f"HOJA {d.sheet}", (x0 + pad, y0 + h * 3.7), "TXT_25", LAYER)]
 
 

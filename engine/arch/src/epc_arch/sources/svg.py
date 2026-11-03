@@ -8,7 +8,7 @@ from xml.etree import ElementTree as ET
 
 from epc_arch.model import Arc, ArchError, Line, Options, Primitives, Text
 from epc_arch.sources import register
-from epc_arch.sources.pdf import SCALES, weld_arcs
+from epc_arch.sources.pdf import SCALES, _edge_key as edge_key, weld_arcs
 
 Matrix = Tuple[float, float, float, float, float, float]
 IDENTITY: Matrix = (1.0, 0.0, 0.0, 1.0, 0.0, 0.0)
@@ -72,10 +72,12 @@ def _style(el) -> dict:
 class _Ctx:
     def __init__(self, prims: Primitives):
         self.prims, self.skipped = prims, 0
+        self.filled: List[Line] = []                       # the edges of shapes that are only filled (a wall drawn as a solid shape with no outline)
+        self.target = prims.lines
 
     def line(self, a, b, m: Matrix, width: float, layer: str) -> None:
         if a != b:
-            self.prims.lines.append(Line(_apply(m, a), _apply(m, b), width, layer))
+            self.target.append(Line(_apply(m, a), _apply(m, b), width, layer))
 
     def poly(self, pts, closed: bool, m: Matrix, width: float, layer: str) -> None:
         for i in range(len(pts) - (0 if closed else 1)):
@@ -209,11 +211,53 @@ def _text(el, m: Matrix, st: dict) -> Optional[Text]:
     return Text(value, _apply(m, (float((_nums(el.attrib.get("x", "0")) or [0.0])[0]), float((_nums(el.attrib.get("y", "0")) or [0.0])[0]))), size)
 
 
+NAMED = {"black": 0.0, "gray": 0.5, "grey": 0.5, "darkgray": 0.66, "darkgrey": 0.66, "dimgray": 0.41, "dimgrey": 0.41, "white": 1.0}
+
+
+def _rgb_of(f: str) -> Optional[List[float]]:
+    """The red, green and blue of a colour written as #rgb, #rrggbb or rgb(r,g,b); None when it is not one of those."""
+    if f.startswith("rgb"):
+        return _nums(f)[:3] or None
+    if not f.startswith("#") or len(f) not in (4, 7):
+        return None
+    h = f[1:] if len(f) == 7 else "".join(c * 2 for c in f[1:])
+    try:
+        return [int(h[i:i + 2], 16) for i in (0, 2, 4)]
+    except ValueError:
+        return None
+
+
+def _grey_of(fill: str) -> Optional[float]:
+    """The lightness (0 black, 1 white) of a solid colour written as a colour code or a usual name; None for none, a pattern or what is not understood."""
+    f = (fill or "").strip().lower()
+    if f in NAMED:
+        return NAMED[f]
+    rgb = _rgb_of(f)
+    return (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255.0 if rgb and len(rgb) == 3 else None
+
+
+def _dark_fill(st: dict) -> bool:
+    """Is the element filled with a colour dark enough to be something drawn (a solid wall) and not the paper or a tint of a floor?"""
+    g = _grey_of(st.get("fill", "black" if "fill" not in st else ""))
+    return g is not None and g <= 0.85 and st.get("display") != "none"
+
+
+def _draw(el, tag: str, ctx: _Ctx, m: Matrix, st: dict, layer: str) -> None:
+    """What an element draws: its strokes as lines; when it has no stroke but a dark solid fill, its edges as lines kept apart (a wall drawn as a solid shape)."""
+    w = _stroke_width(st, m)
+    if w is not None:
+        _shape(el, tag, ctx, m, w, layer)
+    elif _dark_fill(st):
+        ctx.target = ctx.filled
+        _shape(el, tag, ctx, m, 0.0, layer)
+        ctx.target = ctx.prims.lines
+
+
 def _walk(el, ctx: _Ctx, m: Matrix, layer: str, inherited: dict) -> None:
     tag = el.tag.split("}")[-1]
     if tag in SKIP:
         return
-    st = {**inherited, **{k: v for k, v in _style(el).items() if k in ("stroke", "stroke-width", "font-size", "display")}}
+    st = {**inherited, **{k: v for k, v in _style(el).items() if k in ("stroke", "stroke-width", "font-size", "display", "fill")}}
     m = _mul(m, parse_transform(el.attrib.get("transform")))
     layer = el.attrib.get("id", layer) if tag == "g" else layer
     if tag == "text":
@@ -221,9 +265,8 @@ def _walk(el, ctx: _Ctx, m: Matrix, layer: str, inherited: dict) -> None:
         if t:
             ctx.prims.texts.append(t)
         return
-    w = _stroke_width(st, m)
-    if w is not None and tag != "g":
-        _shape(el, tag, ctx, m, w, layer)
+    if tag != "g":
+        _draw(el, tag, ctx, m, st, layer)
     for child in el:
         _walk(child, ctx, m, layer, st)
 
@@ -258,6 +301,8 @@ def read_svg(data: bytes, options: Options) -> Primitives:
     prims = Primitives(source="svg", y_up=False, fit=True)
     ctx = _Ctx(prims)
     _walk(root, ctx, IDENTITY, "", {})
+    outlined = {edge_key(l) for l in prims.lines}
+    prims.lines += [l for l in ctx.filled if edge_key(l) not in outlined]       # a shape that is filled and outlined gives its edges twice: once
     prims.arcs = weld_arcs(prims.arcs)
     scale = _written_scale(root, prims.texts)
     prims.scale = scale

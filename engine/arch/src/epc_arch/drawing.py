@@ -86,6 +86,7 @@ class Drawing:
     items: List[object] = field(default_factory=list)
     warnings: List[str] = field(default_factory=list)
     title: str = ""
+    document: str = ""                   # the file the plan came from, for the title block
 
     def of(self, layer: str) -> List[object]:
         return [i for i in self.items if i.layer == layer]
@@ -304,8 +305,8 @@ def _scale_for(side_mm: float, free: Tuple[float, float], requested: Optional[in
     return scales[-1], True
 
 
-def build_drawing(arch: Architecture, style: Optional[Style] = None, sheet: Optional[str] = None, scale: Optional[int] = None) -> Drawing:
-    """The plan as a Drawing on a sheet: the building at a standard scale, centred in the free area, then the frame and title block (`export.sheet_layout`)."""
+def build_drawing(arch: Architecture, style: Optional[Style] = None, sheet: Optional[str] = None, scale: Optional[int] = None, document: str = "") -> Drawing:
+    """The plan as a Drawing on a sheet: the building at a standard scale, centred in the free area, then the frame and title block (`export.sheet_layout`). `document` is the name of the file the plan was read from, for the title block."""
     from epc_arch.export.sheet_layout import add_sheet
 
     style = style or load_style()
@@ -326,6 +327,7 @@ def build_drawing(arch: Architecture, style: Optional[Style] = None, sheet: Opti
     m = _Map(k, cx - k * (x0 + x1) / 2, cy - k * (y0 + y1) / 2)
     d.items = building_items(arch, m)
     d.title = arch.level.name.upper() if arch.level else "PLANTA ARQUITECTÓNICA"
+    d.document = document
     add_sheet(d, arch, style, free)
     return d
 

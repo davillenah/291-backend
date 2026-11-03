@@ -1,6 +1,7 @@
 """The recognition end to end, always in the same order: read the source, bring it to the plan space, find the walls, find the openings in them, guess the scale, say it as data and as an SVG.
 Each step is a function of its own that knows nothing of the others' inner workings, so a step can be replaced (another reader, another strategy) without touching the rest."""
 import math
+import re
 import statistics
 from dataclasses import dataclass, field
 from typing import Any, Dict, List, Optional, Tuple
@@ -85,6 +86,15 @@ def _architecture(prims: Primitives, size, options: Options) -> Tuple[Architectu
     again, used = _architecture_at(prims, size, hint["units_per_metre"])
     again.warnings.append(f"the units were not known: {hint['units_per_metre']} units per metre were taken from {hint['basis']} (confidence {hint['confidence']})")
     return again, used
+
+
+def _without_title(prims: Primitives) -> Primitives:
+    """The drawing without the layers its names call the title block (`ignored_layers`): its frame, boxes and scale bar are not part of the plan."""
+    title = re.compile(PARAMS["ignored_layers"], re.I)
+    lines, arcs = [l for l in prims.lines if not title.search(l.layer)], [a for a in prims.arcs if not title.search(a.layer)]
+    if len(lines) == len(prims.lines) and len(arcs) == len(prims.arcs):
+        return prims
+    return Primitives(**{**prims.__dict__, "lines": lines, "arcs": arcs})
 
 
 def _architecture_at(prims: Primitives, size, units) -> Tuple[Architecture, Primitives]:
@@ -207,7 +217,7 @@ def _lay_over(plans, options: Options) -> List[Result]:
 def recognize_sheet(data: bytes, name: str = "", options: Options = Options()) -> Sheet:
     """The plans of a file: a sheet with several plans gives one architecture per plan (its floor, in a frame the floors share), without its frame, title block, sections and elevations;
     any other file gives its one plan. Raises ArchError when the file cannot be read."""
-    raw = sources.read(data, name, options)
+    raw = _without_title(sources.read(data, name, options))
     prims, size = plan_space.normalize(raw)
     views = sheet_views.split(prims, size)
     if views:

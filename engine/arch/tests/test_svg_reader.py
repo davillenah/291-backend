@@ -17,7 +17,7 @@ import helpers                                                    # noqa: E402
 
 SVG = ('<svg xmlns="http://www.w3.org/2000/svg" width="297mm" height="210mm" viewBox="0 0 297 210"><title>Planta 1:100</title>'
        '<g transform="translate(10 20)"><line x1="0" y1="0" x2="50" y2="0" stroke="#000" stroke-width="0.5"/>'
-       '<rect x="0" y="0" width="10" height="10" fill="#ccc" stroke="none"/>'
+       '<rect x="0" y="0" width="10" height="10" fill="#eee" stroke="none"/>'
        '<path d="M0 0 A10 10 0 0 1 10 10" fill="none" stroke="#000" stroke-width="0.2"/></g></svg>')
 
 
@@ -37,6 +37,16 @@ class TestSvgReader(unittest.TestCase):
         p = read(SVG.encode(), "x.svg", Opts())
         self.assertEqual(p.scale, 100)
         self.assertAlmostEqual(p.units_per_metre, 10.0)               # 1 unit = 1 mm of paper = 0.1 m of the building
+
+    def test_a_dark_solid_fill_is_a_shape_and_an_outlined_fill_gives_its_edges_once(self):
+        solid = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="0" y="0" width="50" height="10" fill="#555" stroke="none"/></svg>'
+        self.assertEqual(len(read(solid.encode(), "x.svg", Opts()).lines), 4)
+        both = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect x="0" y="0" width="50" height="10" fill="#555" stroke="none"/><rect x="0" y="0" width="50" height="10" fill="none" stroke="#000" stroke-width="1"/></svg>'
+        self.assertEqual(len(read(both.encode(), "x.svg", Opts()).lines), 4)
+
+    def test_the_paper_and_the_tints_are_not_shapes(self):
+        paper = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" fill="#ffffff"/><rect width="50" height="10" fill="url(#p)"/><rect width="5" height="5" fill="none"/></svg>'
+        self.assertEqual(read(paper.encode(), "x.svg", Opts()).lines, [])
 
     def test_the_kind_is_svg(self):
         self.assertEqual(detect_kind(SVG.encode(), "x.svg"), "svg")
@@ -70,6 +80,20 @@ class TestStandardDoors(unittest.TestCase):
         every = [w for ws in (m["standard_door_widths"]["IRAM_nominal"], m["standard_door_widths"]["UNE_56801_leaf"]) for w in ws]
         self.assertTrue(min(every) <= m["typical_door_leaf"] <= max(every))
         self.assertTrue(m["door_radius"][0] <= m["typical_door_leaf"] <= m["door_radius"][1])
+
+
+class TestTitleLayers(unittest.TestCase):
+    def test_the_layers_named_for_the_title_block_are_not_part_of_the_plan(self):
+        from epc_arch.model import Line, Primitives
+        from epc_arch.pipeline import _without_title
+        prims = Primitives(source="svg", lines=[Line((0.0, 0.0), (1.0, 0.0), 0.0, "A-MUROS-30"), Line((0.0, 0.0), (9.0, 0.0), 0.0, "A-ROTULO"), Line((0.0, 1.0), (9.0, 1.0), 0.0, "A-TITLE"), Line((0.0, 2.0), (1.0, 2.0), 0.0, "A-VENTANAS")])
+        self.assertEqual([l.layer for l in _without_title(prims).lines], ["A-MUROS-30", "A-VENTANAS"])
+
+    def test_a_drawing_with_no_such_layer_is_left_as_it_is(self):
+        from epc_arch.model import Line, Primitives
+        from epc_arch.pipeline import _without_title
+        prims = Primitives(source="dxf", lines=[Line((0.0, 0.0), (1.0, 0.0), 0.0, "0")])
+        self.assertIs(_without_title(prims), prims)
 
 
 if __name__ == "__main__":

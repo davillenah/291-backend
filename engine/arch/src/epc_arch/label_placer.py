@@ -124,20 +124,34 @@ def place_room_labels(rooms: List[Room], items: List[object], m, tagged: set = f
     return out
 
 
-def _circles(items: List[object]) -> List[Tuple[List[ArcItem], List[TextItem], Pt, float]]:
-    """The round tags of the annotations (a circle drawn as arcs, with the text inside it) that no leader hangs from: (arcs, texts, centre, radius) each. Those with a leader stay where they are."""
+def _circle_groups(items: List[object]) -> dict:
+    """The arcs of the annotations that make a circle, by centre and radius."""
     groups: dict = {}
     for it in items:
         if isinstance(it, ArcItem) and it.layer == "A-ANNO":
             groups.setdefault((round(it.c[0], 1), round(it.c[1], 1), round(it.r, 1)), []).append(it)
+    return groups
+
+
+def _is_round_tag(arcs: List[ArcItem], cx: float, cy: float, r: float, leaders: List[Poly]) -> bool:
+    """A small whole circle with no leader hanging from it."""
+    sweep = sum((a.end - a.start) % 360.0 or 360.0 for a in arcs)
+    hung = any(min(((p[0] - cx) ** 2 + (p[1] - cy) ** 2) ** 0.5 for p in l.points) < 1.3 * r for l in leaders)
+    return sweep >= 330.0 and r <= 6.0 and not hung
+
+
+def _notes_in(notes: List[TextItem], cx: float, cy: float, r: float) -> List[TextItem]:
+    return [t for t in notes if abs(t.at[0] - cx) <= r and abs(t.at[1] - cy) <= r]
+
+
+def _circles(items: List[object]) -> List[Tuple[List[ArcItem], List[TextItem], Pt, float]]:
+    """The round tags of the annotations (a circle drawn as arcs, with the text inside it) that no leader hangs from: (arcs, texts, centre, radius) each. Those with a leader stay where they are."""
     leaders = [it for it in items if isinstance(it, Poly) and it.layer == "A-ANNO" and len(it.points) == 2]
+    notes = [t for t in items if isinstance(t, TextItem) and t.layer == "A-ANNO"]
     out = []
-    for (cx, cy, r), arcs in groups.items():
-        sweep = sum((a.end - a.start) % 360.0 or 360.0 for a in arcs)
-        if sweep < 330.0 or r > 6.0 or any(min(((p[0] - cx) ** 2 + (p[1] - cy) ** 2) ** 0.5 for p in l.points) < 1.3 * r for l in leaders):
-            continue
-        texts = [t for t in items if isinstance(t, TextItem) and t.layer == "A-ANNO" and abs(t.at[0] - cx) <= r and abs(t.at[1] - cy) <= r]
-        out.append((arcs, texts, (cx, cy), r))
+    for (cx, cy, r), arcs in _circle_groups(items).items():
+        if _is_round_tag(arcs, cx, cy, r, leaders):
+            out.append((arcs, _notes_in(notes, cx, cy, r), (cx, cy), r))
     return out
 
 
@@ -147,29 +161,53 @@ def _shifted(it, dx: float, dy: float):
     return TextItem(it.value, (it.at[0] + dx, it.at[1] + dy), it.style, it.layer, it.anchor, it.bold)
 
 
+def _free_spot(obstacle: np.ndarray, floor: np.ndarray, centre: Pt, r: float, origin: Pt) -> Optional[Pt]:
+    """Where a round tag goes instead of where it is: the nearest place on a floor where it touches nothing, or None when it is fine where it is or has nowhere to go."""
+    side = int((2 * r + 2 * MARGIN) * RES) + 1
+    want = ((centre[0] - origin[0]) * RES, (centre[1] - origin[1]) * RES)
+    hit = _best(_fits(obstacle | ~floor, side, side), side, side, want)
+    if hit is None or (abs(hit[0] + side / 2 - want[0]) <= 1.0 and abs(hit[1] + side / 2 - want[1]) <= 1.0):
+        return None
+    return origin[0] + (hit[0] + side / 2) / RES, origin[1] + (hit[1] + side / 2) / RES
+
+
+def _free_spot(obstacle: np.ndarray, floor: np.ndarray, centre: Pt, r: float, origin: Pt) -> Optional[Pt]:
+    """Where a round tag goes instead of where it is: the nearest place on a floor where it touches nothing, or None when it is fine where it is or has nowhere to go."""
+    side = int((2 * r + 2 * MARGIN) * RES) + 1
+    want = ((centre[0] - origin[0]) * RES, (centre[1] - origin[1]) * RES)
+    hit = _best(_fits(obstacle | ~floor, side, side), side, side, want)
+    if hit is None or (abs(hit[0] + side / 2 - want[0]) <= 1.0 and abs(hit[1] + side / 2 - want[1]) <= 1.0):
+        return None
+    return origin[0] + (hit[0] + side / 2) / RES, origin[1] + (hit[1] + side / 2) / RES
+
+
+def _floor_union(flat, shape, origin: Pt) -> np.ndarray:
+    floor = np.zeros(shape, bool)
+    for rects in flat:
+        floor |= _room_floor(rects, shape, origin)
+    return floor
+
+
+def _relocate(tags, obstacle: np.ndarray, floor: np.ndarray, origin: Pt) -> dict:
+    """The new item for each item of each round tag that has to move, by the id of the old one."""
+    replace: dict = {}
+    for arcs, texts, (cx, cy), r in tags:
+        spot = _free_spot(obstacle, floor, (cx, cy), r, origin)
+        if spot is None:
+            continue
+        replace.update({id(x): _shifted(x, spot[0] - cx, spot[1] - cy) for x in arcs + texts})
+        _stamp(obstacle, spot, r + MARGIN, origin)
+    return replace
+
+
 def move_round_tags(items: List[object], rooms: List[Room], m) -> List[object]:
     """Round tags (a door's number, say) drawn on a wall hide its edges: each is moved to the nearest place on a room's floor where it touches nothing."""
     tags = _circles(items)
     if not tags or not rooms:
         return items
-    style = load_style()
     moving = {id(x) for arcs, texts, _, _ in tags for x in arcs + texts}
-    fixed = [it for it in items if id(it) not in moving]
-    obstacle, flat, origin = _grid(fixed, rooms, m, style)
-    floor = np.zeros_like(obstacle)
-    for rects in flat:
-        floor |= _room_floor(rects, obstacle.shape, origin)
-    replace: dict = {}
-    for arcs, texts, (cx, cy), r in tags:
-        side = int((2 * r + 2 * MARGIN) * RES) + 1
-        want = ((cx - origin[0]) * RES, (cy - origin[1]) * RES)
-        hit = _best(_fits(obstacle | ~floor, side, side), side, side, want)
-        if hit is None or abs(hit[0] + side / 2 - want[0]) <= 1.0 and abs(hit[1] + side / 2 - want[1]) <= 1.0:      # nowhere to go, or where it is does fit
-            continue
-        nx, ny = origin[0] + (hit[0] + side / 2) / RES, origin[1] + (hit[1] + side / 2) / RES
-        for x in arcs + texts:
-            replace[id(x)] = _shifted(x, nx - cx, ny - cy)
-        _stamp(obstacle, (nx, ny), r + MARGIN, origin)
+    obstacle, flat, origin = _grid([it for it in items if id(it) not in moving], rooms, m, load_style())
+    replace = _relocate(tags, obstacle, _floor_union(flat, obstacle.shape, origin), origin)
     return [replace.get(id(it), it) for it in items]
 
 
