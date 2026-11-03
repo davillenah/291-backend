@@ -55,10 +55,13 @@ def windows_in_walls(lines: List[Line], walls: List[Wall], T: float, ctx: Contex
         theta = seg_angle(w.a, w.b)
         ax = axis_of(theta)
         axis_o = ax.o(w.a)
+        length = math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1])
         for spans in _groups(_panes(lines, w, T, ctx), T, bounds).values():
             if _distinct(spans, T) < cfg["min_lines"]:
                 continue
             t0, t1 = sum(s[0] for s in spans) / len(spans), sum(s[1] for s in spans) / len(spans)
+            if t1 - t0 > cfg["pane_max_share"] * length:                    # lines along the whole wall are its hatching, not a window in it
+                continue
             at = (ax.ux * (t0 + t1) / 2 + ax.nx * axis_o, ax.uy * (t0 + t1) / 2 + ax.ny * axis_o)
             if outside(at, theta):
                 found.append(Opening("", "window", at, t1 - t0, theta, w.id, ctx.params["confidence"]["window_lines"], f"{len(spans)} panes inside the wall"))

@@ -270,6 +270,15 @@ def _alike(doors: List[Opening], T: float, ctx: Context) -> List[Opening]:
     return [d for d in doors if lo * usual <= d.width <= hi * usual]
 
 
+def _faces_outside(walls: List[Wall], gaps: List[Gap], T: float):
+    """The test a window inside a wall must pass: a line across the wall reaches past the building. The gaps of the walls count as shut for it (a garage gate is not the outside of the rooms behind it)."""
+    shut = list(walls)
+    for g in gaps:
+        ax = axis_of(g.theta)
+        shut.append(Wall("", (g.at[0] - ax.ux * g.width / 2, g.at[1] - ax.uy * g.width / 2), (g.at[0] + ax.ux * g.width / 2, g.at[1] + ax.uy * g.width / 2), T, 1.0, "gap"))
+    return lambda at, theta: on_the_outside(Gap(at, 0.0, theta, 0.0, 0.0, 0.0, ""), shut, T)
+
+
 def recognize_openings(prims: Primitives, walls: List[Wall], T: float, ctx: Context) -> List[Opening]:
     gaps = find_gaps(walls, T, ctx)
     index = LineIndex(prims.lines, T)
@@ -294,5 +303,5 @@ def recognize_openings(prims: Primitives, walls: List[Wall], T: float, ctx: Cont
                     used.add(i)
     found += [o for i, g in enumerate(gaps) if i not in used for o in [_opening_from_gap(g, prims.lines, walls, T, ctx)] if not (g.at_end and o.kind == "opening")]
     found += [_from_block(b, kind, walls, T, ctx) for b in prims.blocks for kind in [ctx.hints.of(b.name)] if kind in ("door", "window")]
-    found += windows_in_walls(prims.lines, walls, T, ctx, lambda at, theta: on_the_outside(Gap(at, 0.0, theta, 0.0, 0.0, 0.0, ""), walls, T))
+    found += windows_in_walls(prims.lines, walls, T, ctx, _faces_outside(walls, gaps, T))
     return _number(_dedupe(found, T, ctx), T)
