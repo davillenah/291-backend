@@ -1,0 +1,80 @@
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { I18nProvider } from "@epc/ui";
+import Requirements from "./Requirements";
+
+const REQS = [
+  { id: "REQ-001", statement: "Memoria de cálculo eléctrica", type: "documental", deliverable: "calculation", priority: "alta", discipline: "electrical", acceptance: ["Firmada"], open_questions: ["¿Qué tablero?"], answered_questions: [], source_titles: [], status: "abierto", origin: "manual", checklist: [{ text: "Cargas", done: true }], description: "Según AEA" },
+  { id: "REQ-002", statement: "Planos de planta", type: "documental", deliverable: "drawings", priority: "media", discipline: "architecture", acceptance: [], open_questions: [], answered_questions: [], source_titles: [], status: "definido", origin: "claude" },
+  { id: "REQ-003", statement: "Acceso remoto", type: "funcional", priority: "baja", discipline: "general", acceptance: [], open_questions: [], answered_questions: [], source_titles: [], status: "definido", origin: "claude" },
+];
+let sent: { url: string; method: string; body: Record<string, unknown> }[] = [];
+
+function reply(body: unknown, status = 200) {
+  return Promise.resolve({ ok: status < 400, status, headers: { get: () => "application/json" }, json: () => Promise.resolve(body), text: () => Promise.resolve(JSON.stringify(body)) });
+}
+
+beforeEach(() => {
+  sent = [];
+  vi.stubGlobal("fetch", vi.fn((url: string, init?: { method?: string; body?: string }) => {
+    const method = init?.method ?? "GET";
+    if (method !== "GET") { sent.push({ url, method, body: init?.body ? JSON.parse(init.body) : {} }); return reply({ ...REQS[0], id: "REQ-004" }, method === "POST" ? 201 : 200); }
+    if (url.includes("/requirements")) return reply(REQS);
+    return reply([]);
+  }));
+});
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+
+const show = (canWrite = true) => render(<I18nProvider><Requirements canWrite={canWrite} base="/app/projects/ACME/P-1" rev={0} onChange={() => undefined} disciplines={["architecture", "electrical"]} /></I18nProvider>);
+
+describe("Requirements: disciplines on the left, the work in the middle, the kinds on the right", () => {
+  it("lists the requirements and filters them by discipline", async () => {
+    show();
+    await screen.findByText("Memoria de cálculo eléctrica");
+    const left = screen.getByRole("navigation", { name: "Disciplinas" });
+    fireEvent.click(within(left).getByText("Arquitectura"));
+    expect(screen.queryByText("Memoria de cálculo eléctrica")).toBeNull();
+    expect(screen.getByText("Planos de planta")).toBeTruthy();
+  });
+
+  it("filters by the kind of requirement, with the deliverables under Entregables", async () => {
+    show();
+    await screen.findByText("Acceso remoto");
+    const right = screen.getByRole("navigation", { name: "Tipos de requisito" });
+    fireEvent.click(within(right).getByText("Memorias de cálculo"));
+    expect(screen.getByText("Memoria de cálculo eléctrica")).toBeTruthy();
+    expect(screen.queryByText("Acceso remoto")).toBeNull();
+    expect(screen.queryByText("Planos de planta")).toBeNull();
+  });
+
+  it("opens a requirement with its description, checklist, how it is verified and its open questions", async () => {
+    show();
+    fireEvent.click(await screen.findByText("Memoria de cálculo eléctrica"));
+    expect(await screen.findByDisplayValue("Según AEA")).toBeTruthy();
+    expect(screen.getByDisplayValue("Cargas")).toBeTruthy();
+    expect(screen.getByDisplayValue("Firmada")).toBeTruthy();
+    expect(screen.getAllByText(/¿Qué tablero\?/).length).toBeGreaterThan(0);
+  });
+
+  it("writes a requirement by hand", async () => {
+    show();
+    await screen.findByText("Acceso remoto");
+    fireEvent.click(screen.getByText("+ Nuevo requisito"));
+    fireEvent.change(await screen.findByLabelText("Requisito (enunciado)"), { target: { value: "Los planos se entregan en DXF" } });
+    fireEvent.click(screen.getByText("Agregar ítem"));
+    fireEvent.click(screen.getByText("Agregar pregunta abierta"));
+    fireEvent.click(screen.getByText("Guardar requisito"));
+    await waitFor(() => expect(sent.length).toBeGreaterThan(0));
+    const post = sent.find((s) => s.method === "POST")!;
+    expect(post.url.endsWith("/requirements")).toBe(true);
+    expect(post.body).toMatchObject({ statement: "Los planos se entregan en DXF", type: "funcional", priority: "media" });
+  });
+
+  it("only reads when the person may not write", async () => {
+    show(false);
+    fireEvent.click(await screen.findByText("Memoria de cálculo eléctrica"));
+    expect(screen.queryByText("+ Nuevo requisito")).toBeNull();
+    expect(screen.queryByText("Guardar requisito")).toBeNull();
+    expect(await screen.findByText("Según AEA")).toBeTruthy();
+  });
+});

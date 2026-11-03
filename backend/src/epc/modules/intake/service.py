@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 from typing import Dict, List, Tuple
 
-from epc.core.errors import Invalid, TooLarge
+from epc.core.errors import Invalid, NotFound, TooLarge
 from epc.core.fsutil import today
 from epc.modules.intake import repository
 
@@ -47,6 +47,21 @@ def add_input(d: Path, kind: str, title: str, text: str, source: str, files: Lis
         saved.append({"name": clean, "size": len(data)})
     record = {"id": intake_id, "kind": kind, "title": title.strip(), "text": text.strip(), "source": source.strip() or "Formulario web",
               "author": "", "created": today().isoformat(), "status": "received", "attachments": saved}
+    repository.save_record(d, record)
+    return record
+
+
+ANALYSIS_STATES = ("received", "analyzing", "structured")
+
+
+def set_status(d: Path, intake_id: str, status: str) -> dict:
+    """Mark an input as analyzed (`structured`) or pending again, by hand: the way to go on when the analysis is not left to Claude."""
+    if status not in ANALYSIS_STATES:
+        raise Invalid({"status": "invalid"})
+    record = next((r for r in repository.read_all(d) if r.get("id") == intake_id), None)
+    if record is None:
+        raise NotFound("input not found")
+    record["status"] = status
     repository.save_record(d, record)
     return record
 

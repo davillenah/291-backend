@@ -27,6 +27,7 @@ export default function AnalysisPanel({ client, code, onDone }: { client: string
         <div>
           <b>{t("an.title")}</b> <span className="muted">· {d.pending} {t("an.pending")}</span>
           <div className="muted small">{t("an.help")}</div>
+          <div className="muted small">{t("an.manualHelp")}</div>
         </div>
         <button className="primary" disabled={busy || !d.configured || d.pending === 0} onClick={run}>{busy ? t("an.running") : t("an.run")}</button>
       </div>
