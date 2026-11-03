@@ -59,11 +59,21 @@ def _label_point(mask: np.ndarray) -> Tuple[int, int]:
     return int(xs[i]), int(ys[i])
 
 
+def _settings(ctx: Context, precise: bool) -> dict:
+    cfg = ctx.params["rooms"]
+    return {**cfg, **cfg["precise"]} if precise else cfg
+
+
+def _drawn_thickness(w: Wall, T: float, cell: float, precise: bool) -> float:
+    """How thick a wall is drawn on the grid: as thick as it is (at least a cell) for the plan that is kept, at least the plan's thickness for the readings that are compared."""
+    return max(w.thickness, cell if precise else T)
+
+
 def recognize_rooms(walls: List[Wall], openings: List[Opening], T: float, size: Tuple[float, float], units_per_metre: Optional[float], ctx: Context, precise: bool = False) -> List[Room]:
     """The rooms the walls close. The grid is coarse, and every wall at least as thick as the plan's, for the readings that are compared with one another; for the plan that is kept (`rooms.precise`) it is fine and each wall is as thick as it is: the area of a room is then within a few percent."""
     if len(walls) < 3:
         return []
-    cfg = {**ctx.params["rooms"], **(ctx.params["rooms"]["precise"] if precise else {})}
+    cfg = _settings(ctx, precise)
     xs = [c for w in walls for c in (w.a[0], w.b[0])]
     ys = [c for w in walls for c in (w.a[1], w.b[1])]
     pad = (cfg["close_gap_in_walls"] + 3) * T                                 # room around the walls so the outside is one piece all round
@@ -74,7 +84,7 @@ def recognize_rooms(walls: List[Wall], openings: List[Opening], T: float, size: 
     d = ImageDraw.Draw(img)
     g = lambda p: ((p[0] - x0) / cell, (p[1] - y0) / cell)                    # noqa: E731
     for w in walls:
-        d.polygon([g(p) for p in _quad(w.a, w.b, max(w.thickness, cell if precise else T) / 2, 0.6 * T)], fill=WALL)
+        d.polygon([g(p) for p in _quad(w.a, w.b, _drawn_thickness(w, T, cell, precise) / 2, 0.6 * T)], fill=WALL)
     shut = [(o.at, o.angle, o.width) for o in openings] + [(gp.at, gp.theta, gp.width) for gp in find_gaps(walls, T, ctx)]
     for at, angle, width in shut:                                             # a door, a window or any gap a wall leaves, shut: the room is closed there
         ax = axis_of(angle)
