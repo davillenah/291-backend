@@ -229,6 +229,22 @@ button.card.stat.on { outline: 3px solid var(--accent); outline-offset: 1px; }
 .reqs h4.warnh { color: var(--warn); }
 .reqs ul { margin: 2px 0; padding-left: 18px; }
 
+/* requirements: disciplines on the left, the work in the middle, the kinds of requirement on the right (one column on a phone) */
+.reqwork { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-items: start; }
+@media (min-width: 1000px) { .reqwork { grid-template-columns: 190px minmax(0, 1fr) 230px; } }
+.reqnav { display: grid; gap: 4px; align-content: start; }
+.reqnav h3 { margin: 0 0 4px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; }
+.reqnav button { display: flex; justify-content: space-between; gap: 8px; text-align: left; }
+.reqnav button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--ink); font-weight: 700; }
+.reqnav .sub { margin-left: 14px; }
+.reqrows { display: grid; gap: 6px; margin-bottom: 12px; }
+.reqrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; text-align: left; width: 100%; }
+.reqrow.on { background: var(--accent-soft); border-color: var(--ink); }
+.reqedit .field { display: grid; gap: 4px; margin-bottom: 10px; }
+.reqedit textarea { width: 100%; }
+.checkrow { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; margin-bottom: 4px; }
+.checkrow.done input[type=text] { text-decoration: line-through; color: var(--muted); }
+
 /* ---- planning ---- */
 table.wbs td { padding: 6px 8px; border-bottom: 1px solid var(--line); }
 table.wbs .wbs-id { color: var(--muted); width: 64px; }

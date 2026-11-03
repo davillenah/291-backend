@@ -2,7 +2,7 @@ import { FormEvent, useState } from "react";
 import { ApiError, Badge, InputItem, Key, State, api, useApi, useFmt, useI18n } from "@epc/ui";
 import AnalysisPanel from "./AnalysisPanel";
 
-export default function Inputs({ canWrite, base, rev, onSent, initialKind, engineer, client, code }: { canWrite: boolean; base: string; rev: number; onSent: () => void; initialKind: string; engineer: boolean; client: string; code: string }) {
+export default function Inputs({ canWrite, base, rev, onSent, initialKind, engineer, client, code, onAnalyze }: { canWrite: boolean; base: string; rev: number; onSent: () => void; initialKind: string; engineer: boolean; client: string; code: string; onAnalyze?: (id: string) => void }) {
   const { t } = useI18n();
   const fmt = useFmt();
   const [r, setR] = useState(0);
@@ -37,6 +37,9 @@ export default function Inputs({ canWrite, base, rev, onSent, initialKind, engin
     } finally {
       setBusy(false);
     }
+  };
+  const mark = async (id: string, status: string) => {                     // by hand: an input is analyzed, or pending again, without going through Claude
+    try { await api(`${base}/inputs/${id}/status`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ status }) }); setR((n) => n + 1); onSent(); } catch { /* the list stays as it is */ }
   };
   const tone = (s: string) => (s === "structured" ? "ok" : s === "analyzing" ? "warn" : "accent");
   return (
@@ -80,6 +83,12 @@ export default function Inputs({ canWrite, base, rev, onSent, initialKind, engin
               <div className="muted small">{t(("u.k." + x.kind) as Key)} · {fmt.date(x.created)} · {x.source}</div>
               {x.text && <p style={{ margin: "6px 0" }}>{x.text}</p>}
               {x.attachments.length > 0 && <div className="muted small">{t("u.i.attachments")}: {x.attachments.map((a) => a.name).join(", ")}</div>}
+              {engineer && canWrite && (
+                <div className="row" style={{ marginTop: 6 }}>
+                  {onAnalyze && <button onClick={() => onAnalyze(x.id)}>{t("u.i.analyzeManual")}</button>}
+                  {x.status === "structured" ? <button onClick={() => mark(x.id, "received")}>{t("u.i.markPending")}</button> : <button onClick={() => mark(x.id, "structured")}>{t("u.i.markAnalyzed")}</button>}
+                </div>
+              )}
             </div>
           ))}
         </div>

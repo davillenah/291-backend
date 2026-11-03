@@ -1,18 +1,26 @@
-"""Structured requirements derived from customer input. The analysis step writes them; people answer their open questions here."""
+"""Structured requirements derived from customer input. The analysis step writes them (automatic, by Claude, or by hand: a person writes them from what the customer sent); people answer their open questions here."""
 from pathlib import Path
-from typing import List
+from typing import Any, Dict, List, Optional
 
 from epc.core import clock
 from epc.core.errors import Invalid, NotFound, first_or_404
 from epc.modules.identity import public as identity
 from epc.modules.intake import public as intake
+from epc.modules.projects import public as projects
 from epc.modules.requirements import repository
 
 MAX_ANSWER = 2000
+MAX_STATEMENT = 600
+MAX_TEXT = 4000
+MAX_ITEMS = 60
+TYPES = ("funcional", "no funcional", "restricción", "documental")
+PRIORITIES = ("alta", "media", "baja")
+DELIVERABLES = ("analysis", "drawings", "calculation", "specification", "report", "other")        # what a deliverable requirement asks for: the types of requirement that Documents have
 
 
 def _view(d: Path, r: dict, titles: dict) -> dict:
-    return {**r, "answered_questions": r.get("answered_questions", []), "source_titles": [titles.get(i, i) for i in r.get("source_intake", [])]}
+    return {**r, "answered_questions": r.get("answered_questions", []), "checklist": r.get("checklist", []), "description": r.get("description", ""), "deliverable": r.get("deliverable", ""),
+            "origin": r.get("origin", "claude"), "source_titles": [titles.get(i, i) for i in r.get("source_intake", [])]}
 
 
 def list_requirements(d: Path) -> List[dict]:
@@ -43,3 +51,98 @@ def answer_question(d: Path, req_id: str, question: str, answer: str) -> dict:
         req["status"] = "definido"
     repository.write_all(d, reqs)
     return _view(d, req, intake.titles_by_id(d))
+
+
+# ---- requirements written by hand ----
+def _texts(value: Any, field: str, errors: Dict[str, str], limit: int = 400) -> List[str]:
+    """A list of short non-empty texts (acceptance criteria, open questions)."""
+    items = [str(x).strip() for x in (value or []) if str(x).strip()]
+    if len(items) > MAX_ITEMS or any(len(x) > limit for x in items):
+        errors[field] = f"at most {MAX_ITEMS} items of {limit} characters"
+    return items
+
+
+def _checklist(value: Any, errors: Dict[str, str]) -> List[dict]:
+    out = []
+    for x in value or []:
+        text = str((x or {}).get("text", "")).strip() if isinstance(x, dict) else str(x).strip()
+        if text:
+            out.append({"text": text[:300], "done": bool(x.get("done")) if isinstance(x, dict) else False})
+    if len(out) > MAX_ITEMS:
+        errors["checklist"] = f"at most {MAX_ITEMS} items"
+    return out
+
+
+def _clean(d: Path, data: dict, base: Optional[dict] = None) -> dict:
+    """The fields of a requirement from what the person sent (over `base`, the requirement as it is when it is edited), or the errors."""
+    errors: Dict[str, str] = {}
+    cur = {**(base or {}), **{k: v for k, v in data.items() if v is not None}}
+    statement = str(cur.get("statement", "")).strip()
+    if not statement:
+        errors["statement"] = "required"
+    elif len(statement) > MAX_STATEMENT:
+        errors["statement"] = f"at most {MAX_STATEMENT} characters"
+    kind = cur.get("type") or "funcional"
+    if kind not in TYPES:
+        errors["type"] = "invalid"
+    priority = cur.get("priority") or "media"
+    if priority not in PRIORITIES:
+        errors["priority"] = "invalid"
+    chosen = projects.read_meta(d).get("disciplines", [])
+    discipline = cur.get("discipline") or "general"
+    if discipline != "general" and discipline not in chosen:
+        errors["discipline"] = "not a discipline of the project"
+    deliverable = (cur.get("deliverable") or "") if kind == "documental" else ""
+    if deliverable and deliverable not in DELIVERABLES:
+        errors["deliverable"] = "invalid"
+    description = str(cur.get("description", "")).strip()
+    if len(description) > MAX_TEXT:
+        errors["description"] = f"at most {MAX_TEXT} characters"
+    source = [str(s) for s in cur.get("source_intake") or []]
+    known = set(intake.titles_by_id(d))
+    if any(s not in known for s in source):
+        errors["source_intake"] = "unknown input"
+    acceptance = _texts(cur.get("acceptance"), "acceptance", errors)
+    questions = _texts(cur.get("open_questions"), "open_questions", errors)
+    checklist = _checklist(cur.get("checklist"), errors)
+    if errors:
+        raise Invalid(errors)
+    return {"statement": statement, "type": kind, "priority": priority, "discipline": discipline, "deliverable": deliverable, "description": description, "acceptance": acceptance,
+            "checklist": checklist, "open_questions": questions, "source_intake": source}
+
+
+def _status(req: dict) -> str:
+    return "abierto" if req.get("open_questions") else "definido"
+
+
+def _next_id(reqs: List[dict]) -> str:
+    nums = [int(r["id"][4:]) for r in reqs if str(r.get("id", "")).startswith("REQ-") and str(r["id"][4:]).isdigit()]
+    return f"REQ-{(max(nums) if nums else 0) + 1:03d}"
+
+
+def create(d: Path, data: dict) -> dict:
+    """A requirement written by hand. It takes the next id, says it is manual and who wrote it, and is open while it has open questions."""
+    fields = _clean(d, data)
+    reqs = repository.read_all(d)
+    who = identity.current_user()
+    req = {"id": _next_id(reqs), **fields, "status": _status(fields), "origin": "manual", "created_by": who.get("name") or who.get("email") or "-", "created": clock.now_aware()}
+    reqs.append(req)
+    repository.write_all(d, reqs)
+    return _view(d, req, intake.titles_by_id(d))
+
+
+def update(d: Path, req_id: str, data: dict) -> dict:
+    reqs = repository.read_all(d)
+    req = first_or_404((r for r in reqs if r.get("id") == req_id), "requirement not found")
+    fields = _clean(d, data, req)
+    req.update(fields)
+    req["status"] = _status(req)
+    req["updated"] = clock.now_aware()
+    repository.write_all(d, reqs)
+    return _view(d, req, intake.titles_by_id(d))
+
+
+def delete(d: Path, req_id: str) -> None:
+    reqs = repository.read_all(d)
+    first_or_404((r for r in reqs if r.get("id") == req_id), "requirement not found")
+    repository.write_all(d, [r for r in reqs if r.get("id") != req_id])
