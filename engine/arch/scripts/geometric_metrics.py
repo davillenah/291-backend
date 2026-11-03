@@ -1,5 +1,5 @@
 """Metrics of a recognized plan against the truth with coordinates (see `planta_prueba.verdad`): openings matched by place (precision, recall, F1), the overlap of the walls (IoU), the error of the
-thickness of each wall, and the area of each room. The plan is put in the frame of the truth by the scale it says and the corner of its walls."""
+thickness of each wall, and the area of each room. The plan is put in the frame of the truth by the scale fitted to its walls (the error of the scale it says is reported apart) and the corner of its walls."""
 import math
 from typing import Dict, List, Tuple
 
@@ -9,13 +9,16 @@ CELL = 5.0                      # cm per cell of the wall masks
 
 
 def _frame(arch, truth: dict):
-    """Found plan units to truth cm: the scale the plan says and the corner of the walls' axes of both."""
-    k = 100.0 / arch.units_per_metre
-    fx = min(c for w in arch.walls for c in (w.a[0], w.b[0]))
-    fy = min(c for w in arch.walls for c in (w.a[1], w.b[1]))
-    tx = min(c for m in truth["muros"] for c in (m["a"][0], m["b"][0]))
-    ty = min(c for m in truth["muros"] for c in (m["a"][1], m["b"][1]))
-    return lambda p: (tx + (p[0] - fx) * k, ty + (p[1] - fy) * k), k
+    """Found plan units to truth cm. A plan that says its units is placed by them; one that does not has only an estimate, and its scale is the one fitted to the walls (the extent of their axes against the truth's):
+    the error of the estimate is reported on its own (`scale_error_pct`) so that it does not hide how well the plan was read. The corner of the walls' axes is the origin of both."""
+    xs = [c for w in arch.walls for c in (w.a[0], w.b[0])]
+    ys = [c for w in arch.walls for c in (w.a[1], w.b[1])]
+    txs = [c for m in truth["muros"] for c in (m["a"][0], m["b"][0])]
+    tys = [c for m in truth["muros"] for c in (m["a"][1], m["b"][1])]
+    stated = 100.0 / arch.units_per_metre
+    fitted = ((max(txs) - min(txs)) / max(max(xs) - min(xs), 1e-9) + (max(tys) - min(tys)) / max(max(ys) - min(ys), 1e-9)) / 2
+    k = fitted if any("units were not known" in w for w in arch.warnings) else stated
+    return (lambda p: (min(txs) + (p[0] - min(xs)) * k, min(tys) + (p[1] - min(ys)) * k)), k, round((stated / k - 1) * 100, 1)
 
 
 def _f1(tp: int, found: int, truth: int) -> Dict[str, float]:
@@ -97,8 +100,8 @@ def thickness_error(found, truth_walls) -> float:
 def measure(arch, truth: dict) -> Dict[str, object]:
     if not arch.units_per_metre or not arch.walls:
         return {"error": "no scale or no walls"}
-    to_cm, k = _frame(arch, truth)
-    out: Dict[str, object] = {}
+    to_cm, k, scale_error = _frame(arch, truth)
+    out: Dict[str, object] = {"scale_error_pct": scale_error}
     for kind, key in (("door", "puertas"), ("window", "ventanas"), ("opening", "huecos")):
         found = [to_cm(o.at) for o in arch.openings if o.kind == kind]
         tr = [(a["at"][0], a["at"][1], a["ancho_cm"]) for a in truth[key]]
