@@ -16,6 +16,7 @@ from epc_arch.model import ArchError
 from epc_arch.sources.svg import IDENTITY, Matrix, _apply, _mul, _nums, _style, parse_transform
 
 LAYER = "A-TITLE"
+TOKEN = re.compile(r"\{(\w+)\}")
 GAP = 5.0                                              # mm of clear paper between the plan and the frame or the title block
 Box = Tuple[float, float, float, float]
 
@@ -31,15 +32,18 @@ class SheetTemplate:
     placeholders: Dict[str, str] = field(default_factory=dict)  # key -> the sample value the sheet came with
 
     def filled(self, values: Dict[str, str]) -> List[object]:
-        """The marks of the sheet with the given values in their fields. A field with no value, empty or still holding the `{key}` the sheet was made with, stays blank (as `epc_titleblock` leaves it)."""
+        """The marks of the sheet with the given values in their fields. A `{key}` the sheet was made with (alone or inside a longer text, as in `CUIT: {empresa_cuit}`) takes its value, or nothing when
+        nobody gave one (as `epc_titleblock` leaves it); a text left empty is not drawn."""
         out: List[object] = []
         for i, it in enumerate(self.items):
             key = self.keys.get(i)
-            text = values[key] if key in values else getattr(it, "value", None)
+            text = getattr(it, "value", None)
             if text is None:
                 out.append(it)                                                # a line, a circle, a picture
-            elif str(text) and not (key not in values and str(text).startswith("{") and str(text).endswith("}")):
-                out.append(replace(it, value=str(text)))
+                continue
+            text = str(values[key]) if key in values else TOKEN.sub(lambda m: str(values.get(m.group(1), "")), text)
+            if text.strip():
+                out.append(replace(it, value=text))
         return out
 
 
@@ -82,22 +86,25 @@ class _Reader:
             self.keys[len(self.items)] = key
         self.items.append(item)
 
-    def shape(self, el, tag: str, m: Matrix, st: dict) -> None:
+    @staticmethod
+    def _points(el, tag: str) -> List[Tuple[float, float]]:
         num = lambda k: (_nums(el.attrib.get(k, "0")) or [0.0])[0]                           # noqa: E731
         if tag == "line":
-            pts = [(num("x1"), num("y1")), (num("x2"), num("y2"))]
-        elif tag in ("polygon", "polyline"):
+            return [(num("x1"), num("y1")), (num("x2"), num("y2"))]
+        if tag in ("polygon", "polyline"):
             v = _nums(el.attrib.get("points", ""))
-            pts = list(zip(v[0::2], v[1::2]))
-        elif tag == "rect":
+            return list(zip(v[0::2], v[1::2]))
+        if tag == "rect":
             x, y, w, h = num("x"), num("y"), num("width"), num("height")
-            pts = [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
-        else:
-            return
+            return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+        return []
+
+    def shape(self, el, tag: str, m: Matrix, st: dict) -> None:
+        pts = self._points(el, tag)
         closed = tag in ("polygon", "rect")
         fill = "layer" if closed and _filled(st) else None
         stroke = _stroked(st)
-        if stroke or fill:
+        if pts and (stroke or fill):
             self.add(Poly(tuple(_apply(m, p) for p in pts), LAYER, closed=closed, fill=fill, stroke=stroke, width=_width(st, m) if stroke else None))
 
     def circle(self, el, m: Matrix, st: dict) -> None:
