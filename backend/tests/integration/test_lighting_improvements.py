@@ -2,7 +2,7 @@
 import unittest
 
 from epc.core.fsutil import read_json
-from tests.integration.test_lighting_api import BASE, CLASSROOM, OWN, SCALE, Base, body
+from tests.integration.test_lighting_api import BASE, CLASSROOM, COMPANY, OWN, SCALE, Base, body
 
 PANEL = {"activity": "education.classroom", "luminaire": "led_panel_600"}
 
@@ -136,7 +136,7 @@ class TestEnergy(Base):
 
 class TestPowerFactor(Base):
     def test_the_factor_of_a_luminaire_goes_with_the_room_and_the_catalogue_row(self):
-        self.c.put(BASE + "/luminaires", json={"luminaires": {"mine": {**OWN, "power_factor": 0.9, "favorite": True, "group": "Offices"}}})
+        self.c.put(COMPANY, json={"luminaires": {"mine": {**OWN, "power_factor": 0.9, "favorite": True, "group": "Offices"}}})
         row = next(x for x in self.c.get(BASE + "/options").json()["luminaires"] if x["id"] == "mine")
         self.assertEqual((row["power_factor"], row["favorite"], row["group"]), (0.9, True, "Offices"))
         out = self.c.post(BASE + "/calc", json=body(params={"R1": {"activity": "education.classroom", "luminaire": "mine"}})).json()
@@ -144,12 +144,12 @@ class TestPowerFactor(Base):
         self.assertIsNone(self.c.post(BASE + "/calc", json=body(params={"R1": PANEL})).json()["rooms"][0]["power_factor"])
 
     def test_the_factor_of_the_emergency_luminaire_goes_with_the_room_too(self):
-        self.c.put(BASE + "/luminaires", json={"luminaires": {"em": {**OWN, "power_w": 3, "power_factor": 0.6}}})
+        self.c.put(COMPANY, json={"luminaires": {"em": {**OWN, "power_w": 3, "power_factor": 0.6}}})
         out = self.c.post(BASE + "/calc", json=body(params={"R1": {**PANEL, "emergency_luminaire": "em"}})).json()
         self.assertEqual((out["rooms"][0]["emergency_power_factor"], out["rooms"][0]["power_factor"]), (0.6, None))
 
     def test_a_factor_out_of_range_is_refused_with_what_to_correct(self):
-        r = self.c.put(BASE + "/luminaires", json={"luminaires": {"mine": {**OWN, "power_factor": 1.5}}})
+        r = self.c.put(COMPANY, json={"luminaires": {"mine": {**OWN, "power_factor": 1.5}}})
         self.assertEqual(r.status_code, 422)
         self.assertIn("power_factor", r.text)
 

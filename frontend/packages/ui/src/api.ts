@@ -37,20 +37,22 @@ export function useApi<T>(path: string | null) {
   const [data, setData] = useState<T | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [status, setStatus] = useState(0);                // the HTTP status of a failed call (0: it did not fail, or it did not get an answer)
   useEffect(() => {
     if (path === null) return;
     let live = true;
     setLoading(true);
     setError(null);
+    setStatus(0);
     api<T>(path)
       .then((d) => live && setData(d))
-      .catch((e) => live && setError(String(e)))
+      .catch((e) => { if (live) { setError(String(e)); setStatus(e instanceof ApiError ? e.status : 0); } })
       .finally(() => live && setLoading(false));
     return () => {
       live = false;
     };
   }, [path]);
-  return { data, error, loading };
+  return { data, error, loading, status };
 }
 
 export interface Overview {

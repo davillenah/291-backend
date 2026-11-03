@@ -1,9 +1,9 @@
 import { useState } from "react";
-import { Key, LayersEditor, LuminairesEditor, ReceptaclesEditor, SolutionsEditor, useI18n } from "@epc/ui";
+import { CatalogSwitches, Key, useI18n } from "@epc/ui";
 
 type Sub = "layers" | "solutions" | "luminaires" | "receptacles";
 
-/** The catalogs of drawing of this project: DXF layers and standard solutions. They start as the company's (and the MASTER's); what is changed here applies to this project only. */
+/** The catalogs of this project: the organization's (DXF layers, standard solutions, luminaires, outlets), which the project can only turn on or off. They are set in the organization's data. */
 export default function Catalogs({ client, code }: { client: string; code: string }) {
   const { t } = useI18n();
   const [sub, setSub] = useState<Sub>("layers");
@@ -16,10 +16,10 @@ export default function Catalogs({ client, code }: { client: string; code: strin
           <button key={x} role="tab" aria-selected={sub === x} className={sub === x ? "on" : ""} onClick={() => setSub(x)}>{t(`catalogs.tab.${x}` as Key)}</button>
         ))}
       </div>
-      {sub === "layers" && <LayersEditor bare path={`${base}/drawing-layers`} />}
-      {sub === "solutions" && <SolutionsEditor bare path={`${base}/standard-solutions`} />}
-      {sub === "luminaires" && <LuminairesEditor bare path={`${base}/lighting/luminaires`} />}
-      {sub === "receptacles" && <ReceptaclesEditor bare path={`${base}/receptacles/catalogue`} />}
+      {sub === "layers" && <CatalogSwitches kind="layers" path={`${base}/drawing-layers`} />}
+      {sub === "solutions" && <CatalogSwitches kind="solutions" path={`${base}/standard-solutions`} />}
+      {sub === "luminaires" && <CatalogSwitches kind="luminaires" path={`${base}/lighting/luminaires`} />}
+      {sub === "receptacles" && <CatalogSwitches kind="receptacles" path={`${base}/receptacles/catalogue`} />}
     </>
   );
 }

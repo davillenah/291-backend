@@ -262,9 +262,9 @@ class TestCoordination(unittest.TestCase):
         self.assertFalse(groups["electrica"]["drawn"])
         self.c.put(f"{self.layout}/L0", json=ELEC)
         self.assertTrue({g["id"]: g for g in self.c.get(url).json()["disciplines"]}["electrica"]["drawn"])
-        self.c.put(f"/api/projects/ACME/P-1/drawing-layers", json={"layers": {"plan.HVAC-DUCTO": {"color": 3}}})
+        self.c.put("/api/layers", json={"layers": {"plan.HVAC-DUCTO": {"color": 3}}})                           # the catalog is set above the project: the project only turns layers on or off
         hv = {g["id"]: g for g in self.c.get(url).json()["disciplines"]}["hvac"]
-        self.assertEqual(next(x for x in hv["layers"] if x["name"] == "HVAC-DUCTO")["color"], 3)             # the project's own catalog wins
+        self.assertEqual(next(x for x in hv["layers"] if x["name"] == "HVAC-DUCTO")["color"], 3)             # the catalog in force
 
     # ---------------------------------------------------------------- templates
     def test_a_template_is_saved_listed_and_deleted(self):

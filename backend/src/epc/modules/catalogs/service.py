@@ -12,6 +12,31 @@ from epc.modules.projects import public as projects
 
 LEVELS = ("global", "company", "project")
 PARENT = {"global": "factory", "company": "global", "project": "company"}
+SWITCH_ONLY = "the organization sets the catalog: a project can only turn items on or off"           # what a project may do with a catalog: its items are the organization's
+
+
+def _only_layer_switches(changes: dict) -> None:
+    """A project turns layers on or off (`on`); it does not rename them or change their colour, weight or linetype."""
+    if any(set(attrs or {}) - {"on"} for attrs in changes.values()):
+        raise Invalid({"layers": SWITCH_ONLY})
+
+
+def _check_level(level: str, current: dict, doc: dict) -> None:
+    if level == "project":
+        _only_solution_switches(current, doc)
+
+
+def _check_layers(level: str, changes: dict) -> None:
+    if level == "project":
+        _only_layer_switches(changes)
+
+
+def _only_solution_switches(current: dict, doc: dict) -> None:
+    """A project turns standard solutions, add-ons and groups on or off (`enabled`); each is otherwise as the organization has it."""
+    for part, items in doc.items():
+        before = current.get(part, {})
+        if set(items) != set(before) or any({k: v for k, v in items[i].items() if k != "enabled"} != {k: v for k, v in before[i].items() if k != "enabled"} for i in items):
+            raise Invalid({"solutions": SWITCH_ONLY})
 
 
 def _org(level: str, project_dir: Optional[Path]) -> str:
@@ -59,6 +84,7 @@ def layers_save(level: str, changes: dict, project_dir: Optional[Path] = None) -
     from epc_dxf import layers as L
     chain = _files("layers", level, project_dir)
     base = L.load(chain[:-1])
+    _check_layers(level, changes)
     unknown = sorted(set(changes) - set(base))
     if unknown:
         raise Invalid({"layers": "unknown layer roles: " + ", ".join(unknown)})
@@ -110,6 +136,7 @@ def solutions_save(level: str, body: dict, project_dir: Optional[Path] = None) -
     chain = _files("solutions", level, project_dir)
     base, current = S.load(chain[:-1]), S.load(chain)
     doc = {part: current.get(part, {}) if body.get(part) is None else body[part] for part in S.PARTS}
+    _check_level(level, current, doc)
     errors = S.validate(doc, _symbol_ids())
     if errors:
         raise Invalid(errors)

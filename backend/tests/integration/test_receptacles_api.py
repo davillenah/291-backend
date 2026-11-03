@@ -2,13 +2,18 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from fastapi.testclient import TestClient
 
 from epc.core.config import settings
+from epc.core.fsutil import read_json, write_json
 from epc.main import create_app
+from epc.modules.identity import public as identity
+from epc.modules.projects import public as projects
 
 BASE = "/api/projects/ACME/P-1/receptacles"
+COMPANY = "/api/data/receptacles"
 SCALE = {"p1": [0, 0], "p2": [100, 0], "distance_m": 10}                       # one unit of the view is 0.1 m
 OFFICE = {"id": "R1", "name": "Oficina", "points": [[0, 0], [60, 0], [60, 40], [0, 40]]}     # 6 m x 4 m
 OWN = {"name": {"es": "Mi toma", "en": "My outlet"}, "kind": "general", "power_va": 150, "height_m": 0.3}
@@ -116,15 +121,36 @@ class TestCalc(Base):
 
 
 class TestCatalogue(Base):
-    def test_a_project_adds_replaces_and_removes_outlets_and_the_options_say_which_level_set_each(self):
-        r = self.c.put(BASE + "/catalogue", json={"receptacles": {"mine": OWN, "tug_2x10_t": {**OWN, "power_va": 120}, "tug_ip54": {"disabled": True}}})
+    def setUp(self):
+        super().setUp()
+        meta = projects.get_project_dir("ACME", "P-1") / ".epc" / "project.json"
+        write_json(meta, {**read_json(meta, {}), "org": "acme-co"})                   # the project belongs to an organization: its catalogue is the organization's
+        patcher = mock.patch.object(identity, "active_org_slug", return_value="acme-co")
+        patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def test_the_organization_adds_replaces_and_removes_outlets_and_a_project_turns_them_off_and_on(self):
+        r = self.c.put(COMPANY, json={"receptacles": {"mine": OWN, "tug_2x10_t": {**OWN, "power_va": 120}, "tug_ip54": {"disabled": True}}})
         self.assertEqual(r.status_code, 200, r.text)
         rows = {x["id"]: x for x in self.c.get(BASE + "/options").json()["receptacles"]}
-        self.assertEqual((rows["mine"]["level"], rows["tug_2x10_t"]["power_va"]), ("project", 120))
+        self.assertEqual((rows["mine"]["level"], rows["tug_2x10_t"]["power_va"]), ("company", 120))
         self.assertNotIn("tug_ip54", rows)
+        self.assertEqual(self.c.put(BASE + "/catalogue", json={"receptacles": {"mine": {"disabled": True}}}).status_code, 200)
+        self.assertNotIn("mine", [x["id"] for x in self.c.get(BASE + "/options").json()["receptacles"]])
+        view = self.c.get(BASE + "/catalogue").json()
+        self.c.put(BASE + "/catalogue", json={"receptacles": {"mine": view["default"]["mine"]}})
+        self.assertEqual(self.c.get(BASE + "/catalogue").json()["own"], {})
 
-    def test_a_calculation_uses_the_outlet_of_the_project(self):
-        self.c.put(BASE + "/catalogue", json={"receptacles": {"mine": OWN}})
+    def test_a_project_cannot_add_or_change_an_outlet(self):
+        self.c.put(COMPANY, json={"receptacles": {"mine": OWN}})
+        for lid, entry in (("mine", {**OWN, "power_va": 99}), ("another", OWN)):
+            r = self.c.put(BASE + "/catalogue", json={"receptacles": {lid: entry}})
+            self.assertEqual(r.status_code, 422, lid)
+            self.assertIn("only turn items on or off", r.json()["detail"]["errors"]["receptacles"])
+        self.assertEqual(self.c.get(BASE + "/catalogue").json()["own"], {})
+
+    def test_a_calculation_uses_the_outlet_of_the_organization(self):
+        self.c.put(COMPANY, json={"receptacles": {"mine": OWN}})
         room = self.c.post(BASE + "/calc", json=body(params={"R1": {"use": "office", "receptacle": "mine"}})).json()["result"]["rooms"][0]
         self.assertEqual((room["receptacle"], room["power_va_each"], room["load_va"]), ("mine", 150.0, 450.0))
 
@@ -133,15 +159,21 @@ class TestCatalogue(Base):
         self.c.put(BASE + "/catalogue", json={"receptacles": {"tug_2x10_t": factory}})
         self.assertEqual(self.c.get(BASE + "/catalogue").json()["own"], {})
 
-    def test_an_invalid_entry_is_refused_with_what_to_correct_and_nothing_is_stored(self):
-        r = self.c.put(BASE + "/catalogue", json={"receptacles": {"bad": {"name": {"es": "x"}, "kind": "odd", "power_va": -1}, "bad id!": OWN}})
+    def test_an_invalid_entry_of_the_organization_is_refused_with_what_to_correct_and_nothing_is_stored(self):
+        r = self.c.put(COMPANY, json={"receptacles": {"bad": {"name": {"es": "x"}, "kind": "odd", "power_va": -1}, "bad id!": OWN}})
         self.assertEqual(r.status_code, 422)
         self.assertFalse(list(self.root.glob("**/receptacles.json")))
 
-    def test_reset_goes_back_to_what_the_level_below_gives(self):
-        self.c.put(BASE + "/catalogue", json={"receptacles": {"mine": OWN}})
+    def test_reset_turns_everything_on_again(self):
+        self.c.put(COMPANY, json={"receptacles": {"mine": OWN}})
+        self.c.put(BASE + "/catalogue", json={"receptacles": {"tug_ip54": {"disabled": True}}})
         self.assertEqual(self.c.delete(BASE + "/catalogue").json()["own"], {})
-        self.assertNotIn("mine", self.c.get(BASE + "/catalogue").json()["receptacles"])
+        self.assertIn("tug_ip54", self.c.get(BASE + "/catalogue").json()["receptacles"])
+        self.assertIn("mine", self.c.get(BASE + "/catalogue").json()["receptacles"])
 
+
+class TestCompanyNeedsOne(Base):
     def test_the_company_level_needs_an_organization_to_belong_to(self):
         self.assertEqual(self.c.get("/api/data/receptacles").status_code, 422)
+
+

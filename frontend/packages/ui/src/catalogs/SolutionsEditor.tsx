@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CatalogState } from "./CatalogState";
 import { api, ApiError, GroupRule, JSON_HEADERS, Solution, SolutionItem, SolutionsView, SolutionWhen, useApi } from "../api";
 import { Badge, Page, State } from "../components";
 import { Key, useI18n } from "../i18n";
@@ -107,7 +108,7 @@ export function SolutionsEditor({ path, bare = false }: { path: string; bare?: b
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   useEffect(() => { if (view.data) { setDraft({ solutions: view.data.solutions, add_ons: view.data.add_ons, groups: view.data.groups ?? {} }); setErrors({}); } }, [view.data]);
   const Wrap = ({ children }: { children: React.ReactNode }) => (bare ? <>{children}</> : <Page title={t("solutions.title")} help={t("solutions.help")}>{children}</Page>);
-  if (!view.data) return <Wrap><State loading={view.loading} error={view.error} /></Wrap>;
+  if (!view.data) return <Wrap><CatalogState view={view} /></Wrap>;
 
   const data = view.data;
   const saved: Doc = { solutions: data.solutions, add_ons: data.add_ons, groups: data.groups ?? {} };

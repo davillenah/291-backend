@@ -84,6 +84,15 @@ def luminaires_view(level: str, project_dir: Optional[Path] = None) -> dict:
     return {"luminaires": catalogue.merge(_layers(files)), "own": repository.read(files[-1]), "default": catalogue.merge(_layers(files[:-1])), "inherits": PARENT[level]}
 
 
+SWITCH_ONLY = "the organization sets the catalog: a project can only turn items on or off"
+
+
+def _only_switches(level: str, below: Dict[str, dict], changes: Dict[str, dict]) -> None:
+    """A project turns items off (`disabled`) and back on (the entry as the organization has it); it does not change them."""
+    if level == "project" and any(not entry.get("disabled") and entry != below.get(item) for item, entry in changes.items()):
+        raise Invalid({"luminaires": SWITCH_ONLY})
+
+
 def _differs(below: Dict[str, dict], own: Dict[str, dict]) -> Dict[str, dict]:
     """Only what a level changes with respect to the levels under it: an entry equal to the one below is not a change, nor is removing what is not there."""
     kept = {}
@@ -105,6 +114,7 @@ def luminaires_save(level: str, changes: Dict[str, dict], project_dir: Optional[
         raise Invalid({"luminaires": problems})
     files = _chain(level, project_dir)
     below = catalogue.merge(_layers(files[:-1]))
+    _only_switches(level, below, changes)
     own = _differs(below, {**repository.read(files[-1]), **changes})
     repository.write(files[-1], own) if own else repository.delete(files[-1])
     _audit("luminaires_changed", level, project_dir, {"changed": sorted(own)})
