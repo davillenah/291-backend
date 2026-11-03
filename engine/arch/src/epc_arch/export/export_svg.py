@@ -2,7 +2,9 @@
 from typing import List
 from xml.sax.saxutils import escape
 
-from epc_arch.drawing import PAPER, ArcItem, Drawing, Poly, TextItem, Style, load_style
+import base64
+
+from epc_arch.drawing import PAPER, ArcItem, Drawing, ImageItem, Poly, Style, TextItem, load_style, pen_width, text_height
 
 ANCHOR = {"start": "start", "middle": "middle", "end": "end"}
 
@@ -19,11 +21,11 @@ def _dash(style: Style, linetype: str) -> str:
 def _poly(it: Poly, style: Style) -> str:
     spec = style.layers[it.layer]
     fill = spec.hex if it.fill == "layer" else (it.fill or "none")
-    stroke = spec.hex if it.stroke and spec.width else "none"
+    stroke = spec.hex if it.stroke and pen_width(it, style) else "none"
     tag = "polygon" if it.closed else "polyline"
     pts = " ".join(f"{_f(x)},{_f(y)}" for x, y in it.points)
     lt = it.linetype or spec.linetype
-    return f'<{tag} points="{pts}" fill="{fill}" stroke="{stroke}" stroke-width="{_f(spec.width)}"{_dash(style, lt)} stroke-linejoin="miter"/>'
+    return f'<{tag} points="{pts}" fill="{fill}" stroke="{stroke}" stroke-width="{_f(pen_width(it, style))}"{_dash(style, lt)} stroke-linejoin="miter"/>'
 
 
 def _arc(it: ArcItem, style: Style) -> str:
@@ -34,14 +36,21 @@ def _arc(it: ArcItem, style: Style) -> str:
     q = (it.c[0] + it.r * math.cos(math.radians(it.start + span)), it.c[1] + it.r * math.sin(math.radians(it.start + span)))
     lt = it.linetype or spec.linetype
     return (f'<path d="M{_f(p[0])} {_f(p[1])} A{_f(it.r)} {_f(it.r)} 0 {1 if span > 180 else 0} 1 {_f(q[0])} {_f(q[1])}" fill="none" stroke="{spec.hex}" '
-            f'stroke-width="{_f(spec.width)}"{_dash(style, lt)}/>')
+            f'stroke-width="{_f(pen_width(it, style))}"{_dash(style, lt)}/>')
 
 
 def _text(it: TextItem, style: Style) -> str:
     spec = style.layers[it.layer]
-    h = style.text_styles[it.style]
+    h = text_height(it, style)
     weight = ' font-weight="700"' if it.bold else ""
-    return f'<text x="{_f(it.at[0])}" y="{_f(it.at[1])}" font-size="{_f(h)}" text-anchor="{ANCHOR[it.anchor]}"{weight} fill="{spec.hex}" stroke="none" data-style="{it.style}">{escape(it.value)}</text>'
+    turn = f' transform="rotate({_f(it.rotation)} {_f(it.at[0])} {_f(it.at[1])})"' if it.rotation else ""
+    return f'<text x="{_f(it.at[0])}" y="{_f(it.at[1])}" font-size="{_f(h)}" text-anchor="{ANCHOR[it.anchor]}"{weight}{turn} fill="{spec.hex}" stroke="none" data-style="{it.style}">{escape(it.value)}</text>'
+
+
+def _image(it: ImageItem) -> str:
+    kind = "jpeg" if it.data[:3] == b"\xff\xd8\xff" else "png"
+    return (f'<image x="{_f(it.x)}" y="{_f(it.y)}" width="{_f(it.w)}" height="{_f(it.h)}" preserveAspectRatio="xMidYMid meet" '
+            f'href="data:image/{kind};base64,{base64.b64encode(it.data).decode("ascii")}"/>')
 
 
 def _item(it, style: Style) -> str:
@@ -49,6 +58,8 @@ def _item(it, style: Style) -> str:
         return _poly(it, style)
     if isinstance(it, ArcItem):
         return _arc(it, style)
+    if isinstance(it, ImageItem):
+        return _image(it)
     return _text(it, style)
 
 

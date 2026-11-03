@@ -55,6 +55,7 @@ class Poly:
     fill: Optional[str] = None
     stroke: bool = True
     linetype: Optional[str] = None
+    width: Optional[float] = None         # paper mm; None takes the pen of the layer (a title block sheet says its own widths)
 
 
 @dataclass(frozen=True)
@@ -66,6 +67,7 @@ class ArcItem:
     end: float
     layer: str
     linetype: Optional[str] = None
+    width: Optional[float] = None
 
 
 @dataclass(frozen=True)
@@ -76,6 +78,19 @@ class TextItem:
     layer: str
     anchor: str = "start"                 # start, middle or end
     bold: bool = False
+    size: Optional[float] = None          # paper mm; None takes the height of its text style
+    rotation: float = 0.0                 # degrees clockwise on the paper, about `at`
+
+
+@dataclass(frozen=True)
+class ImageItem:
+    """A picture (a logo) on the sheet: PNG or JPEG bytes and the box it fills, in paper mm."""
+    data: bytes
+    x: float
+    y: float
+    w: float
+    h: float
+    layer: str = "A-TITLE"
 
 
 @dataclass
@@ -87,6 +102,7 @@ class Drawing:
     warnings: List[str] = field(default_factory=list)
     title: str = ""
     document: str = ""                   # the file the plan came from, for the title block
+    template: Optional[str] = None       # the title block the sheet came from, when it was given (its name)
 
     def of(self, layer: str) -> List[object]:
         return [i for i in self.items if i.layer == layer]
@@ -94,6 +110,16 @@ class Drawing:
     def layers_used(self) -> List[str]:
         used = {i.layer for i in self.items}
         return [n for n in load_style().layers if n in used]
+
+
+def pen_width(it, style: "Style") -> float:
+    """The width in paper mm an item is drawn with: its own when it says one, else the pen of its layer."""
+    own = getattr(it, "width", None)
+    return style.layers[it.layer].width if own is None else own
+
+
+def text_height(it: "TextItem", style: "Style") -> float:
+    return style.text_styles[it.style] if it.size is None else it.size
 
 
 def arc_points(c: Pt, r: float, start: float, end: float, step: float = 4.0) -> List[Pt]:
@@ -305,31 +331,62 @@ def _scale_for(side_mm: float, free: Tuple[float, float], requested: Optional[in
     return scales[-1], True
 
 
-def build_drawing(arch: Architecture, style: Optional[Style] = None, sheet: Optional[str] = None, scale: Optional[int] = None, document: str = "") -> Drawing:
-    """The plan as a Drawing on a sheet: the building at a standard scale, centred in the free area, then the frame and title block (`export.sheet_layout`). `document` is the name of the file the plan was read from, for the title block."""
-    from epc_arch.export.sheet_layout import add_sheet
-
-    style = style or load_style()
+def _sheet_of(style: Style, sheet: Optional[str], template) -> Tuple[str, Tuple[float, float], Tuple[float, float, float, float]]:
+    """The name, the size and the free area (mm) of the sheet: the IRAM sheet given, or one of the standard sizes with the frame of the engine."""
+    if template:
+        return template.name, (float(template.size[0]), float(template.size[1])), template.free
     name = sheet or style.sheet["default"]
     W, H = style.sheet["sizes_mm"][name]
+    return name, (float(W), float(H)), free_area(style, name)
+
+
+def _place(arch: Architecture, d: Drawing, free, requested: Optional[int], style: Style) -> "_Map":
+    """Choose the scale and map the plan to the middle of the free area."""
     x0, y0, x1, y1 = _extent(arch, _clean_walls(arch))
     m_per_unit = 1.0 / arch.units_per_metre if arch.units_per_metre else 20.0 / (max(arch.size) or 1.0)
-    d = Drawing(name, (float(W), float(H)), 0)
     if not arch.units_per_metre:
         d.warnings.append("the units of the plan are unknown: drawn to a nominal 20 m side, not to scale")
-    free = free_area(style, name)
     box_mm = ((x1 - x0) * m_per_unit * 1000.0, (y1 - y0) * m_per_unit * 1000.0)
-    d.scale, changed = _scale_for(box_mm, (free[2] - free[0], free[3] - free[1]), scale or arch.drawing_scale, style)
+    d.scale, changed = _scale_for(box_mm, (free[2] - free[0], free[3] - free[1]), requested or arch.drawing_scale, style)
     if changed:
-        d.warnings.append(f"the plan does not fit sheet {name} at the requested scale: drawn at 1:{d.scale}")
+        d.warnings.append(f"the plan does not fit sheet {d.sheet} at the requested scale: drawn at 1:{d.scale}")
     k = m_per_unit * 1000.0 / d.scale
     cx, cy = (free[0] + free[2]) / 2, (free[1] + free[3]) / 2
-    m = _Map(k, cx - k * (x0 + x1) / 2, cy - k * (y0 + y1) / 2)
+    return _Map(k, cx - k * (x0 + x1) / 2, cy - k * (y0 + y1) / 2)
+
+
+def _frame_the_sheet(d: Drawing, arch: Architecture, style: Style, free, template, fields: Optional[dict]) -> None:
+    from epc_arch.export.sheet_layout import add_scale_bar, add_sheet
+
+    if not template:
+        add_sheet(d, arch, style, free)
+        return
+    d.items += template.filled(_title_values(template, d, fields or {}))
+    d.template = template.name
+    add_scale_bar(d, arch, free[0] + 5.0, free[3] - 8.0)
+
+
+def build_drawing(arch: Architecture, style: Optional[Style] = None, sheet: Optional[str] = None, scale: Optional[int] = None, document: str = "", template=None, fields: Optional[dict] = None) -> Drawing:
+    """The plan as a Drawing on a sheet: the building at a standard scale, centred in the free area, then the frame and title block (`export.sheet_layout`). `document` is the name of the file the plan was read from, for the title block. With `template` (a `sheet_iram.SheetTemplate`) the sheet is that IRAM sheet and the plan goes in its free area; `fields` are values for its title block fields, over those the engine gives (`escala`, and `denominacion` when the sheet has only a sample)."""
+    style = style or load_style()
+    name, size, free = _sheet_of(style, sheet, template)
+    d = Drawing(name, size, 0)
+    m = _place(arch, d, free, scale, style)
     d.items = building_items(arch, m)
     d.title = arch.level.name.upper() if arch.level else "PLANTA ARQUITECTÓNICA"
     d.document = document
-    add_sheet(d, arch, style, free)
+    _frame_the_sheet(d, arch, style, free, template, fields)
     return d
+
+
+def _title_values(template, d: "Drawing", given: dict) -> dict:
+    """The values for the fields of the title block: the scale the plan is drawn at, the name of the plan when the sheet has only a sample in its place, and what the caller says over both."""
+    values = {"escala": f"1:{d.scale}"}
+    sample = template.placeholders.get("denominacion", "")
+    if not sample or sample.startswith("{") or sample == d.title:
+        values["denominacion"] = d.title
+    values.update({k: str(v) for k, v in given.items()})
+    return values
 
 
 def free_area(style: Style, sheet: str) -> Tuple[float, float, float, float]:

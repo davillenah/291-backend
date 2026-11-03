@@ -25,7 +25,7 @@ def _block(d: Drawing, arch: Architecture, style, x0: float, y0: float, x1: floa
                 TextItem(f"HOJA {d.sheet}", (x0 + pad, y0 + h * 3.7), "TXT_25", LAYER)]
 
 
-def _scale_bar(d: Drawing, arch: Architecture, x: float, y: float) -> None:
+def add_scale_bar(d: Drawing, arch: Architecture, x: float, y: float) -> None:
     if not arch.units_per_metre:
         return
     metres = 5
@@ -46,5 +46,5 @@ def add_sheet(d: Drawing, arch: Architecture, style, free: Tuple[float, float, f
     bw, bh = style.sheet["block_mm"] if W >= 420 else style.sheet["block_min_mm"]
     d.items.append(_rect(mg["left"], mg["other"], W - mg["other"], H - mg["other"]))
     _block(d, arch, style, W - mg["other"] - bw, H - mg["other"] - bh, W - mg["other"], H - mg["other"])
-    _scale_bar(d, arch, mg["left"] + 10.0, H - mg["other"] - 8.0)
+    add_scale_bar(d, arch, mg["left"] + 10.0, H - mg["other"] - 8.0)
     _north(d, free[2] - 10.0, free[1] + 8.0)

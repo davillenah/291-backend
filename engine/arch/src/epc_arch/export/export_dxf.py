@@ -7,7 +7,7 @@ import ezdxf
 from ezdxf.enums import TextEntityAlignment
 from ezdxf.colors import rgb2int
 
-from epc_arch.drawing import ArcItem, Drawing, Poly, Style, TextItem, load_style
+from epc_arch.drawing import ArcItem, Drawing, ImageItem, Poly, Style, TextItem, load_style, pen_width, text_height
 
 ALIGN = {"start": TextEntityAlignment.LEFT, "middle": TextEntityAlignment.CENTER, "end": TextEntityAlignment.RIGHT}
 LINEWEIGHTS = (0, 5, 9, 13, 15, 18, 20, 25, 30, 35, 40, 50, 53, 60, 70, 80, 90, 100)
@@ -49,6 +49,8 @@ class _Writer:
         a = {"layer": it.layer}
         if it.linetype:
             a["linetype"] = "Continuous" if it.linetype == "CONTINUOUS" else it.linetype
+        if it.width is not None:
+            a["lineweight"] = _lineweight(it.width)                    # a title block sheet says its own widths
         return a
 
     def poly(self, it: Poly) -> None:
@@ -59,16 +61,19 @@ class _Writer:
             h = self.msp.add_hatch(dxfattribs={"layer": it.layer})
             h.set_solid_fill(rgb=rgb)
             h.paths.add_polyline_path(pts, is_closed=True)
-        if it.stroke and spec.width:
+        if it.stroke and pen_width(it, self.style):
             self.msp.add_lwpolyline(pts, close=it.closed, dxfattribs=self._attrs(it))
 
     def arc(self, it: ArcItem) -> None:
         self.msp.add_arc(self.pt(it.c), it.r * self.k, -it.end, -it.start, dxfattribs=self._attrs(it))
 
     def text(self, it: TextItem) -> None:
-        h = self.style.text_styles[it.style] * self.k
-        t = self.msp.add_text(it.value, height=h, dxfattribs={"layer": it.layer, "style": it.style})
+        h = text_height(it, self.style) * self.k
+        t = self.msp.add_text(it.value, height=h, dxfattribs={"layer": it.layer, "style": it.style, "rotation": -it.rotation})
         t.set_placement(self.pt(it.at), align=ALIGN[it.anchor])
+
+    def image(self, it: ImageItem) -> None:
+        """A DXF keeps no picture here: the logos of a title block are left out of it."""
 
 
 def to_dxf(d: Drawing, style: Optional[Style] = None) -> str:
@@ -77,7 +82,7 @@ def to_dxf(d: Drawing, style: Optional[Style] = None) -> str:
     _setup(doc, d, style)
     w = _Writer(doc.modelspace(), d, style)
     for it in d.items:
-        {Poly: w.poly, ArcItem: w.arc, TextItem: w.text}[type(it)](it)
+        {Poly: w.poly, ArcItem: w.arc, TextItem: w.text, ImageItem: w.image}[type(it)](it)
     buf = io.StringIO()
     doc.write(buf)
     return buf.getvalue()
