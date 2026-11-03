@@ -402,13 +402,35 @@ def png(p: dict, path: Path, px_por_cm: float = 1.5) -> None:
     im.save(path)
 
 
+def _net_area(p: dict, r) -> float:
+    """The floor of a room in m2 net of the walls: its rectangle by axes, less half the thickness of the wall on each side (15 cm where no wall lies on the edge)."""
+    x0, y0, x1, y1 = r
+
+    def half(horizontal: bool, at: float) -> float:
+        for m in p["muros"]:
+            (ax, ay), (bx, by) = m[1], m[2]
+            if horizontal and ay == by == at and min(ax, bx) <= x1 and max(ax, bx) >= x0:
+                return m[3] / 2
+            if not horizontal and ax == bx == at and min(ay, by) <= y1 and max(ay, by) >= y0:
+                return m[3] / 2
+        return 7.5
+
+    w = x1 - x0 - half(False, x0) - half(False, x1)
+    h = y1 - y0 - half(True, y0) - half(True, y1)
+    return round(w * h / 10000, 2)
+
+
 def verdad(p: dict) -> dict:
+    """What the plan really has, in cm in the frame of its walls: each wall by its axis and thickness, each opening by its centre and width, each room by its rectangle and area."""
+    def abertura(a):
+        return {"id": a[0], "muro": a[2], "ancho_cm": a[4], "at": [round(c, 1) for c in en_muro(muro(p, a[2]), a[3], 0)]}
+
     return {"titulo": p["titulo"], "estilo": p["estilo"], "unidades": "cm",
             "muros": [{"id": m[0], "a": m[1], "b": m[2], "espesor_cm": m[3]} for m in p["muros"]],
-            "puertas": [{"id": a[0], "muro": a[2], "ancho_cm": a[4]} for a in p["aberturas"] if a[1] == "puerta"],
-            "ventanas": [{"id": a[0], "muro": a[2], "ancho_cm": a[4]} for a in p["aberturas"] if a[1] == "ventana"],
-            "huecos": [{"id": a[0], "muro": a[2], "ancho_cm": a[4]} for a in p["aberturas"] if a[1] in ("hueco", "porton")],
-            "ambientes": [{"nombre": n, "m2": round((r[2] - r[0]) * (r[3] - r[1]) / 10000, 2)} for n, r in p["ambientes"]]}
+            "puertas": [abertura(a) for a in p["aberturas"] if a[1] == "puerta"],
+            "ventanas": [abertura(a) for a in p["aberturas"] if a[1] == "ventana"],
+            "huecos": [abertura(a) for a in p["aberturas"] if a[1] in ("hueco", "porton")],
+            "ambientes": [{"nombre": n, "m2": round((r[2] - r[0]) * (r[3] - r[1]) / 10000, 2), "m2_net": _net_area(p, r), "rect": list(r)} for n, r in p["ambientes"]]}
 
 
 def main() -> None:

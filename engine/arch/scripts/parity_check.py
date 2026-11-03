@@ -1,4 +1,4 @@
-"""Reads the same truth plan from each format (SVG, DXF, PNG) and compares what the engine finds with what the plan really has.
+"""Reads the same truth plan from each format (SVG, DXF, PNG) and compares what the engine finds with what the plan really has: counts, and (`geometry`) by place with `geometric_metrics`.
 
     python scripts/parity_check.py [p1 p2 ...] [--root out/planta_prueba] [--report out/parity_report.json]
 
@@ -11,8 +11,10 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "src"))
+sys.path.insert(0, str(HERE))
 
 from epc_arch import ArchError, Options, recognize     # noqa: E402
+import geometric_metrics                                # noqa: E402
 
 FORMATS = ("svg", "dxf", "png")
 KINDS = (("doors", "door", "puertas"), ("windows", "window", "ventanas"), ("openings", "opening", "huecos"))
@@ -36,6 +38,7 @@ def measure(path: Path, truth: dict) -> dict:
         out[key] = c[key]
         out[key[:-1] + "_f1" if key != "openings" else "opening_f1"] = round(f1(c[key], len(truth[tkey])), 2)
     out["room_count_delta"] = out["rooms"] - len(truth["ambientes"])
+    out["geometry"] = geometric_metrics.measure(r.architecture, truth)
     return out
 
 
