@@ -5,9 +5,11 @@ import argparse
 import hashlib
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 
-from epc_arch import ArchError, Options
+from epc_arch import ArchError, Options, __version__
+from epc_arch.drawing import STYLE_PATH
 from epc_arch.drawing import build_drawing
 from epc_arch.export.export_dxf import to_dxf
 from epc_arch.export.export_raster import to_pdf, to_png
@@ -20,6 +22,18 @@ WRITERS = {"svg": lambda d, a: to_svg(d).encode("utf-8"), "dxf": lambda d, a: to
 def _tag(result, position: int) -> str:
     level = result.architecture.level
     return f"L{level.index}" if level and level.index is not None else f"plan{position}"
+
+
+def _sha(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def _manifest(src: Path, data: bytes, a, formats, outputs, out: Path) -> dict:
+    """What a run was: the engine, the input and the files that set how it was read and drawn (params, style) by hash, the options, and each output by hash."""
+    here = Path(__file__).parent
+    return {"engine": "epc_arch", "version": __version__, "run_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "input": {"name": src.name, "sha256": hashlib.sha256(data).hexdigest()}, "params_sha256": _sha(here / "params.json"), "style_sha256": _sha(STYLE_PATH),
+            "options": {"formats": formats, "sheet": a.sheet, "scale": a.scale, "dpi": a.dpi, "page": a.page}, "outputs": [{"file": n, "sha256": _sha(out / n)} for n in outputs]}
 
 
 def main(argv=None) -> int:
@@ -51,7 +65,7 @@ def main(argv=None) -> int:
             name = f"{src.stem}.{_tag(r, i)}.plan.{f}"
             (out / name).write_bytes(WRITERS[f](d, a))
             written.append(name)
-    manifest = {"engine": "epc_arch v2", "input": src.name, "input_sha256": hashlib.sha256(data).hexdigest(), "formats": formats, "sheet": a.sheet, "scale": a.scale, "outputs": written}
+    manifest = _manifest(src, data, a, formats, written, out)
     (out / "run_manifest.json").write_text(json.dumps(manifest, indent=1) + "\n", encoding="utf-8")
     print(f"OK {len(sheet.levels)} plan(s) -> {out}: {', '.join(written)}")
     return 0
