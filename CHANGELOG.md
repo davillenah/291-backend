@@ -5,6 +5,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 ## [Unreleased]
 
 ### Added
+- Architecture engine reads SVG (`sources/svg.py`: strokes, circular arcs, transforms, text; metres from the written scale and the size of the sheet). PDF reading drops paper-coloured fills and the edges of a fill that an outline draws again, and a vector drawing with no layers keeps each wall's own thickness (as a DXF does). `scripts/parity_check.py` compares SVG, DXF and PNG of the truth plans (counts only).
 - Architecture engine, v2 output (additive, `python -m epc_arch.cli_v2`): one graphic standard (`epc_style.json`: layers `A-*`, pens by ISO 128, linetypes, text styles, grey colours) and one common drawing (`drawing.py`) from which SVG, DXF (R2018, metres, audited), PNG and vector PDF are written on an IRAM-style sheet (A1 at 1:100 by default, frame, title block, graphic scale, north). The SVG reader and the recognition parity (PRD phases P3-P5) are not done yet.
 
 ### Changed

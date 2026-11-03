@@ -1,6 +1,7 @@
 """PNG and PDF from the common drawing, with the same style as the SVG and the DXF. The PNG is grey, `dpi` dots per inch (300 by default); the PDF is vector (lines, fills and dashes as
 PDF operators) with the base-14 Helvetica, the metric twin of Arial, so no font file is embedded or redistributed."""
 import io
+import math
 import os
 import zlib
 from pathlib import Path
@@ -103,8 +104,27 @@ def _pdf_poly(it: Poly, style: Style, H: float) -> List[str]:
     return out
 
 
+def _bezier_arc(it: ArcItem, H: float) -> str:
+    """The arc as cubic Beziers of at most 90 degrees each, so that a PDF reader sees curves (as it does for any CAD export) and not a polyline."""
+    span = (it.end - it.start) % 360.0 or 360.0
+    n = max(1, int(math.ceil(span / 90.0)))
+    step = math.radians(span / n)
+    k = 4.0 / 3.0 * math.tan(step / 4.0)
+    pt = lambda a, r=it.r: (it.c[0] + r * math.cos(a), it.c[1] + r * math.sin(a))                  # noqa: E731
+    out = []
+    for i in range(n):
+        a0, a1 = math.radians(it.start) + i * step, math.radians(it.start) + (i + 1) * step
+        p0, p3 = pt(a0), pt(a1)
+        p1 = (p0[0] - k * it.r * math.sin(a0), p0[1] + k * it.r * math.cos(a0))
+        p2 = (p3[0] + k * it.r * math.sin(a1), p3[1] - k * it.r * math.cos(a1))
+        if i == 0:
+            out.append(f"{p0[0] * PT:.3f} {(H - p0[1]) * PT:.3f} m")
+        out.append(" ".join(f"{q[0] * PT:.3f} {(H - q[1]) * PT:.3f}" for q in (p1, p2, p3)) + " c")
+    return " ".join(out)
+
+
 def _pdf_arc(it: ArcItem, style: Style, H: float) -> List[str]:
-    return [_pdf_pen(it, style), f"{_pdf_path(arc_points(it.c, it.r, it.start, it.end), H, False)} S"]
+    return [_pdf_pen(it, style), f"{_bezier_arc(it, H)} S"]
 
 
 def _pdf_text(it: TextItem, style: Style, H: float) -> List[str]:

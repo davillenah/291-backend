@@ -136,6 +136,28 @@ def _is_frame(line: Line, page: Tuple[float, float]) -> bool:
     return (horiz or vert) and math.hypot(line.b[0] - line.a[0], line.b[1] - line.a[1]) > 0.9 * min(w, h)
 
 
+def _paper_fill(obj) -> bool:
+    """A path that is only filled, and with a colour so light that it is paper or a tint (white cuts over walls, room tints): it draws no line of the plan."""
+    fill, stroke = ctypes.c_int(), ctypes.c_int()
+    raw.FPDFPath_GetDrawMode(obj.raw, ctypes.byref(fill), ctypes.byref(stroke))
+    if not fill.value or stroke.value:
+        return False
+    r, g, b, a = (ctypes.c_uint() for _ in range(4))
+    if not raw.FPDFPageObj_GetFillColor(obj.raw, ctypes.byref(r), ctypes.byref(g), ctypes.byref(b), ctypes.byref(a)):
+        return False
+    return (0.299 * r.value + 0.587 * g.value + 0.114 * b.value) / 255.0 > 0.85
+
+
+def _edge_key(l: Line) -> tuple:
+    return tuple(sorted(((round(l.a[0], 1), round(l.a[1], 1)), (round(l.b[0], 1), round(l.b[1], 1)))))
+
+
+def _is_filled_only(obj) -> bool:
+    fill, stroke = ctypes.c_int(), ctypes.c_int()
+    raw.FPDFPath_GetDrawMode(obj.raw, ctypes.byref(fill), ctypes.byref(stroke))
+    return bool(fill.value) and not stroke.value
+
+
 def _thin(prims: Primitives, limit: int) -> None:
     """A plan drawn with hatching, dimension ticks and furniture has far more strokes than walls and doors need: over the limit the arcs (door swings) and the longest strokes stay, in the order they
     were drawn, and the person is told how many of the shortest were left out."""
@@ -206,6 +228,31 @@ def page_texts(page) -> List[Text]:
     return [t for t in (_phrase(c) for c in _grouped(full, boxes)) if t]
 
 
+def _check_size(drawn: List[Tuple[bool, Primitives]]) -> None:
+    if sum(len(q.lines) + len(q.arcs) for _, q in drawn) > PARAMS["plan"]["hard_max_primitives"]:
+        raise ArchError("the PDF has too many strokes to read: export the plan with fewer layers or without hatching")
+
+
+def _read_paths(page, prims: Primitives, skipped: List[int]) -> None:
+    """The strokes of every path of the page, in the order they were drawn, leaving out what is only paper and the edges of a fill that an outline draws again."""
+    drawn: List[Tuple[bool, Primitives]] = []
+    for obj in page.get_objects(filter=[raw.FPDF_PAGEOBJ_PATH]):
+        if _paper_fill(obj):
+            continue
+        part = Primitives(source="pdf")
+        _path_geometry(obj.raw, part, skipped)
+        drawn.append((_is_filled_only(obj), part))
+        _check_size(drawn)
+    _merge(drawn, prims)
+
+
+def _merge(drawn: List[Tuple[bool, Primitives]], prims: Primitives) -> None:
+    outlined = {_edge_key(l) for only, part in drawn if not only for l in part.lines}
+    for only, part in drawn:
+        prims.lines += [l for l in part.lines if not only or _edge_key(l) not in outlined]
+        prims.arcs += part.arcs
+
+
 def read_vector(data: bytes, options: Options) -> Primitives:
     try:
         page = pdfium.PdfDocument(data)[options.page]
@@ -219,10 +266,7 @@ def read_vector(data: bytes, options: Options) -> Primitives:
     if scale:
         prims.warnings.append(f"pdf: the sheet says it is drawn at 1:{scale}; sizes are in metres from that")
     skipped: List[int] = []
-    for obj in page.get_objects(filter=[raw.FPDF_PAGEOBJ_PATH]):
-        _path_geometry(obj.raw, prims, skipped)
-        if len(prims.lines) + len(prims.arcs) > PARAMS["plan"]["hard_max_primitives"]:
-            raise ArchError("the PDF has too many strokes to read: export the plan with fewer layers or without hatching")
+    _read_paths(page, prims, skipped)
     prims.texts = page_texts(page)
     prims.arcs = weld_arcs(prims.arcs)
     size = page.get_size()

@@ -247,7 +247,7 @@ class TestImage(unittest.TestCase):
 
 class TestSources(unittest.TestCase):
     def test_the_kind_comes_from_the_bytes(self):
-        self.assertEqual(kinds(), ["dxf", "image", "pdf"])
+        self.assertEqual(kinds(), ["dxf", "image", "pdf", "svg"])
         self.assertEqual(detect_kind(helpers.room_pdf()), "pdf")
         self.assertEqual(detect_kind(helpers.room_png()), "image")
         self.assertEqual(detect_kind(helpers.room_dxf(), "x.dxf"), "dxf")
