@@ -1,5 +1,6 @@
 import { FormEvent, ReactNode, useRef, useState } from "react";
-import { api, Badge, ClientRecord, errorText, IssuerRecord, JSON_HEADERS, Key, LayersEditor, LuminairesEditor, Me, Page, PersonRecord, ReceptaclesEditor, SolutionsEditor, State, useApi, useI18n } from "@epc/ui";
+import { api, ApiError, Badge, ClientRecord, errorText, IssuerRecord, JSON_HEADERS, Key, LayersEditor, LuminairesEditor, Me, NamingConfig, Page, PersonRecord, ReceptaclesEditor, SolutionsEditor, State, useApi, useI18n } from "@epc/ui";
+import NamingEditor from "./NamingEditor";
 
 type Tab = "issuers" | "clients" | "people" | "layers" | "solutions" | "luminaires" | "receptacles";
 
@@ -123,18 +124,19 @@ function Clients({ write }: { write: boolean }) {
   const { t } = useI18n();
   const [rev, setRev] = useState(0);
   const list = useApi<ClientRecord[]>(`/data/clients?r=${rev}`);
-  const blank = { id: "", name: "", tax_id: "", email: "", website: "", address: "" };
+  const blank = { id: "", name: "", tax_id: "", email: "", website: "", address: "", naming: null as NamingConfig | null };
   const [form, setForm] = useState<typeof blank | null>(null);
   const [editing, setEditing] = useState<string | null>(null);
   const [err, setErr] = useState("");
+  const [fieldErrs, setFieldErrs] = useState<Record<string, string>>({});
   const reload = () => setRev((n) => n + 1);
   const save = async (e: FormEvent) => {
     e.preventDefault();
     if (!form) return;
     try {
       await api(editing ? `/data/clients/${editing}` : "/data/clients", { method: editing ? "PUT" : "POST", headers: JSON_HEADERS, body: JSON.stringify(form) });
-      setForm(null); setEditing(null); setErr(""); reload();
-    } catch (x) { setErr(errorText(x)); }
+      setForm(null); setEditing(null); setErr(""); setFieldErrs({}); reload();
+    } catch (x) { setFieldErrs(x instanceof ApiError ? x.fieldErrors : {}); setErr(errorText(x)); }
   };
   const del = async (id: string) => { if (window.confirm(t("data.confirmDelete"))) { await api(`/data/clients/${id}`, { method: "DELETE" }); reload(); } };
   return (
@@ -146,14 +148,15 @@ function Clients({ write }: { write: boolean }) {
         </div>
         {!list.data ? <State loading={list.loading} error={list.error} /> : list.data.length === 0 ? <div className="state">{t("data.empty")}</div> : (
           <table>
-            <thead><tr><th>{t("data.code")}</th><th>{t("data.name")}</th><th>{t("data.taxId")}</th><th>{t("data.logo")}</th><th /></tr></thead>
+            <thead><tr><th>{t("data.code")}</th><th>{t("data.name")}</th><th>{t("data.taxId")}</th><th>{t("naming.title")}</th><th>{t("data.logo")}</th><th /></tr></thead>
             <tbody>
               {list.data.map((c) => (
                 <tr key={c.id}>
                   <td className="mono">{c.id}</td><td>{c.name}</td><td>{c.tax_id}</td>
+                  <td className="mono small">{c.naming_custom ? c.naming_example : <span className="muted">{t("naming.standard")}</span>}</td>
                   <td><Logo kind={`client-${c.id}`} has={c.has_logo} onChange={reload} /></td>
                   <td style={{ whiteSpace: "nowrap" }}>{write && <>
-                    <button onClick={() => { setForm({ id: c.id, name: c.name, tax_id: c.tax_id, email: c.email, website: c.website, address: c.address }); setEditing(c.id); }}>{t("data.edit")}</button>{" "}
+                    <button onClick={() => { setForm({ id: c.id, name: c.name, tax_id: c.tax_id, email: c.email, website: c.website, address: c.address, naming: c.naming_custom ? (c.naming ?? null) : null }); setEditing(c.id); setFieldErrs({}); setErr(""); }}>{t("data.edit")}</button>{" "}
                     <button onClick={() => del(c.id)}>{t("data.delete")}</button></>}
                   </td>
                 </tr>
@@ -172,7 +175,8 @@ function Clients({ write }: { write: boolean }) {
             <Field label="data.website"><input value={form.website} onChange={(e) => setForm({ ...form, website: e.target.value })} /></Field>
             <Field label="data.address"><input value={form.address} onChange={(e) => setForm({ ...form, address: e.target.value })} /></Field>
           </div>
-          <div className="row" style={{ marginTop: 12 }}><button className="primary" type="submit">{t("data.save")}</button><button type="button" onClick={() => { setForm(null); setEditing(null); setErr(""); }}>{t("data.cancel")}</button>{err && <span className="small" style={{ color: "var(--bad)" }}>{err}</span>}</div>
+          <NamingEditor value={form.naming} onChange={(naming) => setForm({ ...form, naming })} errors={fieldErrs} />
+          <div className="row" style={{ marginTop: 12 }}><button className="primary" type="submit">{t("data.save")}</button><button type="button" onClick={() => { setForm(null); setEditing(null); setErr(""); setFieldErrs({}); }}>{t("data.cancel")}</button>{err && <span className="small" style={{ color: "var(--bad)" }}>{err}</span>}</div>
         </form>
       )}
     </div>

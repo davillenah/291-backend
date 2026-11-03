@@ -241,7 +241,11 @@ export interface PartiesView {
   issuer_id: string; issuer: IssuerRecord | null; issuers: { id: string; legal_name: string; default: boolean }[];
   client: { id: string; name: string; tax_id: string; has_logo: boolean; in_directory: boolean }; disciplines: string[]; team: Record<string, TeamRow>; people: { name: string; roles: string[] }[];
 }
-export interface ClientRecord { id: string; name: string; tax_id: string; email: string; website: string; address: string; has_logo: boolean }
+/** How a client names its documents: the template of fields and the codes of its disciplines and kinds of document. */
+export interface NamingConfig { template: string; disciplines: Record<string, string>; types: Record<string, string>; number_digits: number }
+export interface ClientRecord { id: string; name: string; tax_id: string; email: string; website: string; address: string; has_logo: boolean; naming?: NamingConfig; naming_custom?: boolean; naming_example?: string }
+/** What the naming of the documents of a project is: the client's template, the fields the project gives and what it gave. */
+export interface ProjectNaming { custom: boolean; template: string; fields: string[]; values: Record<string, string>; missing: string[]; example: string }
 export interface PersonRecord { id: string; name: string; role: string; registration: string; roles: string[] }
 
 /* ---- issuing (engineering -> deliverables) ---- */

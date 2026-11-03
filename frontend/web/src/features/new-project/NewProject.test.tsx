@@ -9,6 +9,7 @@ const OPTIONS = {
   phases: ["IC", "ASB"],
 };
 const COMPLETE = { id: "FORD", name: "Ford Argentina S.A.C.", tax_id: "30-67851968-1", email: "", website: "", address: "", has_logo: false };
+const WITH_NAMING = { ...COMPLETE, id: "GM", name: "General Motors", naming_custom: true, naming: { template: "{task}-{area}-{so}-{disc}-{type}-{number}_{description}", disciplines: {}, types: {}, number_digits: 3 } };
 const INCOMPLETE = { id: "DELTA", name: "Química Delta", tax_id: "", email: "", website: "", address: "", has_logo: false };
 
 let clients: unknown[] = [];
@@ -21,7 +22,7 @@ function reply(body: unknown, status = 200) {
 beforeEach(() => {
   posted = [];
   vi.stubGlobal("fetch", vi.fn((url: string, init?: { method?: string; body?: string }) => {
-    if (init?.method === "POST") {
+    if (init?.method === "POST" || init?.method === "PUT") {
       posted.push({ url, body: JSON.parse(init.body ?? "{}") });
       return reply({ id: "FORD/P-1", client: "FORD", code: "P-1" }, 201);
     }
@@ -87,4 +88,29 @@ describe("New project", () => {
     expect(body).toMatchObject({ client_code: "FORD", client_name: "Ford Argentina S.A.C.", project_code: "P-1", locale: "es", disciplines: ["architecture"] });
     expect(posted.some((p) => p.url.includes("/data/clients"))).toBe(false);          // the client was registered before: nothing is registered from here
   });
+
+  it("asks for the task, the area and the order when the client has its own naming, and saves them with the project", async () => {
+    clients = [WITH_NAMING];
+    show();
+    const pick = (await screen.findByDisplayValue("(elegir un cliente)")) as HTMLSelectElement;
+    fireEvent.change(pick, { target: { value: "GM" } });
+    fireEvent.change(screen.getByLabelText(/^Código del proyecto/), { target: { value: "P-1" } });
+    fireEvent.click(screen.getByText("Crear proyecto"));
+    expect((await screen.findAllByText("Obligatorio")).length).toBeGreaterThan(0);                  // the three fields are asked for
+    expect(posted).toEqual([]);
+    fireEvent.change(screen.getByLabelText(/^Tarea/), { target: { value: "2015" } });
+    fireEvent.change(screen.getByLabelText(/^Área/), { target: { value: "111" } });
+    fireEvent.change(screen.getByLabelText(/^Orden/), { target: { value: "SO657523" } });
+    fireEvent.click(screen.getByText("Crear proyecto"));
+    await waitFor(() => expect(posted.some((p) => p.url.endsWith("/naming"))).toBe(true));
+    expect(posted.find((p) => p.url.endsWith("/naming"))!.body).toEqual({ values: { task: "2015", area: "111", so: "SO657523" } });
+  });
+
+  it("does not ask for them when the client uses the standard naming", async () => {
+    clients = [COMPLETE];
+    show();
+    await screen.findByText("FORD · Ford Argentina S.A.C.");
+    expect(screen.queryByLabelText(/^Tarea/)).toBeNull();
+  });
 });
+

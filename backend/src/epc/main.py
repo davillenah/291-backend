@@ -85,6 +85,7 @@ def create_app() -> FastAPI:
     app.include_router(layout_api.templates_router)               # templates of layout of the organization
     app.include_router(coordination_api.company)                 # separations between disciplines of the company (the project's are in the module router)
     app.include_router(masterdata_api.parties_router)            # who issues and who signs each project (staff)
+    app.include_router(masterdata_api.naming_router)             # how the documents of each project are named (staff)
     app.include_router(registers_api.observations)               # customer-surface routes of the registers module
     return app
 

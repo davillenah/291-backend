@@ -2,7 +2,9 @@
 from pathlib import Path
 from typing import Optional
 
-from epc.modules.masterdata import parties, service
+from typing import List
+
+from epc.modules.masterdata import parties, project_naming, service
 
 
 def organization() -> dict:
@@ -46,4 +48,9 @@ def issuer_name(project_dir: Path) -> str:
     return parties.issuer_name(project_dir)
 
 
-__all__ = ["organization", "client", "people", "logo_path", "project_parties", "titleblock", "logos", "issuer_name"]
+def document_code(project_dir: Path, discipline: str, doc_type: str, description: str, codes: List[str]) -> Optional[str]:
+    """The code of a new document by the client's naming (template of fields), or None when the client has none: the platform's own code is then used. `codes` are those already given in the project."""
+    return project_naming.document_code(project_dir, discipline, doc_type, description, codes)
+
+
+__all__ = ["organization", "client", "people", "logo_path", "project_parties", "titleblock", "logos", "issuer_name", "document_code"]
