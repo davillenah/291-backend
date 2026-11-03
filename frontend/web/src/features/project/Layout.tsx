@@ -21,6 +21,7 @@ import PlanEditor, { Derived, Profile } from "./PlanEditor";
 import { BoardCircuit, Properties } from "./PlanPanels";
 import { blank, Drawing, levelNumber, metresPerUnit, nextLevel, Pt, Ref } from "./planEditing";
 import { clearDraft, loadDraft, notesHidden, saveDraft, usePlanPrefs } from "./planPrefs";
+import { profileFits } from "./planDisciplines";
 import { applyProposal, applyRuns, Architecture, BoardRef, allowedKinds, newSheetKey, RunsProposal, Clip, convertClip, Limits, Proposal, fromMetres, generationChecks, linkProblems, LinkTarget, Problem, stampClip, toMetres, warningTargets } from "./planTools";
 import type { Ghost } from "./planTypes";
 import { BoardAnswer, ElectricalSetupDialog, PlenumAnswer, PlenumDialog } from "./BoardPlenumDialogs";
@@ -37,7 +38,7 @@ const SNAP_TOL_M = 0.15;                                                       /
 
 /** Layout of the routes over the architectural plan: one drawing per level and discipline (L0 ground, L1.. up, L-1.. down), the tables the engine derives from it, the DXF and PDF,
  *  and the coordination with the drawings of the other disciplines, which stay separate: they are seen as footprints only. */
-export default function Layout({ client, code, canWrite }: { client: string; code: string; canWrite: boolean }) {
+export default function Layout({ client, code, canWrite, projectDiscipline, projectDisciplines }: { client: string; code: string; canWrite: boolean; projectDiscipline?: string; projectDisciplines?: string[] }) {
   const { t, lang } = useI18n();
   const tl = (k: string) => t(k as Key);
   const root = `/projects/${client}/${code}/layout`;
@@ -97,6 +98,14 @@ export default function Layout({ client, code, canWrite }: { client: string; cod
 
   const [prefs, setPrefs] = usePlanPrefs();
   const sheets = ov.data?.levels ?? [];
+  useEffect(() => {                                    // the discipline chosen in Engineering changed: the drawing open is one of that discipline, on the same level
+    const profiles = ov.data?.profiles; const here = sheets.find((x) => x.level === level);
+    if (!profiles || !here) return;
+    const ok = (d: string) => { const p = profiles.find((x) => x.id === d); return !p || profileFits(p, projectDiscipline, projectDisciplines); };
+    if (ok(here.discipline)) return;
+    const other = sheets.find((x) => x.base === here.base && ok(x.discipline)) ?? sheets.find((x) => ok(x.discipline));
+    if (other) setLevel(other.level);
+  }, [projectDiscipline, ov.data?.profiles, sheets.length]); // eslint-disable-line react-hooks/exhaustive-deps
   const levels = sheets.map((x) => x.level);
   const base = levelOf(level);
   const mine = sheets.find((x) => x.level === level);
@@ -382,7 +391,8 @@ export default function Layout({ client, code, canWrite }: { client: string; cod
   const sameBase = sheets.filter((x) => x.base === base);
   const usedHere = new Set(sameBase.map((x) => x.discipline));
   const order = ov.data.profiles.map((p) => p.id);                                    // the order a project is worked
-  const disciplinesHere = [...usedHere].sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const fits = (pid: string) => { const p = ov.data!.profiles.find((x) => x.id === pid); return !p || profileFits(p, projectDiscipline, projectDisciplines); };          // the discipline chosen in Engineering decides which drawings are listed
+  const disciplinesHere = [...usedHere].filter(fits).sort((a, b) => order.indexOf(a) - order.indexOf(b));
   const subs = ov.data.profiles.find((p) => p.id === discipline)?.subdisciplines ?? [];
   const subName = (id: string) => subs.find((x) => x.id === id)?.name[lang] ?? subs.find((x) => x.id === id)?.name.es ?? "";
   const plansHere = sameBase.filter((x) => x.discipline === discipline).map((x) => ({ level: x.level, name: x.level === level ? drawing.plan_name ?? x.plan_name : x.plan_name, sub: subName(x.level === level ? drawing.subdiscipline ?? x.subdiscipline : x.subdiscipline) }));
@@ -418,11 +428,11 @@ export default function Layout({ client, code, canWrite }: { client: string; cod
             ? <button className="primary" onClick={() => createSheet("L0")}>+ L0</button>
             : <><button onClick={() => requestLevel("up")} title={tl("layout.addLevel")}>+ {nextLevel(bases, "up")}</button><button onClick={() => requestLevel("down")} title={tl("layout.addLevel")}>+ {nextLevel(bases, "down")}</button></>)}
         </div>
-        {level && <div className="wb-group" role="tablist" aria-label={tl("plan.sheets")}>
+        {level && (disciplinesHere.length > 1 || (canWrite && ov.data.profiles.some((p) => p.offered !== false && !usedHere.has(p.id) && fits(p.id)))) && <div className="wb-group" role="tablist" aria-label={tl("plan.sheets")}>
           {disciplinesHere.map((pid) => { const first = sameBase.find((x) => x.discipline === pid)!; return <button key={pid} role="tab" aria-selected={pid === discipline} className={"lvl disc" + (pid === discipline ? " on" : "")} onClick={() => pid !== discipline && setLevel(first.level)} title={profName(pid)}>{profName(pid)}</button>; })}
-          {canWrite && ov.data.profiles.some((p) => p.offered !== false && !usedHere.has(p.id)) && (
+          {canWrite && ov.data.profiles.some((p) => p.offered !== false && !usedHere.has(p.id) && fits(p.id)) && (
             <select className="add-sheet compact" value="" title={tl("plan.addSheet")} aria-label={tl("plan.addSheet")} onChange={(e) => e.target.value && addDiscipline(e.target.value)}>
-              <option value="">+</option>{ov.data.profiles.filter((p) => p.offered !== false && !usedHere.has(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name[lang] ?? p.name.es}</option>)}
+              <option value="">+</option>{ov.data.profiles.filter((p) => p.offered !== false && !usedHere.has(p.id) && fits(p.id)).map((p) => <option key={p.id} value={p.id}>{p.name[lang] ?? p.name.es}</option>)}
             </select>)}
         </div>}
         {level && <>

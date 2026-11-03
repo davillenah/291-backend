@@ -204,7 +204,7 @@ export const en = {
     "mgmt.sub.deliverables": "Deliverables",
     "eng.sub.coordination": "Coordination",
     "eng.sub.catalogs": "Project catalogs",
-    "mgmt.sub.team": "Team and issuer",
+    "mgmt.sub.team": "Team",
     "mgmt.sub.issue": "Issue",
     "rep.sub.reports": "Reports",
     "rep.sub.observations": "Observations",
