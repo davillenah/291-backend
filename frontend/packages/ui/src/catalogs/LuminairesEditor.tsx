@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CatalogState } from "./CatalogState";
 import { api, ApiError, JSON_HEADERS, useApi } from "../api";
 import { Badge, Page, State } from "../components";
 import { Key, useI18n } from "../i18n";
@@ -40,7 +41,7 @@ export function LuminairesEditor({ path, bare = false }: { path: string; bare?: 
   const [paste, setPaste] = useState("");
   useEffect(() => { if (view.data) { setDraft(view.data.luminaires); setErrors([]); } }, [view.data]);
   const Wrap = ({ children }: { children: React.ReactNode }) => (bare ? <>{children}</> : <Page title={t("lum.title")} help={t("lum.help")}>{children}</Page>);
-  if (!view.data) return <Wrap><State loading={view.loading} error={view.error} /></Wrap>;
+  if (!view.data) return <Wrap><CatalogState view={view} /></Wrap>;
 
   const data = view.data;
   const dirty = !same(draft, data.luminaires);

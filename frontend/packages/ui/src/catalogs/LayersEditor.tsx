@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CatalogState } from "./CatalogState";
 import { api, ApiError, JSON_HEADERS, LayerAttrs, LayersView, useApi } from "../api";
 import { Badge, Page, State } from "../components";
 import { Key, useI18n } from "../i18n";
@@ -28,7 +29,7 @@ export function LayersEditor({ path, bare = false }: { path: string; bare?: bool
   const [tab, setTab] = useState("");
   useEffect(() => { if (view.data) { setDraft(view.data.layers); setErrors({}); } }, [view.data]);
   const Wrap = ({ children }: { children: React.ReactNode }) => (bare ? <>{children}</> : <Page title={t("layers.title")} help={t("layers.help")}>{children}</Page>);
-  if (!view.data) return <Wrap><State loading={view.loading} error={view.error} /></Wrap>;
+  if (!view.data) return <Wrap><CatalogState view={view} /></Wrap>;
 
   const base = view.data.default, opts = view.data.options;
   const dirty = JSON.stringify(draft) !== JSON.stringify(view.data.layers);

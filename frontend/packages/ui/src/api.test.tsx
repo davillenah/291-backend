@@ -68,7 +68,14 @@ describe("useApi()", () => {
     vi.stubGlobal("fetch", f);
     const { result } = renderHook(() => useApi<unknown>(null));
     expect(f).not.toHaveBeenCalled();
-    expect(result.current).toEqual({ data: null, error: null, loading: false });
+    expect(result.current).toEqual({ data: null, error: null, loading: false, status: 0 });
+  });
+
+  it("gives the status of a call the server refused, so that a screen can say why", async () => {
+    vi.stubGlobal("fetch", reply(422, { detail: { errors: { organization: "work inside one" } } }));
+    const { result } = renderHook(() => useApi<unknown>("/data/x"));
+    await waitFor(() => expect(result.current.error).not.toBeNull());
+    expect(result.current.status).toBe(422);
   });
 
   it("reports an error as text", async () => {

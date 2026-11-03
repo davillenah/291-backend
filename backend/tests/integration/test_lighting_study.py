@@ -95,7 +95,7 @@ class TestStale(Study):
 
     def test_it_goes_stale_when_a_luminaire_of_the_catalogue_it_used_changes(self):
         self.save()
-        self.c.put(BASE + "/luminaires", json={"luminaires": {"mine": {**OWN, "lamp_flux_lm": 3000}}})
+        self.c.put("/api/data/luminaires", json={"luminaires": {"mine": {**OWN, "lamp_flux_lm": 3000}}})          # the organization changes the luminaire
         self.assertTrue(self.c.get(STUDY).json()["stale"])
 
     def test_it_stays_good_when_the_sheet_changes_in_what_the_study_does_not_read(self):

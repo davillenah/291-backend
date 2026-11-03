@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CatalogState } from "./CatalogState";
 import { api, ApiError, JSON_HEADERS, useApi } from "../api";
 import { Badge, Page, State } from "../components";
 import { Key, useI18n } from "../i18n";
@@ -29,7 +30,7 @@ export function ReceptaclesEditor({ path, bare = false }: { path: string; bare?:
   const [state, setState] = useState<"idle" | "saving" | "saved">("idle");
   useEffect(() => { if (view.data) { setDraft(view.data.receptacles); setErrors([]); } }, [view.data]);
   const Wrap = ({ children }: { children: React.ReactNode }) => (bare ? <>{children}</> : <Page title={tl("rec.title")} help={tl("rec.catalogHelp")}>{children}</Page>);
-  if (!view.data) return <Wrap><State loading={view.loading} error={view.error} /></Wrap>;
+  if (!view.data) return <Wrap><CatalogState view={view} /></Wrap>;
 
   const data = view.data;
   const dirty = !same(draft, data.receptacles);

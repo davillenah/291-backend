@@ -13,6 +13,7 @@ from epc.modules.identity import public as identity
 from epc.modules.projects import public as projects
 
 BASE = "/api/projects/ACME/P-1/lighting"
+COMPANY = "/api/data/luminaires"
 SCALE = {"p1": [0, 0], "p2": [100, 0], "distance_m": 10}                       # one unit of the view is 0.1 m
 CLASSROOM = {"id": "R1", "name": "Aula", "points": [[0, 0], [60, 0], [60, 40], [0, 40]]}     # 6 m x 4 m
 OWN = {"name": {"es": "Doble 2400", "en": "Double 2400"}, "kind": "interior", "lamps": 2, "lamp_flux_lm": 2400, "power_w": 64}
@@ -34,13 +35,19 @@ class Base(unittest.TestCase):
                                                 "jurisdiction": "AR", "methodology": "pm2", "disciplines": ["electrical"]})
         self.assertEqual(r.status_code, 201, r.text)
         self.d = projects.get_project_dir("ACME", "P-1")
+        meta = self.d / ".epc" / "project.json"
+        write_json(meta, {**read_json(meta, {}), "org": "acme-co"})                   # the project belongs to an organization: its catalogue is the organization's
+        patcher = mock.patch.object(identity, "active_org_slug", return_value="acme-co")
+        patcher.start()
+        self.addCleanup(patcher.stop)
 
     def tearDown(self):
         settings.projects_dir, settings.role, settings.data_dir = self._old
         self.tmp.cleanup()
 
     def with_own(self):
-        self.assertEqual(self.c.put(BASE + "/luminaires", json={"luminaires": {"mine": OWN}}).status_code, 200)
+        """The organization has the luminaire `mine`: a project cannot add luminaires, it uses the organization's and turns them off or on."""
+        self.assertEqual(self.c.put(COMPANY, json={"luminaires": {"mine": OWN}}).status_code, 200)
 
 
 class TestOptions(Base):
@@ -152,7 +159,7 @@ class TestCalc(Base):
         first = self.c.post(BASE + "/calc", json=body()).json()["fingerprint"]
         self.assertEqual(self.c.post(BASE + "/calc", json=body()).json()["fingerprint"], first)                    # the same input, the same fingerprint
         self.assertNotEqual(self.c.post(BASE + "/calc", json=body(params={"R1": {**PARAMS, "target_lux": 500}})).json()["fingerprint"], first)
-        self.c.put(BASE + "/luminaires", json={"luminaires": {"mine": {**OWN, "lamps": 3}}})
+        self.c.put(COMPANY, json={"luminaires": {"mine": {**OWN, "lamps": 3}}})                                       # the organization changes the luminaire
         self.assertNotEqual(self.c.post(BASE + "/calc", json=body()).json()["fingerprint"], first)                 # a change of the luminaire makes it stale
 
     def test_the_options_of_the_calculation_reach_the_engine(self):
@@ -164,17 +171,27 @@ class TestCalc(Base):
 
 
 class TestCatalogue(Base):
-    def test_a_project_adds_replaces_and_removes_luminaires_and_the_options_say_which_level_set_each(self):
+    def test_a_project_turns_luminaires_off_and_on_and_the_options_say_which_level_set_each(self):
         self.with_own()
-        panel = {**OWN, "name": {"es": "Mi panel", "en": "My panel"}, "lamps": 1, "lamp_flux_lm": 4000}
-        self.assertEqual(self.c.put(BASE + "/luminaires", json={"luminaires": {"led_panel_600": panel, "led_batten_2x18w": {"disabled": True}}}).status_code, 200)
+        self.assertEqual(self.c.put(BASE + "/luminaires", json={"luminaires": {"led_batten_2x18w": {"disabled": True}}}).status_code, 200)
         rows = {x["id"]: x for x in self.c.get(BASE + "/options").json()["luminaires"]}
-        self.assertEqual((rows["mine"]["level"], rows["led_panel_600"]["level"], rows["led_downlight_20w"]["level"]), ("project", "project", "factory"))
-        self.assertEqual(rows["led_panel_600"]["lamp_flux_lm"], 4000)
-        self.assertNotIn("led_batten_2x18w", rows)
+        self.assertEqual((rows["mine"]["level"], rows["led_downlight_20w"]["level"]), ("company", "factory"))
+        self.assertNotIn("led_batten_2x18w", rows)                                                  # off for this project
         view = self.c.get(BASE + "/luminaires").json()
-        self.assertEqual(sorted(view["own"]), ["led_batten_2x18w", "led_panel_600", "mine"])
-        self.assertEqual(view["inherits"], "company")
+        self.assertEqual((sorted(view["own"]), view["inherits"]), (["led_batten_2x18w"], "company"))
+        factory = view["default"]["led_batten_2x18w"]
+        self.c.put(BASE + "/luminaires", json={"luminaires": {"led_batten_2x18w": factory}})        # on again: the entry as the organization has it
+        self.assertEqual(self.c.get(BASE + "/luminaires").json()["own"], {})
+        self.assertIn("led_batten_2x18w", [x["id"] for x in self.c.get(BASE + "/options").json()["luminaires"]])
+
+    def test_a_project_cannot_add_or_change_a_luminaire(self):
+        self.with_own()
+        for entry in ({**OWN, "lamps": 3}, {"name": {"es": "Nuevo", "en": "New"}, "kind": "interior", "lamps": 1, "lamp_flux_lm": 1000, "power_w": 10}):
+            for lid in ("mine", "another"):
+                r = self.c.put(BASE + "/luminaires", json={"luminaires": {lid: entry}})
+                self.assertEqual(r.status_code, 422, (lid, entry))
+                self.assertIn("only turn items on or off", r.json()["detail"]["errors"]["luminaires"])
+        self.assertEqual(self.c.get(BASE + "/luminaires").json()["own"], {})
 
     def test_an_entry_equal_to_what_is_below_is_not_a_change_and_removing_what_is_not_there_is_nothing(self):
         factory = {k: v for k, v in self.c.get(BASE + "/luminaires").json()["luminaires"]["led_panel_600"].items()}
@@ -182,30 +199,32 @@ class TestCatalogue(Base):
         self.assertEqual(self.c.get(BASE + "/luminaires").json()["own"], {})
         self.assertFalse((self.d / "workspace" / "00-setup" / "luminaires.json").exists())
 
-    def test_an_invalid_entry_is_refused_with_what_to_correct_and_nothing_is_stored(self):
-        r = self.c.put(BASE + "/luminaires", json={"luminaires": {"bad": {"name": {"es": "solo"}, "lamps": 1.5}}})
+    def test_an_invalid_entry_of_the_organization_is_refused_with_what_to_correct_and_nothing_is_stored(self):
+        r = self.c.put(COMPANY, json={"luminaires": {"bad": {"name": {"es": "solo"}, "lamps": 1.5}}})
         self.assertEqual(r.status_code, 422)
         problems = r.json()["detail"]["errors"]["luminaires"]
         self.assertTrue(any("both languages" in p for p in problems) and any("lamps" in p and "whole number" in p for p in problems))
-        self.assertFalse((self.d / "workspace" / "00-setup" / "luminaires.json").exists())
+        self.assertEqual(self.c.get(COMPANY).json()["own"], {})
 
     def test_the_ids_of_the_catalogue_and_the_size_of_a_change_are_bounded(self):
-        r = self.c.put(BASE + "/luminaires", json={"luminaires": {"con espacios y / barra": OWN}})
+        r = self.c.put(COMPANY, json={"luminaires": {"con espacios y / barra": OWN}})
         self.assertEqual(r.status_code, 422)
         self.assertIn("up to 64", r.json()["detail"]["errors"]["luminaires"][0])
         many = {f"l{i}": OWN for i in range(201)}
-        self.assertEqual(self.c.put(BASE + "/luminaires", json={"luminaires": many}).status_code, 422)
+        self.assertEqual(self.c.put(COMPANY, json={"luminaires": many}).status_code, 422)
 
     def test_an_id_written_inside_an_entry_does_not_rename_it(self):
-        self.assertEqual(self.c.put(BASE + "/luminaires", json={"luminaires": {"mine": {**OWN, "id": "other"}}}).status_code, 200)
+        self.assertEqual(self.c.put(COMPANY, json={"luminaires": {"mine": {**OWN, "id": "other"}}}).status_code, 200)
         out = self.c.post(BASE + "/calc", json=body()).json()
         self.assertEqual(out["result"]["rooms"][0]["luminaire"]["id"], "mine")
 
-    def test_reset_goes_back_to_what_the_level_below_gives(self):
+    def test_reset_turns_everything_on_again(self):
         self.with_own()
-        self.assertIn("mine", [x["id"] for x in self.c.get(BASE + "/options").json()["luminaires"]])
-        self.assertEqual(self.c.delete(BASE + "/luminaires").status_code, 200)
-        self.assertNotIn("mine", [x["id"] for x in self.c.get(BASE + "/options").json()["luminaires"]])
+        self.c.put(BASE + "/luminaires", json={"luminaires": {"led_batten_2x18w": {"disabled": True}}})
+        self.assertEqual(self.c.delete(BASE + "/luminaires").json()["own"], {})
+        ids = [x["id"] for x in self.c.get(BASE + "/options").json()["luminaires"]]
+        self.assertIn("led_batten_2x18w", ids)
+        self.assertIn("mine", ids)                                                                   # the organization's stays
 
 
 FLOOD = {"exterior": True, "luminaire": "led_floodlight_100w", "target_lux": 20}
@@ -322,15 +341,14 @@ class TestCompanyLevel(Base):
     def test_the_company_level_sits_under_the_project_and_the_nearest_level_wins(self):
         self.assertEqual(self.c.put("/api/data/luminaires", json={"luminaires": {"mine": OWN}}).status_code, 200)
         self.assertEqual(next(x for x in self.c.get(BASE + "/options").json()["luminaires"] if x["id"] == "mine")["level"], "company")
-        self.c.put(BASE + "/luminaires", json={"luminaires": {"mine": {**OWN, "lamp_flux_lm": 3000}}})
-        mine = next(x for x in self.c.get(BASE + "/options").json()["luminaires"] if x["id"] == "mine")
-        self.assertEqual((mine["level"], mine["lamp_flux_lm"]), ("project", 3000))
-        view = self.c.get(BASE + "/luminaires").json()
-        self.assertEqual(view["inherits"], "company")
-        self.assertEqual(view["default"]["mine"]["lamp_flux_lm"], 2400)                                  # what the project sees without its own change
+        self.assertEqual(self.c.put(BASE + "/luminaires", json={"luminaires": {"mine": {**OWN, "lamp_flux_lm": 3000}}}).status_code, 422)       # the project cannot change it
+        self.assertEqual(self.c.put(BASE + "/luminaires", json={"luminaires": {"mine": {"disabled": True}}}).status_code, 200)               # it can turn it off
+        self.assertNotIn("mine", [x["id"] for x in self.c.get(BASE + "/options").json()["luminaires"]])
+        self.assertEqual(self.c.get(BASE + "/luminaires").json()["inherits"], "company")
         self.assertEqual(self.c.get("/api/data/luminaires").json()["inherits"], "factory")
-        self.assertEqual(self.c.delete("/api/data/luminaires").status_code, 200)
-        self.assertEqual(next(x for x in self.c.get(BASE + "/options").json()["luminaires"] if x["id"] == "mine")["lamp_flux_lm"], 3000)       # the project keeps its own
+        self.assertEqual(self.c.put(COMPANY, json={"luminaires": {"mine": {**OWN, "lamp_flux_lm": 3000}}}).status_code, 200)            # the organization changes it for every project
+        self.assertEqual(self.c.delete(BASE + "/luminaires").status_code, 200)
+        self.assertEqual(next(x for x in self.c.get(BASE + "/options").json()["luminaires"] if x["id"] == "mine")["lamp_flux_lm"], 3000)
 
 
 if __name__ == "__main__":

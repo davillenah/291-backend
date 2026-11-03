@@ -19,4 +19,6 @@ export { LayersEditor } from "./catalogs/LayersEditor";
 export { SolutionsEditor } from "./catalogs/SolutionsEditor";
 export { LuminairesEditor } from "./catalogs/LuminairesEditor";
 export { ReceptaclesEditor } from "./catalogs/ReceptaclesEditor";
+export { CatalogSwitches, rowsOf, switchRequest } from "./catalogs/CatalogSwitches";
+export type { CatalogKind } from "./catalogs/CatalogSwitches";
 export { Icon } from "./icons";
