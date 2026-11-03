@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import ProjectNaming from "./ProjectNaming";
 import { api, ApiError, Badge, JSON_HEADERS, Key, PartiesView, State, TeamRow, useApi, useI18n } from "@epc/ui";
 
 const ROLES: (keyof TeamRow)[] = ["drawn_by", "checked_by", "approved_by"];
@@ -44,6 +45,7 @@ export default function Parties({ client, code }: { client: string; code: string
           </table>
         </div>
       </div>
+      <ProjectNaming client={client} code={code} />
       <div className="row">
         <button className="primary" onClick={save} disabled={!dirty}>{t("data.save")}</button>
         {dirty && <Badge tone="warn">{t("sld.unsaved")}</Badge>}

@@ -79,6 +79,17 @@ def _validate(d: Path, body: IssueIn) -> None:
         raise Invalid(e)
 
 
+def _document_code(d: Path, candidate: dict, name: str, project_code: str, new_items: List[dict]) -> str:
+    """The code of a document being issued: by the naming of the client when it has one (task, area, order, discipline, kind, number, description), else `<project>-<DIS>-<NNN>`."""
+    disc = candidate["discipline"]
+    used = [str(x.get("code", "")) for x in deliverables.list_items(d)] + [x["code"] for x in new_items]
+    by_client = masterdata.document_code(d, disc, document_of(candidate["name"], disc)["doc_type"], name, used)
+    if by_client:
+        return by_client
+    prefix = f"{project_code}-{disc[:3].upper()}-"
+    return f"{prefix}{deliverables.next_code_number(d, prefix) + len([x for x in new_items if x['code'].startswith(prefix)]):03d}"
+
+
 def issue(d: Path, body: IssueIn) -> dict:
     _validate(d, body)
     cands = {c["id"]: c for c in engineering.issuable(d)}
@@ -106,8 +117,7 @@ def issue(d: Path, body: IssueIn) -> dict:
         for it in body.items:
             c = cands[it.source]
             disc = c["discipline"]
-            prefix = f"{project_code}-{disc[:3].upper()}-"
-            code = f"{prefix}{deliverables.next_code_number(d, prefix) + len([x for x in new_items if x['code'].startswith(prefix)]):03d}"
+            code = _document_code(d, c, (it.name or c["name"]).strip(), project_code, new_items)
             target = base / folder_rel / disc
             target.mkdir(parents=True, exist_ok=True)
             files: List[dict] = []

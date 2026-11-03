@@ -6,6 +6,10 @@ import { Key, useI18n } from "./i18n";
 /** A client is complete when it has what the title blocks and documents need from it: its name and its tax id. */
 const complete = (c: ClientRecord) => !!c.name.trim() && !!(c.tax_id ?? "").trim();
 
+/** The data of the project that the naming of the client's documents asks for (task, area, order): only a client with a naming of its own asks for them. */
+const NAMING_FIELDS = ["task", "area", "so"] as const;
+const namingFieldsOf = (c?: ClientRecord): string[] => (c?.naming_custom && c.naming ? NAMING_FIELDS.filter((f) => c.naming!.template.includes(`{${f}}`)) : []);
+
 export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Project & { plugins_locked?: number }) => void; onCancel: () => void }) {
   const { t } = useI18n();
   const opts = useApi<ProjectOptions>("/projects/options");
@@ -15,6 +19,7 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
     client_name: "", client_code: "", project_code: "", project_name: "", jurisdiction: "AR", methodology: "pm2",
     locale: "es", disciplines: ["architecture"], phase: "IC", end_phase: "ASB",
   });
+  const [naming, setNaming] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [general, setGeneral] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -33,6 +38,7 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
     const client = saved.data?.find((c) => c.id === f.client_code);
     if (!client) local.client_code = t("np.clientRequired");
     else if (!complete(client)) local.client_code = t("np.clientIncomplete");
+    for (const k of namingFieldsOf(client)) if (!(naming[k] ?? "").trim()) local["naming." + k] = t("projects.required");
     if (!f.project_code.trim()) local.project_code = t("projects.required");
     if (f.disciplines.length === 0) local.disciplines = t("projects.required");
     setErrors(local);
@@ -42,6 +48,9 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
     try {
       const { issuer, ...body } = f;
       const created = await api<Project>("/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (namingFieldsOf(client).length) {                                // what the client's naming asks of the project, to name its documents
+        try { await api(`/projects/${f.client_code}/${f.project_code}/naming`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ values: naming }) }); } catch { /* it can be entered later in the team screen */ }
+      }
       if (issuer) {                                                    // the company this project issues in the name of (the default one when not chosen)
         try { await api(`/projects/${f.client_code}/${f.project_code}/parties`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ issuer, team: {} }) }); } catch { /* the default issuer stays */ }
       }
@@ -72,6 +81,11 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
               {saved.data && saved.data.length === 0 && <small className="err">{t("np.noClients")}</small>}
               <a className="muted" href="/data">{t("np.registerClient")}</a>
             </Field>
+            {namingFieldsOf(saved.data?.find((c) => c.id === f.client_code)).map((k) => (
+              <Field key={k} label={t(("naming.f." + k) as Key)} error={errors["naming." + k]} hint={t("np.namingHelp")}>
+                <input className="mono" value={naming[k] ?? ""} onChange={(e) => setNaming({ ...naming, [k]: e.target.value })} />
+              </Field>
+            ))}
             {issuers.data && issuers.data.length > 0 && (
               <Field label={t("np.issuer")} hint={t("np.issuerHelp")}>
                 <select value={f.issuer ?? ""} onChange={(e) => set({ issuer: e.target.value })}>

@@ -1,4 +1,4 @@
-from typing import Dict, List, Optional
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel
 
@@ -36,6 +36,7 @@ class ClientIn(BaseModel):
     email: str = ""
     website: str = ""
     address: str = ""
+    naming: Optional[Dict[str, Any]] = None   # how this client names the documents: template, codes of disciplines and of kinds of document, digits of the number (see `naming`)
 
 
 class PersonIn(BaseModel):

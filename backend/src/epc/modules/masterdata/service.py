@@ -4,7 +4,7 @@ from typing import Dict, List, Optional
 
 from epc.core.errors import Conflict, Invalid, NotFound, TooLarge, first_or_404
 from epc.core.text import slugify
-from epc.modules.masterdata import repository
+from epc.modules.masterdata import naming, repository
 from epc.modules.identity import public as identity
 from epc.modules.masterdata.models import ClientIn, IssuerIn, OrganizationIn, PersonIn
 
@@ -152,11 +152,16 @@ def save_organization(body: OrganizationIn) -> dict:
 
 # ---- clients ----
 def clients() -> List[dict]:
-    return [{**c, "has_logo": repository.logo_path(f"client-{c['id']}") is not None} for c in sorted(repository.load_list("clients"), key=lambda c: c["name"].lower())]
+    return [{**c, "has_logo": repository.logo_path(f"client-{c['id']}") is not None, "naming_custom": bool(c.get("naming")), "naming": naming.settings(c.get("naming")), "naming_example": naming.example(c.get("naming"))}
+            for c in sorted(repository.load_list("clients"), key=lambda c: c["name"].lower())]
 
 
 def client(cid: str) -> Optional[dict]:
     return next((c for c in clients() if c["id"].upper() == cid.upper()), None)
+
+
+def _check_naming(data: dict, errors: Dict[str, str]) -> None:
+    errors.update({f"naming.{k}": v for k, v in naming.validate(data.get("naming")).items()})
 
 
 def _validate_client(data: dict) -> None:
@@ -166,6 +171,7 @@ def _validate_client(data: dict) -> None:
     if not data["name"].strip():
         errors["name"] = "required"
     _check_contact(data, errors)
+    _check_naming(data, errors)
     if errors:
         raise Invalid(errors)
 
