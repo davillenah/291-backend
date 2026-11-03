@@ -29,18 +29,24 @@ def _mul(m: Matrix, n: Matrix) -> Matrix:
     return (a * p + c * q, b * p + d * q, a * r + c * s, b * r + d * s, a * t + c * u + e, b * t + d * u + f)
 
 
+def _rotate(v: List[float]) -> Matrix:
+    c, s = math.cos(math.radians(v[0])), math.sin(math.radians(v[0]))
+    rot = (c, s, -s, c, 0.0, 0.0)
+    if len(v) < 3:
+        return rot
+    return _mul(_mul((1.0, 0.0, 0.0, 1.0, v[1], v[2]), rot), (1.0, 0.0, 0.0, 1.0, -v[1], -v[2]))
+
+
+TRANSFORMS = {
+    "matrix": lambda v: tuple(v) if len(v) == 6 else IDENTITY,
+    "translate": lambda v: (1.0, 0.0, 0.0, 1.0, v[0], v[1] if len(v) > 1 else 0.0),
+    "scale": lambda v: (v[0], 0.0, 0.0, v[1] if len(v) > 1 else v[0], 0.0, 0.0),
+    "rotate": _rotate,
+}
+
+
 def _one(name: str, v: List[float]) -> Matrix:
-    if name == "matrix" and len(v) == 6:
-        return tuple(v)                                      # type: ignore[return-value]
-    if name == "translate" and v:
-        return (1.0, 0.0, 0.0, 1.0, v[0], v[1] if len(v) > 1 else 0.0)
-    if name == "scale" and v:
-        return (v[0], 0.0, 0.0, v[1] if len(v) > 1 else v[0], 0.0, 0.0)
-    if name == "rotate" and v:
-        c, s = math.cos(math.radians(v[0])), math.sin(math.radians(v[0]))
-        rot = (c, s, -s, c, 0.0, 0.0)
-        return _mul(_mul((1.0, 0.0, 0.0, 1.0, v[1], v[2]), rot), (1.0, 0.0, 0.0, 1.0, -v[1], -v[2])) if len(v) >= 3 else rot
-    return IDENTITY
+    return TRANSFORMS[name](v) if name in TRANSFORMS and v else IDENTITY
 
 
 def parse_transform(text: Optional[str]) -> Matrix:

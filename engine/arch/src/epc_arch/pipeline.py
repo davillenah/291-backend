@@ -29,15 +29,29 @@ class Result:
         return self.architecture.as_dict()
 
 
+def _has_swing(o) -> bool:
+    return any(word in o.reason for word in ("arc", "swing"))
+
+
 def scale_hint(arch: Architecture, units_known: bool) -> Optional[Dict[str, Any]]:
-    """A guess of the units per metre from what a plan nearly always has: a door leaf about 0.9 m wide. Only a hint, never applied by itself."""
+    """A guess of the units per metre from what a plan nearly always has: a door leaf about 0.9 m wide. A hint: it is applied (with a warning) only when its confidence reaches `metres.hint_min_confidence`, see `_adopt_hint`."""
     if units_known:
         return None
-    radii = [o.width for o in arch.openings if o.kind == "door" and "arc" in o.reason]
+    radii = [o.width for o in arch.openings if o.kind == "door" and _has_swing(o)]
     if not radii:
         return None
     leaf = PARAMS["metres"]["typical_door_leaf"]
-    return {"units_per_metre": round(statistics.median(radii) / leaf, 3), "basis": f"{len(radii)} door leaves taken as {leaf} m", "confidence": round(min(0.7, 0.3 + 0.05 * len(radii)), 2)}
+    return {"units_per_metre": round(statistics.median(radii) / leaf, 3), "basis": f"{len(radii)} door leaves taken as {leaf} m", "confidence": round(min(0.7, 0.3 + 0.075 * len(radii)), 2)}
+
+
+def _adopt_hint(arch: Architecture, ctx: Context) -> None:
+    """A plan that does not say its units gets the ones its doors suggest when that guess is confident enough: its size is then in metres, and its rooms have an area. It says so."""
+    hint = arch.scale_hint
+    if arch.units_per_metre or not hint or hint["confidence"] < PARAMS["metres"]["hint_min_confidence"]:
+        return
+    arch.units_per_metre = hint["units_per_metre"]
+    arch.rooms = recognize_rooms(arch.walls, arch.openings, arch.wall_thickness, arch.size, arch.units_per_metre, ctx)
+    arch.warnings.append(f"the units were not known: {hint['units_per_metre']} units per metre were taken from {hint['basis']} (confidence {hint['confidence']})")
 
 
 def _empty_warnings(arch: Architecture, calibrated: bool) -> None:
@@ -81,6 +95,7 @@ def _architecture(prims: Primitives, size, options: Options) -> Tuple[Architectu
         arch.warnings.append(f"the sheet has several views: {left_out} without rooms or doors (sections, elevations, details) were left out and the plan kept")
     arch.drawing_scale = prims.scale
     arch.scale_hint = scale_hint(arch, bool(units))
+    _adopt_hint(arch, ctx)
     _empty_warnings(arch, T is not None)
     return arch, prims
 
