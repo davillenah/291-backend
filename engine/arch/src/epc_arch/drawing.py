@@ -242,13 +242,10 @@ def _room_items(arch: Architecture, m: _Map) -> List[object]:
     for i, r in enumerate(arch.rooms):
         for x0, y0, x1, y1 in r.rects:
             out.append(_poly(m, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], "A-ROOM", closed=True, fill="layer", stroke=False))
-    for i, r in enumerate(arch.rooms):
-        text = f"{r.area_m2:.1f} m²".replace(".", ",") if r.area_m2 else str(i + 1)
-        out.append(TextItem(text, m(r.at), "TXT_25", "A-ROOM-TAG", "middle"))
     return out
 
 
-def _note_items(arch: Architecture, m: _Map) -> List[object]:
+def _note_items(arch: Architecture, m: _Map, drop: set) -> List[object]:
     out: List[object] = []
     for kind, layer in NOTE_KINDS:
         marks = arch.annotations.get(kind)
@@ -256,8 +253,33 @@ def _note_items(arch: Architecture, m: _Map) -> List[object]:
             continue
         out += [_poly(m, [l.a, l.b], layer) for l in marks.lines]
         out += [ArcItem(m(a.c), a.r * m.k, a.start, a.end, layer) for a in marks.arcs]
-        out += [TextItem(t.value, m(t.at), "TXT_18", "A-ANNO") for t in marks.texts]
+        out += [TextItem(t.value, m(t.at), "TXT_18", "A-ANNO") for t in marks.texts if id(t) not in drop]
     return out
+
+
+def _mover(rooms, items, m):
+    from epc_arch.label_placer import move_round_tags
+    return move_round_tags(items, rooms, m)
+
+
+def _placer(rooms, items, m, tagged):
+    from epc_arch.label_placer import place_room_labels as place
+    return place(rooms, items, m, tagged)
+
+
+def _name_sources(arch: Architecture) -> Tuple[set, set]:
+    """The texts of the source that gave a room its name. A text that is only the name is dropped (the room label says it); a tag that carries more (a code, the area the designer wrote, after a dot)
+    stays as drawn and its room's label does not repeat the name. Returns the ids of the texts to drop and the indices of the rooms whose name is already on a tag."""
+    from epc_arch.recognizers.room_names import _centre, _clean, _inside
+    marks = arch.annotations.get("labels")
+    drop: set = set()
+    tagged: set = set()
+    for i, r in enumerate(arch.rooms):
+        for t in (marks.texts if marks else []):
+            word = _clean(t.value)
+            if r.name and word and word in r.name and _inside(r, _centre(t)):
+                (tagged if "·" in t.value else drop).add(i if "·" in t.value else id(t))
+    return drop, tagged
 
 
 def building_items(arch: Architecture, m: _Map) -> List[object]:
@@ -266,7 +288,10 @@ def building_items(arch: Architecture, m: _Map) -> List[object]:
     out: List[object] = _room_items(arch, m)
     for w in walls:
         out += _wall_items(w, walls, m)
-    return out + _opening_items(arch, T, m) + _note_items(arch, m)
+    drop, tagged = _name_sources(arch)
+    out = out + _opening_items(arch, T, m) + _note_items(arch, m, drop)
+    out = _mover(arch.rooms, out, m)
+    return out + _placer(arch.rooms, out, m, tagged)
 
 
 def _scale_for(side_mm: float, free: Tuple[float, float], requested: Optional[int], style: Style) -> Tuple[int, bool]:
