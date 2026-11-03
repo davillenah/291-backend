@@ -30,7 +30,7 @@ export default function Engineering({ client, code, disciplines, onOpenTeam, sub
         ))}
       </div>
       {sub === "files" && <Files client={client} code={code} discipline={disciplines.length > 1 ? disc : ""} />}
-      {sub === "layout" && <Layout client={client} code={code} canWrite={canWrite} />}
+      {sub === "layout" && <Layout client={client} code={code} canWrite={canWrite} projectDiscipline={disc} projectDisciplines={disciplines} />}
       {sub === "sld" && <SldInput client={client} code={code} onOpenFiles={() => setSub("files")} onOpenParties={onOpenTeam} onOpenMemos={() => setSub("memos")} />}
       {sub === "memos" && <Memos client={client} code={code} canWrite={canWrite} onOpenFiles={() => setSub("files")} />}
       {sub === "criteria" && <DesignCriteria key={disc} client={client} code={code} discipline={disc} />}
