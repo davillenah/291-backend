@@ -98,7 +98,7 @@ def _architecture_at(prims: Primitives, size, units) -> Tuple[Architecture, Prim
     if T:
         walls, openings, rooms, left_out = keep_the_plan(walls, openings, rooms, T, ctx)
     arch = Architecture(source=prims.source, size=size, units_per_metre=units, scale_hint=None, wall_thickness=T, walls=walls, openings=openings, warnings=list(prims.warnings))
-    arch.rooms = name_rooms(rooms, texts, ctx)
+    arch.rooms = name_rooms(recognize_rooms(walls, openings, T, size, units, ctx, precise=True) if T and rooms else rooms, texts, ctx)
     arch.annotations = marks
     if left_out:
         arch.warnings.append(f"the sheet has several views: {left_out} without rooms or doors (sections, elevations, details) were left out and the plan kept")
