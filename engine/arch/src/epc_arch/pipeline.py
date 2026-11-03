@@ -45,14 +45,9 @@ def scale_hint(arch: Architecture, units_known: bool) -> Optional[Dict[str, Any]
     return {"units_per_metre": round(statistics.median(radii) / leaf, 3), "basis": f"{len(radii)} door leaves taken as {leaf} m", "confidence": round(min(0.7, 0.3 + 0.075 * len(radii)), 2)}
 
 
-def _adopt_hint(arch: Architecture, ctx: Context) -> None:
-    """A plan that does not say its units gets the ones its doors suggest when that guess is confident enough: its size is then in metres, and its rooms have an area. It says so."""
-    hint = arch.scale_hint
-    if arch.units_per_metre or not hint or hint["confidence"] < PARAMS["metres"]["hint_min_confidence"]:
-        return
-    arch.units_per_metre = hint["units_per_metre"]
-    arch.rooms = recognize_rooms(arch.walls, arch.openings, arch.wall_thickness, arch.size, arch.units_per_metre, ctx)
-    arch.warnings.append(f"the units were not known: {hint['units_per_metre']} units per metre were taken from {hint['basis']} (confidence {hint['confidence']})")
+def _confident(hint: Optional[Dict[str, Any]]) -> bool:
+    """Is a guess of the units sure enough to read the plan again in metres (`metres.hint_min_confidence`)?"""
+    return bool(hint) and hint["confidence"] >= PARAMS["metres"]["hint_min_confidence"]
 
 
 def _empty_warnings(arch: Architecture, calibrated: bool) -> None:
@@ -79,8 +74,19 @@ def _closed(reading, size) -> float:
 
 
 def _architecture(prims: Primitives, size, options: Options) -> Tuple[Architecture, Primitives]:
-    """The architecture of one drawing (a plan, or one view of a sheet) and the primitives of the reading that found it."""
+    """The architecture of one drawing (a plan, or one view of a sheet) and the primitives of the reading that found it. A plan that does not say its units is read once; when its doors
+    give a confident guess of them it is read again in metres (the ranges of doors, windows and rooms are then metres, not multiples of the walls), and it says so."""
     units = options.units_per_metre or prims.units_per_metre
+    arch, used = _architecture_at(prims, size, units)
+    if units or not _confident(arch.scale_hint):
+        return arch, used
+    hint = arch.scale_hint
+    again, used = _architecture_at(prims, size, hint["units_per_metre"])
+    again.warnings.append(f"the units were not known: {hint['units_per_metre']} units per metre were taken from {hint['basis']} (confidence {hint['confidence']})")
+    return again, used
+
+
+def _architecture_at(prims: Primitives, size, units) -> Tuple[Architecture, Primitives]:
     ctx = Context(size=size, scale=scale_for(size, units), hints=Hints())
     prims, marks = annotations.split(prims, size)
     walls, T, openings, rooms = _read(prims, size, units, ctx)
@@ -96,7 +102,6 @@ def _architecture(prims: Primitives, size, options: Options) -> Tuple[Architectu
         arch.warnings.append(f"the sheet has several views: {left_out} without rooms or doors (sections, elevations, details) were left out and the plan kept")
     arch.drawing_scale = prims.scale
     arch.scale_hint = scale_hint(arch, bool(units))
-    _adopt_hint(arch, ctx)
     _empty_warnings(arch, T is not None)
     return arch, prims
 

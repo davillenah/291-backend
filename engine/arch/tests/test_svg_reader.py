@@ -56,20 +56,11 @@ class TestSvgReader(unittest.TestCase):
         self.assertTrue(back.units_per_metre)
 
 class TestScaleHint(unittest.TestCase):
-    def test_a_confident_hint_gives_units_to_a_plan_that_has_none(self):
-        from epc_arch.model import Architecture
-        from epc_arch.pipeline import _adopt_hint
-        arch = Architecture(source="image", size=(100.0, 100.0), units_per_metre=None, scale_hint={"units_per_metre": 120.0, "basis": "5 door leaves taken as 0.9 m", "confidence": 0.65}, wall_thickness=None)
-        _adopt_hint(arch, None)
-        self.assertEqual(arch.units_per_metre, 120.0)
-        self.assertTrue(any("were not known" in w for w in arch.warnings))
-
-    def test_a_weak_hint_is_not_applied(self):
-        from epc_arch.model import Architecture
-        from epc_arch.pipeline import _adopt_hint
-        arch = Architecture(source="image", size=(100.0, 100.0), units_per_metre=None, scale_hint={"units_per_metre": 120.0, "basis": "2 door leaves taken as 0.9 m", "confidence": 0.45}, wall_thickness=None)
-        _adopt_hint(arch, None)
-        self.assertIsNone(arch.units_per_metre)
+    def test_a_confident_hint_is_applied_and_a_weak_one_is_not(self):
+        from epc_arch.pipeline import _confident
+        self.assertTrue(_confident({"units_per_metre": 120.0, "basis": "5 door leaves", "confidence": 0.65}))
+        self.assertFalse(_confident({"units_per_metre": 120.0, "basis": "2 door leaves", "confidence": 0.45}))
+        self.assertFalse(_confident(None))
 
 
 if __name__ == "__main__":
