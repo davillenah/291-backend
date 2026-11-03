@@ -25,13 +25,24 @@ def _floor(value: str) -> Optional[Tuple[int, str, Optional[int]]]:
     return None
 
 
+ORDINALS = {1: "FIRST_FLOOR", 2: "SECOND_FLOOR", 3: "THIRD_FLOOR", 4: "FOURTH_FLOOR", 5: "FIFTH_FLOOR"}
+ROOF = re.compile(PARAMS["level_roof"], re.I)
+
+
+def key_of(title: str, index: Optional[int]) -> str:
+    """The English key of a floor: GROUND_FLOOR, FIRST_FLOOR..., BASEMENT (any floor below ground), ROOF (a roof has a title but no floor number)."""
+    if index is None:
+        return "ROOF" if ROOF.search(title) else ""
+    return "GROUND_FLOOR" if index == 0 else "BASEMENT" if index < 0 else ORDINALS.get(index, f"FLOOR_{index}")
+
+
 def named(texts: List[Text], box: Box) -> Optional[Level]:
     """The floor that the closest title around a view says (a full title before a bare abbreviation), or None when no text near it names one."""
     found = [(f[0], _distance(t, box), f) for t in texts for f in [_floor(t.value)] if f]
     if not found:
         return None
     _, _, (_, title, idx) = min(found, key=lambda x: (x[0], x[1]))
-    return Level(title, idx, "text")
+    return Level(title, idx, "text", key_of(title, idx))
 
 
 def assign(boxes: List[Box], texts: List[List[Text]]) -> List[Level]:

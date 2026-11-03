@@ -93,6 +93,8 @@ class Room:
     area_m2: Optional[float]              # when the units are known
     at: Pt                                # where to write its name or area
     rects: List[Tuple[float, float, float, float]] = field(default_factory=list)    # its floor as rectangles (x0, y0, x1, y1)
+    name: str = ""                        # the text written inside it, as written
+    key: str = ""                         # its English key (KITCHEN, BEDROOM...) when the name says what it is
 
 
 def _r3(p: Pt) -> List[float]:
@@ -130,10 +132,11 @@ class Level:
     name: str
     index: Optional[int]
     source: str
+    key: str = ""                         # GROUND_FLOOR, FIRST_FLOOR, SECOND_FLOOR..., BASEMENT, ROOF; empty when the plan has no floor
 
 
 def _room_dict(r: "Room") -> Dict[str, Any]:
-    return {"id": r.id, "area": round(r.area, 1), "area_m2": None if r.area_m2 is None else round(r.area_m2, 2), "at": _r3(r.at)}
+    return {"id": r.id, "area": round(r.area, 1), "area_m2": None if r.area_m2 is None else round(r.area_m2, 2), "at": _r3(r.at), "name": r.name, "key": r.key}
 
 
 @dataclass
@@ -160,7 +163,7 @@ class Architecture:
         return {"schema_version": "1.0", "source": self.source, "size": [round(self.size[0], 3), round(self.size[1], 3)], "units_per_metre": self.units_per_metre, "drawing_scale": self.drawing_scale, "scale_hint": self.scale_hint,
                 "wall_thickness": None if self.wall_thickness is None else round(self.wall_thickness, 3), "walls": [_wall_dict(w) for w in self.walls],
                 "openings": [_opening_dict(o) for o in self.openings], "rooms": [_room_dict(r) for r in self.rooms], "counts": self.counts(), "warnings": self.warnings, "annotation_counts": {k: m.count() for k, m in self.annotations.items()},
-                "level": None if self.level is None else {"name": self.level.name, "index": self.level.index, "source": self.level.source},
+                "level": None if self.level is None else {"name": self.level.name, "index": self.level.index, "source": self.level.source, "key": self.level.key},
                 "reference": None if self.reference is None else _r3(self.reference)}
 
 
