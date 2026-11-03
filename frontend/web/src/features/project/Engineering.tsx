@@ -13,15 +13,16 @@ type Sub = "criteria" | "sld" | "memos" | "layout" | "coordination" | "catalogs"
 export default function Engineering({ client, code, disciplines, onOpenTeam, sub: subParam, onSub, canWrite }: { client: string; code: string; disciplines: string[]; onOpenTeam: () => void; sub: string; onSub: (x: string) => void; canWrite: boolean }) {
   const { t } = useI18n();
   const [picked, setPicked] = useState("");
-  const disc = disciplines.includes(picked) ? picked : disciplines.includes("electrical") ? "electrical" : disciplines[0] ?? "electrical";
+  const shown = disciplines.includes("architecture") ? disciplines : ["architecture", ...disciplines];          // Architecture is always the first: its plan is the one every other discipline draws over
+  const disc = shown.includes(picked) ? picked : disciplines.includes("electrical") ? "electrical" : shown[0] ?? "electrical";
   const SUBS = [...(disc === "electrical" ? ["criteria", "sld", "memos"] : ["criteria"]), "layout", "coordination", "catalogs", "files"] as Sub[];          // the tools of calculation are the electrical ones; the rest is of the whole project
   const sub = (SUBS as readonly string[]).includes(subParam) ? (subParam as Sub) : "criteria";
   const setSub = (x: Sub) => onSub(x);
   return (
     <>
-      {disciplines.length > 1 && (
+      {shown.length > 1 && (
         <div className="filters" role="group" aria-label={t("eng.discipline")}>
-          {disciplines.map((x) => <button key={x} className={"chipbtn" + (disc === x ? " on" : "")} onClick={() => setPicked(x)}>{t(("projects.disc." + x) as Key)}</button>)}
+          {shown.map((x) => <button key={x} className={"chipbtn" + (disc === x ? " on" : "")} onClick={() => setPicked(x)}>{t(("projects.disc." + x) as Key)}</button>)}
         </div>
       )}
       <div className="subtabs" role="tablist">
@@ -29,8 +30,8 @@ export default function Engineering({ client, code, disciplines, onOpenTeam, sub
           <button key={x} role="tab" aria-selected={sub === x} className={sub === x ? "on" : ""} onClick={() => setSub(x)}>{t(("eng.sub." + x) as Key)}</button>
         ))}
       </div>
-      {sub === "files" && <Files client={client} code={code} discipline={disciplines.length > 1 ? disc : ""} />}
-      {sub === "layout" && <Layout client={client} code={code} canWrite={canWrite} projectDiscipline={disc} projectDisciplines={disciplines} />}
+      {sub === "files" && <Files client={client} code={code} discipline={shown.length > 1 ? disc : ""} />}
+      {sub === "layout" && <Layout client={client} code={code} canWrite={canWrite} projectDiscipline={disc} projectDisciplines={shown} />}
       {sub === "sld" && <SldInput client={client} code={code} onOpenFiles={() => setSub("files")} onOpenParties={onOpenTeam} onOpenMemos={() => setSub("memos")} />}
       {sub === "memos" && <Memos client={client} code={code} canWrite={canWrite} onOpenFiles={() => setSub("files")} />}
       {sub === "criteria" && <DesignCriteria key={disc} client={client} code={code} discipline={disc} />}
