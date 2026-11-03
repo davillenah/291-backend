@@ -16,6 +16,7 @@ from epc_arch.recognizers import levels as sheet_levels
 from epc_arch.recognizers import sheet as sheet_views
 from epc_arch.recognizers.lost_walls import lost_walls
 from epc_arch.recognizers.openings import recognize_openings
+from epc_arch.recognizers.room_names import name_rooms
 from epc_arch.recognizers.rooms import recognize_rooms
 from epc_arch.recognizers.views import keep_the_plan
 from epc_arch.recognizers.walls import recognize_walls
@@ -88,6 +89,7 @@ def _architecture(prims: Primitives, size, options: Options) -> Tuple[Architectu
 
 def _architecture_at(prims: Primitives, size, units) -> Tuple[Architecture, Primitives]:
     ctx = Context(size=size, scale=scale_for(size, units), hints=Hints())
+    texts = prims.texts
     prims, marks = annotations.split(prims, size)
     walls, T, openings, rooms = _read(prims, size, units, ctx)
     if prims.ink is not None:
@@ -96,7 +98,7 @@ def _architecture_at(prims: Primitives, size, units) -> Tuple[Architecture, Prim
     if T:
         walls, openings, rooms, left_out = keep_the_plan(walls, openings, rooms, T, ctx)
     arch = Architecture(source=prims.source, size=size, units_per_metre=units, scale_hint=None, wall_thickness=T, walls=walls, openings=openings, warnings=list(prims.warnings))
-    arch.rooms = rooms
+    arch.rooms = name_rooms(rooms, texts, ctx)
     arch.annotations = marks
     if left_out:
         arch.warnings.append(f"the sheet has several views: {left_out} without rooms or doors (sections, elevations, details) were left out and the plan kept")
