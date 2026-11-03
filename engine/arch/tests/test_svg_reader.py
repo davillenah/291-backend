@@ -63,5 +63,14 @@ class TestScaleHint(unittest.TestCase):
         self.assertFalse(_confident(None))
 
 
+class TestStandardDoors(unittest.TestCase):
+    def test_the_usual_door_is_within_the_standard_widths(self):
+        from epc_arch.config import PARAMS
+        m = PARAMS["metres"]
+        every = [w for ws in (m["standard_door_widths"]["IRAM_nominal"], m["standard_door_widths"]["UNE_56801_leaf"]) for w in ws]
+        self.assertTrue(min(every) <= m["typical_door_leaf"] <= max(every))
+        self.assertTrue(m["door_radius"][0] <= m["typical_door_leaf"] <= m["door_radius"][1])
+
+
 if __name__ == "__main__":
     unittest.main()
