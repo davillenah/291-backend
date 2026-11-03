@@ -5,6 +5,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 ## [Unreleased]
 
 ### Added
+- Architecture engine, parity work: windows drawn inside a continuous wall (`recognizers/windows_v2.py`), long walls a chosen image reading lost are brought back (`recognizers/lost_walls.py`), an image with no units is read again in metres when its doors give a confident scale (usual door 0.8 m; IRAM and UNE 56801 door widths kept as data in `params.json`), tests of parity across formats and of visual similarity (`export/compare.py`, SSIM 0.99 between PNG and PDF), and a complete run manifest (`cli_v2`).
 - Architecture engine reads SVG (`sources/svg.py`: strokes, circular arcs, transforms, text; metres from the written scale and the size of the sheet). PDF reading drops paper-coloured fills and the edges of a fill that an outline draws again, and a vector drawing with no layers keeps each wall's own thickness (as a DXF does). `scripts/parity_check.py` compares SVG, DXF and PNG of the truth plans (counts only).
 - Architecture engine, v2 output (additive, `python -m epc_arch.cli_v2`): one graphic standard (`epc_style.json`: layers `A-*`, pens by ISO 128, linetypes, text styles, grey colours) and one common drawing (`drawing.py`) from which SVG, DXF (R2018, metres, audited), PNG and vector PDF are written on an IRAM-style sheet (A1 at 1:100 by default, frame, title block, graphic scale, north). The SVG reader and the recognition parity (PRD phases P3-P5) are not done yet.
 
