@@ -40,7 +40,7 @@ Hard rules
 
 Classify: type = funcional (what the system does) | no funcional (quality: availability, safety, noise, performance) | restricción (limits: deadline, standard, access) | documental (what must be delivered and how);
 priority = alta if it affects safety, continuity of operation, a contractual deadline or an authority/insurer requirement, media by default, baja for preferences;
-discipline = electrical, civil, hvac, fire, mechanical, instrumentation, telecom or general.
+discipline = architecture, electrical, civil, hvac, fire, mechanical, instrumentation, telecom or general.
 If an existing requirement says the same, set merge_into to its id instead of creating a new one.
 For each intake item set intake_status: structured when it became requirement(s); analyzing when you cannot write a verifiable statement without asking something (list the questions).
 Add acceptance criteria: how the engineer will prove the requirement is met. Answer ONLY by calling submit_analysis."""
@@ -55,7 +55,7 @@ TOOL = {
                 "statement": {"type": "string", "maxLength": 300},
                 "type": {"enum": ["funcional", "no funcional", "restricción", "documental"]},
                 "priority": {"enum": ["alta", "media", "baja"]},
-                "discipline": {"enum": ["electrical", "civil", "hvac", "fire", "mechanical", "instrumentation", "telecom", "general"]},
+                "discipline": {"enum": ["architecture", "electrical", "civil", "hvac", "fire", "mechanical", "instrumentation", "telecom", "general"]},
                 "acceptance": {"type": "array", "items": {"type": "string"}},
                 "open_questions": {"type": "array", "items": {"type": "string"}},
                 "source_intake": {"type": "array", "items": {"type": "string"}, "minItems": 1},
