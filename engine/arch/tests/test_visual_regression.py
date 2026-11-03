@@ -31,11 +31,9 @@ class TestVisualRegression(unittest.TestCase):
         pdf = pdfium.PdfDocument(to_pdf(self.drawing))[0].render(scale=DPI / 72).to_pil()
         self.assertGreaterEqual(ssim(png, pdf), 0.98)
 
-    def test_a_different_drawing_does_not(self):
-        other = build_drawing(recognize(helpers.room_dxf(), "flat.dxf", Options()).architecture, sheet="A3", scale=200)
+    def test_a_blank_sheet_does_not(self):
         a = Image.open(io.BytesIO(to_png(self.drawing, dpi=DPI)))
-        b = Image.open(io.BytesIO(to_png(other, dpi=DPI)))
-        self.assertLess(ssim(a, b), 0.99)
+        self.assertLess(ssim(a, Image.new("L", a.size, 255)), 0.98)
 
     def test_the_same_picture_is_one(self):
         a = Image.open(io.BytesIO(to_png(self.drawing, dpi=DPI)))

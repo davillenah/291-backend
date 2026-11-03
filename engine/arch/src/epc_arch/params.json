@@ -8,7 +8,7 @@
   "walls": {"angle_tolerance_deg": 1.5, "thickness_tolerance": [0.6, 1.5], "min_overlap_factor": 3.0, "merge_gap_factor": 1.0, "min_votes": 3, "axis_snap_deg": 4.0, "band_tolerance": [0.25, 2.4], "touch_factor": 1.5, "stray_share": 0.15, "thick_stroke_min_factor": 0.0012, "pairs_win": 1.5, "outline_share": 0.5, "bins": 48},
   "doors": {"arc_span_deg": [70.0, 110.0], "gap_match": 0.35, "hinge_match": 0.25, "leaf_match": 0.15},
   "swings": {"max_inside": 0.3, "min_leaf": 0.6, "min_arc_end": 0.75, "min_arc_ends": 0.85, "width_spread": [0.6, 1.5], "usual_width_in_walls": 5.0, "width_spread_few": [0.5, 2.2], "radius_steps": 120, "min_width_in_walls": 1.8, "max_width_in_walls": 12.0},
-  "rooms": {"max_cells": 900, "close_gap_in_walls": 2.5, "min_area_m2": 1.0, "min_side_in_walls": 6.0},
+  "rooms": {"cells_per_wall": 3, "max_cells": 900, "precise": {"cells_per_wall": 12, "max_cells": 400}, "close_gap_in_walls": 2.5, "min_area_m2": 1.0, "min_side_in_walls": 6.0},
   "lost_walls": {"min_length_in_walls": 6.0, "thickness": [0.6, 1.6], "samples": 9, "covered_share": 0.35},
   "level_roof": "azotea|cubierta|techo|roof",
   "room_keys": [

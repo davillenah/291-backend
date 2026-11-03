@@ -59,21 +59,22 @@ def _label_point(mask: np.ndarray) -> Tuple[int, int]:
     return int(xs[i]), int(ys[i])
 
 
-def recognize_rooms(walls: List[Wall], openings: List[Opening], T: float, size: Tuple[float, float], units_per_metre: Optional[float], ctx: Context) -> List[Room]:
+def recognize_rooms(walls: List[Wall], openings: List[Opening], T: float, size: Tuple[float, float], units_per_metre: Optional[float], ctx: Context, precise: bool = False) -> List[Room]:
+    """The rooms the walls close. The grid is coarse, and every wall at least as thick as the plan's, for the readings that are compared with one another; for the plan that is kept (`rooms.precise`) it is fine and each wall is as thick as it is: the area of a room is then within a few percent."""
     if len(walls) < 3:
         return []
-    cfg = ctx.params["rooms"]
+    cfg = {**ctx.params["rooms"], **(ctx.params["rooms"]["precise"] if precise else {})}
     xs = [c for w in walls for c in (w.a[0], w.b[0])]
     ys = [c for w in walls for c in (w.a[1], w.b[1])]
     pad = (cfg["close_gap_in_walls"] + 3) * T                                 # room around the walls so the outside is one piece all round
     x0, y0, x1, y1 = min(xs) - pad, min(ys) - pad, max(xs) + pad, max(ys) + pad
-    cell = max(T / 3, max(x1 - x0, y1 - y0) / cfg["max_cells"])
+    cell = max(T / cfg["cells_per_wall"], max(x1 - x0, y1 - y0) / cfg["max_cells"])
     W, H = int((x1 - x0) / cell) + 2, int((y1 - y0) / cell) + 2
     img = Image.new("L", (W, H), 0)
     d = ImageDraw.Draw(img)
     g = lambda p: ((p[0] - x0) / cell, (p[1] - y0) / cell)                    # noqa: E731
     for w in walls:
-        d.polygon([g(p) for p in _quad(w.a, w.b, max(w.thickness, T) / 2, 0.6 * T)], fill=WALL)
+        d.polygon([g(p) for p in _quad(w.a, w.b, max(w.thickness, cell if precise else T) / 2, 0.6 * T)], fill=WALL)
     shut = [(o.at, o.angle, o.width) for o in openings] + [(gp.at, gp.theta, gp.width) for gp in find_gaps(walls, T, ctx)]
     for at, angle, width in shut:                                             # a door, a window or any gap a wall leaves, shut: the room is closed there
         ax = axis_of(angle)
