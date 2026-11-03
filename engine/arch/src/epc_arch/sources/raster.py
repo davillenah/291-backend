@@ -142,10 +142,25 @@ def _box_sum(a: np.ndarray, k: int) -> np.ndarray:
     return s[n:, n:] - s[:-n, n:] - s[n:, :-n] + s[:-n, :-n]
 
 
+def _slide(a: np.ndarray, n: int, axis: int, combine) -> np.ndarray:
+    """`combine` (and or or) over every window of n pixels centred on each pixel along an axis, outside the picture counting as empty: windows of doubling size are built from the half ones, so n pixels
+    cost log n passes."""
+    k = n // 2
+    pad = [(0, 0), (0, 0)]
+    pad[axis] = (k, k)
+    cur, m, length = np.pad(a, pad), 1, a.shape[axis]
+    take = lambda x, i, j: x[i:j] if axis == 0 else x[:, i:j]                    # noqa: E731
+    while 2 * m <= n:
+        cur = combine(take(cur, 0, cur.shape[axis] - m), take(cur, m, cur.shape[axis]))
+        m *= 2
+    return combine(take(cur, 0, length), take(cur, n - m, n - m + length))
+
+
 def opening(ink: np.ndarray, k: int) -> np.ndarray:
     """What survives of the ink when everything narrower than 2k+1 pixels is taken away: fine lines, lettering and hatching go; thick strokes keep their shape."""
-    full = (2 * k + 1) ** 2
-    return _box_sum(_box_sum(ink, k) == full, k) > 0
+    n = 2 * k + 1
+    eroded = _slide(_slide(ink.astype(bool), n, 0, np.logical_and), n, 1, np.logical_and)
+    return _slide(_slide(eroded, n, 0, np.logical_or), n, 1, np.logical_or)
 
 
 def wall_size(solid: np.ndarray) -> Optional[int]:
@@ -212,8 +227,9 @@ def erase_thin(ink: np.ndarray, lines: List[Line]) -> np.ndarray:
 
 def closing(ink: np.ndarray, r: int) -> np.ndarray:
     """The ink with every gap narrower than about 2r+1 pixels filled: the two thin faces of a wall drawn as a pair of lines become one band."""
-    grown = _box_sum(ink.astype(np.uint8), r) > 0
-    return ~(_box_sum((~grown).astype(np.uint8), r) > 0)
+    n = 2 * r + 1
+    grown = _slide(_slide(ink.astype(bool), n, 0, np.logical_or), n, 1, np.logical_or)
+    return ~_slide(_slide(~grown, n, 0, np.logical_or), n, 1, np.logical_or)
 
 
 def face_shares(band: Line, marks: np.ndarray) -> Tuple[float, float]:
