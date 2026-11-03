@@ -14,6 +14,7 @@ from epc_arch.recognizers import annotations
 from epc_arch.recognizers import align as sheet_align
 from epc_arch.recognizers import levels as sheet_levels
 from epc_arch.recognizers import sheet as sheet_views
+from epc_arch.recognizers.lost_walls import lost_walls
 from epc_arch.recognizers.openings import recognize_openings
 from epc_arch.recognizers.rooms import recognize_rooms
 from epc_arch.recognizers.views import keep_the_plan
@@ -121,7 +122,23 @@ def _best_reading(prims: Primitives, first, size, units, ctx: Context):
     if not readable:
         return prims, first
     best = max(_fair(readable, first, size), key=lambda c: _closed(c[1], size))
-    return best if _closed(best[1], size) > 1.3 * _closed(first, size) or not first[0] else (prims, first)
+    if _closed(best[1], size) > 1.3 * _closed(first, size) or not first[0]:
+        return _restore(best, first, size, units, ctx)
+    return prims, first
+
+
+def _restore(best, first, size, units, ctx: Context):
+    """The kept reading with the long walls it lost and the first reading found whole; its openings and rooms are read again with them."""
+    (prims, (walls, T, _, _)) = best
+    back = lost_walls(first[0], walls, T, ctx) if T and first[0] else []
+    if not back:
+        return best
+    return prims, (*_read_with(prims, walls + back, T, size, units, ctx),)
+
+
+def _read_with(prims: Primitives, walls, T, size, units, ctx: Context):
+    openings = recognize_openings(prims, walls, T, ctx)
+    return walls, T, openings, recognize_rooms(walls, openings, T, size, units, ctx)
 
 
 @dataclass
