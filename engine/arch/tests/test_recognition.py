@@ -48,7 +48,7 @@ class TestDxf(unittest.TestCase):
         self.assertEqual(counts(r), {"walls": 6, "doors": 1, "windows": 1, "openings": 0})
         self.assertIsNone(a.units_per_metre)
         self.assertIsNotNone(a.scale_hint)
-        self.assertAlmostEqual(a.scale_hint["units_per_metre"], 3000 / helpers.W, delta=0.05 * 3000 / helpers.W)     # 6 m across 3000 units
+        self.assertAlmostEqual(a.scale_hint["units_per_metre"], 3000 / helpers.W, delta=0.15 * 3000 / helpers.W)     # 6 m across 3000 units; the guess takes the usual door (0.8 m, `metres.typical_door_leaf`) and this plan's is 0.9 m
 
     def test_a_gap_with_nothing_in_it_is_an_opening_and_a_named_block_makes_it_a_door(self):
         flat = helpers.room_dxf(door_arc_on=False)
