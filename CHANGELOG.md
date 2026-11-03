@@ -4,6 +4,9 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ## [Unreleased]
 
+### Added
+- Architecture engine, v2 output (additive, `python -m epc_arch.cli_v2`): one graphic standard (`epc_style.json`: layers `A-*`, pens by ISO 128, linetypes, text styles, grey colours) and one common drawing (`drawing.py`) from which SVG, DXF (R2018, metres, audited), PNG and vector PDF are written on an IRAM-style sheet (A1 at 1:100 by default, frame, title block, graphic scale, north). The SVG reader and the recognition parity (PRD phases P3-P5) are not done yet.
+
 ### Changed
 - Architecture engine, drawing: every line of the SVG is the same fine line, 0.05 mm of paper at the scale the sheet says (1:100 when it does not; `render.line_mm` in `params.json`), and a wall is a rectangle of its real thickness filled with colour (`render.wall_fill`), so the weight of an element is its size and not the width of its outline. A second wall thickness per plan was tried and left out: it found the exterior thickness but added a wall across the stair and did not recover the windows.
 - Architecture engine, wall thickness: when walls are filled shapes with a thick outline, the thickness is the distance between the outlines and not the width of the stroke (the strategy whose thickness puts more ink on one value wins, and a band still wins unless the pairs have clearly more). Shorter dash chains are axes, and a label box drawn against a wall is taken when it is a closed loop. On the test sheet the wall thickness went from 2.6 to 5.5 (15 cm, the real one) and the ground floor keeps its 8 rooms and 6 doors. Not solved: a plan with two wall thicknesses (the exterior wall twice the interior) reads the thick walls as two thin ones, and its windows are lost.
