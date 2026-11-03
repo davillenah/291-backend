@@ -96,5 +96,29 @@ class TestTitleLayers(unittest.TestCase):
         self.assertIs(_without_title(prims), prims)
 
 
+class TestExportedSvg(unittest.TestCase):
+    """What the programs that export drawings write: strokes by class in a style sheet, and shapes drawn again with `<use>`."""
+    def test_strokes_given_by_a_class_are_read(self):
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><style>.cls-1{fill:none;stroke:#000;stroke-width:.5px}.cls-2, .cls-3 { stroke:#333 }</style>'
+               '<line class="cls-1" x1="0" y1="0" x2="50" y2="0"/><line class="cls-3" x1="0" y1="5" x2="50" y2="5"/><line x1="0" y1="9" x2="50" y2="9"/></svg>')
+        lines = read(svg.encode(), "x.svg", Opts()).lines
+        self.assertEqual(len(lines), 2)                                                # the third has no stroke
+        self.assertAlmostEqual(lines[0].width, 0.5)
+
+    def test_a_style_attribute_wins_over_the_class(self):
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><style>.a{stroke:#000}</style><line class="a" style="stroke:none" x1="0" y1="0" x2="5" y2="0"/></svg>'
+        self.assertEqual(read(svg.encode(), "x.svg", Opts()).lines, [])
+
+    def test_a_use_draws_what_it_points_at_where_it_says(self):
+        svg = ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100"><defs><g id="w"><line x1="0" y1="0" x2="10" y2="0" stroke="#000"/></g>'
+               '<symbol id="s"><line x1="0" y1="0" x2="0" y2="10" stroke="#000"/></symbol></defs><use xlink:href="#w" x="20" y="5"/><use href="#s" x="40" y="0"/><use href="#nothing"/></svg>')
+        lines = read(svg.encode(), "x.svg", Opts()).lines
+        self.assertEqual([(l.a, l.b) for l in lines], [((20.0, 5.0), (30.0, 5.0)), ((40.0, 0.0), (40.0, 10.0))])
+
+    def test_a_use_that_points_at_itself_does_not_loop(self):
+        svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><g id="a"><use href="#a"/><line x1="0" y1="0" x2="1" y2="0" stroke="#000"/></g></svg>'
+        self.assertGreaterEqual(len(read(svg.encode(), "x.svg", Opts()).lines), 1)
+
+
 if __name__ == "__main__":
     unittest.main()
