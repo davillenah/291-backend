@@ -136,9 +136,14 @@ export interface PackagesView { count: number; rev: string; groups: PackageGroup
 export interface InputItem {
   id: string; kind: string; title: string; text: string; source: string; created: string; status: string; attachments: { name: string; size: number }[];
 }
+/** One line of the trail of a requirement: who did what and when (baselined, answered, change requested, approved...). */
+export interface RequirementEvent { at: string; by: string; action: string; version?: number; rfc?: string; fields?: string[]; note?: string; question?: string; item?: string }
+/** A request for change to a baseline requirement (it is an RFC of the change register): what it would say, why, and what was decided. */
+export interface ChangeRequest { rfc: string; patch: Record<string, unknown>; status: string; by: string; at: string; justification: string; decided_by?: string; decided_at?: string; note?: string }
 export interface RequirementItem {
   id: string; statement: string; type: string; priority: string; discipline: string; acceptance: string[]; open_questions: string[];
   source_titles: string[]; status: string;
+  baseline?: { version: number; at: string; by: string } | null; history?: RequirementEvent[]; change_requests?: ChangeRequest[];
   description?: string; deliverable?: string; documents?: string[]; origin?: string; source_intake?: string[]; checklist?: { text: string; done: boolean }[];
   answered_questions?: { question: string; answer: string; by: string; by_email?: string; at: string }[];
 }

@@ -3,7 +3,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional
 
 from epc.core import clock
-from epc.core.errors import Invalid, NotFound, first_or_404
+from epc.core.errors import Conflict, Invalid, NotFound, first_or_404
 from epc.modules.deliverables import public as deliverables
 from epc.modules.identity import public as identity
 from epc.modules.intake import public as intake
@@ -19,8 +19,26 @@ PRIORITIES = ("alta", "media", "baja")
 DELIVERABLES = ("analysis", "drawings", "calculation", "specification", "report", "other")        # what a deliverable requirement asks for: the types of requirement that Documents have
 
 
+# what a requirement says (and a baseline fixes); the rest of its record (status, history, change requests) is kept by the system
+DEFAULTS = {"statement": "", "type": "funcional", "priority": "media", "discipline": "general", "deliverable": "", "documents": [], "description": "", "acceptance": [], "checklist": [], "open_questions": [], "source_intake": []}
+
+
+def fields_of(req: dict) -> dict:
+    return {k: req.get(k, v) for k, v in DEFAULTS.items()}
+
+
+def stamp(req: dict, action: str, **detail: Any) -> None:
+    """The trail of a requirement: who did what and when (created, baselined, change requested, approved, answered...)."""
+    req.setdefault("history", []).append({"at": clock.now_aware(), "by": _who(), "action": action, **detail})
+
+
+def _who() -> str:
+    u = identity.current_user()
+    return u.get("name") or u.get("email") or "-"
+
+
 def _view(d: Path, r: dict, titles: dict) -> dict:
-    return {**r, "answered_questions": r.get("answered_questions", []), "checklist": r.get("checklist", []), "description": r.get("description", ""), "deliverable": r.get("deliverable", ""), "documents": r.get("documents", []),
+    return {**r, "baseline": r.get("baseline"), "history": r.get("history", []), "change_requests": r.get("change_requests", []), "answered_questions": r.get("answered_questions", []), "checklist": r.get("checklist", []), "description": r.get("description", ""), "deliverable": r.get("deliverable", ""), "documents": r.get("documents", []),
             "origin": r.get("origin", "claude"), "source_titles": [titles.get(i, i) for i in r.get("source_intake", [])]}
 
 
@@ -48,6 +66,7 @@ def answer_question(d: Path, req_id: str, question: str, answer: str) -> dict:
     req["open_questions"] = [q for q in req["open_questions"] if q != question]
     req.setdefault("answered_questions", []).append({"question": question, "answer": answer, "by": who.get("name") or who.get("email") or "-",
                                                       "by_email": who.get("email", ""), "at": clock.now_aware()})
+    stamp(req, "answered", question=question)
     if not req["open_questions"] and req.get("status") == "abierto":
         req["status"] = "definido"
     repository.write_all(d, reqs)
@@ -127,6 +146,14 @@ def _status(req: dict) -> str:
     return "abierto" if req.get("open_questions") else "definido"
 
 
+# what the change control (changes.py) needs of this module
+clean, status_of, who = _clean, _status, _who
+
+
+def view_of(d: Path, req: dict) -> dict:
+    return _view(d, req, intake.titles_by_id(d))
+
+
 def _next_id(reqs: List[dict]) -> str:
     nums = [int(r["id"][4:]) for r in reqs if str(r.get("id", "")).startswith("REQ-") and str(r["id"][4:]).isdigit()]
     return f"REQ-{(max(nums) if nums else 0) + 1:03d}"
@@ -138,15 +165,51 @@ def create(d: Path, data: dict) -> dict:
     reqs = repository.read_all(d)
     who = identity.current_user()
     req = {"id": _next_id(reqs), **fields, "status": _status(fields), "origin": "manual", "created_by": who.get("name") or who.get("email") or "-", "created": clock.now_aware()}
+    set_baseline(req, 1)                                           # what a person writes is the baseline from the first save: it changes only through a request for change
     reqs.append(req)
     repository.write_all(d, reqs)
     deliverables.sync_requirement(d, req)
     return _view(d, req, intake.titles_by_id(d))
 
 
+def set_baseline(req: dict, version: int) -> None:
+    req["baseline"] = {"version": version, "at": clock.now_aware(), "by": _who()}
+    stamp(req, "baselined", version=version)
+
+
+def _not_baseline(req: dict) -> None:
+    if req.get("baseline"):
+        raise Conflict({"requirement": f"it is baseline v{req['baseline']['version']}: ask for a change (RFC) and it is recorded in the trail"})
+
+
+def baseline(d: Path, req_id: str) -> dict:
+    """A requirement written by the analysis (a draft) becomes the baseline once a person has checked it."""
+    reqs = repository.read_all(d)
+    req = first_or_404((r for r in reqs if r.get("id") == req_id), "requirement not found")
+    if req.get("baseline"):
+        raise Conflict({"requirement": "already a baseline"})
+    set_baseline(req, 1)
+    repository.write_all(d, reqs)
+    return _view(d, req, intake.titles_by_id(d))
+
+
+def check(d: Path, req_id: str, index: int, done: bool) -> dict:
+    """Tick an item of the checklist (the verification of a requirement goes on after its baseline; what the item says does not change)."""
+    reqs = repository.read_all(d)
+    req = first_or_404((r for r in reqs if r.get("id") == req_id), "requirement not found")
+    items = req.get("checklist") or []
+    if not 0 <= index < len(items):
+        raise NotFound("checklist item not found")
+    items[index]["done"] = bool(done)
+    stamp(req, "checked" if done else "unchecked", item=items[index]["text"])
+    repository.write_all(d, reqs)
+    return _view(d, req, intake.titles_by_id(d))
+
+
 def update(d: Path, req_id: str, data: dict) -> dict:
     reqs = repository.read_all(d)
     req = first_or_404((r for r in reqs if r.get("id") == req_id), "requirement not found")
+    _not_baseline(req)
     fields = _clean(d, data, req)
     req.update(fields)
     req["status"] = _status(req)
@@ -158,6 +221,6 @@ def update(d: Path, req_id: str, data: dict) -> dict:
 
 def delete(d: Path, req_id: str) -> None:
     reqs = repository.read_all(d)
-    first_or_404((r for r in reqs if r.get("id") == req_id), "requirement not found")
+    _not_baseline(first_or_404((r for r in reqs if r.get("id") == req_id), "requirement not found"))
     repository.write_all(d, [r for r in reqs if r.get("id") != req_id])
     deliverables.drop_requirement(d, req_id)

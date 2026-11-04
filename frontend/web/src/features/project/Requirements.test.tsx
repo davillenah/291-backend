@@ -6,6 +6,9 @@ import Requirements from "./Requirements";
 const REQS = [
   { id: "REQ-001", statement: "Memoria de cálculo eléctrica", type: "documental", deliverable: "calculation", priority: "alta", discipline: "electrical", acceptance: ["Firmada"], open_questions: ["¿Qué tablero?"], answered_questions: [], source_titles: [], status: "abierto", origin: "manual", checklist: [{ text: "Cargas", done: true }], description: "Según AEA" },
   { id: "REQ-002", statement: "Planos de planta", type: "documental", deliverable: "drawings", priority: "media", discipline: "architecture", acceptance: [], open_questions: [], answered_questions: [], source_titles: [], status: "definido", origin: "claude" },
+  { id: "REQ-005", statement: "Plano baseline", type: "documental", priority: "media", discipline: "architecture", acceptance: [], open_questions: [], answered_questions: [], source_titles: [], status: "definido", origin: "manual", documents: ["floor_plan"], checklist: [{ text: "Aprobado", done: false }],
+    baseline: { version: 2, at: "2026-11-04T10:00:00", by: "Ana" }, history: [{ at: "2026-11-04T10:00:00", by: "Ana", action: "baselined", version: 2 }],
+    change_requests: [{ rfc: "RFC-001", patch: { priority: "alta" }, status: "open", by: "Luis", at: "2026-11-04T11:00:00", justification: "Lo pidió el cliente" }] },
   { id: "REQ-003", statement: "Acceso remoto", type: "funcional", priority: "baja", discipline: "general", acceptance: [], open_questions: [], answered_questions: [], source_titles: [], status: "definido", origin: "claude" },
 ];
 const G = [{ key: "general", code: "GN", es: "General", en: "General" }];
@@ -89,6 +92,38 @@ describe("Requirements: disciplines on the left, the work in the middle, the kin
     await waitFor(() => expect(sent.length).toBeGreaterThan(0));
     expect(sent[0].method).toBe("PUT");
     expect(sent[0].body).toMatchObject({ discipline: "architecture", documents: ["floor_plan", "sections"] });
+  });
+
+  it("shows a baseline requirement locked: no save, the change is asked for with its reason and decided", async () => {
+    show();
+    fireEvent.click(await screen.findByText("Plano baseline"));
+    expect((await screen.findAllByText("Línea base v2")).length).toBeGreaterThan(0);                  // in the badge and in the trail
+    expect(screen.queryByText("Guardar requisito")).toBeNull();
+    expect(screen.queryByText("Eliminar")).toBeNull();
+    expect(screen.getByText("Trazabilidad")).toBeTruthy();
+    fireEvent.click(screen.getByText("Aprobado").previousElementSibling as HTMLElement);                 // verification goes on
+    await waitFor(() => expect(sent.length).toBe(1));
+    expect(sent[0].url.endsWith("/requirements/REQ-005/checklist")).toBe(true);
+    expect(sent[0].body).toEqual({ index: 0, done: true });
+    fireEvent.change(screen.getByLabelText("Nota de la decisión"), { target: { value: "Evaluado" } });
+    fireEvent.click(screen.getByText("Aprobar"));
+    await waitFor(() => expect(sent.length).toBe(2));
+    expect(sent[1].url.endsWith("/requirements/REQ-005/changes/RFC-001/decision")).toBe(true);
+    expect(sent[1].body).toEqual({ decision: "approved", note: "Evaluado" });
+  });
+
+  it("asks for a change to a baseline with a reason", async () => {
+    show();
+    fireEvent.click(await screen.findByText("Plano baseline"));
+    fireEvent.click(await screen.findByText("Solicitar cambio"));
+    const send = screen.getByText("Enviar solicitud de cambio") as HTMLButtonElement;
+    expect(send.disabled).toBe(true);                                                                    // the reason is required
+    fireEvent.change(screen.getByLabelText("Justificación del cambio"), { target: { value: "Cambió el alcance" } });
+    fireEvent.change(screen.getAllByRole("combobox")[2], { target: { value: "alta" } });
+    fireEvent.click(send);
+    await waitFor(() => expect(sent.length).toBe(1));
+    expect(sent[0].url.endsWith("/requirements/REQ-005/changes")).toBe(true);
+    expect(sent[0].body).toMatchObject({ justification: "Cambió el alcance", patch: { priority: "alta", statement: "Plano baseline" } });
   });
 
   it("only reads when the person may not write", async () => {

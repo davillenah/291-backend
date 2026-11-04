@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { ApiError, Badge, DocumentCatalog, InputItem, Key, RequirementItem, State, api, useApi, useI18n } from "@epc/ui";
+import { ApiError, Badge, ChangeRequest, DocumentCatalog, InputItem, Key, RequirementItem, State, api, useApi, useI18n } from "@epc/ui";
 import { DELIVERABLES, Filter, byFilter, countBy, typeKey } from "./requirementFilters";
 import { systemOn, tick, tickSystem } from "./documentsModel";
 
@@ -83,21 +83,86 @@ export default function Requirements({ canWrite, base, rev, onChange, discipline
 
 /** A requirement as it is: read it, and, for who may write, change it in place, tick its checklist, answer its open questions. */
 function Detail({ r, canWrite, base, disciplines, onChange, onDeleted }: { r: RequirementItem; canWrite: boolean; base: string; disciplines: string[]; onChange: () => void; onDeleted: () => void }) {
-  const { t } = useI18n();
-  if (canWrite) return <Editor base={base} id={r.id} disciplines={disciplines} initial={draftOf(r)} requirement={r} onDone={onChange} onDeleted={onDeleted} />;
+  if (canWrite && !r.baseline) return <Editor base={base} id={r.id} disciplines={disciplines} initial={draftOf(r)} requirement={r} onDone={onChange} onDeleted={onDeleted} />;          // a draft of the analysis: edited until a person makes it the baseline
+  return <Locked r={r} canWrite={canWrite} base={base} disciplines={disciplines} onChange={onChange} />;
+}
+
+const FIELD_KEY: Record<string, Key> = { statement: "u.r.statement", type: "u.r.type", priority: "u.r.priority", discipline: "u.r.discipline", deliverable: "u.r.deliverable", documents: "u.r.documents", description: "u.r.description", acceptance: "u.r.acceptance", checklist: "u.r.checklist", open_questions: "u.r.questions", source_intake: "u.r.origin" };
+
+/** A requirement that is a baseline: it is read, not edited. What is verified goes on (the checklist is ticked, the open questions are answered) and anything else is asked for as a change (RFC), decided and recorded in its trail. */
+function Locked({ r, canWrite, base, disciplines, onChange }: { r: RequirementItem; canWrite: boolean; base: string; disciplines: string[]; onChange: () => void }) {
+  const { t, lang } = useI18n();
+  const catalog = useApi<DocumentCatalog>("/app/document-catalog");
+  const [asking, setAsking] = useState(false);
+  const [err, setErr] = useState("");
+  const docs = catalog.data?.[r.discipline]?.documents ?? [];
+  const send = async (path: string, body: unknown) => {
+    try { await api(`${base}/requirements/${r.id}${path}`, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify(body) }); setErr(""); onChange(); } catch (x) { setErr(x instanceof ApiError ? Object.values(x.fieldErrors).join(", ") || String(x.status) : "error"); }
+  };
   return (
     <div className="card">
-      <div className="row between"><span className="mono muted">{r.id}</span><Badge tone={r.status === "abierto" ? "warn" : "ok"}>{t(("u.r.status." + r.status) as Key)}</Badge></div>
+      <div className="row between">
+        <span className="mono muted">{r.id}</span>
+        <span className="row">
+          {r.baseline ? <Badge tone="accent">{t("u.r.baseline")} v{r.baseline.version}</Badge> : <Badge>{t("u.r.draft")}</Badge>}
+          <Badge tone={r.status === "abierto" ? "warn" : "ok"}>{t(("u.r.status." + r.status) as Key)}</Badge>
+        </span>
+      </div>
+      {r.baseline && <p className="muted small">{t("u.r.lockedHelp")}</p>}
       <p style={{ margin: "8px 0", fontWeight: 600 }}>{r.statement}</p>
       {r.description && <p style={{ whiteSpace: "pre-wrap" }}>{r.description}</p>}
-      {(r.checklist ?? []).length > 0 && <><h4>{t("u.r.checklist")}</h4><ul>{r.checklist!.map((c, i) => <li key={i}>{c.done ? "☑" : "☐"} {c.text}</li>)}</ul></>}
+      {(r.documents ?? []).length > 0 && <><h4>{t("u.r.documents")}</h4><ul>{r.documents!.map((k) => <li key={k}>{docs.find((x) => x.key === k)?.[lang] ?? k}</li>)}</ul></>}
+      {(r.checklist ?? []).length > 0 && (
+        <><h4>{t("u.r.checklist")}</h4>
+          {r.checklist!.map((c, i) => (
+            <label key={i} className={"checkrow" + (c.done ? " done" : "")}>
+              <input type="checkbox" checked={c.done} disabled={!canWrite} onChange={(e) => send("/checklist", { index: i, done: e.target.checked })} /><span>{c.text}</span><span />
+            </label>
+          ))}</>
+      )}
       {r.acceptance.length > 0 && <><h4>{t("u.r.acceptance")}</h4><ul>{r.acceptance.map((a) => <li key={a}>{a}</li>)}</ul></>}
-      {r.open_questions.length > 0 && <><h4 className="warnh">{t("u.r.questions")}</h4><ul className="qlist">{r.open_questions.map((q) => <li key={q}>{q}</li>)}</ul></>}
+      {r.open_questions.length > 0 && <><h4 className="warnh">{t("u.r.questions")}</h4><ul className="qlist">{r.open_questions.map((q) => canWrite ? <OpenQuestion key={q} base={base} reqId={r.id} question={q} onAnswered={onChange} /> : <li key={q}>{q}</li>)}</ul></>}
+      {err && <div className="small err" role="alert">{err}</div>}
+      {canWrite && r.baseline && !asking && <div style={{ marginTop: 12 }}><button onClick={() => setAsking(true)}>{t("u.r.requestChange")}</button></div>}
+      {asking && <Editor base={base} id={r.id} change disciplines={disciplines} initial={draftOf(r)} requirement={r} onDone={() => { setAsking(false); onChange(); }} onCancel={() => setAsking(false)} />}
+      {(r.change_requests ?? []).length > 0 && (
+        <><h4>{t("u.r.changes")}</h4>
+          {r.change_requests!.slice().reverse().map((c) => <ChangeRow key={c.rfc} c={c} canWrite={canWrite} onDecide={(decision, note) => send(`/changes/${c.rfc}/decision`, { decision, note })} />)}</>
+      )}
+      {(r.history ?? []).length > 0 && (
+        <><h4>{t("u.r.history")}</h4>
+          <ul className="trail">{r.history!.slice().reverse().map((h, i) => (
+            <li key={i}><span className="muted small">{new Date(h.at).toLocaleString()} · {h.by}</span> {t(("u.r.hist." + h.action) as Key)}{h.version ? ` v${h.version}` : ""}{h.rfc ? ` · ${h.rfc}` : ""}{h.fields?.length ? ` (${h.fields.map((f) => (FIELD_KEY[f] ? t(FIELD_KEY[f]) : f)).join(", ")})` : ""}{h.note ? ` — ${h.note}` : ""}</li>
+          ))}</ul></>
+      )}
     </div>
   );
 }
 
-function Editor({ base, id, disciplines, initial, requirement, from, onDone, onCancel, onDeleted }: { base: string; id?: string; disciplines: string[]; initial: Draft; requirement?: RequirementItem; from?: InputItem | null; onDone: (id: string) => void; onCancel?: () => void; onDeleted?: () => void }) {
+/** A request for change: what it would change, why, who asked and, if it is open, a place to decide it (approve it to make it the next version of the baseline, reject it or defer it). */
+function ChangeRow({ c, canWrite, onDecide }: { c: ChangeRequest; canWrite: boolean; onDecide: (decision: string, note: string) => void }) {
+  const { t } = useI18n();
+  const [note, setNote] = useState("");
+  const tone = c.status === "approved" ? "ok" : c.status === "rejected" ? "bad" : "warn";
+  return (
+    <div className="card" style={{ marginBottom: 8 }}>
+      <div className="row between"><span><b className="mono">{c.rfc}</b> <span className="muted small">{c.by} · {new Date(c.at).toLocaleString()}</span></span><Badge tone={tone}>{t(("u.r.cs." + c.status) as Key)}</Badge></div>
+      <div className="small">{Object.keys(c.patch).map((f) => (FIELD_KEY[f] ? t(FIELD_KEY[f]) : f)).join(", ")}</div>
+      <div className="muted small" style={{ whiteSpace: "pre-wrap" }}>{c.justification}</div>
+      {c.status !== "open" && c.note && <div className="muted small">{c.decided_by}: {c.note}</div>}
+      {c.status === "open" && canWrite && (
+        <div className="row" style={{ marginTop: 6, flexWrap: "wrap" }}>
+          <input type="text" value={note} onChange={(e) => setNote(e.target.value)} placeholder={t("u.r.decisionNote")} aria-label={t("u.r.decisionNote")} style={{ flex: 1, minWidth: 160 }} />
+          <button className="primary" onClick={() => onDecide("approved", note)}>{t("u.r.approve")}</button>
+          <button onClick={() => onDecide("rejected", note)}>{t("u.r.reject")}</button>
+          <button onClick={() => onDecide("deferred", note)}>{t("u.r.defer")}</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+function Editor({ base, id, change, disciplines, initial, requirement, from, onDone, onCancel, onDeleted }: { base: string; id?: string; change?: boolean; disciplines: string[]; initial: Draft; requirement?: RequirementItem; from?: InputItem | null; onDone: (id: string) => void; onCancel?: () => void; onDeleted?: () => void }) {
   const { t, lang } = useI18n();
   const catalog = useApi<DocumentCatalog>("/app/document-catalog");
   const [d, setD] = useState<Draft>(initial);
@@ -108,6 +173,7 @@ function Editor({ base, id, disciplines, initial, requirement, from, onDone, onC
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
   const [mark, setMark] = useState(!!from);
+  const [why, setWhy] = useState("");                                      // the reason of a change to a baseline
   const set = (patch: Partial<Draft>) => { setD((x) => ({ ...x, ...patch })); setSaved(false); };
   const list = (key: "acceptance" | "open_questions", i: number, v: string) => set({ [key]: d[key].map((x, j) => (j === i ? v : x)) } as Partial<Draft>);
 
@@ -116,12 +182,17 @@ function Editor({ base, id, disciplines, initial, requirement, from, onDone, onC
     setBusy(true); setErrs({});
     try {
       const body = JSON.stringify({ ...d, deliverable: d.type === "documental" ? d.deliverable : "", documents: d.type === "documental" ? d.documents : [] });
+      if (change && id) { await api(`${base}/requirements/${id}/changes`, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ patch: JSON.parse(body), justification: why }) }); onDone(id); return; }
       const out = await api<RequirementItem>(id ? `${base}/requirements/${id}` : `${base}/requirements`, { method: id ? "PUT" : "POST", headers: JSON_HEADERS, body });
       if (!id && from && mark) { try { await api(`${base}/inputs/${from.id}/status`, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ status: "structured" }) }); } catch { /* the requirement is saved: the input can be marked from its list */ } }
       setSaved(true); onDone(out.id);
     } catch (x) {
       setErrs(x instanceof ApiError ? x.fieldErrors : { statement: "error" });
     } finally { setBusy(false); }
+  };
+  const makeBaseline = async () => {
+    if (!id) return;
+    try { await api(`${base}/requirements/${id}/baseline`, { method: "POST" }); onDone(id); } catch { setErrs({ statement: "error" }); }
   };
   const remove = async () => {
     if (!id || !window.confirm(t("u.r.confirmDelete"))) return;
@@ -138,6 +209,13 @@ function Editor({ base, id, disciplines, initial, requirement, from, onDone, onC
         </span>
       </div>
       {from && <p className="muted small">{t("u.r.fromInput")}: <b>{from.title}</b></p>}
+      {!id && <p className="muted small">{t("u.r.willBaseline")}</p>}
+      {change && (
+        <label className="field"><span>{t("u.r.justification")}</span>
+          <textarea rows={2} value={why} onChange={(e) => setWhy(e.target.value)} aria-label={t("u.r.justification")} />
+          {errs.justification && <small className="err">{errs.justification}</small>}
+        </label>
+      )}
       <label className="field"><span>{t("u.r.statement")}</span>
         <textarea rows={2} value={d.statement} onChange={(e) => set({ statement: e.target.value })} aria-label={t("u.r.statement")} />
         {errs.statement ? <small className="err">{errs.statement}</small> : <small className="muted">{t("u.r.statementHelp")}</small>}
@@ -235,9 +313,10 @@ function Editor({ base, id, disciplines, initial, requirement, from, onDone, onC
       {requirement && <div className="muted small">{t("u.r.origin")}: {requirement.source_titles.join(", ") || "—"}</div>}
       {from && <label className="small" style={{ display: "block", marginTop: 8 }}><input type="checkbox" checked={mark} onChange={(e) => setMark(e.target.checked)} /> {t("u.r.markAnalyzed")}</label>}
       <div className="row" style={{ marginTop: 12 }}>
-        <button className="primary" type="submit" disabled={busy || !d.statement.trim()}>{t("u.r.save")}</button>
+        <button className="primary" type="submit" disabled={busy || !d.statement.trim() || (!!change && !why.trim())}>{change ? t("u.r.sendChange") : t("u.r.save")}</button>
         {onCancel && <button type="button" onClick={onCancel}>{t("u.r.cancel")}</button>}
-        {id && <button type="button" onClick={remove}>{t("u.r.delete")}</button>}
+        {id && !change && <button type="button" onClick={makeBaseline}>{t("u.r.setBaseline")}</button>}
+        {id && !change && <button type="button" onClick={remove}>{t("u.r.delete")}</button>}
         {saved && <span className="muted small" role="status">{t("u.r.saved")}</span>}
       </div>
     </form>

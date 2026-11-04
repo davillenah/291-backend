@@ -50,18 +50,21 @@ class TestRequirementDeliverables(unittest.TestCase):
 
     def test_saving_again_does_not_duplicate_and_unpicking_removes_the_planned_one(self):
         rid = self.req(documents=["floor_plan", "sections"]).json()["id"]
-        self.c.put(f"{self.base}/requirements/{rid}", json={"documents": ["floor_plan", "sections"]})
         self.assertEqual(len(self.listed()), 2)
-        self.c.put(f"{self.base}/requirements/{rid}", json={"documents": ["floor_plan"]})
+        self.c.post(f"{self.base}/requirements/{rid}/changes", json={"patch": {"documents": ["floor_plan"]}, "justification": "Sin cortes"})
+        self.assertEqual(len(self.listed()), 2)                                  # a baseline changes when the change is approved
+        self.c.post(f"{self.base}/requirements/{rid}/changes/RFC-001/decision", json={"decision": "approved"})
         self.assertEqual([x["doc"] for x in self.listed()], ["floor_plan"])
 
-    def test_what_has_been_worked_on_stays_when_unpicked_or_the_requirement_is_deleted(self):
+    def test_what_has_been_worked_on_stays_when_a_change_unpicks_it(self):
         rid = self.req(documents=["floor_plan", "sections"]).json()["id"]
         f = self.root / "ACME" / "P-1" / "workspace" / "05-management" / "deliverables.json"
         items = json.loads(f.read_text(encoding="utf-8"))
         items[0]["status"] = "in_progress"
         f.write_text(json.dumps(items), encoding="utf-8")
-        self.assertEqual(self.c.delete(f"{self.base}/requirements/{rid}").status_code, 204)
+        self.assertEqual(self.c.delete(f"{self.base}/requirements/{rid}").status_code, 409)                  # a baseline is not deleted: it is changed with an RFC
+        self.c.post(f"{self.base}/requirements/{rid}/changes", json={"patch": {"documents": []}, "justification": "Ya no se piden"})
+        self.c.post(f"{self.base}/requirements/{rid}/changes/RFC-001/decision", json={"decision": "approved"})
         self.assertEqual([x["status"] for x in self.listed()], ["in_progress"])
 
     def test_only_a_deliverable_requirement_asks_for_documents_and_only_of_its_discipline(self):
