@@ -196,23 +196,39 @@ def _poly(m: _Map, pts, layer: str, **kw) -> Poly:
     return Poly(tuple(m(p) for p in pts), layer, **kw)
 
 
-def _wall_items(w: Wall, others: List[Wall], m: _Map) -> List[Poly]:
+def _gaps(w: Wall, openings: List[Opening]) -> List[Tuple[float, float]]:
+    """Where the openings of a wall interrupt it: the spans along the wall from its start, in plan units, in order."""
+    ux, uy = _unit(w)
+    return sorted((((o.at[0] - w.a[0]) * ux + (o.at[1] - w.a[1]) * uy) - o.width / 2, ((o.at[0] - w.a[0]) * ux + (o.at[1] - w.a[1]) * uy) + o.width / 2)
+                   for o in openings if o.wall == w.id)
+
+
+def _solid_pieces(t0: float, t1: float, gaps: List[Tuple[float, float]]) -> List[Tuple[float, float]]:
+    """The stretches of a wall from `t0` to `t1` that are left once the gaps are taken out."""
+    out, at = [], t0
+    for g0, g1 in gaps:
+        if g0 > at:
+            out.append((at, min(g0, t1)))
+        at = max(at, g1)
+    if at < t1:
+        out.append((at, t1))
+    return [(x, y) for x, y in out if y - x > 1e-6]
+
+
+def _wall_items(w: Wall, others: List[Wall], m: _Map, gaps: Optional[List[Tuple[float, float]]] = None) -> List[Poly]:
+    """The wall as solid pieces (filled, with their outline): where a door, a window or an opening interrupts it there is no piece, so nothing has to be painted over it."""
     ja, jb = _joined(w, others, 0.75 * w.thickness)
     ux, uy = _unit(w)
     ox, oy = -uy * w.thickness / 2, ux * w.thickness / 2
-    ea, eb = (w.thickness / 2 if ja else 0.0), (w.thickness / 2 if jb else 0.0)
-    a = (w.a[0] - ux * ea, w.a[1] - uy * ea)
-    b = (w.b[0] + ux * eb, w.b[1] + uy * eb)
-    quad = [(a[0] + ox, a[1] + oy), (b[0] + ox, b[1] + oy), (b[0] - ox, b[1] - oy), (a[0] - ox, a[1] - oy)]
-    return [_poly(m, quad, "A-WALL-FILL", closed=True, fill="layer", stroke=False), _poly(m, quad, "A-WALL-CUT", closed=True)]
-
-
-def _cut(o: Opening, T: float, m: _Map) -> Poly:
-    ax = axis_of(o.angle)
-    hw, ht = o.width / 2, T * 0.62
-    pts = [(o.at[0] - ax.ux * hw + ax.nx * ht, o.at[1] - ax.uy * hw + ax.ny * ht), (o.at[0] + ax.ux * hw + ax.nx * ht, o.at[1] + ax.uy * hw + ax.ny * ht),
-           (o.at[0] + ax.ux * hw - ax.nx * ht, o.at[1] + ax.uy * hw - ax.ny * ht), (o.at[0] - ax.ux * hw - ax.nx * ht, o.at[1] - ax.uy * hw - ax.ny * ht)]
-    return _poly(m, pts, "A-OPENING", closed=True, fill=PAPER, stroke=False)
+    length = math.hypot(w.b[0] - w.a[0], w.b[1] - w.a[1])
+    t0, t1 = -(w.thickness / 2 if ja else 0.0), length + (w.thickness / 2 if jb else 0.0)
+    out: List[Poly] = []
+    for s0, s1 in _solid_pieces(t0, t1, gaps or []):
+        a = (w.a[0] + ux * s0, w.a[1] + uy * s0)
+        b = (w.a[0] + ux * s1, w.a[1] + uy * s1)
+        quad = [(a[0] + ox, a[1] + oy), (b[0] + ox, b[1] + oy), (b[0] - ox, b[1] - oy), (a[0] - ox, a[1] - oy)]
+        out += [_poly(m, quad, "A-WALL-FILL", closed=True, fill="layer", stroke=False), _poly(m, quad, "A-WALL-CUT", closed=True)]
+    return out
 
 
 def _door_items(o: Opening, T: float, m: _Map) -> List[object]:
@@ -230,7 +246,7 @@ def _door_items(o: Opening, T: float, m: _Map) -> List[object]:
         out.append(ArcItem(m((hx, hy)), r * m.k, start, end, "A-DOOR-SWING"))
         tk = min(T * 0.35, r * 0.05)
         sx, sy = ax.ux * sign * tk, ax.uy * sign * tk
-        out.append(_poly(m, [(hx, hy), o.swing, (o.swing[0] + sx, o.swing[1] + sy), (hx + sx, hy + sy)], "A-DOOR", closed=True, fill=PAPER))
+        out.append(_poly(m, [(hx, hy), o.swing, (o.swing[0] + sx, o.swing[1] + sy), (hx + sx, hy + sy)], "A-DOOR", closed=True))
     for s_ in (-1, 1):
         c = (o.at[0] + ax.ux * s_ * o.width / 2, o.at[1] + ax.uy * s_ * o.width / 2)
         out.append(_poly(m, [(c[0] + ax.nx * T / 2, c[1] + ax.ny * T / 2), (c[0] - ax.nx * T / 2, c[1] - ax.ny * T / 2)], "A-DOOR"))
@@ -242,7 +258,7 @@ def _window_items(o: Opening, T: float, m: _Map) -> List[object]:
     hw = o.width / 2
     at = lambda t, n: (o.at[0] + ax.ux * t + ax.nx * n, o.at[1] + ax.uy * t + ax.ny * n)          # noqa: E731
     frame = [at(-hw, T / 2), at(hw, T / 2), at(hw, -T / 2), at(-hw, -T / 2)]
-    out: List[object] = [_poly(m, frame, "A-WINDOW", closed=True, fill=PAPER)]
+    out: List[object] = [_poly(m, frame, "A-WINDOW", closed=True)]
     for n in (T * 0.12, -T * 0.12):
         out.append(_poly(m, [at(-hw, n), at(hw, n)], "A-WINDOW-GLASS"))
     return out
@@ -258,7 +274,7 @@ def _hole_items(o: Opening, T: float, m: _Map) -> List[Poly]:
 
 
 def _opening_items(arch: Architecture, T: float, m: _Map) -> List[object]:
-    out: List[object] = [_cut(o, T, m) for o in arch.openings]
+    out: List[object] = []
     for o in arch.openings:
         out += {"door": _door_items, "window": _window_items}.get(o.kind, _hole_items)(o, T, m)
     return out
@@ -314,7 +330,7 @@ def building_items(arch: Architecture, m: _Map) -> List[object]:
     walls = _clean_walls(arch)
     out: List[object] = _room_items(arch, m)
     for w in walls:
-        out += _wall_items(w, walls, m)
+        out += _wall_items(w, walls, m, _gaps(w, arch.openings))
     drop, tagged = _name_sources(arch)
     out = out + _opening_items(arch, T, m) + _note_items(arch, m, drop)
     out = _mover(arch.rooms, out, m)
