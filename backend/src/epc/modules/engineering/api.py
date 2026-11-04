@@ -38,22 +38,31 @@ def engineering_calculation(client: str, code: str, path: str):
     return service.calculation_view(projects.get_project_dir(client, code), path)
 
 
-# ---- design criteria (editable per project) ----
-@router.get("/criteria")
-def criteria(client: str, code: str, discipline: str = "electrical"):
-    return service.criteria_view(projects.get_project_dir(client, code), discipline)
+# ---- design criteria: set by the organization (office configuration: the role guard that covers /api/data covers these) ----
+org_router = APIRouter(prefix="/api/data/design-criteria")
 
 
-@router.get("/criteria/report")
-def criteria_report(client: str, code: str, discipline: str = "electrical", lang: str = "es"):
-    return service.report(projects.get_project_dir(client, code), discipline, lang)
+@org_router.get("/catalogs")
+def criteria_catalogs():
+    """The jurisdictions and disciplines that have a catalog of design criteria."""
+    return service.available()
 
 
-@router.put("/criteria/{key}")
-def set_criterion(client: str, code: str, key: str, body: CriterionIn, discipline: str = "electrical"):
-    return service.set_criterion(projects.get_project_dir(client, code), discipline, key, body)
+@org_router.get("")
+def criteria(discipline: str = "electrical", jurisdiction: str = "AR"):
+    return service.view_for(service.org_slug(), jurisdiction, discipline)
 
 
-@router.delete("/criteria/{key}")
-def reset_criterion(client: str, code: str, key: str, discipline: str = "electrical"):
-    return service.reset_criterion(projects.get_project_dir(client, code), discipline, key)
+@org_router.get("/report")
+def criteria_report(discipline: str = "electrical", jurisdiction: str = "AR", lang: str = "es"):
+    return service.report_for(service.org_slug(), jurisdiction, discipline, lang)
+
+
+@org_router.put("/{key}")
+def set_criterion(key: str, body: CriterionIn, discipline: str = "electrical", jurisdiction: str = "AR"):
+    return service.set_criterion(service.org_slug(), jurisdiction, discipline, key, body)
+
+
+@org_router.delete("/{key}")
+def reset_criterion(key: str, discipline: str = "electrical", jurisdiction: str = "AR"):
+    return service.reset_criterion(service.org_slug(), jurisdiction, discipline, key)

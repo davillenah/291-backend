@@ -69,7 +69,7 @@ class TestSld(unittest.TestCase):
         self.fail("generation did not finish")
 
     def test_defaults_use_the_project_and_the_design_criteria(self):
-        self.c.put("/api/projects/ACME/P-1/engineering/criteria/nominal_voltage_v", json={"value": 400, "source": "client"})
+        self.c.put("/api/data/design-criteria/nominal_voltage_v", json={"value": 400, "source": "client"})
         v = self.c.get(self.base).json()
         self.assertFalse(v["saved"])
         self.assertEqual((v["input"]["board"]["voltage_v"], v["input"]["board"]["project"], v["input"]["titleblock"]["client"]), (400, "P-1", "Acme SA"))
@@ -139,7 +139,7 @@ class TestSld(unittest.TestCase):
         crit = next(c for c in __import__("json").loads((norm_data.criteria_file("electrical")).read_text(encoding="utf-8"))["criteria"] if c["id"] == "vd_sectional_pct")
         loose = crit["max"]
         self.assertGreater(loose, crit["default"])
-        self.c.put("/api/projects/ACME/P-1/engineering/criteria/vd_sectional_pct", json={"value": loose, "source": "client", "note": "pedido del cliente"})
+        self.c.put("/api/data/design-criteria/vd_sectional_pct", json={"value": loose, "source": "client", "note": "pedido del cliente"})
         self.gen()
         st = self.wait()
         self.assertEqual(st["state"], "done", st)

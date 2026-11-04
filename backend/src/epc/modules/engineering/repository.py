@@ -67,28 +67,31 @@ def xlsx_sheets(path: Path) -> Dict[str, List[List[str]]]:
         wb.close()
 
 
-# ---- design criteria: catalog (per jurisdiction and discipline) and per-project overrides ----
+# ---- design criteria: the catalog (per jurisdiction and discipline) and what each organization changed of it ----
 def load_catalog(path: Path) -> Dict:
     from epc.core.fsutil import read_json
     return read_json(path, {}) or {}
 
 
-def criteria_file(d: Path) -> Path:
-    return d / "workspace" / "00-setup" / "design-criteria.json"
+def criteria_file(slug: str) -> Path:
+    """<EPC_DATA>/orgs/<organization>/design-criteria.json (the platform team outside any organization keeps its own at the root of <EPC_DATA>)."""
+    from epc.core.config import settings
+    return settings.data_dir.joinpath(*("orgs", slug) * bool(slug), "design-criteria.json")
 
 
-def load_criteria(d: Path) -> Dict:
+def load_criteria(slug: str) -> Dict:
+    """{"overrides": {jurisdiction: {discipline: {criterion: {value, source, note, updated}}}}, "history": [...]}"""
     from epc.core.fsutil import read_json
-    data = read_json(criteria_file(d), {}) or {}
-    data.setdefault("schema_version", "1.0")
+    data = read_json(criteria_file(slug), {}) or {}
+    data.setdefault("schema_version", "1.1")
     data.setdefault("overrides", {})
     data.setdefault("history", [])
     return data
 
 
-def save_criteria(d: Path, data: Dict) -> None:
+def save_criteria(slug: str, data: Dict) -> None:
     from epc.core.fsutil import write_json
-    write_json(criteria_file(d), data)
+    write_json(criteria_file(slug), data)
 
 
 # ---- sources that can be issued to the client ----

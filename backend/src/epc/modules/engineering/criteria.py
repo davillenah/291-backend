@@ -1,17 +1,22 @@
-"""Design criteria of a project: the catalog, the value in force, changes with their source and the report of the criteria."""
+"""Design criteria: the catalog of the norm (per jurisdiction and discipline), the value in force for an organization (its changes over the base values, with their source and history) and the report of the criteria.
+
+The criteria are set by the organization: every project of it uses them (a project does not have criteria of its own)."""
 
 import importlib
 import re
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, List, Optional
 
 from epc.core import clock
+from epc.core.config import settings
 from epc.core.errors import Invalid, NotFound, first_or_404
+from epc.core.fsutil import read_json
 from epc.modules.engineering import repository
+from epc.modules.identity import public as identity
 from epc.modules.projects import public as projects
 
 
-SOURCES = ("client", "standard", "project")
+SOURCES = ("client", "standard", "organization")
 
 
 SLUG_RE = re.compile(r"^[a-z][a-z0-9_-]{0,40}$")
@@ -28,15 +33,32 @@ def _criteria_file(pack: Optional[str], discipline: str) -> Optional[Path]:
     return module.criteria_file(discipline)
 
 
-def _catalog(d: Path, discipline: str) -> Dict:
+def _catalog(jur: str, discipline: str) -> Dict:
     if not SLUG_RE.match(discipline):
         raise Invalid({"discipline": "invalid"})
-    jur = projects.read_meta(d).get("jurisdiction", "AR")
     file = _criteria_file(projects.norm_engine(jur, discipline), discipline)
     cat = repository.load_catalog(file) if file else {}
     if not cat:
         raise NotFound(f"no design criteria catalog for {jur}/{discipline}")
     return {**cat, "jurisdiction": jur}
+
+
+def available() -> List[dict]:
+    """The jurisdictions and disciplines that have a catalog of criteria: [{jurisdiction, discipline}]."""
+    out = []
+    for f in sorted((settings.engine / "jurisdictions").glob("*/jurisdiction.json")):
+        jur = f.parent.name
+        for discipline in read_json(f, {}).get("packs", {}):
+            try:
+                _catalog(jur, discipline)
+            except (NotFound, Invalid):
+                continue
+            out.append({"jurisdiction": jur, "discipline": discipline})
+    return out
+
+
+def org_slug() -> str:
+    return identity.active_org_slug()
 
 
 def _clean(spec: dict, value):
@@ -61,18 +83,31 @@ def _clean(spec: dict, value):
     return text
 
 
-def criteria_view(d: Path, discipline: str) -> dict:
-    cat = _catalog(d, discipline)
-    data = repository.load_criteria(d)
-    ov = data["overrides"].get(discipline, {})
-    items = []
-    for spec in cat["criteria"]:
-        o = ov.get(spec["id"])
-        items.append({**spec, "value": o["value"] if o else spec["default"], "overridden": bool(o),
-                      "source": o["source"] if o else "default", "note": o.get("note", "") if o else "", "updated": o.get("updated") if o else None})
-    return {"discipline": discipline, "jurisdiction": cat["jurisdiction"], "validated": cat.get("validated", False), "notice": cat.get("note", ""),
+def _changes(data: dict, jur: str, discipline: str) -> dict:
+    return data["overrides"].setdefault(jur, {}).setdefault(discipline, {})
+
+
+def _item(spec: dict, o: Optional[dict]) -> dict:
+    """A criterion with the value in force: what the organization set (`o`) or the base value."""
+    o = o or {}
+    return {**spec, "value": o.get("value", spec["default"]), "overridden": bool(o), "source": o.get("source", "default"), "note": o.get("note", ""), "updated": o.get("updated")}
+
+
+def view_for(slug: str, jur: str, discipline: str) -> dict:
+    """The criteria of an organization for a jurisdiction and a discipline: the base values with what the organization changed."""
+    cat = _catalog(jur, discipline)
+    data = repository.load_criteria(slug)
+    ov = data["overrides"].get(jur, {}).get(discipline, {})
+    items = [_item(spec, ov.get(spec["id"])) for spec in cat["criteria"]]
+    return {"discipline": discipline, "jurisdiction": jur, "validated": cat.get("validated", False), "notice": cat.get("note", ""),
             "items": items, "changed": sum(1 for i in items if i["overridden"]),
-            "history": [h for h in data["history"] if h["discipline"] == discipline][-20:][::-1]}
+            "history": [h for h in data["history"] if h["discipline"] == discipline and h.get("jurisdiction", jur) == jur][-20:][::-1]}
+
+
+def criteria_view(d: Path, discipline: str) -> dict:
+    """The criteria in force for a project: those of the organization it belongs to, for the jurisdiction of the project."""
+    meta = projects.read_meta(d)
+    return view_for(meta.get("org", ""), meta.get("jurisdiction", "AR"), discipline)
 
 
 def _spec(cat: dict, key: str) -> dict:
@@ -84,16 +119,16 @@ def _now() -> str:
     return clock.now_local()
 
 
-def set_criterion(d: Path, discipline: str, key: str, body) -> dict:
-    cat = _catalog(d, discipline)
+def set_criterion(slug: str, jur: str, discipline: str, key: str, body) -> dict:
+    cat = _catalog(jur, discipline)
     spec = _spec(cat, key)
     if body.source not in SOURCES:
         raise Invalid({"source": "one of " + ", ".join(SOURCES)})
     if len(body.note) > 300:
         raise Invalid({"note": "up to 300 characters"})
     value = _clean(spec, body.value)
-    data = repository.load_criteria(d)
-    ov = data["overrides"].setdefault(discipline, {})
+    data = repository.load_criteria(slug)
+    ov = _changes(data, jur, discipline)
     before = ov[key]["value"] if key in ov else spec["default"]
     now = _now()
     if value == spec["default"] and not body.note.strip():
@@ -101,52 +136,63 @@ def set_criterion(d: Path, discipline: str, key: str, body) -> dict:
     else:
         ov[key] = {"value": value, "source": body.source, "note": body.note.strip(), "updated": now}
     if value != before:
-        data["history"].append({"discipline": discipline, "key": key, "from": before, "to": value, "source": body.source, "note": body.note.strip(), "at": now})
-    repository.save_criteria(d, data)
-    return criteria_view(d, discipline)
+        data["history"].append({"jurisdiction": jur, "discipline": discipline, "key": key, "from": before, "to": value, "source": body.source, "note": body.note.strip(), "at": now, "by": _who()})
+    repository.save_criteria(slug, data)
+    return view_for(slug, jur, discipline)
 
 
-def reset_criterion(d: Path, discipline: str, key: str) -> dict:
-    cat = _catalog(d, discipline)
+def _who() -> str:
+    u = identity.current_user()
+    return u.get("name") or u.get("email") or "-"
+
+
+def reset_criterion(slug: str, jur: str, discipline: str, key: str) -> dict:
+    cat = _catalog(jur, discipline)
     spec = _spec(cat, key)
-    data = repository.load_criteria(d)
-    ov = data["overrides"].get(discipline, {})
+    data = repository.load_criteria(slug)
+    ov = _changes(data, jur, discipline)
     if key in ov:
         before = ov.pop(key)["value"]
-        data["history"].append({"discipline": discipline, "key": key, "from": before, "to": spec["default"], "source": "default", "note": "", "at": _now()})
-        repository.save_criteria(d, data)
-    return criteria_view(d, discipline)
+        data["history"].append({"jurisdiction": jur, "discipline": discipline, "key": key, "from": before, "to": spec["default"], "source": "default", "note": "", "at": _now(), "by": _who()})
+        repository.save_criteria(slug, data)
+    return view_for(slug, jur, discipline)
 
 
-_T = {"es": {"title": "Criterios de diseño", "ref": "Proyecto", "agreed": "Criterios modificados respecto de los valores base", "none": "Ningún criterio modificado: se usan los valores base.",
-             "all": "Todos los criterios", "src": {"client": "pedido del cliente", "standard": "norma", "project": "decisión de proyecto", "default": "valor base"},
-             "warn": "Valores base propuestos por la plataforma, sin validar contra las normas: confirmar antes de emitir.", "gen": "Generado automáticamente a partir de los criterios del proyecto."},
-      "en": {"title": "Design criteria", "ref": "Project", "agreed": "Criteria changed from the base values", "none": "No criterion changed: base values are used.",
-             "all": "All criteria", "src": {"client": "client requirement", "standard": "standard", "project": "project decision", "default": "base value"},
-             "warn": "Base values proposed by the platform, not validated against the standards: confirm before issuing.", "gen": "Generated automatically from the project criteria."}}
+_T = {"es": {"title": "Criterios de diseño", "ref": "Organización", "agreed": "Criterios modificados respecto de los valores base", "none": "Ningún criterio modificado: se usan los valores base.",
+             "all": "Todos los criterios", "src": {"client": "pedido del cliente", "standard": "norma", "organization": "decisión de la organización", "default": "valor base"},
+             "warn": "Valores base propuestos por la plataforma, sin validar contra las normas: confirmar antes de emitir.", "gen": "Generado automáticamente a partir de los criterios de la organización."},
+      "en": {"title": "Design criteria", "ref": "Organization", "agreed": "Criteria changed from the base values", "none": "No criterion changed: base values are used.",
+             "all": "All criteria", "src": {"client": "client requirement", "standard": "standard", "organization": "organization decision", "default": "base value"},
+             "warn": "Base values proposed by the platform, not validated against the standards: confirm before issuing.", "gen": "Generated automatically from the criteria of the organization."}}
 
 
-def report(d: Path, discipline: str, lang: str) -> dict:
+def report_for(slug: str, jur: str, discipline: str, lang: str) -> dict:
     lang = lang if lang in _T else "es"
     t = _T[lang]
-    v = criteria_view(d, discipline)
-    meta = projects.read_meta(d)
+    v = view_for(slug, jur, discipline)
+    out = [f"# {t['title']} - {discipline}", "", f"{t['ref']}: {slug or '-'} ({jur})", ""]
+    out += [] if v["validated"] else [f"> {t['warn']}", ""]
+    out += [f"## {t['agreed']}", ""] + _changed_lines(v["items"], t, lang)
+    out += ["", f"## {t['all']}"] + _all_lines(v["items"], lang)
+    out += ["", f"_{t['gen']}_", ""]
+    return {"markdown": "\n".join(out), "lang": lang}
 
-    def fmt(i):
-        return f"{i['value']} {i['unit']}".strip()
 
-    out = [f"# {t['title']} - {discipline}", "", f"{t['ref']}: {meta.get('project_name') or meta.get('project_code', '')} ({meta.get('client', '')})", ""]
-    if not v["validated"]:
-        out += [f"> {t['warn']}", ""]
-    out += [f"## {t['agreed']}", ""]
-    changed = [i for i in v["items"] if i["overridden"]]
-    out += [f"- **{i['label'][lang]}**: {fmt(i)} ({t['src'][i['source']]})" + (f" - {i['note']}" if i["note"] else "") for i in changed] or [t["none"]]
-    out += ["", f"## {t['all']}"]
+def _value(i: dict) -> str:
+    return f"{i['value']} {i['unit']}".strip()
+
+
+def _changed_lines(items: List[dict], t: dict, lang: str) -> List[str]:
+    lines = [f"- **{i['label'][lang]}**: {_value(i)} ({t['src'][i['source']]})" + (f" - {i['note']}" if i["note"] else "") for i in items if i["overridden"]]
+    return lines or [t["none"]]
+
+
+def _all_lines(items: List[dict], lang: str) -> List[str]:
+    out: List[str] = []
     group = None
-    for i in v["items"]:
+    for i in items:
         if i["group"][lang] != group:
             group = i["group"][lang]
             out += ["", f"### {group}", ""]
-        out.append(f"- {i['label'][lang]}: {fmt(i)}")
-    out += ["", f"_{t['gen']}_", ""]
-    return {"markdown": "\n".join(out), "lang": lang}
+        out.append(f"- {i['label'][lang]}: {_value(i)}")
+    return out
