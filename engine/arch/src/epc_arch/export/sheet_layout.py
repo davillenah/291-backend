@@ -1,7 +1,7 @@
 """The sheet around the plan: frame, title block, graphic scale and north arrow, all in layer A-TITLE and in paper millimetres."""
 from typing import Tuple
 
-from epc_arch.drawing import PAPER, Drawing, Poly, TextItem
+from epc_arch.drawing import Drawing, Poly, TextItem
 from epc_arch.model import Architecture
 
 LAYER = "A-TITLE"
@@ -31,12 +31,12 @@ def add_scale_bar(d: Drawing, arch: Architecture, x: float, y: float) -> None:
     metres = 5
     seg = 1000.0 / d.scale
     for i in range(metres):
-        d.items.append(_rect(x + i * seg, y, x + (i + 1) * seg, y + 1.5, fill="layer" if i % 2 == 0 else PAPER))
+        d.items.append(_rect(x + i * seg, y, x + (i + 1) * seg, y + 1.5))
     d.items += [TextItem("0", (x, y - 1.5), "TXT_25", LAYER, "middle"), TextItem(f"{metres} m", (x + metres * seg, y - 1.5), "TXT_25", LAYER, "middle")]
 
 
 def _north(d: Drawing, x: float, y: float) -> None:
-    d.items += [Poly(((x, y), (x, y + 14.0)), LAYER), Poly(((x, y), (x - 2.5, y + 6.0), (x + 2.5, y + 6.0)), LAYER, closed=True, fill="layer"),
+    d.items += [Poly(((x, y), (x, y + 14.0)), LAYER), Poly(((x, y), (x - 2.5, y + 6.0), (x + 2.5, y + 6.0)), LAYER, closed=True),
                 TextItem("N", (x, y - 1.5), "TXT_35", LAYER, "middle")]
 
 
