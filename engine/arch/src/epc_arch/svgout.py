@@ -16,7 +16,7 @@ LAYERS = (("ARQ-MUROS", "arq.wall"), ("ARQ-PUERTAS", "arq.door"), ("ARQ-VENTANAS
 NOTE_LAYERS = (("axes", "ARQ-EJES", "arq.axes", "#8a94a6"), ("dimensions", "ARQ-COTAS", "arq.dimension", "#c0392b"), ("labels", "ARQ-ETIQUETAS", "arq.label", "#3b6ea5"))     # annotations: apart from the building, in layers that the disciplines other than architecture hide
 INK, PAPER, GLASS, DOOR, HOLE, SWEEP = "#1f2933", "#ffffff", "#3b82c4", "#6b7280", "#9aa5b1", "#f1efe9"
 Pt = Tuple[float, float]
-FONT = "Helvetica, Arial, sans-serif"
+FONT = "Arial, Helvetica, sans-serif"
 
 
 def hairline(arch: Architecture) -> float:

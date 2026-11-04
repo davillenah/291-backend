@@ -1,5 +1,5 @@
 """PNG and PDF from the common drawing, with the same style as the SVG and the DXF. The PNG is grey, `dpi` dots per inch (300 by default); the PDF is vector (lines, fills and dashes as
-PDF operators) with the base-14 Helvetica, the metric twin of Arial, so no font file is embedded or redistributed."""
+PDF operators) in Arial (named, not embedded: the viewer uses the Arial of the machine or its metric twin, so no font file is redistributed)."""
 import io
 import math
 import os
@@ -201,6 +201,11 @@ def _pdf_ops(d: Drawing, style: Style) -> Tuple[List[str], List[bytes]]:
     return ops, images
 
 
+def _pdf_font(name: str) -> bytes:
+    """A font of the page by its name: Arial, not embedded (a viewer draws it with the Arial of the machine, or with the metric twin when it has none), so that no font file is distributed."""
+    return f"<< /Type /Font /Subtype /TrueType /BaseFont /{name} /Encoding /WinAnsiEncoding >>".encode()
+
+
 def to_pdf(d: Drawing, style: Optional[Style] = None) -> bytes:
     style = style or load_style()
     W, H = d.size
@@ -210,8 +215,7 @@ def to_pdf(d: Drawing, style: Optional[Style] = None) -> bytes:
     page = f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 {W * PT:.3f} {H * PT:.3f}] /Contents 4 0 R /Resources << /Font << /F1 5 0 R /F2 6 0 R >> /XObject << {xobjects}>> >> >>"
     objs = [b"<< /Type /Catalog /Pages 2 0 R >>", b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>", page.encode(),
             b"<< /Length %d /Filter /FlateDecode >>" % len(stream) + b"\nstream\n" + stream + b"\nendstream",
-            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>",
-            b"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"] + images
+            _pdf_font(style.font["pdf_font"]), _pdf_font(style.font["pdf_font_bold"])] + images
     out, offsets = io.BytesIO(), []
     out.write(b"%PDF-1.4" + b"\n")
     for i, o in enumerate(objs, 1):

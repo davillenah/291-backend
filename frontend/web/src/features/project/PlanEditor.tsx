@@ -10,7 +10,7 @@ import {
 import { Command, ContextMenu, CoordBar, Legend, MenuItem, MiniMap, NumberForm, SelectionStrip, SelectionTable, ShortcutsPanel, TextForm, ToolDef, Toolbox, ViewPanel } from "./PlanChrome";
 import PlanScene from "./PlanScene";
 import { exportPng, printSheet } from "./planExport";
-import { DEFAULT_KEYS, keyOf, PlanPrefs, usePlanPrefs } from "./planPrefs";
+import { DEFAULT_KEYS, keyOf, PLAN_FONT, PlanPrefs, usePlanPrefs } from "./planPrefs";
 import type { Ghost, Pin } from "./planTypes";
 import { Icon } from "@epc/ui";
 
@@ -647,7 +647,7 @@ export default function PlanEditor(props: Props) {
         {note && <div className="wb-note-toast" role="status">{note}</div>}
         {tip && tip.text.length > 0 && <div className="wb-tip" style={{ left: tip.x, top: tip.y }} role="tooltip">{tip.text.map((l, i) => <div key={i}>{i === 0 ? <b>{l}</b> : l}</div>)}</div>}
         <svg ref={svgRef} width="100%" height="100%" viewBox={`${view.x} ${view.y} ${view.w} ${view.h}`} preserveAspectRatio="xMinYMin meet" onPointerDown={onDown} onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}
-          onDoubleClick={() => { if (tool === "line") finishLine(true); else if (tool === "room" && roomDraft.length >= 3) setForm("room"); }} onContextMenu={onContext} style={{ cursor, display: "block", width: "100%", height: "100%", background: "#fff" }}>
+          onDoubleClick={() => { if (tool === "line") finishLine(true); else if (tool === "room" && roomDraft.length >= 3) setForm("room"); }} onContextMenu={onContext} style={{ fontFamily: PLAN_FONT, cursor, display: "block", width: "100%", height: "100%", background: "#fff" }}>
           {grid > 0 && <><defs><pattern id="plan-grid" x={drawing.origin[0]} y={drawing.origin[1]} width={grid} height={grid} patternUnits="userSpaceOnUse"><circle cx={0} cy={0} r={0.9 * u} fill="#9aa3b5" /></pattern></defs><rect data-ui x={view.x} y={view.y} width={view.w} height={view.h} fill="url(#plan-grid)" pointerEvents="none" /></>}
           <PlanScene drawing={drawing} profile={profile} derived={derived} lang={lang} u={u} k={k} prefs={prefs} tool={tool} readOnly={readOnly} selection={selection} highlight={highlight} focusCircuit={props.focusCircuit ?? ""} hoverRef={hoverRef}
             underlayUrl={underlayUrl} underlayKind={props.underlayKind} img={img} underlayOpts={under} draft={draft} hover={hover} kindId={kindId} snapMark={snapMark} scalePts={scalePts} marquee={marquee} measure={measureMode === "area" || tool === "measure" || tool === "alignUnderlay" ? measure : []}

@@ -48,13 +48,13 @@ class TestExportIntegrity(unittest.TestCase):
         self.assertIn('width="420mm" height="297mm"', self.svg)
         self.assertIn('stroke-width="0.5"', self.svg)
 
-    def test_the_pdf_is_vector_with_a_standard_font(self):
+    def test_the_pdf_is_vector_with_arial(self):
         pdf = to_pdf(self.drawing)
         self.assertTrue(pdf.startswith(b"%PDF-"))
         body = zlib.decompress(re.search(rb"stream\n(.*?)\nendstream", pdf, re.S).group(1))
         self.assertIn(b" l ", body)
         self.assertIn(b"Tj", body)
-        self.assertIn(b"/BaseFont /Helvetica", pdf)
+        self.assertIn(b"/BaseFont /ArialMT", pdf)                                   # Arial, named and not embedded
 
     def test_the_png_has_the_size_of_the_sheet_at_the_dpi(self):
         from PIL import Image
