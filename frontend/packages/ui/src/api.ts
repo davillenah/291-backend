@@ -126,7 +126,7 @@ export interface DeliverableItem {
   doc?: string; requirement?: string;                      // the document of the catalog it is and the requirement that asked for it
 }
 /** A document a discipline delivers (the catalog): its name in each language, its format and the engineering tool where it is worked on. */
-export interface CatalogDoc { key: string; es: string; en: string; format: string; tool: string }
+export interface CatalogDoc { key: string; es: string; en: string; format: string; tool: string; group: string }
 export type DocumentCatalog = Record<string, CatalogDoc[]>
 export interface PackageGroup { id: string; emission: string; transmittal: string; rev: string; count: number }
 export interface PackagesView { count: number; rev: string; groups: PackageGroup[] }

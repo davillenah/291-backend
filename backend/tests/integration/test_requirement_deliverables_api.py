@@ -35,7 +35,7 @@ class TestRequirementDeliverables(unittest.TestCase):
     def test_the_catalog_has_the_documents_of_each_discipline(self):
         cat = self.c.get("/api/app/document-catalog").json()
         self.assertIn("floor_plan", [x["key"] for x in cat["architecture"]])
-        self.assertTrue(all({"key", "es", "en", "format", "tool"} <= set(x) for docs in cat.values() for x in docs))
+        self.assertTrue(all({"key", "es", "en", "format", "tool", "group"} <= set(x) for docs in cat.values() for x in docs))
 
     def test_each_document_picked_is_one_planned_deliverable_linked_to_the_requirement(self):
         r = self.req(documents=["floor_plan", "sections"])
