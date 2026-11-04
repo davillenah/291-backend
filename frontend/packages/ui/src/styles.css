@@ -596,3 +596,15 @@ button.badge { cursor: pointer; border: 0; min-height: 0; box-shadow: none; tran
 
 /* ---- print: ink on white, no colour washes ---- */
 @media print { body { background: #fff; } .titlebar, .navmain, .account, .statusbar { display: none !important; } .card { box-shadow: none; } }
+
+/* the sheet editor of the organization (Data > Sheets) */
+.sheet-main { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; align-items: start; }
+@media (max-width: 900px) { .sheet-main { grid-template-columns: 1fr; } }
+.sheet-stage { border: 1px solid var(--line); background: #e9e6dc; overflow: auto; max-height: 74vh; }
+.sheet-stage:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.sheet-canvas { display: block; width: 100%; height: auto; touch-action: none; user-select: none; background: #fff; }
+.sheet-side { display: grid; gap: 8px; max-height: 74vh; overflow: auto; align-content: start; }
+.sheet-inspector { display: grid; gap: 8px; }
+.sheet-group { border: 1px solid var(--line); border-radius: 4px; padding: 6px 8px 8px; margin: 0; display: grid; gap: 6px; }
+.sheet-group legend { font-size: 12px; color: var(--muted); padding: 0 4px; }
+.sheet-mm input { width: 100%; }

@@ -29,11 +29,11 @@ BOARD_TITLEBLOCK = ("description", "location", "scale", "revision", "status", "d
 DISCIPLINE = "electrical"
 
 
-def titleblock(d: Path, own: dict) -> dict:
-    """Effective title block: the board's own fields over the project's issuer, client and team of the discipline."""
+def titleblock(d: Path, own: dict, sheets: bool = False) -> dict:
+    """Effective title block: the board's own fields over the project's issuer, client and team of the discipline (and, to draw the sheets, those of the organization)."""
     base = Titleblock().model_dump()
     merged = {**base, **{k: v for k, v in (own or {}).items() if k in BOARD_TITLEBLOCK}}
-    return {**merged, **masterdata.titleblock(d, DISCIPLINE)}
+    return {**merged, **masterdata.titleblock(d, DISCIPLINE, sheets)}
 
 
 def _blank(d: Path, name: str = "") -> dict:

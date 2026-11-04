@@ -33,7 +33,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "cb3ff7d28b007f54"
+      "hash": "5b44ad374793661c"
     },
     "doc-quality": {
       "version": "0.1.0",
@@ -100,7 +100,7 @@
         "dxf",
         "titleblock"
       ],
-      "hash": "018c5bce20038862"
+      "hash": "7c50519c64bfc4b9"
     },
     "mld": {
       "version": "0.2.2",
@@ -120,7 +120,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "46c090c30b3c42db"
+      "hash": "94b42c8392ffea11"
     },
     "plan-drawing": {
       "version": "0.1.0",
@@ -182,7 +182,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "b8987b6b501e51cb"
+      "hash": "3063f882f4c187d0"
     },
     "spec-writer": {
       "version": "0.1.0",

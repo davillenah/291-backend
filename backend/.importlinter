@@ -48,6 +48,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -93,6 +94,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -140,6 +142,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -185,6 +188,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -230,6 +234,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -275,6 +280,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -322,6 +328,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -370,6 +377,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -415,6 +423,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -462,6 +471,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -509,6 +519,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -556,6 +567,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -603,6 +615,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -648,6 +661,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -695,6 +709,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -740,6 +755,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -787,6 +803,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -834,6 +851,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -879,6 +897,7 @@ source_modules =
     epc.modules.registers
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -926,6 +945,7 @@ source_modules =
     epc.modules.registers
     epc.modules.reporting
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -971,6 +991,7 @@ source_modules =
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -987,6 +1008,52 @@ layers =
     epc.modules.schedule.service
     epc.modules.schedule.repository
     epc.modules.schedule.models
+
+[importlinter:contract:sheets-encapsulated]
+name = sheets: other modules use only its public interface
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    epc.modules.admin
+    epc.modules.backlog
+    epc.modules.billing
+    epc.modules.catalogs
+    epc.modules.construction
+    epc.modules.coordination
+    epc.modules.deliverables
+    epc.modules.engineering
+    epc.modules.identity
+    epc.modules.intake
+    epc.modules.issuing
+    epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.lighting
+    epc.modules.management
+    epc.modules.masterdata
+    epc.modules.norms
+    epc.modules.notifications
+    epc.modules.procurement
+    epc.modules.projects
+    epc.modules.quality
+    epc.modules.receptacles
+    epc.modules.registers
+    epc.modules.reporting
+    epc.modules.requirements
+    epc.modules.schedule
+    epc.modules.sld
+    epc.modules.wbs
+forbidden_modules =
+    epc.modules.sheets.api
+    epc.modules.sheets.service
+    epc.modules.sheets.repository
+
+[importlinter:contract:sheets-layers]
+name = sheets: api -> service -> repository -> models
+type = layers
+layers =
+    epc.modules.sheets.api
+    epc.modules.sheets.service
+    epc.modules.sheets.repository
 
 [importlinter:contract:sld-encapsulated]
 name = sld: other modules use only its public interface
@@ -1019,6 +1086,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.wbs
 forbidden_modules =
     epc.modules.sld.api
@@ -1066,6 +1134,7 @@ source_modules =
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
 forbidden_modules =
     epc.modules.wbs.api

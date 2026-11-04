@@ -10,7 +10,7 @@ from pathlib import Path
 
 from epc_arch import ArchError, Options, __version__
 from epc_arch.drawing import STYLE_PATH
-from epc_arch.drawing import build_drawing
+from epc_arch.drawing import build_drawing, style_with
 from epc_arch.export.export_dxf import to_dxf
 from epc_arch.export.export_raster import to_pdf, to_png
 from epc_arch.export.export_svg import to_svg
@@ -18,7 +18,7 @@ from epc_arch.export.sheet_iram import load_template
 from epc_arch.sheets import DEFAULT_FORMAT, iram_template
 from epc_arch.pipeline import recognize_sheet
 
-WRITERS = {"svg": lambda d, a: to_svg(d).encode("utf-8"), "dxf": lambda d, a: to_dxf(d).encode("utf-8"), "png": lambda d, a: to_png(d, dpi=a.dpi), "pdf": lambda d, a: to_pdf(d)}
+WRITERS = {"svg": lambda d, a: to_svg(d, a.style_obj).encode("utf-8"), "dxf": lambda d, a: to_dxf(d, a.style_obj).encode("utf-8"), "png": lambda d, a: to_png(d, a.style_obj, dpi=a.dpi), "pdf": lambda d, a: to_pdf(d, a.style_obj)}
 
 
 def _tag(result, position: int) -> str:
@@ -37,7 +37,7 @@ def _template(a):
         return load_template(Path(a.sheet_svg).read_text(encoding="utf-8")), "given"
     if a.no_iram:
         return None, "engine-frame"
-    found = iram_template(a.sheet or DEFAULT_FORMAT)
+    found = iram_template(a.sheet or DEFAULT_FORMAT, a.sheet_config_obj)
     if found is None:
         print("WARNING no IRAM sheet could be made (epc_titleblock not found): the plan is drawn on the engine's own frame", file=sys.stderr)
         return None, "engine-frame"
@@ -68,7 +68,15 @@ def main(argv=None) -> int:
     ap.add_argument("--page", type=int, default=0)
     ap.add_argument("--sheet-svg", default=None, help="an IRAM sheet (SVG of epc_titleblock) to draw the plan on; its size and title block are used")
     ap.add_argument("--field", action="append", default=[], metavar="KEY=VALUE", help="a field of the title block of --sheet-svg (escala, denominacion, proyecto...)")
+    ap.add_argument("--style", default=None, help="JSON with the pens, the pen of each layer and the text heights the organization changed (see `drawing.style_with`)")
+    ap.add_argument("--sheet-config", default=None, help="JSON with how the organization changed the IRAM sheet of the format (see `epc_titleblock.layout`)")
     a = ap.parse_args(argv)
+    try:
+        a.style_obj = style_with(json.loads(Path(a.style).read_text(encoding="utf-8")) if a.style else None)
+        a.sheet_config_obj = json.loads(Path(a.sheet_config).read_text(encoding="utf-8")) if a.sheet_config else None
+    except (OSError, ValueError) as e:
+        print(f"ERROR {e}", file=sys.stderr)
+        return 1
     src, out = Path(a.plan), Path(a.out)
     formats = [f.strip() for f in a.formats.split(",") if f.strip()]
     if any(f not in WRITERS for f in formats):
@@ -85,7 +93,7 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
     written = []
     for i, r in enumerate(sheet.levels, 1):
-        d = build_drawing(r.architecture, sheet=a.sheet or (DEFAULT_FORMAT if not template else None), scale=a.scale, document=src.name, template=template, fields=fields)
+        d = build_drawing(r.architecture, sheet=a.sheet or (DEFAULT_FORMAT if not template else None), scale=a.scale, document=src.name, template=template, fields=fields, style=a.style_obj)
         for f in formats:
             name = f"{src.stem}.{_tag(r, i)}.plan.{f}"
             (out / name).write_bytes(WRITERS[f](d, a))

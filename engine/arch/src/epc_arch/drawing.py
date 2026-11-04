@@ -39,11 +39,72 @@ class Style:
     sheet: dict
 
 
-@lru_cache(maxsize=1)
-def load_style() -> Style:
-    raw = json.loads(STYLE_PATH.read_text(encoding="utf-8"))
+PEN_RANGE = (0.05, 3.0)                  # mm: what a pen may be
+TEXT_RANGE = (0.8, 10.0)                 # mm: capital height of a text style
+
+
+def _style_of(raw: dict) -> Style:
     layers = {d["name"]: LayerSpec(d["name"], d["pen"], raw["pens"].get(d["pen"], 0.0), d["linetype"], d["aci"], d["hex"]) for d in raw["layers"]}
     return Style(layers, raw["pens"], raw["linetypes"], raw["text_styles"], raw["font"], raw["sheet"])
+
+
+@lru_cache(maxsize=1)
+def load_style() -> Style:
+    return _style_of(json.loads(STYLE_PATH.read_text(encoding="utf-8")))
+
+
+def _range_errors(overrides: dict, name: str, known: dict, limits: Tuple[float, float]) -> Dict[str, str]:
+    given = overrides.get(name) or {}
+    if not isinstance(given, dict):
+        return {name: "an object"}
+    lo, hi = limits
+    errors: Dict[str, str] = {}
+    for k, v in given.items():
+        if k not in known:
+            errors[f"{name}.{k}"] = "unknown: " + ", ".join(known)
+        elif not isinstance(v, (int, float)) or isinstance(v, bool) or not lo <= v <= hi:
+            errors[f"{name}.{k}"] = f"a number from {lo:g} to {hi:g} mm"
+    return errors
+
+
+def _layer_errors(overrides: dict, raw: dict) -> Dict[str, str]:
+    layers = {d["name"] for d in raw["layers"]}
+    errors: Dict[str, str] = {}
+    for k, v in (overrides.get("layer_pens") or {}).items():
+        if k not in layers:
+            errors[f"layer_pens.{k}"] = "unknown layer"
+        elif v not in raw["pens"]:
+            errors[f"layer_pens.{k}"] = "one of " + ", ".join(raw["pens"])
+    return errors
+
+
+def style_errors(overrides: Optional[dict]) -> Dict[str, str]:
+    """What is wrong with the changes an organization makes to the style of its drawings, field by field (empty when they are fine)."""
+    if overrides is None:
+        return {}
+    if not isinstance(overrides, dict):
+        return {"style": "an object"}
+    raw = json.loads(STYLE_PATH.read_text(encoding="utf-8"))
+    errors = {k: "unknown: pens, layer_pens, text_styles" for k in overrides if k not in ("pens", "layer_pens", "text_styles")}
+    errors.update(_range_errors(overrides, "pens", raw["pens"], PEN_RANGE))
+    errors.update(_range_errors(overrides, "text_styles", raw["text_styles"], TEXT_RANGE))
+    errors.update(_layer_errors(overrides, raw))
+    return errors
+
+
+def style_with(overrides: Optional[dict]) -> Style:
+    """The style of the engine with what an organization changed: the width of each pen, the pen each layer draws with and the height of each text style. Raises ValueError when a change is not valid."""
+    if not overrides:
+        return load_style()
+    errors = style_errors(overrides)
+    if errors:
+        raise ValueError("; ".join(f"{k}: {v}" for k, v in errors.items()))
+    raw = json.loads(STYLE_PATH.read_text(encoding="utf-8"))
+    raw["pens"] = {**raw["pens"], **(overrides.get("pens") or {})}
+    raw["text_styles"] = {**raw["text_styles"], **(overrides.get("text_styles") or {})}
+    chosen = overrides.get("layer_pens") or {}
+    raw["layers"] = [{**d, "pen": chosen.get(d["name"], d["pen"])} for d in raw["layers"]]
+    return _style_of(raw)
 
 
 @dataclass(frozen=True)

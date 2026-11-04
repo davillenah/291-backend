@@ -34,9 +34,9 @@ def project_parties(project_dir: Path) -> dict:
     return parties.view(project_dir)
 
 
-def titleblock(project_dir: Path, discipline: str = "electrical") -> dict:
-    """Company, client and people of the title block for a discipline of the project."""
-    return parties.titleblock(project_dir, discipline)
+def titleblock(project_dir: Path, discipline: str = "electrical", sheets_of_the_organization: bool = False) -> dict:
+    """Company, client and people of the title block for a discipline of the project; with `sheets_of_the_organization`, also the sheets as the organization drew them (to draw them)."""
+    return parties.titleblock(project_dir, discipline, sheets_of_the_organization)
 
 
 def logos(project_dir: Path) -> dict:
