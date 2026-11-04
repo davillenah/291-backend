@@ -214,7 +214,24 @@ def _lay_over(plans, options: Options) -> List[Result]:
     return out
 
 
+def _as_drawn(sheet: Sheet, data: bytes, options: Options) -> Sheet:
+    """The SVG of a plan read from a vector PDF replaced by the page itself, when the file has one plan and the page can be tied to it (see `backdrop`)."""
+    from epc_arch import backdrop
+
+    if not options.as_drawn or len(sheet.levels) != 1 or sheet.levels[0].architecture.source != "pdf":
+        return sheet
+    arch = sheet.levels[0].architecture
+    svg = backdrop.svg_of(arch, data, options)
+    if svg:
+        sheet.levels[0] = Result(arch, svg)
+    return sheet
+
+
 def recognize_sheet(data: bytes, name: str = "", options: Options = Options()) -> Sheet:
+    return _as_drawn(_recognize_sheet(data, name, options), data, options)
+
+
+def _recognize_sheet(data: bytes, name: str = "", options: Options = Options()) -> Sheet:
     """The plans of a file: a sheet with several plans gives one architecture per plan (its floor, in a frame the floors share), without its frame, title block, sections and elevations;
     any other file gives its one plan. Raises ArchError when the file cannot be read."""
     raw = _without_title(sources.read(data, name, options))
