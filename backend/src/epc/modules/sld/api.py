@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
 from epc.modules.projects import public as projects
-from epc.modules.sld import service
+from epc.modules.sld import chain, service
 from epc.modules.sld.models import BoardIn, SldIn
 
 # Internal engineering surface: admin/engineer role only (never under /api/app).
@@ -44,6 +44,12 @@ def get_example(client: str, code: str):
 def generate(client: str, code: str, diagrams: str = "sld", board: str = ""):
     """diagrams: sld (default), mld or sld,mld. The calculation, governed by the design criteria, is redone every time."""
     return service.generate(projects.get_project_dir(client, code), diagrams=diagrams, bid=board)
+
+
+@router.post("/chain", status_code=202)
+def run_chain(client: str, code: str):
+    """From the load list and the analysis: the boards and circuits, the calculation, the memos and the diagrams, one after the other."""
+    return chain.run(projects.get_project_dir(client, code))
 
 
 @router.get("/calculation")
