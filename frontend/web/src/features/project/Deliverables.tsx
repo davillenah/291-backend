@@ -1,14 +1,18 @@
 import { Fragment, useState } from "react";
-import { Badge, DeliverableItem, Key, PackagesView, State, api, useApi, useFmt, useI18n } from "@epc/ui";
+import { Badge, DeliverableItem, DocumentCatalog, Key, PackagesView, State, api, useApi, useFmt, useI18n } from "@epc/ui";
 
 export default function Deliverables({ base }: { base: string }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const fmt = useFmt();
   const { data, loading, error } = useApi<DeliverableItem[]>(base + "/deliverables");
   const pkgs = useApi<PackagesView>(base + "/deliverables/packages");
+  const catalog = useApi<DocumentCatalog>("/app/document-catalog");
   const revLabel = (r: string) => r.replace(/Rev(\d+)/, "Rev $1");
   const [status, setStatus] = useState("");
-  const rows = (data ?? []).filter((x) => !status || x.status === status).sort((a, b) => a.order - b.order || a.subject.localeCompare(b.subject) || a.revision.localeCompare(b.revision));          // by discipline and by the sequence of engineering
+  const systemOf = (x: DeliverableItem) => (x.system && x.system !== "general" ? x.system : "");          // the rest of the documents are the general ones
+  const systemIndex = (x: DeliverableItem) => (catalog.data?.[x.discipline]?.systems ?? []).findIndex((s) => s.key === systemOf(x));
+  const rows = (data ?? []).filter((x) => !status || x.status === status).sort((a, b) => a.order - b.order || a.discipline.localeCompare(b.discipline) || systemIndex(a) - systemIndex(b) || a.subject.localeCompare(b.subject) || a.revision.localeCompare(b.revision));          // by discipline, system and the sequence of engineering
+  const systemName = (x: DeliverableItem) => catalog.data?.[x.discipline]?.systems.find((s) => s.key === systemOf(x))?.[lang] ?? t("u.d.general");
   const docName = (x: DeliverableItem) => (x.doc || x.doc_type === "other" ? x.name : `${t(("u.d.type." + x.doc_type) as Key)} · ${x.subject}`);          // the document, not the file
   const tone = (s: string) => (s === "delivered" ? "ok" : s === "in_review" ? "accent" : s === "in_progress" ? "warn" : undefined);
   return (
@@ -49,8 +53,9 @@ export default function Deliverables({ base }: { base: string }) {
                 {rows.map((x, i) => (
                   <Fragment key={x.id}>
                   {(i === 0 || rows[i - 1].discipline !== x.discipline) && <tr><th colSpan={6} style={{ textAlign: "left" }}>{t(("projects.disc." + x.discipline) as Key)}</th></tr>}
+                  {(i === 0 || rows[i - 1].discipline !== x.discipline || systemOf(rows[i - 1]) !== systemOf(x)) && <tr><td colSpan={6} className="muted small"><b>{systemName(x)}</b></td></tr>}
                   <tr>
-                    <td><b>{docName(x)}</b><div className="muted mono small">{x.code}{x.requirement ? ` · ${x.requirement}` : ""}</div>
+                    <td><b>{docName(x)}</b><div className="muted mono small">{x.code}{x.requirement ? ` · ${x.requirement}` : ""}{x.rfc ? ` · ${x.rfc}` : ""}</div>
                       {(x.blocked_by ?? []).length > 0 && <div className="small warnh">{t("u.d.waiting")}: {x.blocked_by!.map((a) => a.name).join(", ")}</div>}</td>
                     <td><Badge>.{x.format}</Badge></td>
                     <td>{x.revision}</td>

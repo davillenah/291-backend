@@ -123,7 +123,7 @@ export interface DeliverableItem {
   id: string; code: string; name: string; discipline: string; format: string; revision: string; status: string;
   due?: string; delivered_on?: string; downloadable: boolean; overdue: boolean; formats: string[];
   doc_type: string; subject: string; order: number;       // the kind of document, what it is about and its place in the sequence of development
-  doc?: string; requirement?: string; system?: string;     // the document of the catalog it is, the requirement that asked for it and its system (lighting, receptacles...)
+  doc?: string; requirement?: string; rfc?: string; system?: string;     // the document of the catalog it is, the requirement that asked for it and its system (lighting, receptacles...)
   after?: DeliverableLink[]; blocked_by?: DeliverableLink[]; // what it comes after, and which of those are not yet in review or delivered
 }
 export interface DeliverableLink { id: string; code: string; name: string; ready: boolean }

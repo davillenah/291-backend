@@ -38,6 +38,11 @@ def list_items(project_dir: Path) -> list:
     return service.list_items(project_dir)
 
 
+def set_work(project_dir: Path, item_id: str, status: str) -> dict:
+    """Set a deliverable as being written (in_progress) or ready to issue (in_review)."""
+    return service.set_work(project_dir, item_id, status)
+
+
 def catalog() -> dict:
     """The documents each discipline delivers: {discipline: {code, systems, documents}}."""
     return service.catalog()
@@ -48,9 +53,9 @@ def close_documents(discipline: str, picked: list) -> list:
     return service.close_documents(discipline, picked)
 
 
-def sync_requirement(project_dir: Path, requirement: dict) -> None:
-    """The deliverables of a requirement become the documents it picks."""
-    service.sync_requirement(project_dir, requirement)
+def sync_requirement(project_dir: Path, requirement: dict, rfc: str = "") -> None:
+    """The deliverables of a requirement become the documents it picks; the new ones carry the change (`rfc`) that brought them."""
+    service.sync_requirement(project_dir, requirement, rfc)
 
 
 def registered_for(project_dir: Path, discipline: str, doc_type: str, taken: set) -> Optional[dict]:
@@ -62,4 +67,6 @@ def drop_requirement(project_dir: Path, req_id: str) -> None:
     service.drop_requirement(project_dir, req_id)
 
 
-__all__ = ["counts", "due_soon", "format_policy", "add_items", "next_code_number", "set_delivered", "list_items", "catalog", "sync_requirement", "drop_requirement", "registered_for", "close_documents"]
+READY = service.READY
+
+__all__ = ["READY", "set_work", "counts", "due_soon", "format_policy", "add_items", "next_code_number", "set_delivered", "list_items", "catalog", "sync_requirement", "drop_requirement", "registered_for", "close_documents"]

@@ -10,7 +10,7 @@ from typing import List, Optional, Tuple
 from epc.core import ids
 from epc.core.documents import document_of
 from epc.core.config import settings
-from epc.core.errors import Invalid, NotFound, first_or_404
+from epc.core.errors import Conflict, Invalid, NotFound, first_or_404
 from epc.core.fsutil import is_inside, read_json, safe_file, today
 from epc.core.hashing import sha256_file
 from epc.modules.deliverables import repository
@@ -124,25 +124,25 @@ def _planned(d: Path, req: dict, doc: dict, number: int) -> dict:
             "requirement": req["id"], "doc": doc["key"], "system": doc["system"]}
 
 
-def _registered(d: Path, req: dict, has: set, seq: int) -> List[dict]:
-    """The planned deliverables of the documents a requirement picks and nobody has registered yet (ids go on from the last one; the number goes on by code prefix)."""
+def _registered(d: Path, req: dict, has: set, seq: int, rfc: str = "") -> List[dict]:
+    """The planned deliverables of the documents a requirement picks and nobody has registered yet (ids go on from the last one; the number goes on by code prefix); `rfc` is the change that added them."""
     docs, out, used = _documents(req["discipline"]), [], {}
     for key in (k for k in req.get("documents") or [] if k in docs and k not in has):
         prefix = _prefix(d, req["discipline"], docs[key])
         used[prefix] = used.get(prefix, next_code_number(d, prefix) - 1) + 1
         seq += 1
-        out.append({"id": f"ENT-{seq:03d}", **_planned(d, req, docs[key], used[prefix])})
+        out.append({"id": f"ENT-{seq:03d}", **_planned(d, req, docs[key], used[prefix]), **({"rfc": rfc} if rfc else {})})
     return out
 
 
-def sync_requirement(d: Path, req: dict) -> None:
+def sync_requirement(d: Path, req: dict, rfc: str = "") -> None:
     """Make the deliverables of a requirement the ones it picks (`documents`): the ones it no longer picks leave while still planned; the ones it picks that nobody registered are registered (a trunk
-    document that two requirements ask for is one deliverable)."""
+    document that two requirements ask for is one deliverable). `rfc` is the approved change that brings the new ones."""
     picked = list(req.get("documents") or [])
     items = repository.read_items(d)
     has = {x.get("doc") for x in items if x.get("discipline") == req["discipline"] and x.get("doc")}
     keep = [x for x in items if x.get("requirement") != req["id"] or x.get("doc") in picked or x.get("status") != "planned"]
-    repository.write_items(d, keep + _registered(d, req, has, ids.max_seq(items, "ENT-")))
+    repository.write_items(d, keep + _registered(d, req, has, ids.max_seq(items, "ENT-"), rfc))
 
 
 # what engineering produces (the kind of document its name says) is the document of the catalog it fulfils
@@ -154,6 +154,22 @@ def registered_for(d: Path, discipline: str, doc_type: str, taken: set) -> Optio
     """The deliverable a requirement registered for what is being issued (its discipline and its kind of document), if it is not yet issued; with what it still waits for (`blocked_by`)."""
     key = FULFILS.get(doc_type)
     return next((x for x in list_items(d) if key and x.get("doc") == key and x["discipline"] == discipline and x["status"] in ("planned", "in_progress") and x["id"] not in taken), None)
+
+
+WORK = {"in_progress", "in_review"}                    # what engineering sets by hand: being written, or ready to issue
+
+
+def set_work(d: Path, item_id: str, status: str) -> dict:
+    """Engineering says a document is being written or ready to issue (what others that come after it wait for); a delivered one stays delivered."""
+    items = repository.read_items(d)
+    item = first_or_404((x for x in items if x.get("id") == item_id), "deliverable not found")
+    if status not in WORK:
+        raise Invalid({"status": "one of " + ", ".join(sorted(WORK))})
+    if item.get("status") == "delivered":
+        raise Conflict({"status": "already delivered"})
+    item["status"] = status
+    repository.write_items(d, items)
+    return item
 
 
 def drop_requirement(d: Path, req_id: str) -> None:

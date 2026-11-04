@@ -72,7 +72,7 @@ def _apply(d: Path, req: dict, cr: dict) -> None:
     req["updated"] = clock.now_aware()
     version = req["baseline"]["version"] + 1
     service.set_baseline(req, version)
-    deliverables.sync_requirement(d, req)
+    deliverables.sync_requirement(d, req, cr["rfc"])
 
 
 def decide(d: Path, req_id: str, rfc_id: str, decision: str, note: str) -> dict:
