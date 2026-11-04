@@ -4,7 +4,7 @@
   "pens": {"pen_050": 0.50, "pen_035": 0.35, "pen_025": 0.25, "pen_018": 0.18, "pen_013": 0.13},
   "linetypes": {"CONTINUOUS": [], "DASHED": [4.0, 2.0], "HIDDEN": [2.0, 1.0], "CENTER": [8.0, 2.0, 1.0, 2.0]},
   "text_styles": {"TXT_18": 1.8, "TXT_25": 2.5, "TXT_35": 3.5, "TXT_50": 5.0},
-  "font": {"family": "Arial", "fallback": "Helvetica, sans-serif", "files": ["arial.ttf", "Arial.ttf", "LiberationSans-Regular.ttf", "DejaVuSans.ttf"], "pdf_base14": "Helvetica"},
+  "font": {"family": "Arial", "fallback": "Helvetica, sans-serif", "files": ["arial.ttf", "Arial.ttf", "LiberationSans-Regular.ttf", "DejaVuSans.ttf"], "pdf_font": "ArialMT", "pdf_font_bold": "Arial-BoldMT"},
   "layers": [
     {"name": "A-BACKGROUND",   "pen": "pen_013", "linetype": "CONTINUOUS", "aci": 9,   "hex": "#B4B4B4"},
     {"name": "A-ROOM",         "pen": null,      "linetype": "CONTINUOUS", "aci": 254, "hex": "#EDEDED"},

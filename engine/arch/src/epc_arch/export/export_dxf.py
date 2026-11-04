@@ -23,8 +23,13 @@ def _lineweight(width_mm: float) -> int:
 
 
 def _setup(doc, d: Drawing, style: Style) -> None:
-    doc.units = 6
+    doc.units = 6                                                      # metres: the model is the building at 1:1
+    doc.header["$MEASUREMENT"] = 1
+    doc.header["$LUNITS"] = 2                                          # decimal
+    doc.header["$LUPREC"] = 3
+    doc.header["$TEXTSIZE"] = 2.5 * d.scale / 1000.0                   # the 2.5 mm text of the sheet, in metres
     doc.header["$LTSCALE"] = d.scale / 1000.0
+    doc.styles.get("Standard").dxf.font = style.font["files"][0]       # Arial, as every style
     doc.header["$LWDISPLAY"] = 1
     for name, pat in style.linetypes.items():
         if name == "CONTINUOUS" or not pat:
@@ -40,10 +45,10 @@ def _setup(doc, d: Drawing, style: Style) -> None:
 
 class _Writer:
     def __init__(self, msp, d: Drawing, style: Style):
-        self.msp, self.k, self.style = msp, d.scale / 1000.0, style
+        self.msp, self.k, self.style, self.height = msp, d.scale / 1000.0, style, d.size[1]
 
     def pt(self, p):
-        return (p[0] * self.k, -p[1] * self.k)
+        return (p[0] * self.k, (self.height - p[1]) * self.k)         # the lower left corner of the sheet is the origin, y up
 
     def _attrs(self, it) -> dict:
         a = {"layer": it.layer}
@@ -76,6 +81,19 @@ class _Writer:
         """A DXF keeps no picture here: the logos of a title block are left out of it."""
 
 
+def _extents(doc, d: Drawing) -> None:
+    """What the drawing reaches and the limits of the sheet, kept in the model space (the writer copies them to the header), so that a program opens it on the whole sheet."""
+    from ezdxf import bbox, zoom
+
+    msp = doc.modelspace()
+    box = bbox.extents(msp)
+    if box.has_data:
+        msp.dxf.extmin, msp.dxf.extmax = tuple(box.extmin), tuple(box.extmax)
+    k = d.scale / 1000.0
+    msp.dxf.limmin, msp.dxf.limmax = (0.0, 0.0), (d.size[0] * k, d.size[1] * k)
+    zoom.extents(msp)
+
+
 def to_dxf(d: Drawing, style: Optional[Style] = None) -> str:
     style = style or load_style()
     doc = ezdxf.new("R2018", setup=False)
@@ -83,6 +101,7 @@ def to_dxf(d: Drawing, style: Optional[Style] = None) -> str:
     w = _Writer(doc.modelspace(), d, style)
     for it in d.items:
         {Poly: w.poly, ArcItem: w.arc, TextItem: w.text, ImageItem: w.image}[type(it)](it)
+    _extents(doc, d)
     buf = io.StringIO()
     doc.write(buf)
     return buf.getvalue()
