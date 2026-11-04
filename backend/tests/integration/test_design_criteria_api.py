@@ -1,4 +1,4 @@
-"""Design criteria: view, quick edit (client requirement), reset, history and generated report."""
+"""Design criteria of the organization: view, quick edit (client requirement), reset, history and generated report; the projects of the organization use them."""
 import json
 import tempfile
 import unittest
@@ -20,17 +20,18 @@ class TestDesignCriteria(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
-        self._old = (settings.projects_dir, settings.role)
-        settings.projects_dir, settings.role = self.root, "admin"
+        self._old = (settings.projects_dir, settings.role, settings.data_dir)
+        settings.projects_dir, settings.role, settings.data_dir = self.root, "admin", self.root / "_data"
         self.c = TestClient(create_app())
         r = self.c.post("/api/projects", json={"client_name": "Acme SA", "client_code": "ACME", "project_code": "P-1", "project_name": "Planta",
                                                 "jurisdiction": "AR", "methodology": "pm2", "disciplines": ["electrical"]})
         self.assertEqual(r.status_code, 201, r.text)
-        self.base = "/api/projects/ACME/P-1/engineering/criteria"
-        self.file = self.root / "ACME" / "P-1" / "workspace" / "00-setup" / "design-criteria.json"
+        self.base = "/api/data/design-criteria"
+        self.file = self.root / "_data" / "design-criteria.json"                       # the organization's (here, the platform team's own)
+        self.project = self.root / "ACME" / "P-1"
 
     def tearDown(self):
-        settings.projects_dir, settings.role = self._old
+        settings.projects_dir, settings.role, settings.data_dir = self._old
         self.tmp.cleanup()
 
     def item(self, view, key):
@@ -51,10 +52,10 @@ class TestDesignCriteria(unittest.TestCase):
         self.assertEqual(r.json()["changed"], 1)
         self.assertEqual(r.json()["history"][0]["from"], 0.3)
         saved = json.loads(self.file.read_text(encoding="utf-8"))
-        self.assertEqual(saved["overrides"]["electrical"]["socket_height_m"]["value"], 1.0)
+        self.assertEqual(saved["overrides"]["AR"]["electrical"]["socket_height_m"]["value"], 1.0)
 
     def test_choice_and_validation(self):
-        ok = self.c.put(self.base + "/rcd_sensitivity_ma", json={"value": "300", "source": "project"})
+        ok = self.c.put(self.base + "/rcd_sensitivity_ma", json={"value": "300", "source": "organization"})
         self.assertEqual(self.item(ok.json(), "rcd_sensitivity_ma")["value"], 300)         # normalized to the catalog option
         for key, body in [("socket_height_m", {"value": 9}), ("socket_height_m", {"value": "abc"}), ("rcd_sensitivity_ma", {"value": 25}),
                           ("socket_height_m", {"value": 1, "source": "boss"}), ("socket_height_m", {"value": 1, "note": "x" * 301})]:
@@ -71,13 +72,25 @@ class TestDesignCriteria(unittest.TestCase):
         self.assertEqual([(h["from"], h["to"]) for h in v["history"]], [(1.0, 0.3), (0.3, 1.0)])      # newest first
         self.assertEqual(self.c.delete(self.base + "/socket_height_m").status_code, 200)            # idempotent
 
-    def test_report_lists_changes_in_the_project_language(self):
+    def test_report_lists_changes_in_the_language_asked(self):
         self.c.put(self.base + "/socket_height_m", json={"value": 1, "source": "client", "note": "Pedido del cliente"})
         es = self.c.get(self.base + "/report").json()["markdown"]
         self.assertIn("Altura de tomacorrientes**: 1.0 m (pedido del cliente) - Pedido del cliente", es)
         self.assertEqual("sin validar" in es, not catalog()["validated"])        # the report warns only while the catalog is not validated
         en = self.c.get(self.base + "/report", params={"lang": "en"}).json()["markdown"]
         self.assertIn("Socket outlets height**: 1.0 m (client requirement)", en)
+
+    def test_the_catalogs_the_organization_can_set(self):
+        self.assertIn({"jurisdiction": "AR", "discipline": "electrical"}, self.c.get(self.base + "/catalogs").json())
+
+    def test_the_projects_of_the_organization_use_its_criteria_and_have_none_of_their_own(self):
+        from epc.modules.engineering import public as engineering
+        self.assertEqual(engineering.criterion_value(self.project, "socket_height_m"), 0.3)
+        self.c.put(self.base + "/socket_height_m", json={"value": 1, "source": "client"})
+        self.assertEqual(engineering.criterion_value(self.project, "socket_height_m"), 1.0)
+        self.assertEqual(engineering.criteria_values(self.project)["socket_height_m"], 1.0)
+        self.assertEqual(self.c.get("/api/projects/ACME/P-1/engineering/criteria").status_code, 404)           # the project has no screen nor file of its own
+        self.assertFalse((self.project / "workspace" / "00-setup" / "design-criteria.json").exists())
 
     def test_users_cannot_edit(self):
         settings.role = "auditor"            # reviews only: the engineering is for the engineering team and the organization that owns the project

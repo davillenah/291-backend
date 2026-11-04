@@ -5,5 +5,5 @@ from pydantic import BaseModel
 
 class CriterionIn(BaseModel):
     value: Any
-    source: str = "project"          # client | standard | project
+    source: str = "organization"          # client | standard | organization
     note: str = ""
