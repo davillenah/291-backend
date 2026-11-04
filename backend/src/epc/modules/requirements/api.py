@@ -26,6 +26,7 @@ class RequirementIn(BaseModel):
     priority: Optional[str] = None
     discipline: Optional[str] = None
     deliverable: Optional[str] = None            # what a deliverable (documental) requirement asks for: analysis, drawings, calculation, specification, report, other
+    documents: Optional[List[str]] = None        # the documents a deliverable requirement asks for (keys of the discipline's catalog): each is one deliverable
     description: Optional[str] = None
     acceptance: Optional[List[str]] = None       # how it is verified
     checklist: Optional[List[ChecklistItem]] = None

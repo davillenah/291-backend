@@ -61,6 +61,19 @@ class TestIssuing(unittest.TestCase):
         self.assertTrue(by["layout"]["pdf_will_be_rendered"])
         self.assertEqual((c["next_transmittal"], c["emissions"]), ("TR-001", ["ifa", "ifc", "as-built"]))
 
+    def test_what_a_requirement_registered_is_not_duplicated_when_it_is_issued(self):
+        self.c.post("/api/app/projects/ACME/P-1/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "mld"]})
+        before = {x["doc"]: x for x in self.c.get("/api/app/projects/ACME/P-1/deliverables").json()}
+        self.assertEqual(set(before), {"sld", "mld"})
+        r = self.c.post(self.base, json={"emission": "ifa", "client_rev": "00", "internal_rev": "00.0.2", "items": [{"source": "electrical/PQ-01/drawing/SLD_TGBT-01"}]})
+        self.assertEqual(r.status_code, 201, r.text)
+        rows = {x["doc"] if x.get("doc") else x["code"]: x for x in self.c.get("/api/app/projects/ACME/P-1/deliverables").json()}
+        self.assertEqual(len(rows), 2)
+        sld = rows["sld"]
+        self.assertEqual((sld["id"], sld["code"], sld["status"], sld["requirement"], sld["format"]), (before["sld"]["id"], before["sld"]["code"], "in_review", "REQ-001", "dxf"))
+        self.assertEqual(rows["mld"]["status"], "planned")
+        self.assertTrue((self.d / "deliverables" / "ifa" / "TR-001_Rev00" / "electrical" / f"{before['sld']['code']}.dxf").exists())
+
     def test_issue_stamps_the_dxf_and_registers_the_deliverables(self):
         r = self.c.post(self.base, json={"emission": "ifa", "client_rev": "00", "internal_rev": "00.0.2", "notes": "primer envío",
                                          "items": [{"source": "electrical/PQ-01/drawing/SLD_TGBT-01", "name": "Diagrama unifilar"},

@@ -19,6 +19,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn((url: string, init?: { method?: string; body?: string }) => {
     const method = init?.method ?? "GET";
     if (method !== "GET") { sent.push({ url, method, body: init?.body ? JSON.parse(init.body) : {} }); return reply({ ...REQS[0], id: "REQ-004" }, method === "POST" ? 201 : 200); }
+    if (url.includes("/document-catalog")) return reply({ architecture: [{ key: "floor_plan", es: "Plano de planta", en: "Floor plan", format: "dxf", tool: "layout" }, { key: "sections", es: "Cortes", en: "Sections", format: "dxf", tool: "layout" }], electrical: [{ key: "sld", es: "Diagrama unifilar", en: "Single-line diagram", format: "dxf", tool: "sld" }] });
     if (url.includes("/requirements")) return reply(REQS);
     return reply([]);
   }));
@@ -68,6 +69,17 @@ describe("Requirements: disciplines on the left, the work in the middle, the kin
     const post = sent.find((s) => s.method === "POST")!;
     expect(post.url.endsWith("/requirements")).toBe(true);
     expect(post.body).toMatchObject({ statement: "Los planos se entregan en DXF", type: "funcional", priority: "media" });
+  });
+
+  it("lists the documents of the discipline under a deliverable requirement and sends the ones ticked", async () => {
+    show();
+    fireEvent.click(await screen.findByText("Planos de planta"));
+    fireEvent.click((await screen.findByText("Plano de planta")).previousElementSibling as HTMLElement);
+    expect(screen.queryByText("Diagrama unifilar")).toBeNull();               // only the documents of Architecture
+    fireEvent.click(screen.getByText("Guardar requisito"));
+    await waitFor(() => expect(sent.length).toBeGreaterThan(0));
+    expect(sent[0].method).toBe("PUT");
+    expect(sent[0].body).toMatchObject({ discipline: "architecture", documents: ["floor_plan"] });
   });
 
   it("only reads when the person may not write", async () => {

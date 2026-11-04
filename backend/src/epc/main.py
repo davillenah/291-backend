@@ -78,6 +78,7 @@ def create_app() -> FastAPI:
 
     for module_api in (identity_api, projects_api, management_api, deliverables_api, intake_api, intake_analysis_api, requirements_api, engineering_api, issuing_api, registers_api, reporting_api, sld_api, layout_api, lighting_api, receptacles_api, coordination_api, masterdata_api, norms_api, wbs_api, schedule_api, backlog_api, knowledge_api, admin_api):
         app.include_router(module_api.router)
+    app.include_router(deliverables_api.catalog_router)          # the documents each discipline delivers
     app.include_router(sheets_api.router)                         # the IRAM sheet and the pens of the organization
     app.include_router(catalogs_api.company)                     # layers and standard solutions of the company
     app.include_router(catalogs_api.project)                     # ... and of each project

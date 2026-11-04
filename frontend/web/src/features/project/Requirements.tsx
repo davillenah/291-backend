@@ -1,13 +1,13 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import { ApiError, Badge, InputItem, Key, RequirementItem, State, api, useApi, useI18n } from "@epc/ui";
+import { ApiError, Badge, DocumentCatalog, InputItem, Key, RequirementItem, State, api, useApi, useI18n } from "@epc/ui";
 import { DELIVERABLES, Filter, byFilter, countBy, typeKey } from "./requirementFilters";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 const TYPES = ["funcional", "no funcional", "restricción", "documental"];
 
-interface Draft { statement: string; type: string; priority: string; discipline: string; deliverable: string; description: string; acceptance: string[]; checklist: { text: string; done: boolean }[]; open_questions: string[]; source_intake: string[] }
-const blank = (discipline: string): Draft => ({ statement: "", type: "funcional", priority: "media", discipline, deliverable: "", description: "", acceptance: [], checklist: [], open_questions: [], source_intake: [] });
-const draftOf = (r: RequirementItem): Draft => ({ statement: r.statement, type: r.type, priority: r.priority, discipline: r.discipline, deliverable: r.deliverable ?? "", description: r.description ?? "", acceptance: r.acceptance, checklist: r.checklist ?? [], open_questions: r.open_questions, source_intake: r.source_intake ?? [] });
+interface Draft { statement: string; type: string; priority: string; discipline: string; deliverable: string; documents: string[]; description: string; acceptance: string[]; checklist: { text: string; done: boolean }[]; open_questions: string[]; source_intake: string[] }
+const blank = (discipline: string): Draft => ({ statement: "", type: "funcional", priority: "media", discipline, deliverable: "", documents: [], description: "", acceptance: [], checklist: [], open_questions: [], source_intake: [] });
+const draftOf = (r: RequirementItem): Draft => ({ statement: r.statement, type: r.type, priority: r.priority, discipline: r.discipline, deliverable: r.deliverable ?? "", documents: r.documents ?? [], description: r.description ?? "", acceptance: r.acceptance, checklist: r.checklist ?? [], open_questions: r.open_questions, source_intake: r.source_intake ?? [] });
 
 /** The requirements of a project: the disciplines on the left, the requirement being read or written in the middle (its description, its checklist, how it is verified, its open questions) and the kinds of requirement
  *  on the right (functional, constraints, and the deliverables: analysis, drawings, calculation memos...). A requirement can be written by hand: when the analysis is not left to Claude, or to add what nobody sent. */
@@ -97,7 +97,8 @@ function Detail({ r, canWrite, base, disciplines, onChange, onDeleted }: { r: Re
 }
 
 function Editor({ base, id, disciplines, initial, requirement, from, onDone, onCancel, onDeleted }: { base: string; id?: string; disciplines: string[]; initial: Draft; requirement?: RequirementItem; from?: InputItem | null; onDone: (id: string) => void; onCancel?: () => void; onDeleted?: () => void }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
+  const catalog = useApi<DocumentCatalog>("/app/document-catalog");
   const [d, setD] = useState<Draft>(initial);
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
@@ -110,7 +111,7 @@ function Editor({ base, id, disciplines, initial, requirement, from, onDone, onC
     e.preventDefault();
     setBusy(true); setErrs({});
     try {
-      const body = JSON.stringify({ ...d, deliverable: d.type === "documental" ? d.deliverable : "" });
+      const body = JSON.stringify({ ...d, deliverable: d.type === "documental" ? d.deliverable : "", documents: d.type === "documental" ? d.documents : [] });
       const out = await api<RequirementItem>(id ? `${base}/requirements/${id}` : `${base}/requirements`, { method: id ? "PUT" : "POST", headers: JSON_HEADERS, body });
       if (!id && from && mark) { try { await api(`${base}/inputs/${from.id}/status`, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ status: "structured" }) }); } catch { /* the requirement is saved: the input can be marked from its list */ } }
       setSaved(true); onDone(out.id);
@@ -153,10 +154,23 @@ function Editor({ base, id, disciplines, initial, requirement, from, onDone, onC
           <select value={d.priority} onChange={(e) => set({ priority: e.target.value })}>{["alta", "media", "baja"].map((p) => <option key={p} value={p}>{t(("u.r.prio." + p) as Key)}</option>)}</select>
         </label>
         <label className="field"><span>{t("u.r.discipline")}</span>
-          <select value={d.discipline} onChange={(e) => set({ discipline: e.target.value })}>{disciplines.map((x) => <option key={x} value={x}>{x === "general" ? t("u.r.general") : t(("projects.disc." + x) as Key)}</option>)}</select>
+          <select value={d.discipline} onChange={(e) => set({ discipline: e.target.value, documents: [] })}>{disciplines.map((x) => <option key={x} value={x}>{x === "general" ? t("u.r.general") : t(("projects.disc." + x) as Key)}</option>)}</select>
           {errs.discipline && <small className="err">{errs.discipline}</small>}
         </label>
       </div>
+      {d.type === "documental" && d.discipline !== "general" && (
+        <fieldset className="field docpick">
+          <legend>{t("u.r.documents")}</legend>
+          <small className="muted">{t("u.r.documentsHelp")}</small>
+          {(catalog.data?.[d.discipline] ?? []).map((doc) => (
+            <label key={doc.key} className="checkrow">
+              <input type="checkbox" checked={d.documents.includes(doc.key)} onChange={(e) => set({ documents: e.target.checked ? [...d.documents, doc.key] : d.documents.filter((k) => k !== doc.key) })} />
+              <span>{doc[lang]}</span><span className="muted small mono">.{doc.format}</span>
+            </label>
+          ))}
+          {errs.documents && <small className="err">{errs.documents}</small>}
+        </fieldset>
+      )}
       <label className="field"><span>{t("u.r.description")}</span>
         <textarea rows={5} value={d.description} onChange={(e) => set({ description: e.target.value })} />
       </label>

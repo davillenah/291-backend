@@ -79,8 +79,16 @@ def _validate(d: Path, body: IssueIn) -> None:
         raise Invalid(e)
 
 
-def _document_code(d: Path, candidate: dict, name: str, project_code: str, new_items: List[dict]) -> str:
+def _claim(d: Path, candidate: dict, new_items: List[dict]) -> dict:
+    """The deliverable a requirement registered for this candidate (its discipline and its kind of document) that no other item of this issue has taken."""
+    taken = {x["registered_id"] for x in new_items if x.get("registered_id")}
+    return deliverables.registered_for(d, candidate["discipline"], document_of(candidate["name"], candidate["discipline"])["doc_type"], taken) or {}
+
+
+def _document_code(d: Path, candidate: dict, name: str, project_code: str, new_items: List[dict], registered: Optional[dict] = None) -> str:
     """The code of a document being issued: by the naming of the client when it has one (task, area, order, discipline, kind, number, description), else `<project>-<DIS>-<NNN>`."""
+    if registered:
+        return registered["code"]                                  # the code the deliverable was registered with
     disc = candidate["discipline"]
     used = [str(x.get("code", "")) for x in deliverables.list_items(d)] + [x["code"] for x in new_items]
     by_client = masterdata.document_code(d, disc, document_of(candidate["name"], disc)["doc_type"], name, used)
@@ -117,7 +125,8 @@ def issue(d: Path, body: IssueIn) -> dict:
         for it in body.items:
             c = cands[it.source]
             disc = c["discipline"]
-            code = _document_code(d, c, (it.name or c["name"]).strip(), project_code, new_items)
+            fulfils = _claim(d, c, new_items)
+            code = _document_code(d, c, (it.name or c["name"]).strip(), project_code, new_items, fulfils)
             target = base / folder_rel / disc
             target.mkdir(parents=True, exist_ok=True)
             files: List[dict] = []
@@ -141,7 +150,8 @@ def issue(d: Path, body: IssueIn) -> dict:
             primary = next(f for f in files if f["format"] == ("dxf" if c["kind"] == "drawing" else files[0]["format"]))
             name = (it.name or c["name"]).strip()[:200] or c["name"]
             new_items.append({"code": code, "name": name, "discipline": disc, "format": primary["format"], "revision": f"Rev {body.client_rev}", "status": "in_review",
-                              "file": primary["rel"], "sha256": primary["sha256"], "source": it.source, "transmittal": tr_id, "emission": EMISSIONS[body.emission]})
+                              "file": primary["rel"], "sha256": primary["sha256"], "source": it.source, "transmittal": tr_id, "emission": EMISSIONS[body.emission],
+                              "registered_id": fulfils.get("id")})
             tr_items.append({"code": code, "name": name, "discipline": disc, "source": it.source, "files": files})
     except Exception as exc:                                       # leave nothing half-issued
         for f in written:
