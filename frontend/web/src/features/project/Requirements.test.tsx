@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn((url: string, init?: { method?: string; body?: string }) => {
     const method = init?.method ?? "GET";
     if (method !== "GET") { sent.push({ url, method, body: init?.body ? JSON.parse(init.body) : {} }); return reply({ ...REQS[0], id: "REQ-004" }, method === "POST" ? 201 : 200); }
-    if (url.includes("/document-catalog")) return reply({ architecture: [{ key: "floor_plan", es: "Plano de planta", en: "Floor plan", format: "dxf", tool: "layout" }, { key: "sections", es: "Cortes", en: "Sections", format: "dxf", tool: "layout" }], electrical: [{ key: "sld", es: "Diagrama unifilar", en: "Single-line diagram", format: "dxf", tool: "sld" }] });
+    if (url.includes("/document-catalog")) return reply({ architecture: [{ key: "floor_plan", es: "Plano de planta", en: "Floor plan", format: "dxf", tool: "layout", group: "drawings" }, { key: "sections", es: "Cortes", en: "Sections", format: "dxf", tool: "layout", group: "drawings" }, { key: "program", es: "Análisis del programa", en: "Program analysis", format: "pdf", tool: "files", group: "analysis" }], electrical: [{ key: "sld", es: "Diagrama unifilar", en: "Single-line diagram", format: "dxf", tool: "sld", group: "drawings" }] });
     if (url.includes("/requirements")) return reply(REQS);
     return reply([]);
   }));
@@ -76,6 +76,8 @@ describe("Requirements: disciplines on the left, the work in the middle, the kin
     fireEvent.click(await screen.findByText("Planos de planta"));
     fireEvent.click((await screen.findByText("Plano de planta")).previousElementSibling as HTMLElement);
     expect(screen.queryByText("Diagrama unifilar")).toBeNull();               // only the documents of Architecture
+    const heads = screen.getAllByRole("heading", { level: 5 }).map((h) => h.textContent);
+    expect(heads).toEqual(["Análisis", "Planos"]);                              // by group, in the order of the work
     fireEvent.click(screen.getByText("Guardar requisito"));
     await waitFor(() => expect(sent.length).toBeGreaterThan(0));
     expect(sent[0].method).toBe("PUT");

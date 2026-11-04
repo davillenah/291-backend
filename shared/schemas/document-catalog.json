@@ -1,58 +1,77 @@
 {
   "schema_version": "1.0",
-  "description": "The documents each discipline delivers. A deliverable requirement picks from this list; each pick is one deliverable (however many sheets it has). `tool` is where engineering works on it.",
+  "description": "The documents each discipline delivers, by group (analysis, drawings, calculation, specification, report, other). A deliverable requirement ticks from this list; each tick is one deliverable (however many sheets it has). `tool` is where engineering works on it.",
   "disciplines": {
     "architecture": [
-      {"key": "floor_plan", "es": "Plano de planta", "en": "Floor plan", "format": "dxf", "tool": "layout"},
-      {"key": "sections", "es": "Cortes", "en": "Sections", "format": "dxf", "tool": "layout"},
-      {"key": "elevations", "es": "Fachadas", "en": "Elevations", "format": "dxf", "tool": "layout"},
-      {"key": "details", "es": "Detalles constructivos", "en": "Construction details", "format": "dxf", "tool": "layout"},
-      {"key": "room_schedule", "es": "Planilla de locales", "en": "Room schedule", "format": "xlsx", "tool": "layout"},
-      {"key": "architecture_spec", "es": "Pliego técnico de arquitectura", "en": "Architectural specification", "format": "pdf", "tool": "files"}
+      {"key": "program_analysis", "es": "Análisis del programa de necesidades", "en": "Space program analysis", "format": "pdf", "tool": "files", "group": "analysis"},
+      {"key": "code_analysis", "es": "Análisis normativo de edificación", "en": "Building code analysis", "format": "pdf", "tool": "files", "group": "analysis"},
+      {"key": "floor_plan", "es": "Plano de planta", "en": "Floor plan", "format": "dxf", "tool": "layout", "group": "drawings"},
+      {"key": "sections", "es": "Cortes", "en": "Sections", "format": "dxf", "tool": "layout", "group": "drawings"},
+      {"key": "elevations", "es": "Fachadas", "en": "Elevations", "format": "dxf", "tool": "layout", "group": "drawings"},
+      {"key": "details", "es": "Detalles constructivos", "en": "Construction details", "format": "dxf", "tool": "layout", "group": "drawings"},
+      {"key": "architecture_spec", "es": "Pliego técnico de arquitectura", "en": "Architectural specification", "format": "pdf", "tool": "files", "group": "specification"},
+      {"key": "room_schedule", "es": "Planilla de locales", "en": "Room schedule", "format": "xlsx", "tool": "layout", "group": "report"},
+      {"key": "architecture_report", "es": "Informe técnico de arquitectura", "en": "Architectural technical report", "format": "pdf", "tool": "files", "group": "report"}
     ],
     "electrical": [
-      {"key": "sld", "es": "Diagrama unifilar", "en": "Single-line diagram", "format": "dxf", "tool": "sld"},
-      {"key": "mld", "es": "Diagrama multifilar", "en": "Multi-line diagram", "format": "dxf", "tool": "sld"},
-      {"key": "lighting_plan", "es": "Plano de iluminación", "en": "Lighting plan", "format": "dxf", "tool": "layout"},
-      {"key": "receptacles_plan", "es": "Plano de tomacorrientes", "en": "Receptacles plan", "format": "dxf", "tool": "layout"},
-      {"key": "tray_plan", "es": "Plano de bandejas y canalizaciones", "en": "Cable tray and raceway plan", "format": "dxf", "tool": "layout"},
-      {"key": "calc_memo", "es": "Memoria de cálculo", "en": "Calculation memo", "format": "pdf", "tool": "memos"},
-      {"key": "load_schedule", "es": "Planilla de cargas", "en": "Load schedule", "format": "xlsx", "tool": "memos"},
-      {"key": "cable_list", "es": "Lista de cables", "en": "Cable list", "format": "xlsx", "tool": "files"},
-      {"key": "electrical_spec", "es": "Pliego técnico eléctrico", "en": "Electrical specification", "format": "pdf", "tool": "files"}
+      {"key": "load_analysis", "es": "Análisis de cargas y demanda", "en": "Load and demand analysis", "format": "pdf", "tool": "files", "group": "analysis"},
+      {"key": "short_circuit_study", "es": "Estudio de cortocircuito", "en": "Short-circuit study", "format": "pdf", "tool": "files", "group": "analysis"},
+      {"key": "selectivity_study", "es": "Estudio de selectividad de protecciones", "en": "Protection coordination study", "format": "pdf", "tool": "files", "group": "analysis"},
+      {"key": "sld", "es": "Diagrama unifilar", "en": "Single-line diagram", "format": "dxf", "tool": "sld", "group": "drawings"},
+      {"key": "mld", "es": "Diagrama multifilar", "en": "Multi-line diagram", "format": "dxf", "tool": "sld", "group": "drawings"},
+      {"key": "lighting_plan", "es": "Plano de iluminación", "en": "Lighting plan", "format": "dxf", "tool": "layout", "group": "drawings"},
+      {"key": "receptacles_plan", "es": "Plano de tomacorrientes", "en": "Receptacles plan", "format": "dxf", "tool": "layout", "group": "drawings"},
+      {"key": "tray_plan", "es": "Plano de bandejas y canalizaciones", "en": "Cable tray and raceway plan", "format": "dxf", "tool": "layout", "group": "drawings"},
+      {"key": "calc_memo", "es": "Memoria de cálculo", "en": "Calculation memo", "format": "pdf", "tool": "memos", "group": "calculation"},
+      {"key": "load_schedule", "es": "Planilla de cargas", "en": "Load schedule", "format": "xlsx", "tool": "memos", "group": "calculation"},
+      {"key": "electrical_spec", "es": "Pliego técnico eléctrico", "en": "Electrical specification", "format": "pdf", "tool": "files", "group": "specification"},
+      {"key": "cable_list", "es": "Lista de cables", "en": "Cable list", "format": "xlsx", "tool": "files", "group": "report"},
+      {"key": "electrical_report", "es": "Informe técnico eléctrico", "en": "Electrical technical report", "format": "pdf", "tool": "files", "group": "report"}
     ],
     "civil": [
-      {"key": "foundation_plan", "es": "Plano de fundaciones", "en": "Foundation plan", "format": "dxf", "tool": "files"},
-      {"key": "structural_memo", "es": "Memoria de cálculo estructural", "en": "Structural calculation memo", "format": "pdf", "tool": "files"},
-      {"key": "civil_quantities", "es": "Cómputo de materiales de obra civil", "en": "Civil works quantities", "format": "xlsx", "tool": "files"},
-      {"key": "civil_spec", "es": "Pliego técnico civil", "en": "Civil specification", "format": "pdf", "tool": "files"}
+      {"key": "soil_analysis", "es": "Análisis de suelos", "en": "Soil analysis", "format": "pdf", "tool": "files", "group": "analysis"},
+      {"key": "foundation_plan", "es": "Plano de fundaciones", "en": "Foundation plan", "format": "dxf", "tool": "files", "group": "drawings"},
+      {"key": "structural_memo", "es": "Memoria de cálculo estructural", "en": "Structural calculation memo", "format": "pdf", "tool": "files", "group": "calculation"},
+      {"key": "civil_quantities", "es": "Cómputo de materiales de obra civil", "en": "Civil works quantities", "format": "xlsx", "tool": "files", "group": "calculation"},
+      {"key": "civil_spec", "es": "Pliego técnico civil", "en": "Civil specification", "format": "pdf", "tool": "files", "group": "specification"},
+      {"key": "civil_report", "es": "Informe técnico civil", "en": "Civil technical report", "format": "pdf", "tool": "files", "group": "report"}
     ],
     "mechanical": [
-      {"key": "equipment_layout", "es": "Plano de disposición de equipos", "en": "Equipment layout", "format": "dxf", "tool": "files"},
-      {"key": "mechanical_memo", "es": "Memoria de equipos mecánicos", "en": "Mechanical equipment memo", "format": "pdf", "tool": "files"},
-      {"key": "mechanical_list", "es": "Lista de equipos mecánicos", "en": "Mechanical equipment list", "format": "xlsx", "tool": "files"}
+      {"key": "mechanical_analysis", "es": "Análisis de equipos y disposición", "en": "Equipment and layout analysis", "format": "pdf", "tool": "files", "group": "analysis"},
+      {"key": "equipment_layout", "es": "Plano de disposición de equipos", "en": "Equipment layout", "format": "dxf", "tool": "files", "group": "drawings"},
+      {"key": "mechanical_memo", "es": "Memoria de equipos mecánicos", "en": "Mechanical equipment memo", "format": "pdf", "tool": "files", "group": "calculation"},
+      {"key": "mechanical_list", "es": "Lista de equipos mecánicos", "en": "Mechanical equipment list", "format": "xlsx", "tool": "files", "group": "report"},
+      {"key": "mechanical_report", "es": "Informe técnico mecánico", "en": "Mechanical technical report", "format": "pdf", "tool": "files", "group": "report"}
     ],
     "instrumentation": [
-      {"key": "loop_diagram", "es": "Diagrama de lazos de control", "en": "Control loop diagram", "format": "dxf", "tool": "files"},
-      {"key": "instrument_list", "es": "Lista de instrumentos", "en": "Instrument list", "format": "xlsx", "tool": "files"},
-      {"key": "control_memo", "es": "Memoria de filosofía de control", "en": "Control philosophy memo", "format": "pdf", "tool": "files"}
+      {"key": "control_analysis", "es": "Análisis de lazos y criticidad", "en": "Loop and criticality analysis", "format": "pdf", "tool": "files", "group": "analysis"},
+      {"key": "loop_diagram", "es": "Diagrama de lazos de control", "en": "Control loop diagram", "format": "dxf", "tool": "files", "group": "drawings"},
+      {"key": "control_memo", "es": "Memoria de filosofía de control", "en": "Control philosophy memo", "format": "pdf", "tool": "files", "group": "calculation"},
+      {"key": "instrument_list", "es": "Lista de instrumentos", "en": "Instrument list", "format": "xlsx", "tool": "files", "group": "report"},
+      {"key": "instrumentation_report", "es": "Informe técnico de instrumentación", "en": "Instrumentation technical report", "format": "pdf", "tool": "files", "group": "report"}
     ],
     "hvac": [
-      {"key": "duct_plan", "es": "Plano de conductos", "en": "Duct plan", "format": "dxf", "tool": "files"},
-      {"key": "thermal_memo", "es": "Memoria de cargas térmicas", "en": "Thermal load memo", "format": "pdf", "tool": "files"},
-      {"key": "hvac_list", "es": "Lista de equipos de climatización", "en": "HVAC equipment list", "format": "xlsx", "tool": "files"},
-      {"key": "hvac_spec", "es": "Pliego técnico de HVAC", "en": "HVAC specification", "format": "pdf", "tool": "files"}
+      {"key": "thermal_analysis", "es": "Análisis de carga térmica y ventilación", "en": "Thermal load and ventilation analysis", "format": "pdf", "tool": "files", "group": "analysis"},
+      {"key": "duct_plan", "es": "Plano de conductos", "en": "Duct plan", "format": "dxf", "tool": "files", "group": "drawings"},
+      {"key": "thermal_memo", "es": "Memoria de cargas térmicas", "en": "Thermal load memo", "format": "pdf", "tool": "files", "group": "calculation"},
+      {"key": "hvac_spec", "es": "Pliego técnico de HVAC", "en": "HVAC specification", "format": "pdf", "tool": "files", "group": "specification"},
+      {"key": "hvac_list", "es": "Lista de equipos de climatización", "en": "HVAC equipment list", "format": "xlsx", "tool": "files", "group": "report"},
+      {"key": "hvac_report", "es": "Informe técnico de HVAC", "en": "HVAC technical report", "format": "pdf", "tool": "files", "group": "report"}
     ],
     "fire": [
-      {"key": "fire_network_plan", "es": "Plano de red contra incendio", "en": "Fire protection network plan", "format": "dxf", "tool": "files"},
-      {"key": "sprinkler_memo", "es": "Memoria hidráulica de rociadores", "en": "Sprinkler hydraulic memo", "format": "pdf", "tool": "files"},
-      {"key": "fire_materials", "es": "Lista de materiales contra incendio", "en": "Fire protection materials list", "format": "xlsx", "tool": "files"},
-      {"key": "detection_spec", "es": "Pliego de detección y alarma", "en": "Detection and alarm specification", "format": "pdf", "tool": "files"}
+      {"key": "fire_risk_analysis", "es": "Análisis de riesgo de incendio", "en": "Fire risk analysis", "format": "pdf", "tool": "files", "group": "analysis"},
+      {"key": "fire_network_plan", "es": "Plano de red contra incendio", "en": "Fire protection network plan", "format": "dxf", "tool": "files", "group": "drawings"},
+      {"key": "sprinkler_memo", "es": "Memoria hidráulica de rociadores", "en": "Sprinkler hydraulic memo", "format": "pdf", "tool": "files", "group": "calculation"},
+      {"key": "detection_spec", "es": "Pliego de detección y alarma", "en": "Detection and alarm specification", "format": "pdf", "tool": "files", "group": "specification"},
+      {"key": "fire_materials", "es": "Lista de materiales contra incendio", "en": "Fire protection materials list", "format": "xlsx", "tool": "files", "group": "report"},
+      {"key": "fire_report", "es": "Informe técnico contra incendio", "en": "Fire protection technical report", "format": "pdf", "tool": "files", "group": "report"}
     ],
     "telecom": [
-      {"key": "cabling_plan", "es": "Plano de cableado estructurado", "en": "Structured cabling plan", "format": "dxf", "tool": "files"},
-      {"key": "network_memo", "es": "Memoria de red de datos", "en": "Data network memo", "format": "pdf", "tool": "files"},
-      {"key": "network_points", "es": "Lista de puntos de red", "en": "Network points list", "format": "xlsx", "tool": "files"}
+      {"key": "network_analysis", "es": "Análisis de requerimientos de red", "en": "Network requirements analysis", "format": "pdf", "tool": "files", "group": "analysis"},
+      {"key": "cabling_plan", "es": "Plano de cableado estructurado", "en": "Structured cabling plan", "format": "dxf", "tool": "files", "group": "drawings"},
+      {"key": "network_memo", "es": "Memoria de red de datos", "en": "Data network memo", "format": "pdf", "tool": "files", "group": "calculation"},
+      {"key": "network_points", "es": "Lista de puntos de red", "en": "Network points list", "format": "xlsx", "tool": "files", "group": "report"},
+      {"key": "telecom_report", "es": "Informe técnico de telecomunicaciones", "en": "Telecom technical report", "format": "pdf", "tool": "files", "group": "report"}
     ]
   }
 }

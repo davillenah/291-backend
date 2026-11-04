@@ -162,12 +162,20 @@ function Editor({ base, id, disciplines, initial, requirement, from, onDone, onC
         <fieldset className="field docpick">
           <legend>{t("u.r.documents")}</legend>
           <small className="muted">{t("u.r.documentsHelp")}</small>
-          {(catalog.data?.[d.discipline] ?? []).map((doc) => (
-            <label key={doc.key} className="checkrow">
-              <input type="checkbox" checked={d.documents.includes(doc.key)} onChange={(e) => set({ documents: e.target.checked ? [...d.documents, doc.key] : d.documents.filter((k) => k !== doc.key) })} />
-              <span>{doc[lang]}</span><span className="muted small mono">.{doc.format}</span>
-            </label>
-          ))}
+          {DELIVERABLES.map((g) => {
+            const docs = (catalog.data?.[d.discipline] ?? []).filter((x) => x.group === g);
+            return docs.length === 0 ? null : (
+              <div key={g} className="docgroup">
+                <h5>{t(("u.r.del." + g) as Key)}</h5>
+                {docs.map((doc) => (
+                  <label key={doc.key} className="checkrow">
+                    <input type="checkbox" checked={d.documents.includes(doc.key)} onChange={(e) => set({ documents: e.target.checked ? [...d.documents, doc.key] : d.documents.filter((k) => k !== doc.key) })} />
+                    <span>{doc[lang]}</span><span className="muted small mono">.{doc.format}</span>
+                  </label>
+                ))}
+              </div>
+            );
+          })}
           {errs.documents && <small className="err">{errs.documents}</small>}
         </fieldset>
       )}
