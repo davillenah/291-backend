@@ -7,6 +7,7 @@ import { applySizing } from "./autoDesign";
 import DesignPanel from "./DesignPanel";
 import { useAutoDesign } from "./useAutoDesign";
 import LayersPanel from "./LayersPanel";
+import AreasPanel from "./AreasPanel";
 import LightingPanel from "./LightingPanel";
 import ReceptaclesPanel from "./ReceptaclesPanel";
 import { marksOf as receptacleMarks } from "./receptaclesApi";
@@ -32,7 +33,7 @@ interface Overview { levels: Sheet[]; plenums: PlenumDef[]; profiles: Profile[];
 interface ArchSummary { source: string; counts: Architecture["counts"]; annotation_counts?: Record<string, number>; wall_thickness: number | null; units_per_metre: number | null; scale_hint: Architecture["scale_hint"]; warnings: string[] }
 interface LevelView { architecture?: ArchSummary | null; level: string; saved: boolean; drawing: Drawing; result: Derived | null; underlay: { kind: string; version: number } | null; files: { dxf?: string; pdf?: string; dxf_version?: string } | null; generated_at?: string }
 interface Template { name: string; discipline: string; nodes: Clip["nodes"]; lines: Clip["lines"] }
-type Panel = "props" | "plans" | "design" | "lighting" | "receptacles" | "warnings" | "coord" | "layers" | "history";
+type Panel = "props" | "plans" | "design" | "lighting" | "receptacles" | "warnings" | "coord" | "layers" | "areas" | "history";
 
 const SNAP_TOL_M = 0.15;                                                       // what the engine joins as one point (params.json, geometry.snap_tolerance_m)
 
@@ -400,7 +401,7 @@ export default function Layout({ client, code, canWrite, projectDiscipline, proj
   const ago = savedAt ? Math.max(0, Math.round((Date.now() - savedAt) / 1000)) : 0;
   const tabs: { id: Panel; label: string; icon: string; badge?: number }[] = [
     { id: "props", label: tl("layout.tab.props"), icon: "select", badge: selection.length }, { id: "plans", label: tl("plan.plans"), icon: "file", badge: plansHere.length > 1 ? plansHere.length : 0 }, { id: "warnings", label: tl("layout.tab.warnings"), icon: "warn", badge: warnings.length },
-    { id: "design", label: tl("design.tab"), icon: "star" }, ...(discipline === "electrica_BT" ? [{ id: "lighting" as Panel, label: tl("light.tab"), icon: "sun" }, { id: "receptacles" as Panel, label: tl("rec.tab"), icon: "node" }] : []), { id: "layers", label: tl("layers.tab"), icon: "layers" }, { id: "coord", label: tl("coord.tab"), icon: "clash", badge: coord.count }, { id: "history", label: tl("plan.history"), icon: "history" },
+    { id: "design", label: tl("design.tab"), icon: "star" }, ...(discipline === "electrica_BT" ? [{ id: "lighting" as Panel, label: tl("light.tab"), icon: "sun" }, { id: "receptacles" as Panel, label: tl("rec.tab"), icon: "node" }] : []), { id: "layers", label: tl("layers.tab"), icon: "layers" }, ...(isArchitecture && arch?.rooms?.length ? [{ id: "areas" as Panel, label: tl("plan.areas.title"), icon: "room", badge: arch.rooms.length }] : []), { id: "coord", label: tl("coord.tab"), icon: "clash", badge: coord.count }, { id: "history", label: tl("plan.history"), icon: "history" },
   ];
   const boardNodes = drawing.nodes.filter((n) => (profile?.nodes ?? []).some((k) => k.id === n.kind && k.atributos?.includes("tablero")));
   const boardNode = boardNodes.find((n) => n.id === designBoard) ?? boardNodes[0];          // the board symbol the design starts from
@@ -507,6 +508,7 @@ export default function Layout({ client, code, canWrite, projectDiscipline, proj
               {panel === "design" && <DesignPanel drawing={drawing} profile={profile} proposal={proposal} runs={runs} busy={designBusy} canWrite={write} limitsOverride={limits} onLimits={setLimits} onProposeRuns={proposeRuns} onApplyRuns={applyDesignRuns} onDiscardRuns={() => setRuns(null)} onPropose={proposeWiring} onApply={applyDesign} onDiscard={() => setProposal(null)}
                 boards={boardNodes.map((n) => ({ id: n.id, name: n.tag || n.id }))} board={boardNode?.id ?? ""} onBoard={setDesignBoard} onChange={change} onNewRoom={() => setRoomRequest((n) => n + 1)} onLook={(at) => look(undefined, undefined, at)} derived={dp} />}
               {panel === "layers" && <LayersPanel client={client} code={code} rev={rev} current={discipline} prefs={prefs} setPrefs={setPrefs} counts={layerCounts} />}
+              {panel === "areas" && <AreasPanel rooms={arch?.rooms ?? []} tl={tl} />}
               {panel === "coord" && <Coordination client={client} code={code} discipline={discipline} canWrite={canWrite} onChanged={coord.reload} onFocus={focusAt} />}
               {panel === "history" && <HistoryPanel root={root} level={level} rev={rev + hrev} canWrite={write} comparing={compare?.id ?? ""} onCompare={openCompare} onRestore={restore} tl={tl} />}
             </div>}

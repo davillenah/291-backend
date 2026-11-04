@@ -55,6 +55,13 @@ class TestFloorKeys(unittest.TestCase):
         lv = named([Text("3 PLANTA DE AZOTEA", (1.0, 11.0))], (0.0, 0.0, 10.0, 10.0))
         self.assertEqual((lv.index, lv.key), (None, "ROOF"))
 
+    def test_a_tag_gives_the_code_and_the_area_the_designer_wrote(self):
+        rooms = [_room("r1", 0, 0, 500, 400), _room("r2", 500, 0, 900, 400)]
+        texts = [Text("DORM. 1", (100.0, 200.0), 20.0), Text("PT-01 · 10,50 m²", (100.0, 170.0), 12.0), Text("P-02", (130.0, 120.0), 12.0), Text("ESTAR-COCINA", (600.0, 200.0), 20.0)]
+        named_rooms = name_rooms(rooms, texts, CTX)
+        self.assertEqual((named_rooms[0].name, named_rooms[0].code, named_rooms[0].written_m2), ("DORM. 1", "PT-01", 10.5))       # the door tag P-02 is not part of the name
+        self.assertEqual((named_rooms[1].name, named_rooms[1].code, named_rooms[1].written_m2), ("ESTAR-COCINA", "", None))
+
 
 if __name__ == "__main__":
     unittest.main()

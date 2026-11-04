@@ -95,6 +95,8 @@ class Room:
     rects: List[Tuple[float, float, float, float]] = field(default_factory=list)    # its floor as rectangles (x0, y0, x1, y1)
     name: str = ""                        # the text written inside it, as written
     key: str = ""                         # its English key (KITCHEN, BEDROOM...) when the name says what it is
+    code: str = ""                        # the code the designer gave it in its tag ("PT-01"), when the tag has one
+    written_m2: Optional[float] = None    # the area the designer wrote in its tag, when the tag has one: the plan's own figure
 
 
 def _r3(p: Pt) -> List[float]:
@@ -136,7 +138,7 @@ class Level:
 
 
 def _room_dict(r: "Room") -> Dict[str, Any]:
-    return {"id": r.id, "area": round(r.area, 1), "area_m2": None if r.area_m2 is None else round(r.area_m2, 2), "at": _r3(r.at), "name": r.name, "key": r.key}
+    return {"id": r.id, "area": round(r.area, 1), "area_m2": None if r.area_m2 is None else round(r.area_m2, 2), "at": _r3(r.at), "name": r.name, "key": r.key, "code": r.code, "written_m2": r.written_m2}
 
 
 @dataclass

@@ -192,8 +192,35 @@ def _phrase(chars: list) -> Optional[Text]:
 
 def _breaks(prev: tuple, box: tuple) -> bool:
     """A character starts a new phrase when it is on another line or far from the one before."""
-    h = max(box[3] - box[1], 1e-6)
+    h = max(box[3] - box[1], prev[4] - prev[2], 1e-6)                # a hyphen, a comma or a dot is small: the letters around it give the height
     return abs(box[1] - prev[2]) > 0.5 * h or box[0] - prev[3] > 3.0 * h
+
+
+def _utf8_pair(a: str, b: str) -> Optional[str]:
+    """The character a pair stands for when it is the two bytes of a UTF-8 character read one by one (`Ã` + U+0091 for `Ñ`, `Â` + `·`... for `·`): what a CAD export writes in the text layer when it labels the glyphs with bytes."""
+    try:
+        pair = a.encode("cp1252") + b.encode("cp1252")                   # the bytes as a Windows text layer shows them (U+2018 is the byte 0x91)
+    except UnicodeEncodeError:
+        return None
+    return pair.decode("utf-8", "ignore") or None if 0xC2 <= pair[0] <= 0xDF and 0x80 <= pair[1] <= 0xBF else None
+
+
+def _repaired(full: str, boxes: list) -> Tuple[str, list]:
+    """The text with each such pair merged into the character it stands for (its box the two boxes together); a text with none comes back as it was."""
+    chars, out = [], []
+    i = 0
+    while i < len(full):
+        merged = _utf8_pair(full[i], full[i + 1]) if i + 1 < len(full) and i + 1 < len(boxes) else None
+        if merged:
+            a, b = boxes[i], boxes[i + 1]
+            chars.append(merged)
+            out.append((min(a[0], b[0]), min(a[1], b[1]), max(a[2], b[2]), max(a[3], b[3])))
+            i += 2
+        else:
+            chars.append(full[i])
+            out.append(boxes[i] if i < len(boxes) else (0.0, 0.0, 0.0, 0.0))
+            i += 1
+    return "".join(chars), out
 
 
 def _characters(page) -> Tuple[str, list]:
@@ -201,7 +228,7 @@ def _characters(page) -> Tuple[str, list]:
     try:
         tp = page.get_textpage()
         full = tp.get_text_range()
-        return full, [tp.get_charbox(i) for i in range(min(tp.count_chars(), len(full)))]
+        return _repaired(full, [tp.get_charbox(i) for i in range(min(tp.count_chars(), len(full)))])
     except Exception:                                         # noqa: BLE001 - a page with no text layer
         return "", []
 

@@ -12,7 +12,6 @@ from epc_arch.config import PARAMS
 from epc_arch.geometry import arc_point, arc_span, axis_of, segment_distance
 from epc_arch.model import Architecture, Opening, Primitives, Wall
 
-ROOM_TINTS = ("#f4f0e8", "#edf1ec", "#ecf0f4", "#f3edee", "#f1efe4")              # soft floor tints, one per room in turn
 LAYERS = (("ARQ-MUROS", "arq.wall"), ("ARQ-PUERTAS", "arq.door"), ("ARQ-VENTANAS", "arq.window"), ("ARQ-HUECOS", "arq.opening"))
 NOTE_LAYERS = (("axes", "ARQ-EJES", "arq.axes", "#8a94a6"), ("dimensions", "ARQ-COTAS", "arq.dimension", "#c0392b"), ("labels", "ARQ-ETIQUETAS", "arq.label", "#3b6ea5"))     # annotations: apart from the building, in layers that the disciplines other than architecture hide
 INK, PAPER, GLASS, DOOR, HOLE, SWEEP = "#1f2933", "#ffffff", "#3b82c4", "#6b7280", "#9aa5b1", "#f1efe9"
@@ -184,10 +183,7 @@ def _clean_walls(arch: Architecture) -> List[Wall]:
 def _caption(arch: Architecture, walls: List[Wall]) -> str:
     c = arch.counts()
     unit = "" if not arch.units_per_metre else f" ({arch.wall_thickness / arch.units_per_metre * 100:.0f} cm)" if arch.wall_thickness else ""
-    rooms = f" · {len(arch.rooms)} ambientes" if arch.rooms else ""
-    total = sum(r.area_m2 for r in arch.rooms if r.area_m2)
-    area = f" · {total:.1f} m² útiles".replace(".", ",") if total else ""
-    return f"{len(walls)} muros{unit} · {c['doors']} puertas · {c['windows']} ventanas{rooms}{area}"
+    return f"{len(walls)} muros{unit} · {c['doors']} puertas · {c['windows']} ventanas"
 
 
 def _layer_items(arch: Architecture) -> List[List[str]]:
@@ -197,18 +193,6 @@ def _layer_items(arch: Architecture) -> List[List[str]]:
     of = lambda kind: [o for o in arch.openings if o.kind == kind]                      # noqa: E731
     hair = hairline(arch)
     return [[_wall(w, walls, hair) for w in walls], [_door(o, T, hair) for o in of("door")], [_window(o, T, hair) for o in of("window")], [_hole(o, T, hair) for o in of("opening")]]
-
-
-def _rooms(arch: Architecture, T: float) -> List[str]:
-    """Each room as its floor, softly tinted, with its area (or its number when the units are unknown) written in its middle."""
-    out = []
-    for i, r in enumerate(arch.rooms):
-        d = "".join(f"M{_f(a)} {_f(b)}H{_f(c)}V{_f(e)}H{_f(a)}Z" for a, b, c, e in r.rects)
-        out.append(f'<path id="{r.id}" d="{d}" fill="{ROOM_TINTS[i % len(ROOM_TINTS)]}" data-area="{_f(r.area)}"' + (f' data-area-m2="{r.area_m2:.2f}"' if r.area_m2 else "") + "/>")
-        text = f"{r.area_m2:.1f} m²".replace(".", ",") if r.area_m2 else f"A{i + 1}"
-        fs = T * 1.4                                                                  # names of spaces: one size for all (2-2.5 mm at 1:100)
-        out.append(f'<text x="{_f(r.at[0])}" y="{_f(r.at[1] + fs * 0.35)}" text-anchor="middle" font-family="{FONT}" font-size="{_f(fs)}" fill="{HOLE}">{text}</text>')
-    return out
 
 
 def _note_points(arch: Architecture) -> Tuple[List[float], List[float]]:
@@ -261,10 +245,8 @@ def render(arch: Architecture, prims: Primitives, background: bool = True, limit
     out = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{_f(vw)}" height="{_f(vh)}" viewBox="{_f(vx)} {_f(vy)} {_f(vw)} {_f(vh)}" data-source="{escape(arch.source)}">',
            f'<rect x="{_f(vx)}" y="{_f(vy)}" width="{_f(vw)}" height="{_f(vh)}" fill="{PAPER}"/>']
     if background:
-        out += ['<g id="ARQ-FONDO" data-layer="arq.background" fill="none" stroke="#9aa3b5" stroke-opacity="0.18">', *_background(prims, limit, hairline(arch)), "</g>"]
+        out += ['<g id="ARQ-FONDO" data-layer="arq.background" fill="none" stroke="#2b3038" stroke-opacity="0.85">', *_background(prims, limit, hairline(arch)), "</g>"]
     walls_svg, doors, windows, holes = _layer_items(arch)
-    if arch.rooms:
-        out += ['<g id="ARQ-AMBIENTES" data-layer="arq.room" shape-rendering="crispEdges">', *_rooms(arch, T), "</g>"]
     out += [f'<g id="{LAYERS[0][0]}" data-layer="{LAYERS[0][1]}">', *walls_svg, "</g>"]
     out += ['<g id="ARQ-CORTES" data-layer="arq.cut">', *[_cut(o, T) for o in arch.openings], "</g>"]
     for (gid, role), items in zip(LAYERS[1:], (doors, windows, holes)):
