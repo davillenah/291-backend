@@ -1,4 +1,4 @@
-from typing import Any, Optional
+from typing import Any, Dict, List, Optional
 
 from pydantic import BaseModel
 
@@ -7,6 +7,11 @@ class CriterionIn(BaseModel):
     value: Any
     source: str = "organization"          # client | standard | organization
     note: str = ""
+
+
+class AnalysisIn(BaseModel):
+    rows: List[Dict[str, Any]]            # each: {tag, group, topology}
+    ready: Optional[bool] = None
 
 
 class SourceIn(BaseModel):

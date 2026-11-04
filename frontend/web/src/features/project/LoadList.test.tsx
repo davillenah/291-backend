@@ -34,7 +34,7 @@ describe("the load list in the input data", () => {
     fireEvent.click(screen.getByText("Guardar listado"));
     await waitFor(() => expect(puts).toHaveLength(1));
     const rows = JSON.parse(puts[0]).rows;
-    expect(rows[1]).toEqual({ tag: "", description: "Luminarias", load: "1,5", unit: "kW", system: "lighting" });
+    expect(rows[1]).toEqual({ tag: "", description: "Luminarias", load: "1,5", unit: "kW", system: "lighting", length: "0" });
   });
 
   it("only reads when the person cannot write", async () => {

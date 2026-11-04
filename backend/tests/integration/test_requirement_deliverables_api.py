@@ -77,7 +77,7 @@ class TestRequirementDeliverables(unittest.TestCase):
     def test_a_document_brings_what_it_comes_after_and_waits_for_it(self):
         self.req(discipline="electrical", documents=["lighting_trays"])
         rows = {x["doc"]: x for x in self.listed()}
-        self.assertEqual(set(rows), {"load_analysis", "calc_memo", "tray_plan", "lighting_study", "lighting_calc", "lighting_plan", "lighting_trays"})
+        self.assertEqual(set(rows), {"load_analysis", "circuit_list", "calc_memo", "tray_plan", "lighting_study", "lighting_calc", "lighting_plan", "lighting_trays"})
         self.assertEqual(rows["lighting_calc"]["code"], "P-1-E-LG-CAL-001")
         self.assertEqual(rows["tray_plan"]["code"], "P-1-E-GN-PLN-001")
         self.assertEqual([a["code"] for a in rows["lighting_trays"]["blocked_by"]], ["P-1-E-GN-PLN-001", "P-1-E-LG-PLN-001"])
@@ -94,5 +94,5 @@ class TestRequirementDeliverables(unittest.TestCase):
     def test_a_unifilar_comes_after_the_calculation_memo(self):
         self.req(discipline="electrical", documents=["sld"])
         rows = {x["doc"]: x for x in self.listed()}
-        self.assertEqual(set(rows), {"load_analysis", "calc_memo", "sld"})
+        self.assertEqual(set(rows), {"load_analysis", "circuit_list", "calc_memo", "sld"})
         self.assertEqual([a["name"] for a in rows["sld"]["blocked_by"]], ["Memoria de cálculo"])

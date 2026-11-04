@@ -6,7 +6,6 @@ from typing import Dict, List, Optional
 from epc.core.errors import Conflict, Invalid, first_or_404
 from epc.modules.deliverables import public as deliverables
 from epc.modules.engineering import repository, tables
-from epc.modules.intake import public as intake
 
 EXT = {"pdf": ".md", "xlsx": ".csv", "docx": ".md"}
 SOURCE_EXT = {"csv": ".csv", "md": ".md"}                 # what the catalog says a document is written in (`source`), over what its format says
@@ -31,16 +30,42 @@ def _stored(path: Optional[Path]) -> Optional[str]:
     return path.read_text(encoding="utf-8") if path and path.is_file() else None
 
 
-def rows(d: Path, doc_key: str, discipline: str = "electrical") -> List[Dict[str, str]]:
-    """The rows of a table document of a discipline (the load list, the analysis) as they were saved; none when nobody wrote it yet."""
-    item = next((x for x in deliverables.list_items(d) if x.get("doc") == doc_key and x["discipline"] == discipline), None)
-    text = _stored(_path(d, item)) if item else None
-    return tables.parse(text) if text else []
+def _item_of(d: Path, doc_key: str, discipline: str = "electrical") -> Optional[dict]:
+    return next((x for x in deliverables.list_items(d) if x.get("doc") == doc_key and x["discipline"] == discipline), None)
+
+
+def path_of(d: Path, doc_key: str, discipline: str = "electrical") -> Optional[Path]:
+    """The file a registered document of a discipline is written in (None when no requirement registered it)."""
+    item = _item_of(d, doc_key, discipline)
+    return _path(d, item) if item else None
+
+
+def is_ready(d: Path, doc_key: str, discipline: str = "electrical") -> bool:
+    item = _item_of(d, doc_key, discipline)
+    return bool(item) and item["status"] in deliverables.READY
+
+
+def mark(d: Path, doc_key: str, ready: Optional[bool], discipline: str = "electrical") -> None:
+    """Say a document is being written (False) or ready to issue (True); None leaves it as it is, but a planned one is being written once somebody touched it."""
+    item = _item_of(d, doc_key, discipline)
+    if item and (ready is not None or item["status"] == "planned"):
+        deliverables.set_work(d, item["id"], "in_review" if ready else "in_progress")
+
+
+def write_generated(d: Path, doc_key: str, text: str, discipline: str = "electrical") -> bool:
+    """Write a document the platform makes (the circuit list) and say it is ready; False when no requirement registered it."""
+    path = path_of(d, doc_key, discipline)
+    if not path:
+        return False
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8", newline="\n")
+    mark(d, doc_key, True, discipline)
+    return True
 
 
 def _blank(d: Path, item: dict, path: Path) -> str:
     if item["doc"] in tables.HEADERS:
-        return tables.template(item["doc"], intake.load_list(d))
+        return tables.template(item["doc"])
     return f"# {item['name']}\n\n" if path.suffix == ".md" else ""
 
 
@@ -51,13 +76,15 @@ def read(d: Path, item_id: str) -> dict:
     kind = {".md": "markdown", ".csv": "csv"}.get(path.suffix, "") if path else ""
     text = _stored(path) if path else ""
     return {"id": item["id"], "code": item["code"], "name": item["name"], "doc": item["doc"], "kind": kind, "text": _blank(d, item, path) if text is None else text,
-            "ready": item["status"] in deliverables.READY, "blocked": bool(item.get("blocked_by")), "path": path.relative_to(repository.base(d)).as_posix() if path else ""}
+            "generated": bool(_spec(item).get("generated")), "ready": item["status"] in deliverables.READY, "blocked": bool(item.get("blocked_by")), "path": path.relative_to(repository.base(d)).as_posix() if path else ""}
 
 
 def write(d: Path, item_id: str, text: str, ready: Optional[bool]) -> dict:
     item = _item(d, item_id)
     if item.get("blocked_by"):
         raise Conflict({"document": "it waits for: " + ", ".join(a["name"] for a in item["blocked_by"])})
+    if _spec(item).get("generated"):
+        raise Conflict({"document": "the platform makes it: it is not written by hand"})
     path = _path(d, item)
     if not path:
         raise Invalid({"document": "a drawing is made with its own tool"})

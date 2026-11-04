@@ -1,4 +1,5 @@
-"""The load list is an input of the project (electrical); the analysis says where each load goes; from both the boards and circuits are made and everything is generated in chain."""
+"""The load list is an input of the project (electrical); the analysis puts the loads in groups and gives their topology; the circuits come out numbered C01, C01-01...; from them the circuit list, the boards and
+everything else are generated in chain."""
 import tempfile
 import unittest
 from pathlib import Path
@@ -9,9 +10,9 @@ from epc.core.config import settings
 from epc.main import create_app
 from epc.modules.sld import chain
 
-LOADS = [{"description": "Extractor", "load": "11", "unit": "kW", "system": "power"}, {"description": "Tomas oficina 01", "load": "2,5", "unit": "kW", "system": "receptacles"},
-         {"description": "Tomas oficina 02", "load": "2.2", "unit": "kW", "system": "receptacles"}, {"description": "Iluminación pasillo", "load": "1.5", "unit": "kW", "system": "lighting"}]
-ANALYSIS = "tag;board;circuit;parent;topology\nM-01;TGBT;M-01;;dol\nG-01;TGBT;G-01;;single\nG-02;TGBT;G-01;;single\nL-01;TGBT;L-01;;single\n"
+LOADS = [{"description": "Extractor", "load": "11", "unit": "kW", "system": "power", "length": "30"}, {"description": "Iluminación pasillo", "load": "1.5", "unit": "kW", "system": "lighting", "length": "35"},
+         {"description": "Sensor de nivel", "load": "0,1", "unit": "kW", "system": "instrumentation", "length": "12"}, {"description": "Tomas oficina 01", "load": "2,5", "unit": "kW", "system": "receptacles", "length": "15"},
+         {"description": "Tomas oficina 02", "load": "2.2", "unit": "kW", "system": "receptacles", "length": "18"}]
 
 
 class TestLoadChain(unittest.TestCase):
@@ -25,7 +26,7 @@ class TestLoadChain(unittest.TestCase):
                                            "jurisdiction": "AR", "methodology": "pm2", "disciplines": ["electrical"]})
         self.base = "/api/app/projects/ACME/P-1"
         self.loads = self.base + "/inputs/loads"
-        self.eng = "/api/projects/ACME/P-1/engineering/documents"
+        self.eng = "/api/projects/ACME/P-1/engineering"
         self.d = self.root / "ACME" / "P-1"
         self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld"]})
         self.rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
@@ -34,64 +35,80 @@ class TestLoadChain(unittest.TestCase):
         settings.projects_dir, settings.role, settings.data_dir = self._old
         self.tmp.cleanup()
 
-    def analysis(self, text=None, ready=None):
-        url = f"{self.eng}/{self.rows['load_analysis']['id']}/source"
-        return self.c.get(url) if text is None else self.c.put(url, json={"text": text, "ready": ready})
+    def put_loads(self, rows=LOADS):
+        return self.c.put(self.loads, json={"rows": rows})
 
-    def test_the_load_list_is_not_a_deliverable(self):
+    def rows_of(self, **groups):
+        """The analysis rows: every load with the group given by tag ({tag: group}) and its first topology."""
+        return [{"tag": r["tag"], "group": groups.get(r["tag"], ""), "topology": r["topology"]} for r in self.c.get(self.eng + "/analysis").json()["rows"]]
+
+    def test_the_load_list_is_not_a_deliverable_and_the_circuit_list_comes_after_the_analysis(self):
         self.assertNotIn("load_list", self.rows)
         self.assertEqual(self.rows["load_analysis"]["blocked_by"], [])
+        self.assertEqual([x["name"] for x in self.rows["circuit_list"]["blocked_by"]], ["Análisis de cargas y demanda"])
+        self.assertEqual([x["name"] for x in self.rows["calc_memo"]["blocked_by"]], ["Listado de circuitos"])
 
-    def test_the_loads_are_saved_with_a_tag_of_their_kind(self):
-        r = self.c.put(self.loads, json={"rows": LOADS})
+    def test_the_loads_have_a_unique_tag_that_is_never_given_again(self):
+        r = self.put_loads()
         self.assertEqual(r.status_code, 200, r.text)
-        self.assertEqual([x["tag"] for x in r.json()["rows"]], ["M-01", "G-01", "G-02", "L-01"])
+        rows = r.json()["rows"]
+        self.assertEqual([x["tag"] for x in rows], ["M-01", "L-01", "S-01", "G-01", "G-02"])
+        self.assertEqual(rows[0]["length"], "30")
         text = (self.d / "workspace" / "01-input" / "loads.csv").read_text(encoding="utf-8")
-        self.assertEqual(text.splitlines()[:2], ["tag;description;load;unit;system", "M-01;Extractor;11;kW;power"])
-        self.assertEqual(self.c.get(self.loads).json()["rows"][1]["load"], "2.5")
-        again = self.c.put(self.loads, json={"rows": [*self.c.get(self.loads).json()["rows"], {"description": "Otra bomba", "load": "5", "unit": "HP", "system": "power"}]})
-        self.assertEqual(again.json()["rows"][-1]["tag"], "M-02")                          # the ones it had keep their tag
+        self.assertEqual(text.splitlines()[:2], ["tag;description;load;unit;system;length", "M-01;Extractor;11;kW;power;30"])
+        self.put_loads([x for x in rows if x["tag"] != "G-02"])                                      # G-02 is given up...
+        again = self.put_loads([*self.c.get(self.loads).json()["rows"], {"description": "Tomas 03", "load": "1", "unit": "kW", "system": "receptacles", "length": "5"}])
+        self.assertEqual(again.json()["rows"][-1]["tag"], "G-02")                                    # ...the next one goes on from the highest left (G-01): G-02 is not new after a delete
+        dup = self.put_loads([{**rows[0]}, {**rows[1], "tag": "m-01"}])
+        self.assertEqual(dup.status_code, 422)                                                       # a tag is never repeated, whatever the case
 
     def test_what_is_wrong_in_the_loads_is_said(self):
-        r = self.c.put(self.loads, json={"rows": [{"description": "", "load": "x", "unit": "N", "system": "other"}]})
+        r = self.put_loads([{"description": "", "load": "x", "unit": "N", "system": "other", "length": "-3"}])
         self.assertEqual(r.status_code, 422)
-        for key in ("row:1.description", "row:1.load", "row:1.unit", "row:1.system"):
+        for key in ("row:1.description", "row:1.load", "row:1.unit", "row:1.system", "row:1.length"):
             self.assertIn(key, r.text)
 
-    def test_the_analysis_starts_with_every_load_in_a_circuit_of_its_own(self):
-        self.c.put(self.loads, json={"rows": LOADS})
-        lines = self.analysis().json()["text"].splitlines()
-        self.assertEqual(lines[:3], ["tag;board;circuit;parent;topology", "M-01;TGBT;M-01;;dol", "G-01;TGBT;G-01;;single"])
-        self.assertEqual(len(lines), 5)
+    def test_the_topology_of_a_load_depends_on_its_kind(self):
+        self.put_loads()
+        by = {x["tag"]: x for x in self.c.get(self.eng + "/analysis").json()["rows"]}
+        self.assertEqual((by["M-01"]["topology"], "STAR_DELTA" in by["M-01"]["options"]), ("DOL", True))
+        self.assertEqual((by["S-01"]["topology"], by["S-01"]["options"]), ("NA", ["NA"]))                # a sensor has none
+        self.assertEqual(by["L-01"]["options"], ["SINGLE", "DOL_RCD"])
+        bad = self.c.put(self.eng + "/analysis", json={"rows": [{"tag": "S-01", "group": "", "topology": "VFD"}]})
+        self.assertEqual(bad.status_code, 422)
+        self.assertEqual(self.c.put(self.eng + "/analysis", json={"rows": [{"tag": "Z-9", "group": "", "topology": "DOL"}]}).status_code, 422)
 
-    def test_loads_sharing_a_circuit_are_added_and_a_parent_is_made_without_load(self):
-        loads = [{"tag": "A", "description": "a", "load": "2,5", "unit": "kW", "system": "power"}, {"tag": "B", "description": "b", "load": "2", "unit": "kW", "system": "power"}]
-        made, errors = chain.plan(loads, [{"tag": "A", "board": "TGBT", "circuit": "G-02", "parent": "C-01", "topology": "single"}, {"tag": "B", "board": "TGBT", "circuit": "G-02", "parent": "C-01", "topology": "single"}])
-        self.assertEqual(errors, {})
-        by_tag = {c["tag"]: c for c in made["TGBT"]}
-        self.assertEqual((by_tag["G-02"]["load"], by_tag["G-02"]["parent_tag"], by_tag["C-01"]["load"], by_tag["G-02"]["phase"]), (4.5, "C-01", None, "3F"))
+    def test_the_circuits_are_numbered_c01_and_those_of_a_group_hang_from_its_feeder(self):
+        self.put_loads()
+        r = self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(**{"G-01": "Oficinas", "G-02": "Oficinas"})})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual([x["circuit"] for x in r.json()["rows"]], ["C01", "C02", "C03", "C04-01", "C04-02"])
+        self.assertEqual(r.json()["groups"], ["Oficinas"])
+        made = chain.engineering.circuits(self.d)
+        self.assertEqual([(c["circuit"], c["parent"], c["load"], c["description"]) for c in made][3:], [("C04", "", None, "Oficinas"), ("C04-01", "C04", "2.5", "Tomas oficina 01"), ("C04-02", "C04", "2.2", "Tomas oficina 02")])
 
-    def test_what_is_missing_is_said(self):
-        loads = [{"tag": "A", "description": "a", "load": "2", "unit": "kW", "system": "power"}, {"tag": "B", "description": "b", "load": "x", "unit": "kW", "system": "power"}]
-        _, errors = chain.plan(loads, [{"tag": "B", "board": "TGBT", "circuit": "B", "parent": "", "topology": "single"}, {"tag": "Z", "board": "TGBT", "circuit": "Z", "parent": "", "topology": "single"}])
-        self.assertEqual(set(errors), {"analysis:A", "analysis:Z", "load:B.load"})
-
-    def test_the_chain_makes_the_boards_and_generates_the_calculation_the_memos_and_the_diagrams(self):
-        self.c.put(self.loads, json={"rows": LOADS})
-        self.analysis(ANALYSIS, ready=True)
+    def test_the_chain_makes_the_circuit_list_the_board_and_generates_everything(self):
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(**{"G-01": "Oficinas", "G-02": "Oficinas"}), "ready": True})
         res = chain.run(self.d, wait=True)
         self.assertTrue(res["started"])
         board = self.c.get(f"/api/projects/ACME/P-1/sld?board={res['boards'][0]}").json()
-        self.assertEqual(sorted(c["tag"] for c in board["input"]["circuits"]), ["G-01", "L-01", "M-01"])
-        self.assertEqual(next(c for c in board["input"]["circuits"] if c["tag"] == "G-01")["load"], 4.7)
+        circuits = {c["tag"]: c for c in board["input"]["circuits"]}
+        self.assertEqual(sorted(circuits), ["C01", "C02", "C03", "C04", "C04-01", "C04-02"])
+        self.assertEqual((circuits["C01"]["topology"], circuits["C03"]["topology"], circuits["C01"]["length_m"], circuits["C04-01"]["parent_tag"], circuits["C04"]["load"]), ("dol", "single", 30, "C04", None))
         self.assertEqual(board["status"]["state"], "done", board["status"])
         self.assertTrue(self.c.get(f"/api/projects/ACME/P-1/sld/memo?board={res['boards'][0]}").json()["available"])
-        self.assertEqual(chain.run(self.d, wait=True)["boards"], res["boards"])                    # a second time keeps the same board
+        listed = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
+        self.assertEqual(listed["circuit_list"]["status"], "in_review")                              # the circuit list is made and ready
+        text = (self.d / "workspace" / "02-engineering" / "electrical" / "documents" / "docs" / (listed["circuit_list"]["code"] + ".csv")).read_text(encoding="utf-8")
+        self.assertEqual(text.splitlines()[:2], ["circuit;parent;description;load;unit;group;topology;length_m", "C01;;Extractor;11;kW;;DOL;30.0"])
+        self.assertEqual(chain.run(self.d, wait=True)["boards"], res["boards"])                      # a second time keeps the same board
 
-    def test_the_chain_stops_with_what_is_wrong(self):
-        self.assertEqual(self.c.post("/api/projects/ACME/P-1/sld/chain").status_code, 422)          # no loads yet
-        self.c.put(self.loads, json={"rows": LOADS})
-        self.analysis("tag;board;circuit;parent;topology\nM-01;TGBT;M-01;;single\n", ready=True)
-        r = self.c.post("/api/projects/ACME/P-1/sld/chain")
-        self.assertEqual(r.status_code, 422)
-        self.assertIn("analysis:L-01", r.text)
+    def test_the_circuit_list_is_made_by_the_platform(self):
+        self.put_loads()
+        url = f"{self.eng}/documents/{self.rows['circuit_list']['id']}/source"
+        self.assertTrue(self.c.get(url).json()["generated"])
+        self.assertEqual(self.c.put(url, json={"text": "x"}).status_code, 409)
+
+    def test_the_chain_stops_without_loads(self):
+        self.assertEqual(self.c.post("/api/projects/ACME/P-1/sld/chain").status_code, 422)

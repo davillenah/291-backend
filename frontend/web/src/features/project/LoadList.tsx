@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { JSON_HEADERS, Key, State, api, errorText, useApi, useI18n } from "@epc/ui";
 
-interface Load { tag: string; description: string; load: string; unit: string; system: string }
+interface Load { tag: string; description: string; load: string; unit: string; system: string; length: string }
 interface View { rows: Load[]; units: string[]; systems: string[] }
 
 /** The load list of the electrical discipline: what each load asks for (its consumption, in the unit it is known) and what kind of load it is. It is an input of the project: the analysis of loads starts from it. */
@@ -15,7 +15,7 @@ export default function LoadList({ base, canWrite }: { base: string; canWrite: b
   if (!view.data) return <State loading={view.loading} error={view.error} />;
   const { units, systems } = view.data;
   const set = (i: number, k: keyof Load, v: string) => setRows(rows.map((r, j) => (j === i ? { ...r, [k]: v } : r)));
-  const add = () => setRows([...rows, { tag: "", description: "", load: "", unit: units[2] ?? units[0], system: systems[0] }]);
+  const add = () => setRows([...rows, { tag: "", description: "", load: "", unit: units[2] ?? units[0], system: systems[0], length: "0" }]);
   const save = async () => {
     try {
       await api(`${base}/inputs/loads`, { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ rows }) });
@@ -31,7 +31,7 @@ export default function LoadList({ base, canWrite }: { base: string; canWrite: b
       {rows.length > 0 && (
         <div className="scroll">
           <table className="csvgrid">
-            <thead><tr><th>{t("u.load.tag")}</th><th>{t("u.load.desc")}</th><th>{t("u.load.value")}</th><th>{t("u.load.unit")}</th><th>{t("u.load.system")}</th><th /></tr></thead>
+            <thead><tr><th>{t("u.load.tag")}</th><th>{t("u.load.desc")}</th><th>{t("u.load.value")}</th><th>{t("u.load.unit")}</th><th>{t("u.load.system")}</th><th>{t("u.load.length")}</th><th /></tr></thead>
             <tbody>
               {rows.map((r, i) => (
                 <tr key={i}>
@@ -40,6 +40,7 @@ export default function LoadList({ base, canWrite }: { base: string; canWrite: b
                   <td><input value={r.load} readOnly={!canWrite} inputMode="decimal" aria-label={`${t("u.load.value")} ${i + 1}`} onChange={(e) => set(i, "load", e.target.value)} /></td>
                   <td><select value={r.unit} disabled={!canWrite} aria-label={`${t("u.load.unit")} ${i + 1}`} onChange={(e) => set(i, "unit", e.target.value)}>{units.map((u) => <option key={u} value={u}>{u}</option>)}</select></td>
                   <td><select value={r.system} disabled={!canWrite} aria-label={`${t("u.load.system")} ${i + 1}`} onChange={(e) => set(i, "system", e.target.value)}>{systems.map((s) => <option key={s} value={s}>{t(("u.load.sys." + s) as Key)}</option>)}</select></td>
+                  <td><input value={r.length} readOnly={!canWrite} inputMode="decimal" aria-label={`${t("u.load.length")} ${i + 1}`} onChange={(e) => set(i, "length", e.target.value)} /></td>
                   <td>{canWrite && <button aria-label={`${t("u.load.remove")} ${i + 1}`} title={t("u.load.remove")} onClick={() => setRows(rows.filter((_, j) => j !== i))}>×</button>}</td>
                 </tr>
               ))}
