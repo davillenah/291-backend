@@ -6,6 +6,7 @@ from typing import Dict, List, Optional
 from epc.core.errors import Conflict, Invalid, first_or_404
 from epc.modules.deliverables import public as deliverables
 from epc.modules.engineering import repository, tables
+from epc.modules.intake import public as intake
 
 EXT = {"pdf": ".md", "xlsx": ".csv", "docx": ".md"}
 SOURCE_EXT = {"csv": ".csv", "md": ".md"}                 # what the catalog says a document is written in (`source`), over what its format says
@@ -39,7 +40,7 @@ def rows(d: Path, doc_key: str, discipline: str = "electrical") -> List[Dict[str
 
 def _blank(d: Path, item: dict, path: Path) -> str:
     if item["doc"] in tables.HEADERS:
-        return tables.template(item["doc"], rows(d, "load_list", item["discipline"]))
+        return tables.template(item["doc"], intake.load_list(d))
     return f"# {item['name']}\n\n" if path.suffix == ".md" else ""
 
 

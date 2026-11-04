@@ -1,8 +1,9 @@
 import { FormEvent, useState } from "react";
 import { ApiError, Badge, InputItem, Key, State, api, useApi, useFmt, useI18n } from "@epc/ui";
 import AnalysisPanel from "./AnalysisPanel";
+import LoadList from "./LoadList";
 
-export default function Inputs({ canWrite, base, rev, onSent, initialKind, engineer, client, code, onAnalyze }: { canWrite: boolean; base: string; rev: number; onSent: () => void; initialKind: string; engineer: boolean; client: string; code: string; onAnalyze?: (id: string) => void }) {
+export default function Inputs({ canWrite, base, rev, onSent, initialKind, engineer, client, code, onAnalyze, electrical }: { canWrite: boolean; base: string; rev: number; onSent: () => void; initialKind: string; engineer: boolean; client: string; code: string; onAnalyze?: (id: string) => void; electrical?: boolean }) {
   const { t } = useI18n();
   const fmt = useFmt();
   const [r, setR] = useState(0);
@@ -45,6 +46,7 @@ export default function Inputs({ canWrite, base, rev, onSent, initialKind, engin
   return (
     <>
       {engineer && <AnalysisPanel client={client} code={code} onDone={onSent} />}
+      {electrical && <LoadList base={base} canWrite={canWrite} />}
     <div className="cols2">
       {canWrite && <form className="card form" onSubmit={submit} noValidate>
         <h2>{t("u.i.title")}</h2>

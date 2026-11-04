@@ -29,8 +29,7 @@
         {"key": "power", "code": "PW", "es": "Fuerza motriz", "en": "Motor power"}
       ],
       "documents": [
-        {"key": "load_list", "system": "general", "type": "LOD", "es": "Listado de cargas", "en": "Load list", "format": "xlsx", "tool": "loads", "group": "analysis", "after": [], "source": "csv"},
-        {"key": "load_analysis", "system": "general", "type": "ANL", "es": "Análisis de cargas y demanda", "en": "Load and demand analysis", "format": "pdf", "tool": "loads", "group": "analysis", "after": ["load_list"], "source": "csv"},
+        {"key": "load_analysis", "system": "general", "type": "ANL", "es": "Análisis de cargas y demanda", "en": "Load and demand analysis", "format": "pdf", "tool": "loads", "group": "analysis", "after": [], "source": "csv"},
         {"key": "short_circuit_study", "system": "general", "type": "ANL", "es": "Estudio de cortocircuito", "en": "Short-circuit study", "format": "pdf", "tool": "files", "group": "analysis", "after": ["load_analysis"]},
         {"key": "selectivity_study", "system": "general", "type": "ANL", "es": "Estudio de selectividad de protecciones", "en": "Protection coordination study", "format": "pdf", "tool": "files", "group": "analysis", "after": ["short_circuit_study"]},
         {"key": "calc_memo", "system": "general", "type": "CAL", "es": "Memoria de cálculo", "en": "Calculation memo", "format": "pdf", "tool": "memos", "group": "calculation", "after": ["load_analysis"]},
