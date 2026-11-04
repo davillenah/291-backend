@@ -8,8 +8,8 @@ from epc.core.errors import Invalid
 
 UNITS = ("A", "W", "kW", "MW", "VA", "kVA", "MVA", "HP")
 SYSTEMS = ("lighting", "receptacles", "hvac_power", "power", "instrumentation", "general")          # lighting, sockets, HVAC, motors, sensors and the rest
-TAG_PREFIX = {"lighting": "L", "receptacles": "G", "hvac_power": "H", "power": "M", "instrumentation": "S", "general": "C"}
-HEADER = ["tag", "description", "load", "unit", "system"]
+TAG_PREFIX = {"lighting": "L", "receptacles": "G", "hvac_power": "H", "power": "M", "instrumentation": "S", "general": "O"}          # circuits are the C ones: a load never takes that letter
+HEADER = ["tag", "description", "load", "unit", "system", "length"]          # length: the distance in metres from the board to the load
 MAX_ROWS, MAX_DESCRIPTION = 500, 120
 
 
@@ -18,9 +18,9 @@ def _file(d: Path) -> Path:
 
 
 def read(d: Path) -> List[Dict[str, str]]:
-    """The loads as they were saved: [{tag, description, load, unit, system}]."""
+    """The loads as they were saved: [{tag, description, load, unit, system, length}]."""
     f = _file(d)
-    return csvtable.parse(f.read_text(encoding="utf-8")) if f.is_file() else []
+    return [{"length": "0", **x} for x in csvtable.parse(f.read_text(encoding="utf-8"))] if f.is_file() else []
 
 
 def _number(text) -> float:
@@ -30,21 +30,32 @@ def _number(text) -> float:
         return 0.0
 
 
+def _length_ok(value) -> bool:
+    try:
+        return float(str(0 if value in (None, "") else value).replace(",", ".")) >= 0
+    except ValueError:
+        return False
+
+
 def _errors(i: int, x: dict) -> Dict[str, str]:
     checks = (("description", 0 < len(str(x.get("description", "")).strip()) <= MAX_DESCRIPTION, f"required, up to {MAX_DESCRIPTION} characters"),
               ("load", _number(x.get("load", "")) > 0, "a number > 0"), ("unit", x.get("unit") in UNITS, "one of " + ", ".join(UNITS)),
-              ("system", x.get("system") in SYSTEMS, "one of " + ", ".join(SYSTEMS)))
+              ("system", x.get("system") in SYSTEMS, "one of " + ", ".join(SYSTEMS)),
+              ("length", _length_ok(x.get("length")), "a number >= 0 (metres)"))
     return {f"row:{i + 1}.{k}": message for k, ok, message in checks if not ok}
+
+
+def _last(used: set, prefix: str) -> int:
+    """The highest number a tag of a kind has (L-07: 7): the next one goes on from it, so a tag that was given up is never given again."""
+    return max((int(t[len(prefix) + 1:]) for t in used if t.startswith(prefix + "-") and t[len(prefix) + 1:].isdigit()), default=0)
 
 
 def _next_tag(prefix: str, used: set, count: Dict[str, int]) -> str:
     """The next free tag of a kind (L-01, L-02...)."""
-    while True:
-        count[prefix] = count.get(prefix, 0) + 1
-        tag = f"{prefix}-{count[prefix]:02d}"
-        if tag not in used:
-            used.add(tag)
-            return tag
+    count[prefix] = max(count.get(prefix, 0), _last(used, prefix)) + 1
+    tag = f"{prefix}-{count[prefix]:02d}"
+    used.add(tag)
+    return tag
 
 
 def _tagged(rows: List[dict]) -> List[dict]:
@@ -61,11 +72,11 @@ def save(d: Path, rows: List[dict]) -> List[Dict[str, str]]:
     for i, x in enumerate(rows):
         errors.update(_errors(i, x))
     tagged = _tagged(rows) if not errors else []
-    if len({x["tag"] for x in tagged}) != len(tagged):
+    if len({x["tag"].lower() for x in tagged}) != len(tagged):
         errors["rows"] = "a tag is repeated"
     if errors:
         raise Invalid(errors)
     f = _file(d)
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(csvtable.dump(HEADER, [[x["tag"], str(x["description"]).strip(), str(x["load"]).replace(",", "."), x["unit"], x["system"]] for x in tagged]), encoding="utf-8", newline="\n")
+    f.write_text(csvtable.dump(HEADER, [[x["tag"], str(x["description"]).strip(), str(x["load"]).replace(",", "."), x["unit"], x["system"], str(x.get("length") or 0).replace(",", ".")] for x in tagged]), encoding="utf-8", newline="\n")
     return read(d)

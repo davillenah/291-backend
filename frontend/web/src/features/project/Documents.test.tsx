@@ -11,7 +11,7 @@ const SOURCE = { id: "ENT-001", name: "Memoria de cálculo", kind: "markdown", t
 const puts: string[] = [];
 const posts: string[] = [];
 const CSV = (board: string) => ["tag;board;circuit;parent;topology", `M-01;${board};M-01;;single`, ""].join("\n");
-const ANALYSIS = { id: "ENT-004", name: "Análisis de cargas y demanda", doc: "load_analysis", kind: "csv", text: CSV("TGBT"), ready: false, path: "p.csv" };
+const ANALYSIS = { id: "ENT-004", name: "Análisis de cargas y demanda", doc: "load_analysis", kind: "csv", text: "", ready: false, path: "p.csv" };
 
 beforeEach(() => {
   puts.length = 0;
@@ -19,7 +19,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
     if (init?.method === "PUT") puts.push(String(init.body));
     if (init?.method === "POST") posts.push(url);
-    const body = url.includes("/document-catalog") ? CATALOG : url.includes("/source") ? (url.includes("ENT-004") ? ANALYSIS : url.includes("ENT-003") ? { ...SOURCE, id: "ENT-003", kind: "", text: "", ready: false } : SOURCE) : url.includes("/deliverables") ? ROWS : url.includes("/engineering") ? { diagrams: [], documents: [] } : {};
+    const body = url.includes("/document-catalog") ? CATALOG : url.includes("/engineering/analysis") ? { rows: [{ tag: "M-01", description: "Extractor", load: "11", unit: "kW", system: "power", length: "30", group: "", topology: "DOL", options: ["DOL", "VFD"], circuit: "C01" }], groups: [], ready: false } : url.includes("/source") ? (url.includes("ENT-004") ? ANALYSIS : url.includes("ENT-003") ? { ...SOURCE, id: "ENT-003", kind: "", text: "", ready: false } : SOURCE) : url.includes("/deliverables") ? ROWS : url.includes("/engineering") ? { diagrams: [], documents: [] } : {};
     return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" }, json: () => Promise.resolve(body), text: () => Promise.resolve(JSON.stringify(body)) });
   }));
 });
@@ -51,23 +51,11 @@ describe("Documents of a discipline: the list, the editor of the one chosen and 
     await waitFor(() => expect(puts[1]).toBe(JSON.stringify({ text: "# Cargas", ready: false })));
   });
 
-  it("marks the analysis ready only after the chain of the electrical work was started", async () => {
+  it("opens the analysis of loads with its own editor", async () => {
     show();
     fireEvent.click(await screen.findByText("Análisis de cargas y demanda"));
-    fireEvent.click(await screen.findByText("Marcar listo para emitir"));
-    await waitFor(() => expect(posts).toEqual(["/api/projects/ACME/P-1/sld/chain"]));
-    await waitFor(() => expect(puts).toHaveLength(2));
-    expect(puts[1]).toBe(JSON.stringify({ text: CSV("TGBT"), ready: true }));
-    expect(await screen.findByText(/se generan|se arman/)).toBeTruthy();
-  });
-
-  it("edits a CSV document as a table", async () => {
-    show();
-    fireEvent.click(await screen.findByText("Análisis de cargas y demanda"));
-    const cell = (await screen.findByLabelText("board 1")) as HTMLInputElement;
-    fireEvent.change(cell, { target: { value: "TD-1" } });
-    fireEvent.click(screen.getByText("Guardar"));
-    await waitFor(() => expect(puts[puts.length - 1]).toBe(JSON.stringify({ text: CSV("TD-1") })));
+    expect((await screen.findAllByText("Sin grupo (tablero)")).length).toBeGreaterThan(0);
+    expect(screen.getByLabelText("Topología M-01")).toBeTruthy();
   });
 
   it("sends a drawing to its own tool", async () => {

@@ -44,7 +44,18 @@ def register_issuable(provider) -> None:
 __all__ = ["criterion_value", "criteria_values", "criteria_validated", "issuable", "register_issuable"]
 
 
-def table_rows(project_dir: Path, doc_key: str, discipline: str = "electrical") -> list:
-    """The rows of a table document of the work (the load list, the analysis of loads) as they were saved: [{column: value}]."""
-    from epc.modules.engineering import sources
-    return sources.rows(project_dir, doc_key, discipline)
+def circuits(project_dir: Path) -> list:
+    """The circuits that come out of the load list and its analysis, in order: [{circuit, parent, description, load, unit, group, topology, length_m, tag, system}]; the engine's name of a topology is `engine_topology`."""
+    from epc.modules.engineering import analysis
+    return analysis.circuits(project_dir)
+
+
+def engine_topology(value: str) -> str:
+    from epc.modules.engineering import tables
+    return tables.engine_topology(value)
+
+
+def publish_circuit_list(project_dir: Path) -> bool:
+    """Write the circuit list (a document the platform makes from the analysis) and say it is ready; False when no requirement asked for it."""
+    from epc.modules.engineering import analysis, sources, tables
+    return sources.write_generated(project_dir, "circuit_list", tables.template("circuit_list", analysis.circuit_list(project_dir)))

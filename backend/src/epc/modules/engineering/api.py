@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 from fastapi.responses import FileResponse
 
-from epc.modules.engineering import service, sources
-from epc.modules.engineering.models import CriterionIn, SourceIn
+from epc.modules.engineering import analysis, service, sources
+from epc.modules.engineering.models import AnalysisIn, CriterionIn, SourceIn
 from epc.modules.projects import public as projects
 
 # Internal workspace content (SVG previews, calculation lists): admin/engineer role only, never under /api/app.
@@ -36,6 +36,17 @@ def engineering_text(client: str, code: str, path: str, technical: bool = False)
 @router.get("/calculation")
 def engineering_calculation(client: str, code: str, path: str):
     return service.calculation_view(projects.get_project_dir(client, code), path)
+
+
+@router.get("/analysis")
+def load_analysis(client: str, code: str):
+    """The loads with their group, their topology and the circuit each one came out as."""
+    return analysis.view(projects.get_project_dir(client, code))
+
+
+@router.put("/analysis")
+def save_load_analysis(client: str, code: str, body: AnalysisIn):
+    return analysis.save(projects.get_project_dir(client, code), body.rows, body.ready)
 
 
 @router.get("/documents/{item_id}/source")

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.1",
-  "description": "The documents each discipline delivers. `code` is the letter of the discipline; `systems` are the families that hang from the general part (2 letters); each document has its `type` (3 letters), its `group` (analysis, drawings, calculation, specification, report) and what it comes `after` (it is not worked on until those are in review or delivered). A deliverable requirement ticks from this list and ticking a document brings what it comes after; each tick is one deliverable, however many sheets it has. `tool` is where engineering works on it. Code of a deliverable: <project>-<discipline>-<system>-<type>-<number>. `source` (optional) is the kind of text the document is written in inside engineering (csv or md); without it the format decides (xlsx: csv, pdf: md).",
+  "description": "The documents each discipline delivers. `code` is the letter of the discipline; `systems` are the families that hang from the general part (2 letters); each document has its `type` (3 letters), its `group` (analysis, drawings, calculation, specification, report) and what it comes `after` (it is not worked on until those are in review or delivered). A deliverable requirement ticks from this list and ticking a document brings what it comes after; each tick is one deliverable, however many sheets it has. `tool` is where engineering works on it. Code of a deliverable: <project>-<discipline>-<system>-<type>-<number>. `generated` marks a document the platform makes from others (it is not written by hand). `source` (optional) is the kind of text the document is written in inside engineering (csv or md); without it the format decides (xlsx: csv, pdf: md).",
   "disciplines": {
     "architecture": {
       "code": "A",
@@ -30,9 +30,10 @@
       ],
       "documents": [
         {"key": "load_analysis", "system": "general", "type": "ANL", "es": "Análisis de cargas y demanda", "en": "Load and demand analysis", "format": "pdf", "tool": "loads", "group": "analysis", "after": [], "source": "csv"},
+        {"key": "circuit_list", "system": "general", "type": "CIR", "es": "Listado de circuitos", "en": "Circuit list", "format": "xlsx", "tool": "loads", "group": "analysis", "after": ["load_analysis"], "source": "csv", "generated": true},
         {"key": "short_circuit_study", "system": "general", "type": "ANL", "es": "Estudio de cortocircuito", "en": "Short-circuit study", "format": "pdf", "tool": "files", "group": "analysis", "after": ["load_analysis"]},
         {"key": "selectivity_study", "system": "general", "type": "ANL", "es": "Estudio de selectividad de protecciones", "en": "Protection coordination study", "format": "pdf", "tool": "files", "group": "analysis", "after": ["short_circuit_study"]},
-        {"key": "calc_memo", "system": "general", "type": "CAL", "es": "Memoria de cálculo", "en": "Calculation memo", "format": "pdf", "tool": "memos", "group": "calculation", "after": ["load_analysis"]},
+        {"key": "calc_memo", "system": "general", "type": "CAL", "es": "Memoria de cálculo", "en": "Calculation memo", "format": "pdf", "tool": "memos", "group": "calculation", "after": ["circuit_list"]},
         {"key": "sld", "system": "general", "type": "SLD", "es": "Diagrama unifilar", "en": "Single-line diagram", "format": "dxf", "tool": "sld", "group": "drawings", "after": ["calc_memo"]},
         {"key": "mld", "system": "general", "type": "MLD", "es": "Diagrama multifilar", "en": "Multi-line diagram", "format": "dxf", "tool": "sld", "group": "drawings", "after": ["sld"]},
         {"key": "load_schedule", "system": "general", "type": "SCH", "es": "Planilla de cargas", "en": "Load schedule", "format": "xlsx", "tool": "memos", "group": "calculation", "after": ["calc_memo"]},

@@ -1,20 +1,40 @@
-"""The table the electrical work goes on with after the load list (an input of the project): the analysis, which says which board and which circuit each load goes to. Plain text a git can follow:
-CSV with `;`. The analysis only says where each load goes: what the load is comes from the list (one source of each fact)."""
+"""The table the electrical work goes on with after the load list (an input of the project): the analysis, which puts each load in a group and says how it is protected and operated (its topology). Plain text a
+git can follow: CSV with `;`. The analysis only says that: what the load is comes from the list (one source of each fact)."""
 from typing import Dict, List
 
 from epc.core import csvtable
 
-ANALYSIS_HEADER = ["tag", "board", "circuit", "parent", "topology"]
-HEADERS = {"load_analysis": ANALYSIS_HEADER}
-DEFAULT_BOARD = "TGBT"
+ANALYSIS_HEADER = ["tag", "group", "topology"]
+CIRCUIT_HEADER = ["circuit", "parent", "description", "load", "unit", "group", "topology", "length_m"]
+HEADERS = {"load_analysis": ANALYSIS_HEADER, "circuit_list": CIRCUIT_HEADER}
+NOT_APPLICABLE = "NA"                                    # a load that has no topology (a sensor)
 parse = csvtable.parse
 
+# the topologies a kind of load may have (always in capitals); the first is the one it starts with
+_MOTOR = ("DOL", "DOL_OL", "STAR_DELTA", "SOFTSTARTER", "VFD")
+_PLAIN = ("SINGLE", "DOL_RCD")
+TOPOLOGIES = {"power": _MOTOR, "hvac_power": ("DOL", "DOL_OL", "SOFTSTARTER", "VFD"), "lighting": _PLAIN, "receptacles": _PLAIN, "general": _PLAIN + ("MANUAL",), "instrumentation": (NOT_APPLICABLE,)}
 
-def topology_of(system: str) -> str:
-    """How a load starts: a motor with its starter, the rest as a single device."""
-    return "dol" if system == "power" else "single"
+
+def options_of(system: str) -> List[str]:
+    """The topologies a load of this kind may have."""
+    return list(TOPOLOGIES.get(system, _PLAIN))
 
 
-def template(doc_key: str, loads: List[Dict[str, str]]) -> str:
-    """The analysis to start from: every load on the first board, in a circuit of its own (the engineer groups them and says what hangs from what)."""
-    return csvtable.dump(HEADERS[doc_key], [[x["tag"], DEFAULT_BOARD, x["tag"], "", topology_of(x.get("system", ""))] for x in loads if x.get("tag")])
+def default_of(system: str) -> str:
+    return options_of(system)[0]
+
+
+def engine_topology(value: str) -> str:
+    """What the calculation engine calls it (lowercase; a load with none is a single device)."""
+    return "single" if value in ("", NOT_APPLICABLE) else value.lower()
+
+
+def template(doc_key: str, rows: List[List[str]] = ()) -> str:
+    """A table document of the electrical work with its header (and the rows it starts with)."""
+    return csvtable.dump(HEADERS[doc_key], [list(r) for r in rows])
+
+
+def assignments(text: str) -> Dict[str, Dict[str, str]]:
+    """What the analysis says about each load, by tag."""
+    return {x["tag"]: x for x in parse(text) if x.get("tag")}

@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 import { DeliverableItem, DocumentCatalog, JSON_HEADERS, Key, State, api, errorText, useApi, useI18n } from "@epc/ui";
+import AnalysisEditor from "./AnalysisEditor";
 import CsvGrid from "./CsvGrid";
 import EngineeringFiles from "./EngineeringFiles";
 import Memos from "./Memos";
 
 type Panel = "" | "memos" | "files";
-interface Source { id: string; name: string; kind: "" | "markdown" | "csv"; text: string; ready: boolean; path: string }
+interface Source { id: string; name: string; doc?: string; kind: "" | "markdown" | "csv"; text: string; ready: boolean; generated?: boolean; path: string }
 
 const READY = ["in_review", "delivered"];
 const TOOL_ICON: Record<string, string> = { memos: "📄", files: "🗂", layout: "📐", sld: "⚡" };
@@ -67,10 +68,8 @@ function Editor({ client, code, item, tool, canWrite, onWork, onChanged }: { cli
   const put = (ready?: boolean) => api(url, { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ text, ready }) });
   const save = async (ready?: boolean) => {
     try {
-      const chain = ready === true && item.doc === "load_analysis";          // the analysis done: the boards, the calculation, the memos and the diagrams follow
-      await put(chain ? undefined : ready);
-      if (chain) { await api(`/projects/${client}/${code}/sld/chain`, { method: "POST" }); await put(true); }
-      setMsg(t(chain ? "eng.documents.chain" : "eng.documents.saved"));
+      await put(ready);
+      setMsg(t("eng.documents.saved"));
       setRev((r) => r + 1);
       onChanged();
     } catch (e) { setMsg(errorText(e)); }
@@ -81,7 +80,9 @@ function Editor({ client, code, item, tool, canWrite, onWork, onChanged }: { cli
         <b>{s.name}</b>
         <span className="muted mono small">{s.path || item.code}</span>
       </div>
-      {s.kind === "" ? (
+      {s.doc === "load_analysis" ? <AnalysisEditor client={client} code={code} canWrite={canWrite} onChanged={onChanged} />
+      : s.generated ? <><p className="muted small">{t("eng.documents.generated")}</p><CsvGrid text={s.text} readOnly onChange={() => undefined} /></>
+      : s.kind === "" ? (
         <div className="state">{t("eng.documents.drawing")} <button onClick={() => onWork(tool)}>{t("eng.documents.work")}</button></div>
       ) : (
         <>

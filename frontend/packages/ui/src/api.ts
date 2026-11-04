@@ -128,7 +128,7 @@ export interface DeliverableItem {
 }
 export interface DeliverableLink { id: string; code: string; name: string; ready: boolean }
 /** A document a discipline delivers (the catalog): its name in each language, its format and the engineering tool where it is worked on. */
-export interface CatalogDoc { key: string; system: string; type: string; es: string; en: string; format: string; tool: string; group: string; after: string[]; source?: string }
+export interface CatalogDoc { key: string; system: string; type: string; es: string; en: string; format: string; tool: string; group: string; after: string[]; source?: string; generated?: boolean }
 export interface CatalogSystem { key: string; code: string; es: string; en: string }
 export type DocumentCatalog = Record<string, { code: string; systems: CatalogSystem[]; documents: CatalogDoc[] }>
 export interface PackageGroup { id: string; emission: string; transmittal: string; rev: string; count: number }
