@@ -56,15 +56,23 @@ class TestManualRequirements(unittest.TestCase):
         r = self.c.post(self.base + "/requirements", json={"statement": "x", "type": "funcional", "deliverable": "drawings"}).json()
         self.assertEqual(r["deliverable"], "")
 
+    def draft(self, **fields):
+        """A requirement as the analysis writes it: not a baseline yet, so it can still be edited and deleted."""
+        f = self.root / "ACME" / "P-1" / "workspace" / "00-setup" / "requirements.json"
+        f.parent.mkdir(parents=True, exist_ok=True)
+        reqs = json.loads(f.read_text(encoding="utf-8")) if f.exists() else []
+        reqs.append({"id": f"REQ-{len(reqs) + 1:03d}", "type": "funcional", "priority": "media", "discipline": "general", "acceptance": [], "open_questions": [], "status": "definido", "origin": "claude", **fields})
+        f.write_text(json.dumps(reqs), encoding="utf-8")
+
     def test_a_requirement_is_edited_and_what_is_not_sent_stays(self):
-        self.c.post(self.base + "/requirements", json={"statement": "Primero", "priority": "baja", "open_questions": ["¿Cuál?"]})
+        self.draft(statement="Primero", priority="baja", open_questions=["¿Cuál?"], status="abierto")
         r = self.c.put(self.base + "/requirements/REQ-001", json={"priority": "alta", "checklist": [{"text": "Hecho", "done": True}]}).json()
         self.assertEqual((r["statement"], r["priority"], r["status"]), ("Primero", "alta", "abierto"))
         self.assertEqual(self.c.put(self.base + "/requirements/REQ-001", json={"open_questions": []}).json()["status"], "definido")      # no open question left
         self.assertEqual(self.c.put(self.base + "/requirements/REQ-009", json={"priority": "alta"}).status_code, 404)
 
     def test_an_open_question_can_still_be_answered_and_a_requirement_deleted(self):
-        self.c.post(self.base + "/requirements", json={"statement": "Con duda", "open_questions": ["¿Cuánto?"]})
+        self.draft(statement="Con duda", open_questions=["¿Cuánto?"], status="abierto")
         a = self.c.post(self.base + "/requirements/REQ-001/answer", json={"question": "¿Cuánto?", "answer": "Diez."})
         self.assertEqual((a.status_code, a.json()["status"]), (200, "definido"))
         self.assertEqual(self.c.delete(self.base + "/requirements/REQ-001").status_code, 204)
