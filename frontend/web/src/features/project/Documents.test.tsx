@@ -4,17 +4,22 @@ import { I18nProvider } from "@epc/ui";
 import Documents from "./Documents";
 
 const doc = (key: string, es: string, tool: string, after: string[] = []) => ({ key, system: "general", type: "CAL", es, en: es, format: "pdf", tool, group: "calculation", after });
-const CATALOG = { electrical: { code: "E", systems: [{ key: "general", code: "GN", es: "General", en: "General" }], documents: [doc("calc_memo", "Memoria de cálculo", "memos"), doc("sld", "Diagrama unifilar", "sld", ["calc_memo"]), doc("tray_plan", "Plano troncal", "layout")] } };
+const CATALOG = { electrical: { code: "E", systems: [{ key: "general", code: "GN", es: "General", en: "General" }], documents: [doc("calc_memo", "Memoria de cálculo", "memos"), doc("sld", "Diagrama unifilar", "sld", ["calc_memo"]), doc("tray_plan", "Plano troncal", "layout"), doc("load_analysis", "Análisis de cargas y demanda", "loads")] } };
 const row = (id: string, docKey: string, name: string, status = "planned", blocked: { name: string }[] = []) => ({ id, code: "P-" + id, name, discipline: "electrical", format: "pdf", revision: "Rev 00", status, due: "", doc: docKey, requirement: "REQ-001", downloadable: false, overdue: false, formats: [], doc_type: "other", subject: name, order: 1, after: [], blocked_by: blocked });
-const ROWS = [row("ENT-001", "calc_memo", "Memoria de cálculo", "in_review"), row("ENT-002", "sld", "Diagrama unifilar", "planned", [{ name: "Memoria de cálculo" }]), row("ENT-003", "tray_plan", "Plano troncal")];
+const ROWS = [row("ENT-001", "calc_memo", "Memoria de cálculo", "in_review"), row("ENT-002", "sld", "Diagrama unifilar", "planned", [{ name: "Memoria de cálculo" }]), row("ENT-003", "tray_plan", "Plano troncal"), row("ENT-004", "load_analysis", "Análisis de cargas y demanda")];
 const SOURCE = { id: "ENT-001", name: "Memoria de cálculo", kind: "markdown", text: "# Memoria", ready: true, path: "electrical/documents/docs/P-ENT-001.md" };
 const puts: string[] = [];
+const posts: string[] = [];
+const CSV = (board: string) => ["tag;board;circuit;parent;topology", `M-01;${board};M-01;;single`, ""].join("\n");
+const ANALYSIS = { id: "ENT-004", name: "Análisis de cargas y demanda", doc: "load_analysis", kind: "csv", text: CSV("TGBT"), ready: false, path: "p.csv" };
 
 beforeEach(() => {
   puts.length = 0;
+  posts.length = 0;
   vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
     if (init?.method === "PUT") puts.push(String(init.body));
-    const body = url.includes("/document-catalog") ? CATALOG : url.includes("/source") ? (url.includes("ENT-003") ? { ...SOURCE, id: "ENT-003", kind: "", text: "", ready: false } : SOURCE) : url.includes("/deliverables") ? ROWS : url.includes("/engineering") ? { diagrams: [], documents: [] } : {};
+    if (init?.method === "POST") posts.push(url);
+    const body = url.includes("/document-catalog") ? CATALOG : url.includes("/source") ? (url.includes("ENT-004") ? ANALYSIS : url.includes("ENT-003") ? { ...SOURCE, id: "ENT-003", kind: "", text: "", ready: false } : SOURCE) : url.includes("/deliverables") ? ROWS : url.includes("/engineering") ? { diagrams: [], documents: [] } : {};
     return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" }, json: () => Promise.resolve(body), text: () => Promise.resolve(JSON.stringify(body)) });
   }));
 });
@@ -44,6 +49,25 @@ describe("Documents of a discipline: the list, the editor of the one chosen and 
     await waitFor(() => expect(puts).toEqual([JSON.stringify({ text: "# Cargas" })]));
     fireEvent.click(await screen.findByText("Reabrir"));
     await waitFor(() => expect(puts[1]).toBe(JSON.stringify({ text: "# Cargas", ready: false })));
+  });
+
+  it("marks the analysis ready only after the chain of the electrical work was started", async () => {
+    show();
+    fireEvent.click(await screen.findByText("Análisis de cargas y demanda"));
+    fireEvent.click(await screen.findByText("Marcar listo para emitir"));
+    await waitFor(() => expect(posts).toEqual(["/api/projects/ACME/P-1/sld/chain"]));
+    await waitFor(() => expect(puts).toHaveLength(2));
+    expect(puts[1]).toBe(JSON.stringify({ text: CSV("TGBT"), ready: true }));
+    expect(await screen.findByText(/se generan|se arman/)).toBeTruthy();
+  });
+
+  it("edits a CSV document as a table", async () => {
+    show();
+    fireEvent.click(await screen.findByText("Análisis de cargas y demanda"));
+    const cell = (await screen.findByLabelText("board 1")) as HTMLInputElement;
+    fireEvent.change(cell, { target: { value: "TD-1" } });
+    fireEvent.click(screen.getByText("Guardar"));
+    await waitFor(() => expect(puts[puts.length - 1]).toBe(JSON.stringify({ text: CSV("TD-1") })));
   });
 
   it("sends a drawing to its own tool", async () => {

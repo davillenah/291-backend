@@ -42,3 +42,9 @@ def register_issuable(provider) -> None:
 
 
 __all__ = ["criterion_value", "criteria_values", "criteria_validated", "issuable", "register_issuable"]
+
+
+def table_rows(project_dir: Path, doc_key: str, discipline: str = "electrical") -> list:
+    """The rows of a table document of the work (the load list, the analysis of loads) as they were saved: [{column: value}]."""
+    from epc.modules.engineering import sources
+    return sources.rows(project_dir, doc_key, discipline)

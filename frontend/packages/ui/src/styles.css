@@ -631,3 +631,8 @@ button.badge { cursor: pointer; border: 0; min-height: 0; box-shadow: none; tran
 .doctools button { width: 40px; height: 40px; padding: 0; font-size: 18px; }
 .doctools button.on { background: var(--accent-soft, #e6ecf7); }
 @media (max-width: 800px) { .docwork { grid-template-columns: 1fr; } .doctools { flex-direction: row; } }
+
+.csvgrid { border-collapse: collapse; width: 100%; }
+.csvgrid th { text-align: left; font-size: 12px; padding: 4px 6px; }
+.csvgrid td { padding: 1px 2px; }
+.csvgrid input { width: 100%; box-sizing: border-box; min-width: 70px; }

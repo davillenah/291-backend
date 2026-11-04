@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { DeliverableItem, DocumentCatalog, JSON_HEADERS, Key, State, api, errorText, useApi, useI18n } from "@epc/ui";
+import CsvGrid from "./CsvGrid";
 import EngineeringFiles from "./EngineeringFiles";
 import Memos from "./Memos";
 
@@ -63,10 +64,13 @@ function Editor({ client, code, item, tool, canWrite, onWork, onChanged }: { cli
   useEffect(() => { if (src.data) setText(src.data.text); }, [src.data]);
   if (!src.data) return <State loading={src.loading} error={src.error} />;
   const s = src.data;
+  const put = (ready?: boolean) => api(url, { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ text, ready }) });
   const save = async (ready?: boolean) => {
     try {
-      await api(url, { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ text, ready }) });
-      setMsg(t("eng.documents.saved"));
+      const chain = ready === true && item.doc === "load_analysis";          // the analysis done: the boards, the calculation, the memos and the diagrams follow
+      await put(chain ? undefined : ready);
+      if (chain) { await api(`/projects/${client}/${code}/sld/chain`, { method: "POST" }); await put(true); }
+      setMsg(t(chain ? "eng.documents.chain" : "eng.documents.saved"));
       setRev((r) => r + 1);
       onChanged();
     } catch (e) { setMsg(errorText(e)); }
@@ -81,7 +85,8 @@ function Editor({ client, code, item, tool, canWrite, onWork, onChanged }: { cli
         <div className="state">{t("eng.documents.drawing")} <button onClick={() => onWork(tool)}>{t("eng.documents.work")}</button></div>
       ) : (
         <>
-          <textarea className={"docarea" + (s.kind === "csv" ? " mono" : "")} value={text} readOnly={!canWrite} spellCheck={s.kind === "markdown"} aria-label={s.name} onChange={(e) => setText(e.target.value)} />
+          {s.kind === "csv" ? <CsvGrid text={text} readOnly={!canWrite} onChange={setText} />
+            : <textarea className="docarea" value={text} readOnly={!canWrite} spellCheck aria-label={s.name} onChange={(e) => setText(e.target.value)} />}
           {canWrite && (
             <div className="row" style={{ gap: 8 }}>
               <button className="primary" onClick={() => save()}>{t("eng.documents.save")}</button>
