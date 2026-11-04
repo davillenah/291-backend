@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addElement, bboxOf, configEqual, symbolBox, duplicateElement, moveElement, moveEndpoint, newElement, nextId, onSheet, penWidth, setPenRole, SheetConfig, snap, textMarkup, textPlain, withElement, withoutElement, withTextHeights } from "./sheetModel";
+import { addElement, dragFrame, bboxOf, configEqual, symbolBox, duplicateElement, moveElement, moveEndpoint, newElement, nextId, onSheet, penWidth, setPenRole, SheetConfig, snap, textMarkup, textPlain, withElement, withoutElement, withTextHeights } from "./sheetModel";
 
 const config = (): SheetConfig => ({
   frame: { margin_left: 25, margin: 10, strip: 5 }, pens: { cut: 0.1, frame: 1, zone: 0.5, outline: 0.8, cell: 0.4, fine: 0.2 }, text: { coordinates: 3.5, block: 2 },
@@ -102,5 +102,21 @@ describe("symbols", () => {
     expect(box.x + box.w).toBeCloseTo(20.8);
     expect(box.y + box.h).toBeCloseTo(41);
     expect(symbolBox("")).toEqual({ x: 0, y: 0, w: 0, h: 0 });
+  });
+});
+
+describe("dragging the frame", () => {
+  const frame = { margin_left: 25, margin: 10, strip: 5 };
+  it("sets the filing margin, the shared margin and the strip from the point the edge is dragged to", () => {
+    expect(dragFrame("left", [30.4, 300], [841, 594], frame)).toEqual({ margin_left: 30 });
+    expect(dragFrame("top", [400, 14.6], [841, 594], frame)).toEqual({ margin: 15 });
+    expect(dragFrame("right", [826.2, 300], [841, 594], frame)).toEqual({ margin: 15 });
+    expect(dragFrame("bottom", [400, 579], [841, 594], frame)).toEqual({ margin: 15 });
+    expect(dragFrame("strip", [33, 300], [841, 594], frame)).toEqual({ strip: 8 });
+  });
+  it("does not go off the sheet or past what the engine accepts", () => {
+    expect(dragFrame("left", [-20, 0], [841, 594], frame)).toEqual({ margin_left: 0 });
+    expect(dragFrame("top", [0, 400], [841, 594], frame)).toEqual({ margin: 60 });
+    expect(dragFrame("strip", [300, 0], [841, 594], frame)).toEqual({ strip: 12 });
   });
 });

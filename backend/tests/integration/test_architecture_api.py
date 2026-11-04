@@ -136,6 +136,57 @@ class TestArchitecture(unittest.TestCase):
         self.assertEqual(r["underlay"]["kind"], "png")
 
 
+class TestArchitectureExport(unittest.TestCase):
+    """The plan as a DXF and a PDF on the sheet of the organization."""
+    setUp = TestArchitecture.setUp
+    tearDown = TestArchitecture.tearDown
+
+    def upload(self):
+        r = self.c.post(f"{self.base}/L0/underlay", files={"file": ("flat.dxf", flat_dxf(), "application/dxf")})
+        self.assertEqual(r.status_code, 200, r.text[:300])
+
+    def test_it_needs_the_plan_and_a_known_format(self):
+        self.assertEqual(self.c.post(f"{self.base}/L0/architecture/export", json={"sheet": "A1"}).status_code, 422)
+        self.upload()
+        self.assertEqual(self.c.post(f"{self.base}/L0/architecture/export", json={"sheet": "A9"}).status_code, 422)
+
+    def test_the_dxf_and_the_pdf_come_out_on_the_standard_sheet_and_can_be_downloaded(self):
+        self.upload()
+        r = self.c.post(f"{self.base}/L0/architecture/export", json={"sheet": "A3"})
+        self.assertEqual(r.status_code, 200, r.text[:300])
+        files = r.json()["files"]
+        self.assertTrue(any(f.endswith(".dxf") for f in files) and any(f.endswith(".pdf") for f in files), files)
+        dxf = next(f for f in files if f.endswith(".dxf"))
+        got = self.c.get(f"{self.base}/L0/architecture/files/{dxf}")
+        self.assertEqual(got.status_code, 200)
+        doc = ezdxf.read(io.StringIO(got.content.decode("utf-8")))
+        self.assertEqual(doc.units, 6)
+        self.assertEqual(self.c.get(f"{self.base}/L0/architecture/files/..%2Fresult.json").status_code, 404)
+        self.assertEqual(self.c.get(f"{self.base}/L0/architecture/files/nothing.dxf").status_code, 404)
+
+    def test_the_pens_the_organization_set_are_the_ones_the_drawing_uses(self):
+        self.upload()
+        standard = self.c.get("/api/data/drawing-style").json()["style"]
+        self.c.put("/api/data/drawing-style", json={**standard, "pens": {**standard["pens"], "pen_050": 0.9}})
+        r = self.c.post(f"{self.base}/L0/architecture/export", json={"sheet": "A3"})
+        self.assertEqual(r.status_code, 200, r.text[:300])
+        dxf = next(f for f in r.json()["files"] if f.endswith(".dxf"))
+        doc = ezdxf.read(io.StringIO(self.c.get(f"{self.base}/L0/architecture/files/{dxf}").content.decode("utf-8")))
+        self.assertEqual(doc.layers.get("A-WALL-CUT").dxf.lineweight, 90)
+
+    def test_the_sheet_of_the_organization_is_the_one_drawn_on(self):
+        self.upload()
+        view = self.c.get("/api/data/sheet-settings/A3").json()
+        config = view["config"]
+        config["block"]["elements"].append({"id": "n1", "kind": "text", "group": "txt", "x": 3, "y": 3, "text": "MARCA PROPIA", "h": 2, "bold": True})
+        self.assertEqual(self.c.put("/api/data/sheet-settings/A3", json={"config": config}).status_code, 200)
+        r = self.c.post(f"{self.base}/L0/architecture/export", json={"sheet": "A3"})
+        self.assertEqual(r.status_code, 200, r.text[:300])
+        dxf = next(f for f in r.json()["files"] if f.endswith(".dxf"))
+        doc = ezdxf.read(io.StringIO(self.c.get(f"{self.base}/L0/architecture/files/{dxf}").content.decode("utf-8")))
+        self.assertTrue(any(getattr(e, "dxf", None) and e.dxftype() == "TEXT" and "MARCA PROPIA" in e.dxf.text for e in doc.modelspace()))
+
+
 if __name__ == "__main__":
     unittest.main()
 

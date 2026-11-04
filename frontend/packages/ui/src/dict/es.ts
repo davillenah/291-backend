@@ -1780,6 +1780,8 @@ export const es = {
     "coord.view.reset": "Ajustar",
     "plan.checks.close": "Cerrar",
     "plan.arch.recognize": "Reconocer paredes y puertas",
+    "plan.arch.export": "Exportar el plano en la lámina de la organización (DXF y PDF)",
+    "plan.arch.sheet": "Formato de la lámina",
     "plan.arch.working": "Reconociendo…",
     "plan.arch.help": "Lee el plano que subiste (DXF, PDF o imagen) y busca paredes, puertas y ventanas para trazar alineado a ellas.",
     "plan.arch.walls": "paredes",

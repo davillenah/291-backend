@@ -50,6 +50,6 @@ Resultado con el motor actual (reconocido/dibujado): DXF puertas 43/48, ventanas
 - [ ] PNG de 2940 × 2220: 16 a 21 s por plano (ya anotado en rendimiento).
 
 ## Láminas y estilo de la organización
-- [ ] El backend aún no exporta planos con el motor arch (v2): cuando lo haga debe pasar `sheets.public.sheet_config(org)` como `--sheet-config` y `sheets.public.drawing_style(org)` como `--style`; las láminas de los unifilares y multifilares ya llevan la configuración en `titleblock.sheet_config`.
-- [ ] El editor mueve y cambia los elementos del rótulo; falta arrastrar los márgenes y el recuadro de la lámina sobre el dibujo (hoy se escriben en mm) y el cambio de posición de los logos de la lámina de plano completo.
+- [ ] Falta verificar con un proyecto real que la lámina propia (márgenes, rótulo) sale bien en los unifilares y multifilares: la configuración ya viaja en `titleblock.sheet_config`.
+- [ ] La franja de coordenadas se escribe en mm (es demasiado angosta para arrastrarla); los márgenes sí se arrastran en la vista de toda la lámina.
 - [ ] `epc_plan` (DXF de las disciplinas) y los generadores de unifilares dibujan con sus propias plumas: no leen todavía las de la organización.

@@ -110,7 +110,7 @@ export default function SheetEditor({ write }: { write: boolean }) {
           </div>
           <div className="sheet-main">
             <div className="sheet-stage" tabIndex={0} onKeyDown={onKey} aria-label={tl("canvas")}>
-              <SheetCanvas svg={svg} geometry={geometry} config={draft} selected={sel} view={view} onSelect={setSel} onChange={(el) => setDraft(replaceElement(draft, el))} onCommit={() => undefined} />
+              <SheetCanvas svg={svg} geometry={geometry} config={draft} selected={sel} view={view} onSelect={setSel} onChange={(el) => setDraft(replaceElement(draft, el))} onCommit={() => undefined} onFrame={write ? (patch) => { remember(); setMsg(""); setDraft({ ...draft, frame: { ...draft.frame, ...patch } }); } : undefined} />
             </div>
             <aside className="sheet-side" aria-label={tl("inspector")}>
               {write && picked ? <ElementInspector el={picked} pens={draft.pens} onChange={change} onRole={(r: Pen | null) => edit(setPenRole(draft, picked.id, r))} onDelete={remove} onDuplicate={duplicate} /> : <p className="muted small">{tl("selectHelp")}</p>}

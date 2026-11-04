@@ -135,3 +135,19 @@ export function symbolBox(markup: string): { x: number; y: number; w: number; h:
   });
   return Number.isFinite(x0) ? { x: x0, y: y0, w: x1 - x0, h: y1 - y0 } : { x: 0, y: 0, w: 0, h: 0 };
 }
+
+export type Edge = "left" | "top" | "right" | "bottom" | "strip";
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+
+/** The margin or the strip a person gets by dragging an edge of the frame to a point of the sheet (mm): the left edge is the filing margin; the other three share one margin; the inner edge is the strip. */
+export function dragFrame(edge: Edge, at: [number, number], size: [number, number], frame: SheetConfig["frame"]): Partial<SheetConfig["frame"]> {
+  const [x, y] = at;
+  switch (edge) {
+    case "left": return { margin_left: clamp(snap(x, 1), 0, 60) };
+    case "top": return { margin: clamp(snap(y, 1), 0, 60) };
+    case "right": return { margin: clamp(snap(size[0] - x, 1), 0, 60) };
+    case "bottom": return { margin: clamp(snap(size[1] - y, 1), 0, 60) };
+    default: return { strip: clamp(snap(x - frame.margin_left, 1), 0, 12) };
+  }
+}

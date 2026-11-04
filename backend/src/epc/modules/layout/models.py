@@ -94,6 +94,12 @@ class TemplateIn(BaseModel):
     lines: List[Dict[str, Any]] = []
 
 
+class ArchExportIn(BaseModel):
+    """The plan of the Architecture sheet as a DXF and a PDF: the format of the sheet (A1 by default) and the scale if the person chooses it."""
+    sheet: str = "A1"
+    scale: Optional[int] = Field(None, ge=1, le=5000)
+
+
 class ArchIn(BaseModel):
     """How to recognize the architecture of the plan the person uploaded: the scale if they know it."""
     units_per_metre: Optional[float] = Field(None, gt=0)
