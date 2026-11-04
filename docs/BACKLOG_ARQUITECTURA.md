@@ -36,3 +36,15 @@ Cómo medir: `engine/arch/scripts/parity_check.py` (cantidades y métricas por p
 - [ ] El backend debe componer la lámina IRAM (`epc_titleblock.service.render` con los datos del proyecto) y dársela al motor (`sheets.iram_template` o `--sheet-svg`): hoy el comando v2 la genera él mismo por línea de comando.
 - [ ] Cambios del PRD que modifican código existente y esperan aprobación: unificar los dibujantes antiguos (`svgout.py`, `planta_prueba`) con el modelo común `drawing.py` (fase de unificación, "primero sube todo al dev").
 - [ ] Editor del Layout: verificar visualmente el cambio de capas ocultables tras las anotaciones y la separación de láminas.
+
+## Hallazgos del proyecto 13 (hospital de tres niveles, `engine/arch/scripts/proyecto_13.py`)
+Plano de autoría propia (L de 36 × 24 m, 50 locales en 3 niveles, muros de 30/15/12 cm, puertas de 0,80 a 1,40 m, ejes, cotas y rótulos); el script dibuja DXF y PNG, los pasa por el motor y compara con lo dibujado.
+Resultado con el motor actual (reconocido/dibujado): DXF puertas 43/48, ventanas 39/35, ambientes 57/50; PNG puertas 48/48, ventanas 16/35.
+- [ ] El DXF ignora `CIRCLE` ("not read: 12 circle"): las burbujas de los ejes se pierden y la lámina sale sin ejes dibujados, solo con las letras. Leerlos como arcos de 360° y mandarlos a anotaciones.
+- [ ] Los códigos de rótulo con dígito en la sigla (`N1-01`, `P1-02`) no se reconocen: quedan pegados al nombre ("HABITACIÓN 101 N1-01") y no se lee la superficie escrita (`written_m2` vacío). `TAG_CODE` y `TAG` de `room_names.py` aceptan solo letras antes del guion.
+- [ ] Puertas de 1,40 m (de camilla): 4 de 4 en el nivel de quirófanos y la de acceso de la planta baja no se reconocen; salen como hueco o como ventana "de un trazo". Revisar los rangos de ancho de `swings` (`width_spread`) y el cálculo del ancho usual.
+- [ ] Una puerta que abre hacia un pasillo lo parte: aparecen dos ambientes sin nombre de 4 a 10 m² por nivel y el pasillo principal pierde el 25 % de su área medida. Descontar las hojas y arcos de giro al cerrar ambientes.
+- [ ] Ventanas en PNG (tres trazos de 1 px en muros de 12 a 30 cm a 60 px/m): 16 de 35. Es la misma debilidad de las ventanas finas de los PNG ya anotada arriba.
+- [ ] Área medida de los locales: 5 a 9 % de error medio (máximo 26 % en pasillos) contra la verdad calculada con shapely; la meta es 3 %.
+- [ ] Una ventana falsa de "2 paneles dentro del muro" en la planta de internación, junto a una puerta de 0,90 m.
+- [ ] PNG de 2940 × 2220: 16 a 21 s por plano (ya anotado en rendimiento).
