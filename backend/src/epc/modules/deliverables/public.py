@@ -1,5 +1,6 @@
 """Public interface of the deliverables module."""
 from pathlib import Path
+from typing import Optional
 
 from epc.modules.deliverables import service
 
@@ -37,4 +38,23 @@ def list_items(project_dir: Path) -> list:
     return service.list_items(project_dir)
 
 
-__all__ = ["counts", "due_soon", "format_policy", "add_items", "next_code_number", "set_delivered", "list_items"]
+def catalog() -> dict:
+    """The documents each discipline delivers: {discipline: [{key, es, en, format, tool}]}."""
+    return service.catalog()
+
+
+def sync_requirement(project_dir: Path, requirement: dict) -> None:
+    """The deliverables of a requirement become the documents it picks."""
+    service.sync_requirement(project_dir, requirement)
+
+
+def registered_for(project_dir: Path, discipline: str, doc_type: str, taken: set) -> Optional[dict]:
+    """The deliverable a requirement registered for what is being issued, if there is one."""
+    return service.registered_for(project_dir, discipline, doc_type, taken)
+
+
+def drop_requirement(project_dir: Path, req_id: str) -> None:
+    service.drop_requirement(project_dir, req_id)
+
+
+__all__ = ["counts", "due_soon", "format_policy", "add_items", "next_code_number", "set_delivered", "list_items", "catalog", "sync_requirement", "drop_requirement", "registered_for"]

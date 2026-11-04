@@ -4,6 +4,7 @@ from typing import Any, Dict, List, Optional
 
 from epc.core import clock
 from epc.core.errors import Invalid, NotFound, first_or_404
+from epc.modules.deliverables import public as deliverables
 from epc.modules.identity import public as identity
 from epc.modules.intake import public as intake
 from epc.modules.projects import public as projects
@@ -19,7 +20,7 @@ DELIVERABLES = ("analysis", "drawings", "calculation", "specification", "report"
 
 
 def _view(d: Path, r: dict, titles: dict) -> dict:
-    return {**r, "answered_questions": r.get("answered_questions", []), "checklist": r.get("checklist", []), "description": r.get("description", ""), "deliverable": r.get("deliverable", ""),
+    return {**r, "answered_questions": r.get("answered_questions", []), "checklist": r.get("checklist", []), "description": r.get("description", ""), "deliverable": r.get("deliverable", ""), "documents": r.get("documents", []),
             "origin": r.get("origin", "claude"), "source_titles": [titles.get(i, i) for i in r.get("source_intake", [])]}
 
 
@@ -73,6 +74,15 @@ def _checklist(value: Any, errors: Dict[str, str]) -> List[dict]:
     return out
 
 
+def _documents(cur: dict, kind: str, discipline: str, errors: Dict[str, str]) -> List[str]:
+    """The documents a deliverable requirement asks for: each one is a deliverable of the discipline (one document, however many sheets it has)."""
+    picked = list(dict.fromkeys(str(x) for x in cur.get("documents") or [])) if kind == "documental" else []
+    valid = {c["key"] for c in deliverables.catalog().get(discipline, [])}
+    if any(x not in valid for x in picked):
+        errors["documents"] = "not a document of the discipline"
+    return picked
+
+
 def _clean(d: Path, data: dict, base: Optional[dict] = None) -> dict:
     """The fields of a requirement from what the person sent (over `base`, the requirement as it is when it is edited), or the errors."""
     errors: Dict[str, str] = {}
@@ -95,6 +105,7 @@ def _clean(d: Path, data: dict, base: Optional[dict] = None) -> dict:
     deliverable = (cur.get("deliverable") or "") if kind == "documental" else ""
     if deliverable and deliverable not in DELIVERABLES:
         errors["deliverable"] = "invalid"
+    documents = _documents(cur, kind, discipline, errors)
     description = str(cur.get("description", "")).strip()
     if len(description) > MAX_TEXT:
         errors["description"] = f"at most {MAX_TEXT} characters"
@@ -107,7 +118,7 @@ def _clean(d: Path, data: dict, base: Optional[dict] = None) -> dict:
     checklist = _checklist(cur.get("checklist"), errors)
     if errors:
         raise Invalid(errors)
-    return {"statement": statement, "type": kind, "priority": priority, "discipline": discipline, "deliverable": deliverable, "description": description, "acceptance": acceptance,
+    return {"statement": statement, "type": kind, "priority": priority, "discipline": discipline, "deliverable": deliverable, "documents": documents, "description": description, "acceptance": acceptance,
             "checklist": checklist, "open_questions": questions, "source_intake": source}
 
 
@@ -128,6 +139,7 @@ def create(d: Path, data: dict) -> dict:
     req = {"id": _next_id(reqs), **fields, "status": _status(fields), "origin": "manual", "created_by": who.get("name") or who.get("email") or "-", "created": clock.now_aware()}
     reqs.append(req)
     repository.write_all(d, reqs)
+    deliverables.sync_requirement(d, req)
     return _view(d, req, intake.titles_by_id(d))
 
 
@@ -139,6 +151,7 @@ def update(d: Path, req_id: str, data: dict) -> dict:
     req["status"] = _status(req)
     req["updated"] = clock.now_aware()
     repository.write_all(d, reqs)
+    deliverables.sync_requirement(d, req)
     return _view(d, req, intake.titles_by_id(d))
 
 
@@ -146,3 +159,4 @@ def delete(d: Path, req_id: str) -> None:
     reqs = repository.read_all(d)
     first_or_404((r for r in reqs if r.get("id") == req_id), "requirement not found")
     repository.write_all(d, [r for r in reqs if r.get("id") != req_id])
+    deliverables.drop_requirement(d, req_id)

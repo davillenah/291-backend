@@ -5,9 +5,10 @@ import SldInput from "./SldInput";
 import Memos from "./Memos";
 import Catalogs from "./Catalogs";
 import Coordination from "./Coordination";
+import Documents from "./Documents";
 import { Badge, CalcView, CalculationTable, EngFile, EngOverview, EngText, Key, Markdown, PdfViewer, State, docName, useApi, useI18n } from "@epc/ui";
 
-type Sub = "criteria" | "sld" | "memos" | "layout" | "coordination" | "catalogs" | "files";
+type Sub = "documents" | "criteria" | "sld" | "memos" | "layout" | "coordination" | "catalogs" | "files";
 
 /** Engineering workspace of a project: in the order the work goes: the design criteria, the technical information (single-line data), the memos, the drawings (every discipline over the plan), the coordination between disciplines, the catalogs of the project and, at the end, the files. Engineer/admin only. */
 export default function Engineering({ client, code, disciplines, onOpenTeam, sub: subParam, onSub, canWrite }: { client: string; code: string; disciplines: string[]; onOpenTeam: () => void; sub: string; onSub: (x: string) => void; canWrite: boolean }) {
@@ -15,8 +16,8 @@ export default function Engineering({ client, code, disciplines, onOpenTeam, sub
   const [picked, setPicked] = useState("");
   const shown = disciplines.includes("architecture") ? disciplines : ["architecture", ...disciplines];          // Architecture is always the first: its plan is the one every other discipline draws over
   const disc = shown.includes(picked) ? picked : disciplines.includes("electrical") ? "electrical" : shown[0] ?? "electrical";
-  const SUBS = [...(disc === "electrical" ? ["criteria", "sld", "memos"] : ["criteria"]), "layout", "coordination", "catalogs", "files"] as Sub[];          // the tools of calculation are the electrical ones; the rest is of the whole project
-  const sub = (SUBS as readonly string[]).includes(subParam) ? (subParam as Sub) : "criteria";
+  const SUBS = ["documents", ...(disc === "electrical" ? ["criteria", "sld", "memos"] : ["criteria"]), "layout", "coordination", "catalogs", "files"] as Sub[];          // the tools of calculation are the electrical ones; the rest is of the whole project
+  const sub = (SUBS as readonly string[]).includes(subParam) ? (subParam as Sub) : "documents";
   const setSub = (x: Sub) => onSub(x);
   return (
     <>
@@ -30,6 +31,7 @@ export default function Engineering({ client, code, disciplines, onOpenTeam, sub
           <button key={x} role="tab" aria-selected={sub === x} className={sub === x ? "on" : ""} onClick={() => setSub(x)}>{t(("eng.sub." + x) as Key)}</button>
         ))}
       </div>
+      {sub === "documents" && <Documents client={client} code={code} discipline={disc} onWork={(tool) => setSub((SUBS as readonly string[]).includes(tool) ? (tool as Sub) : "files")} />}
       {sub === "files" && <Files client={client} code={code} discipline={shown.length > 1 ? disc : ""} />}
       {sub === "layout" && <Layout client={client} code={code} canWrite={canWrite} projectDiscipline={disc} projectDisciplines={shown} />}
       {sub === "sld" && <SldInput client={client} code={code} onOpenFiles={() => setSub("files")} onOpenParties={onOpenTeam} onOpenMemos={() => setSub("memos")} />}

@@ -73,6 +73,61 @@ def format_policy() -> dict:
     return read_json(settings.schemas_dir / "deliverable-policy.json", {"formats": {}})
 
 
+# ---- the documents a discipline delivers, and the deliverables a requirement asks for ----
+def catalog() -> dict:
+    """The documents each discipline delivers (shared/schemas/document-catalog.json): {discipline: [{key, es, en, format, tool}]}."""
+    return read_json(settings.schemas_dir / "document-catalog.json", {"disciplines": {}}).get("disciplines", {})
+
+
+def document_keys(discipline: str) -> List[str]:
+    return [x["key"] for x in catalog().get(discipline, [])]
+
+
+def _planned(d: Path, req: dict, doc: dict, number: int) -> dict:
+    """The deliverable a requirement asks for: one document, however many sheets it has; planned until engineering works on it."""
+    meta = projects.read_meta(d)
+    code, disc = meta.get("project_code") or d.name, req["discipline"]
+    lang = "es" if str(meta.get("locale", "es")).startswith("es") else "en"
+    return {"code": f"{code}-{disc[:3].upper()}-{number:03d}", "name": doc[lang], "discipline": disc, "format": doc["format"], "revision": "Rev 00", "status": "planned", "due": "",
+            "requirement": req["id"], "doc": doc["key"]}
+
+
+def _registered(d: Path, req: dict, docs: dict, has: set, seq: int) -> List[dict]:
+    """The planned deliverables of the documents a requirement picks and has none yet (codes and ids go on from the last ones)."""
+    number = next_code_number(d, f"{projects.read_meta(d).get('project_code') or d.name}-{req['discipline'][:3].upper()}-") - 1
+    out = []
+    for key in (k for k in req.get("documents") or [] if k in docs and k not in has):
+        number, seq = number + 1, seq + 1
+        out.append({"id": f"ENT-{seq:03d}", **_planned(d, req, docs[key], number)})
+    return out
+
+
+def sync_requirement(d: Path, req: dict) -> None:
+    """Make the deliverables of a requirement the ones it picks (`documents`): the ones it no longer picks leave while still planned; the ones it picks and has none yet are registered."""
+    picked = list(req.get("documents") or [])
+    items = repository.read_items(d)
+    has = {x.get("doc") for x in items if x.get("requirement") == req["id"]}
+    keep = [x for x in items if x.get("requirement") != req["id"] or x.get("doc") in picked or x.get("status") != "planned"]
+    docs = {x["key"]: x for x in catalog().get(req["discipline"], [])}
+    repository.write_items(d, keep + _registered(d, req, docs, has, ids.max_seq(items, "ENT-")))
+
+
+# what engineering produces (the kind of document its name says) is the document of the catalog it fulfils
+FULFILS = {"sld": "sld", "mld": "mld", "lighting": "lighting_plan", "receptacles": "receptacles_plan", "memo": "calc_memo", "layout": "floor_plan"}
+
+
+def registered_for(d: Path, discipline: str, doc_type: str, taken: set) -> Optional[dict]:
+    """The deliverable a requirement registered for what is being issued (its discipline and its kind of document), if nobody has worked on it yet or it is still being worked on."""
+    key = FULFILS.get(doc_type)
+    return next((x for x in repository.read_items(d) if key and x.get("doc") == key and x.get("discipline") == discipline and x.get("status") in ("planned", "in_progress") and x["id"] not in taken), None)
+
+
+def drop_requirement(d: Path, req_id: str) -> None:
+    """A requirement that is deleted takes with it the deliverables it asked for that nobody has worked on."""
+    items = repository.read_items(d)
+    repository.write_items(d, [x for x in items if x.get("requirement") != req_id or x.get("status") != "planned"])
+
+
 # ---- packages (ZIP of what was delivered) ----
 REV_RE = re.compile(r"_(Rev\d+)$")
 
@@ -144,15 +199,22 @@ def package_zip(d: Path, group: Optional[str] = None) -> Tuple[Path, str]:
 
 
 # ---- registering issued deliverables (used by the issuing module through public.py) ----
+def _issued(items: List[dict], it: dict, seq: int) -> dict:
+    """What was issued, as a deliverable: the one a requirement registered (it keeps its id and its link and is now in review) or a new one with the next id."""
+    own = {k: v for k, v in it.items() if k != "registered_id"}
+    planned = next((x for x in items if it.get("registered_id") and x["id"] == it["registered_id"]), None)
+    if planned:
+        planned.update(own)
+        return planned
+    items.append({"id": f"ENT-{seq:03d}", **own})
+    return items[-1]
+
+
 def add_items(d: Path, new: List[dict]) -> List[dict]:
-    """Append deliverables (ids ENT-nnn are assigned here) and return them."""
+    """Register what was issued (ids ENT-nnn are assigned here) and return it."""
     items = repository.read_items(d)
-    n = ids.max_seq(items, "ENT-")
-    out = []
-    for it in new:
-        n += 1
-        out.append({"id": f"ENT-{n:03d}", **it})
-    repository.write_items(d, items + out)
+    out = [_issued(items, it, ids.max_seq(items, "ENT-") + 1) for it in new]
+    repository.write_items(d, items)
     return out
 
 

@@ -9,7 +9,7 @@ export default function Deliverables({ base }: { base: string }) {
   const revLabel = (r: string) => r.replace(/Rev(\d+)/, "Rev $1");
   const [status, setStatus] = useState("");
   const rows = (data ?? []).filter((x) => !status || x.status === status).sort((a, b) => a.order - b.order || a.subject.localeCompare(b.subject) || a.revision.localeCompare(b.revision));          // by discipline and by the sequence of engineering
-  const docName = (x: DeliverableItem) => (x.doc_type === "other" ? x.name : `${t(("u.d.type." + x.doc_type) as Key)} · ${x.subject}`);          // the document, not the file
+  const docName = (x: DeliverableItem) => (x.doc || x.doc_type === "other" ? x.name : `${t(("u.d.type." + x.doc_type) as Key)} · ${x.subject}`);          // the document, not the file
   const tone = (s: string) => (s === "delivered" ? "ok" : s === "in_review" ? "accent" : s === "in_progress" ? "warn" : undefined);
   return (
     <>
@@ -50,11 +50,11 @@ export default function Deliverables({ base }: { base: string }) {
                   <Fragment key={x.id}>
                   {(i === 0 || rows[i - 1].discipline !== x.discipline) && <tr><th colSpan={6} style={{ textAlign: "left" }}>{t(("projects.disc." + x.discipline) as Key)}</th></tr>}
                   <tr>
-                    <td><b>{docName(x)}</b><div className="muted mono small">{x.code}</div></td>
+                    <td><b>{docName(x)}</b><div className="muted mono small">{x.code}{x.requirement ? ` · ${x.requirement}` : ""}</div></td>
                     <td><Badge>.{x.format}</Badge></td>
                     <td>{x.revision}</td>
                     <td><Badge tone={tone(x.status)}>{t(("u.ds." + x.status) as Key)}</Badge></td>
-                    <td className={x.overdue ? "err" : ""}>{x.status === "delivered" ? `${t("u.d.deliveredOn")} ${fmt.date(x.delivered_on)}` : `${t("u.d.dueOn")} ${fmt.date(x.due)}`}</td>
+                    <td className={x.overdue ? "err" : ""}>{x.status === "delivered" ? `${t("u.d.deliveredOn")} ${fmt.date(x.delivered_on)}` : x.due ? `${t("u.d.dueOn")} ${fmt.date(x.due)}` : t("u.d.noDate")}</td>
                     <td style={{ whiteSpace: "nowrap" }}>
                       {x.downloadable && x.formats.length > 1 ? (
                         <span className="row" style={{ gap: 6 }}>

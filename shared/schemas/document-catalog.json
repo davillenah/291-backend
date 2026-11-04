@@ -1,0 +1,58 @@
+{
+  "schema_version": "1.0",
+  "description": "The documents each discipline delivers. A deliverable requirement picks from this list; each pick is one deliverable (however many sheets it has). `tool` is where engineering works on it.",
+  "disciplines": {
+    "architecture": [
+      {"key": "floor_plan", "es": "Plano de planta", "en": "Floor plan", "format": "dxf", "tool": "layout"},
+      {"key": "sections", "es": "Cortes", "en": "Sections", "format": "dxf", "tool": "layout"},
+      {"key": "elevations", "es": "Fachadas", "en": "Elevations", "format": "dxf", "tool": "layout"},
+      {"key": "details", "es": "Detalles constructivos", "en": "Construction details", "format": "dxf", "tool": "layout"},
+      {"key": "room_schedule", "es": "Planilla de locales", "en": "Room schedule", "format": "xlsx", "tool": "layout"},
+      {"key": "architecture_spec", "es": "Pliego técnico de arquitectura", "en": "Architectural specification", "format": "pdf", "tool": "files"}
+    ],
+    "electrical": [
+      {"key": "sld", "es": "Diagrama unifilar", "en": "Single-line diagram", "format": "dxf", "tool": "sld"},
+      {"key": "mld", "es": "Diagrama multifilar", "en": "Multi-line diagram", "format": "dxf", "tool": "sld"},
+      {"key": "lighting_plan", "es": "Plano de iluminación", "en": "Lighting plan", "format": "dxf", "tool": "layout"},
+      {"key": "receptacles_plan", "es": "Plano de tomacorrientes", "en": "Receptacles plan", "format": "dxf", "tool": "layout"},
+      {"key": "tray_plan", "es": "Plano de bandejas y canalizaciones", "en": "Cable tray and raceway plan", "format": "dxf", "tool": "layout"},
+      {"key": "calc_memo", "es": "Memoria de cálculo", "en": "Calculation memo", "format": "pdf", "tool": "memos"},
+      {"key": "load_schedule", "es": "Planilla de cargas", "en": "Load schedule", "format": "xlsx", "tool": "memos"},
+      {"key": "cable_list", "es": "Lista de cables", "en": "Cable list", "format": "xlsx", "tool": "files"},
+      {"key": "electrical_spec", "es": "Pliego técnico eléctrico", "en": "Electrical specification", "format": "pdf", "tool": "files"}
+    ],
+    "civil": [
+      {"key": "foundation_plan", "es": "Plano de fundaciones", "en": "Foundation plan", "format": "dxf", "tool": "files"},
+      {"key": "structural_memo", "es": "Memoria de cálculo estructural", "en": "Structural calculation memo", "format": "pdf", "tool": "files"},
+      {"key": "civil_quantities", "es": "Cómputo de materiales de obra civil", "en": "Civil works quantities", "format": "xlsx", "tool": "files"},
+      {"key": "civil_spec", "es": "Pliego técnico civil", "en": "Civil specification", "format": "pdf", "tool": "files"}
+    ],
+    "mechanical": [
+      {"key": "equipment_layout", "es": "Plano de disposición de equipos", "en": "Equipment layout", "format": "dxf", "tool": "files"},
+      {"key": "mechanical_memo", "es": "Memoria de equipos mecánicos", "en": "Mechanical equipment memo", "format": "pdf", "tool": "files"},
+      {"key": "mechanical_list", "es": "Lista de equipos mecánicos", "en": "Mechanical equipment list", "format": "xlsx", "tool": "files"}
+    ],
+    "instrumentation": [
+      {"key": "loop_diagram", "es": "Diagrama de lazos de control", "en": "Control loop diagram", "format": "dxf", "tool": "files"},
+      {"key": "instrument_list", "es": "Lista de instrumentos", "en": "Instrument list", "format": "xlsx", "tool": "files"},
+      {"key": "control_memo", "es": "Memoria de filosofía de control", "en": "Control philosophy memo", "format": "pdf", "tool": "files"}
+    ],
+    "hvac": [
+      {"key": "duct_plan", "es": "Plano de conductos", "en": "Duct plan", "format": "dxf", "tool": "files"},
+      {"key": "thermal_memo", "es": "Memoria de cargas térmicas", "en": "Thermal load memo", "format": "pdf", "tool": "files"},
+      {"key": "hvac_list", "es": "Lista de equipos de climatización", "en": "HVAC equipment list", "format": "xlsx", "tool": "files"},
+      {"key": "hvac_spec", "es": "Pliego técnico de HVAC", "en": "HVAC specification", "format": "pdf", "tool": "files"}
+    ],
+    "fire": [
+      {"key": "fire_network_plan", "es": "Plano de red contra incendio", "en": "Fire protection network plan", "format": "dxf", "tool": "files"},
+      {"key": "sprinkler_memo", "es": "Memoria hidráulica de rociadores", "en": "Sprinkler hydraulic memo", "format": "pdf", "tool": "files"},
+      {"key": "fire_materials", "es": "Lista de materiales contra incendio", "en": "Fire protection materials list", "format": "xlsx", "tool": "files"},
+      {"key": "detection_spec", "es": "Pliego de detección y alarma", "en": "Detection and alarm specification", "format": "pdf", "tool": "files"}
+    ],
+    "telecom": [
+      {"key": "cabling_plan", "es": "Plano de cableado estructurado", "en": "Structured cabling plan", "format": "dxf", "tool": "files"},
+      {"key": "network_memo", "es": "Memoria de red de datos", "en": "Data network memo", "format": "pdf", "tool": "files"},
+      {"key": "network_points", "es": "Lista de puntos de red", "en": "Network points list", "format": "xlsx", "tool": "files"}
+    ]
+  }
+}
