@@ -24,9 +24,19 @@ def _row(base: Path, x: dict, now: str) -> dict:
             "overdue": x.get("status") != "delivered" and bool(x.get("due")) and x["due"] < now}
 
 
+def _links(rows: List[dict]) -> List[dict]:
+    """What each document of the catalog comes after, as the deliverables of the project (`after`), and which of those are not yet in review or delivered (`blocked_by`)."""
+    by_doc = {(r.get("discipline"), r["doc"]): r for r in rows if r.get("doc")}
+    for r in rows:
+        spec = _documents(r.get("discipline") or "").get(r.get("doc") or "", {})
+        r["after"] = [{"id": p["id"], "code": p["code"], "name": p["name"], "ready": p["status"] in READY} for k in spec.get("after", []) if (p := by_doc.get((r.get("discipline"), k)))]
+        r["blocked_by"] = [a for a in r["after"] if not a["ready"]]
+    return rows
+
+
 def list_items(d: Path) -> list:
     base, now = repository.deliverables_dir(d), today().isoformat()
-    out = [_row(base, x, now) for x in repository.read_items(d)]
+    out = _links([_row(base, x, now) for x in repository.read_items(d)])
     return sorted(out, key=lambda x: (x["order"], x["subject"].lower(), x.get("revision", "")))
 
 
@@ -75,51 +85,75 @@ def format_policy() -> dict:
 
 # ---- the documents a discipline delivers, and the deliverables a requirement asks for ----
 def catalog() -> dict:
-    """The documents each discipline delivers (shared/schemas/document-catalog.json): {discipline: [{key, es, en, format, tool}]}."""
+    """The documents each discipline delivers (shared/schemas/document-catalog.json): {discipline: {code, systems: [{key, code, es, en}], documents: [{key, system, type, es, en, format, tool, group, after}]}}."""
     return read_json(settings.schemas_dir / "document-catalog.json", {"disciplines": {}}).get("disciplines", {})
 
 
+def _documents(discipline: str) -> dict:
+    return {x["key"]: x for x in catalog().get(discipline, {}).get("documents", [])}
+
+
 def document_keys(discipline: str) -> List[str]:
-    return [x["key"] for x in catalog().get(discipline, [])]
+    return list(_documents(discipline))
+
+
+def close_documents(discipline: str, picked: List[str]) -> List[str]:
+    """What a requirement asks for with what each document comes after (a unifilar needs its calculation memo, a memo its analysis...), in the order of the catalog."""
+    docs = _documents(discipline)
+    need: set = set()
+    stack = [k for k in picked if k in docs]
+    while stack:
+        key = stack.pop()
+        if key not in need:
+            need.add(key)
+            stack += docs[key]["after"]
+    return [k for k in docs if k in need]
+
+
+def _prefix(d: Path, discipline: str, doc: dict) -> str:
+    """The code of a deliverable without its number: <project>-<discipline letter>-<system>-<type>-, by family and system."""
+    spec = catalog()[discipline]
+    system = next(x["code"] for x in spec["systems"] if x["key"] == doc["system"])
+    return f"{projects.read_meta(d).get('project_code') or d.name}-{spec['code']}-{system}-{doc['type']}-"
 
 
 def _planned(d: Path, req: dict, doc: dict, number: int) -> dict:
     """The deliverable a requirement asks for: one document, however many sheets it has; planned until engineering works on it."""
-    meta = projects.read_meta(d)
-    code, disc = meta.get("project_code") or d.name, req["discipline"]
-    lang = "es" if str(meta.get("locale", "es")).startswith("es") else "en"
-    return {"code": f"{code}-{disc[:3].upper()}-{number:03d}", "name": doc[lang], "discipline": disc, "format": doc["format"], "revision": "Rev 00", "status": "planned", "due": "",
-            "requirement": req["id"], "doc": doc["key"]}
+    lang = "es" if str(projects.read_meta(d).get("locale", "es")).startswith("es") else "en"
+    return {"code": f"{_prefix(d, req['discipline'], doc)}{number:03d}", "name": doc[lang], "discipline": req["discipline"], "format": doc["format"], "revision": "Rev 00", "status": "planned", "due": "",
+            "requirement": req["id"], "doc": doc["key"], "system": doc["system"]}
 
 
-def _registered(d: Path, req: dict, docs: dict, has: set, seq: int) -> List[dict]:
-    """The planned deliverables of the documents a requirement picks and has none yet (codes and ids go on from the last ones)."""
-    number = next_code_number(d, f"{projects.read_meta(d).get('project_code') or d.name}-{req['discipline'][:3].upper()}-") - 1
-    out = []
+def _registered(d: Path, req: dict, has: set, seq: int) -> List[dict]:
+    """The planned deliverables of the documents a requirement picks and nobody has registered yet (ids go on from the last one; the number goes on by code prefix)."""
+    docs, out, used = _documents(req["discipline"]), [], {}
     for key in (k for k in req.get("documents") or [] if k in docs and k not in has):
-        number, seq = number + 1, seq + 1
-        out.append({"id": f"ENT-{seq:03d}", **_planned(d, req, docs[key], number)})
+        prefix = _prefix(d, req["discipline"], docs[key])
+        used[prefix] = used.get(prefix, next_code_number(d, prefix) - 1) + 1
+        seq += 1
+        out.append({"id": f"ENT-{seq:03d}", **_planned(d, req, docs[key], used[prefix])})
     return out
 
 
 def sync_requirement(d: Path, req: dict) -> None:
-    """Make the deliverables of a requirement the ones it picks (`documents`): the ones it no longer picks leave while still planned; the ones it picks and has none yet are registered."""
+    """Make the deliverables of a requirement the ones it picks (`documents`): the ones it no longer picks leave while still planned; the ones it picks that nobody registered are registered (a trunk
+    document that two requirements ask for is one deliverable)."""
     picked = list(req.get("documents") or [])
     items = repository.read_items(d)
-    has = {x.get("doc") for x in items if x.get("requirement") == req["id"]}
+    has = {x.get("doc") for x in items if x.get("discipline") == req["discipline"] and x.get("doc")}
     keep = [x for x in items if x.get("requirement") != req["id"] or x.get("doc") in picked or x.get("status") != "planned"]
-    docs = {x["key"]: x for x in catalog().get(req["discipline"], [])}
-    repository.write_items(d, keep + _registered(d, req, docs, has, ids.max_seq(items, "ENT-")))
+    repository.write_items(d, keep + _registered(d, req, has, ids.max_seq(items, "ENT-")))
 
 
 # what engineering produces (the kind of document its name says) is the document of the catalog it fulfils
 FULFILS = {"sld": "sld", "mld": "mld", "lighting": "lighting_plan", "receptacles": "receptacles_plan", "memo": "calc_memo", "layout": "floor_plan"}
+READY = ("in_review", "delivered")                    # what a document that others come after must be in
 
 
 def registered_for(d: Path, discipline: str, doc_type: str, taken: set) -> Optional[dict]:
-    """The deliverable a requirement registered for what is being issued (its discipline and its kind of document), if nobody has worked on it yet or it is still being worked on."""
+    """The deliverable a requirement registered for what is being issued (its discipline and its kind of document), if it is not yet issued; with what it still waits for (`blocked_by`)."""
     key = FULFILS.get(doc_type)
-    return next((x for x in repository.read_items(d) if key and x.get("doc") == key and x.get("discipline") == discipline and x.get("status") in ("planned", "in_progress") and x["id"] not in taken), None)
+    return next((x for x in list_items(d) if key and x.get("doc") == key and x["discipline"] == discipline and x["status"] in ("planned", "in_progress") and x["id"] not in taken), None)
 
 
 def drop_requirement(d: Path, req_id: str) -> None:

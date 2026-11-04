@@ -34,8 +34,10 @@ class TestRequirementDeliverables(unittest.TestCase):
 
     def test_the_catalog_has_the_documents_of_each_discipline(self):
         cat = self.c.get("/api/app/document-catalog").json()
-        self.assertIn("floor_plan", [x["key"] for x in cat["architecture"]])
-        self.assertTrue(all({"key", "es", "en", "format", "tool", "group"} <= set(x) for docs in cat.values() for x in docs))
+        self.assertIn("floor_plan", [x["key"] for x in cat["architecture"]["documents"]])
+        self.assertEqual((cat["architecture"]["code"], cat["electrical"]["code"]), ("A", "E"))
+        self.assertTrue(all({"key", "system", "type", "es", "en", "format", "tool", "group", "after"} <= set(x) for v in cat.values() for x in v["documents"]))
+        self.assertTrue(all(x["system"] in {s["key"] for s in v["systems"]} and all(a in {y["key"] for y in v["documents"]} for a in x["after"]) for v in cat.values() for x in v["documents"]))
 
     def test_each_document_picked_is_one_planned_deliverable_linked_to_the_requirement(self):
         r = self.req(documents=["floor_plan", "sections"])
@@ -43,7 +45,7 @@ class TestRequirementDeliverables(unittest.TestCase):
         rows = self.listed()
         self.assertEqual(sorted(x["doc"] for x in rows), ["floor_plan", "sections"])
         self.assertTrue(all(x["requirement"] == "REQ-001" and x["status"] == "planned" and x["discipline"] == "architecture" for x in rows))
-        self.assertEqual(len({x["code"] for x in rows}), 2)
+        self.assertEqual(sorted(x["code"] for x in rows), ["P-1-A-GN-PLN-001", "P-1-A-GN-SEC-001"])          # <project>-<discipline>-<system>-<type>-<number>
         self.assertEqual(len({x["id"] for x in rows}), 2)
 
     def test_saving_again_does_not_duplicate_and_unpicking_removes_the_planned_one(self):
@@ -68,3 +70,26 @@ class TestRequirementDeliverables(unittest.TestCase):
         self.assertIn("documents", errors(documents=["nope"]))
         self.req(type="funcional", documents=["floor_plan"])
         self.assertEqual(self.listed(), [])
+
+    def test_a_document_brings_what_it_comes_after_and_waits_for_it(self):
+        self.req(discipline="electrical", documents=["lighting_trays"])
+        rows = {x["doc"]: x for x in self.listed()}
+        self.assertEqual(set(rows), {"load_analysis", "calc_memo", "tray_plan", "lighting_study", "lighting_calc", "lighting_plan", "lighting_trays"})
+        self.assertEqual(rows["lighting_calc"]["code"], "P-1-E-LG-CAL-001")
+        self.assertEqual(rows["tray_plan"]["code"], "P-1-E-GN-PLN-001")
+        self.assertEqual([a["code"] for a in rows["lighting_trays"]["blocked_by"]], ["P-1-E-GN-PLN-001", "P-1-E-LG-PLN-001"])
+        self.assertEqual(rows["load_analysis"]["blocked_by"], [])
+
+    def test_a_trunk_document_two_requirements_ask_for_is_one_deliverable(self):
+        self.req(discipline="electrical", documents=["lighting_trays"])
+        self.req(discipline="electrical", documents=["receptacles_trays"])
+        docs = [x["doc"] for x in self.listed()]
+        self.assertEqual(len(docs), len(set(docs)))
+        self.assertEqual(docs.count("tray_plan"), 1)
+        self.assertIn("receptacles_calc", docs)
+
+    def test_a_unifilar_comes_after_the_calculation_memo(self):
+        self.req(discipline="electrical", documents=["sld"])
+        rows = {x["doc"]: x for x in self.listed()}
+        self.assertEqual(set(rows), {"load_analysis", "calc_memo", "sld"})
+        self.assertEqual([a["name"] for a in rows["sld"]["blocked_by"]], ["Memoria de cálculo"])

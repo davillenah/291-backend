@@ -85,6 +85,23 @@ def _claim(d: Path, candidate: dict, new_items: List[dict]) -> dict:
     return deliverables.registered_for(d, candidate["discipline"], document_of(candidate["name"], candidate["discipline"])["doc_type"], taken) or {}
 
 
+def _waiting(claimed: List[dict]) -> Dict[str, List[str]]:
+    """For each registered deliverable about to be issued, what it comes after that is neither in review nor delivered nor issued with it."""
+    here = {c["id"] for c in claimed if c}
+    waiting = {c["name"]: [a["name"] for a in c["blocked_by"] if a["id"] not in here] for c in claimed if c}
+    return {k: v for k, v in waiting.items() if v}
+
+
+def _require_prerequisites(d: Path, cands: dict, items: list) -> None:
+    """What was registered for each item to issue may not be issued before what it comes after is in review or delivered (or is issued in this same transmittal)."""
+    claimed: List[dict] = []
+    for it in items:
+        claimed.append(_claim(d, cands[it.source], [{"registered_id": x["id"]} for x in claimed if x]))
+    waiting = _waiting(claimed)
+    if waiting:
+        raise Invalid({"items": "; ".join(f"{k}: first {', '.join(v)}" for k, v in waiting.items())})
+
+
 def _document_code(d: Path, candidate: dict, name: str, project_code: str, new_items: List[dict], registered: Optional[dict] = None) -> str:
     """The code of a document being issued: by the naming of the client when it has one (task, area, order, discipline, kind, number, description), else `<project>-<DIS>-<NNN>`."""
     if registered:
@@ -106,6 +123,7 @@ def issue(d: Path, body: IssueIn) -> dict:
         raise Invalid({"items": f"not available: {', '.join(missing)}"})
     if len({i.source for i in body.items}) != len(body.items):
         raise Invalid({"items": "duplicated"})
+    _require_prerequisites(d, cands, body.items)
     ok = _allowed_formats()
     meta = projects.read_meta(d)
     project_code = meta.get("project_code") or d.name

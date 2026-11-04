@@ -77,10 +77,11 @@ def _checklist(value: Any, errors: Dict[str, str]) -> List[dict]:
 def _documents(cur: dict, kind: str, discipline: str, errors: Dict[str, str]) -> List[str]:
     """The documents a deliverable requirement asks for: each one is a deliverable of the discipline (one document, however many sheets it has)."""
     picked = list(dict.fromkeys(str(x) for x in cur.get("documents") or [])) if kind == "documental" else []
-    valid = {c["key"] for c in deliverables.catalog().get(discipline, [])}
+    valid = {c["key"] for c in deliverables.catalog().get(discipline, {}).get("documents", [])}
     if any(x not in valid for x in picked):
         errors["documents"] = "not a document of the discipline"
-    return picked
+        return picked
+    return deliverables.close_documents(discipline, picked)          # a document brings what it comes after
 
 
 def _clean(d: Path, data: dict, base: Optional[dict] = None) -> dict:

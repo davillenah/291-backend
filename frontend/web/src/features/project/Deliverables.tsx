@@ -50,7 +50,8 @@ export default function Deliverables({ base }: { base: string }) {
                   <Fragment key={x.id}>
                   {(i === 0 || rows[i - 1].discipline !== x.discipline) && <tr><th colSpan={6} style={{ textAlign: "left" }}>{t(("projects.disc." + x.discipline) as Key)}</th></tr>}
                   <tr>
-                    <td><b>{docName(x)}</b><div className="muted mono small">{x.code}{x.requirement ? ` · ${x.requirement}` : ""}</div></td>
+                    <td><b>{docName(x)}</b><div className="muted mono small">{x.code}{x.requirement ? ` · ${x.requirement}` : ""}</div>
+                      {(x.blocked_by ?? []).length > 0 && <div className="small warnh">{t("u.d.waiting")}: {x.blocked_by!.map((a) => a.name).join(", ")}</div>}</td>
                     <td><Badge>.{x.format}</Badge></td>
                     <td>{x.revision}</td>
                     <td><Badge tone={tone(x.status)}>{t(("u.ds." + x.status) as Key)}</Badge></td>

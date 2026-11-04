@@ -64,11 +64,20 @@ class TestIssuing(unittest.TestCase):
     def test_what_a_requirement_registered_is_not_duplicated_when_it_is_issued(self):
         self.c.post("/api/app/projects/ACME/P-1/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "mld"]})
         before = {x["doc"]: x for x in self.c.get("/api/app/projects/ACME/P-1/deliverables").json()}
-        self.assertEqual(set(before), {"sld", "mld"})
+        self.assertEqual(set(before), {"sld", "mld", "load_analysis", "calc_memo"})            # the unifilar brings what it comes after
+        blocked = self.c.post(self.base, json={"emission": "ifa", "client_rev": "00", "internal_rev": "00.0.2", "items": [{"source": "electrical/PQ-01/drawing/SLD_TGBT-01"}]})
+        self.assertEqual(blocked.status_code, 422, blocked.text)                                 # the memo is not done yet
+        self.assertIn("Memoria de cálculo", str(blocked.json()))
+        f = self.d / "workspace" / "05-management" / "deliverables.json"
+        items = json.loads(f.read_text(encoding="utf-8"))
+        for x in items:
+            if x["doc"] in ("load_analysis", "calc_memo"):
+                x["status"] = "in_review"
+        f.write_text(json.dumps(items), encoding="utf-8")
         r = self.c.post(self.base, json={"emission": "ifa", "client_rev": "00", "internal_rev": "00.0.2", "items": [{"source": "electrical/PQ-01/drawing/SLD_TGBT-01"}]})
         self.assertEqual(r.status_code, 201, r.text)
         rows = {x["doc"] if x.get("doc") else x["code"]: x for x in self.c.get("/api/app/projects/ACME/P-1/deliverables").json()}
-        self.assertEqual(len(rows), 2)
+        self.assertEqual(len(rows), 4)
         sld = rows["sld"]
         self.assertEqual((sld["id"], sld["code"], sld["status"], sld["requirement"], sld["format"]), (before["sld"]["id"], before["sld"]["code"], "in_review", "REQ-001", "dxf"))
         self.assertEqual(rows["mld"]["status"], "planned")

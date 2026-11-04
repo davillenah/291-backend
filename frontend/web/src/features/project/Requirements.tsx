@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import { ApiError, Badge, DocumentCatalog, InputItem, Key, RequirementItem, State, api, useApi, useI18n } from "@epc/ui";
 import { DELIVERABLES, Filter, byFilter, countBy, typeKey } from "./requirementFilters";
+import { systemOn, tick, tickSystem } from "./documentsModel";
 
 const JSON_HEADERS = { "Content-Type": "application/json" };
 const TYPES = ["funcional", "no funcional", "restricción", "documental"];
@@ -100,6 +101,9 @@ function Editor({ base, id, disciplines, initial, requirement, from, onDone, onC
   const { t, lang } = useI18n();
   const catalog = useApi<DocumentCatalog>("/app/document-catalog");
   const [d, setD] = useState<Draft>(initial);
+  const spec = catalog.data?.[d.discipline];                          // the documents of the discipline of the requirement, and its systems
+  const docs = spec?.documents ?? [];
+  const systems = spec?.systems ?? [];
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -162,15 +166,28 @@ function Editor({ base, id, disciplines, initial, requirement, from, onDone, onC
         <fieldset className="field docpick">
           <legend>{t("u.r.documents")}</legend>
           <small className="muted">{t("u.r.documentsHelp")}</small>
+          {systems.length > 1 && (
+            <div className="docgroup">
+              <h5>{t("u.r.systems")}</h5>
+              <div className="row" style={{ flexWrap: "wrap", gap: 12 }}>
+                {systems.filter((s) => s.key !== "general").map((s) => (
+                  <label key={s.key} className="checkrow"><input type="checkbox" checked={systemOn(docs, d.documents, s.key)} onChange={(e) => set({ documents: tickSystem(docs, d.documents, s.key, e.target.checked) })} /><span>{s[lang]}</span></label>
+                ))}
+              </div>
+            </div>
+          )}
           {DELIVERABLES.map((g) => {
-            const docs = (catalog.data?.[d.discipline] ?? []).filter((x) => x.group === g);
-            return docs.length === 0 ? null : (
+            const inGroup = docs.filter((x) => x.group === g);
+            return inGroup.length === 0 ? null : (
               <div key={g} className="docgroup">
                 <h5>{t(("u.r.del." + g) as Key)}</h5>
-                {docs.map((doc) => (
+                {inGroup.map((doc) => (
                   <label key={doc.key} className="checkrow">
-                    <input type="checkbox" checked={d.documents.includes(doc.key)} onChange={(e) => set({ documents: e.target.checked ? [...d.documents, doc.key] : d.documents.filter((k) => k !== doc.key) })} />
-                    <span>{doc[lang]}</span><span className="muted small mono">.{doc.format}</span>
+                    <input type="checkbox" checked={d.documents.includes(doc.key)} onChange={(e) => set({ documents: tick(docs, d.documents, doc.key, e.target.checked) })} />
+                    <span>{doc[lang]}</span>
+                    {systems.length > 1 && doc.system !== "general" && <span className="badge">{systems.find((s) => s.key === doc.system)?.[lang]}</span>}
+                    <span className="muted small mono">.{doc.format}</span>
+                    {doc.after.length > 0 && <span className="muted small">{t("u.r.requires")}: {doc.after.map((k) => docs.find((x) => x.key === k)?.[lang] ?? k).join(", ")}</span>}
                   </label>
                 ))}
               </div>
