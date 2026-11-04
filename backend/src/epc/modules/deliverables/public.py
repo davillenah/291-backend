@@ -39,8 +39,13 @@ def list_items(project_dir: Path) -> list:
 
 
 def catalog() -> dict:
-    """The documents each discipline delivers: {discipline: [{key, es, en, format, tool}]}."""
+    """The documents each discipline delivers: {discipline: {code, systems, documents}}."""
     return service.catalog()
+
+
+def close_documents(discipline: str, picked: list) -> list:
+    """The documents a requirement asks for together with what each one comes after, in the order of the catalog."""
+    return service.close_documents(discipline, picked)
 
 
 def sync_requirement(project_dir: Path, requirement: dict) -> None:
@@ -57,4 +62,4 @@ def drop_requirement(project_dir: Path, req_id: str) -> None:
     service.drop_requirement(project_dir, req_id)
 
 
-__all__ = ["counts", "due_soon", "format_policy", "add_items", "next_code_number", "set_delivered", "list_items", "catalog", "sync_requirement", "drop_requirement", "registered_for"]
+__all__ = ["counts", "due_soon", "format_policy", "add_items", "next_code_number", "set_delivered", "list_items", "catalog", "sync_requirement", "drop_requirement", "registered_for", "close_documents"]

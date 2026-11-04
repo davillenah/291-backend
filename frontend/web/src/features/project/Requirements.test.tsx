@@ -8,6 +8,12 @@ const REQS = [
   { id: "REQ-002", statement: "Planos de planta", type: "documental", deliverable: "drawings", priority: "media", discipline: "architecture", acceptance: [], open_questions: [], answered_questions: [], source_titles: [], status: "definido", origin: "claude" },
   { id: "REQ-003", statement: "Acceso remoto", type: "funcional", priority: "baja", discipline: "general", acceptance: [], open_questions: [], answered_questions: [], source_titles: [], status: "definido", origin: "claude" },
 ];
+const G = [{ key: "general", code: "GN", es: "General", en: "General" }];
+const doc = (key: string, es: string, group: string, after: string[] = [], system = "general") => ({ key, system, type: "PLN", es, en: es, format: group === "analysis" ? "pdf" : "dxf", tool: "files", group, after });
+const CATALOG = {
+  architecture: { code: "A", systems: G, documents: [doc("program", "Análisis del programa", "analysis"), doc("floor_plan", "Plano de planta", "drawings"), doc("sections", "Cortes", "drawings", ["floor_plan"])] },
+  electrical: { code: "E", systems: [...G, { key: "lighting", code: "LG", es: "Iluminación", en: "Lighting" }], documents: [doc("sld", "Diagrama unifilar", "drawings")] },
+};
 let sent: { url: string; method: string; body: Record<string, unknown> }[] = [];
 
 function reply(body: unknown, status = 200) {
@@ -19,7 +25,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn((url: string, init?: { method?: string; body?: string }) => {
     const method = init?.method ?? "GET";
     if (method !== "GET") { sent.push({ url, method, body: init?.body ? JSON.parse(init.body) : {} }); return reply({ ...REQS[0], id: "REQ-004" }, method === "POST" ? 201 : 200); }
-    if (url.includes("/document-catalog")) return reply({ architecture: [{ key: "floor_plan", es: "Plano de planta", en: "Floor plan", format: "dxf", tool: "layout", group: "drawings" }, { key: "sections", es: "Cortes", en: "Sections", format: "dxf", tool: "layout", group: "drawings" }, { key: "program", es: "Análisis del programa", en: "Program analysis", format: "pdf", tool: "files", group: "analysis" }], electrical: [{ key: "sld", es: "Diagrama unifilar", en: "Single-line diagram", format: "dxf", tool: "sld", group: "drawings" }] });
+    if (url.includes("/document-catalog")) return reply(CATALOG);
     if (url.includes("/requirements")) return reply(REQS);
     return reply([]);
   }));
@@ -74,14 +80,15 @@ describe("Requirements: disciplines on the left, the work in the middle, the kin
   it("lists the documents of the discipline under a deliverable requirement and sends the ones ticked", async () => {
     show();
     fireEvent.click(await screen.findByText("Planos de planta"));
-    fireEvent.click((await screen.findByText("Plano de planta")).previousElementSibling as HTMLElement);
     expect(screen.queryByText("Diagrama unifilar")).toBeNull();               // only the documents of Architecture
+    await screen.findByText("Cortes");                                          // the catalog has come
     const heads = screen.getAllByRole("heading", { level: 5 }).map((h) => h.textContent);
     expect(heads).toEqual(["Análisis", "Planos"]);                              // by group, in the order of the work
+    fireEvent.click((await screen.findByText("Cortes")).previousElementSibling as HTMLElement);          // the sections come after the floor plan: it is ticked with them
     fireEvent.click(screen.getByText("Guardar requisito"));
     await waitFor(() => expect(sent.length).toBeGreaterThan(0));
     expect(sent[0].method).toBe("PUT");
-    expect(sent[0].body).toMatchObject({ discipline: "architecture", documents: ["floor_plan"] });
+    expect(sent[0].body).toMatchObject({ discipline: "architecture", documents: ["floor_plan", "sections"] });
   });
 
   it("only reads when the person may not write", async () => {
