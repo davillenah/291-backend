@@ -35,7 +35,7 @@ export function Sym({ id, x, y, s, color, sel, prims, ghost = false }: { id: str
 export interface SceneProps {
   drawing: Drawing; profile?: Profile; derived: Derived | null; lang: "es" | "en"; u: number; k: number | null; prefs: PlanPrefs; tool: string; readOnly?: boolean;
   selection: Ref[]; highlight: string[]; focusCircuit: string; hoverRef: Ref | null;
-  underlayUrl: string | null; img: { w: number; h: number } | null; underlayOpts: UnderlayOpts;
+  underlayUrl: string | null; underlayKind?: string; img: { w: number; h: number } | null; underlayOpts: UnderlayOpts;
   draft: Pt[]; hover: Pt | null; kindId: string; snapMark: { p: Pt; kind: SnapKind } | null; scalePts: Pt[]; marquee: { a: Pt; b: Pt } | null;
   measure: Pt[]; route: RoutePath | null; routeFrom: string; guides: { x?: number; y?: number } | null; architecture: Architecture | null; roomDraft: Pt[]; proposal: import("./planTools").RunsProposal | null; lightMarks: import("./lightingApi").LightMark[]; lightMaps: import("./lightingApi").LightMap[];
   ghosts: Ghost[]; pins: Pin[]; problems: Problem[]; onPin: (id: string) => void; grabLine: (e: React.PointerEvent, g: { line: string; end?: 0 | 1; seg?: number }) => void;
@@ -98,7 +98,7 @@ export default function PlanScene(p: SceneProps) {
   const op = p.underlayOpts;
   const crop = op.crop;
   const iw = p.img?.w ?? 0, ih = p.img?.h ?? 0;
-  const showUnder = p.underlayUrl && p.img && !op.hidden && archOn("ARQ-FONDO");
+  const showUnder = p.underlayUrl && p.img && !op.hidden && (p.underlayKind === "svg" || archOn("ARQ-FONDO"));          // an SVG plan hides its background by taking its group out (see `layersHidden`)
   const coarse = u > 0 && typeof window !== "undefined" && window.matchMedia?.("(pointer: coarse)").matches;
   const hs = (coarse ? 9 : 5) * u;
   const selLine = !p.readOnly && p.tool === "select" && selection.length === 1 && selection[0].type === "line" ? drawing.lines.find((x) => x.id === selection[0].id) : undefined;

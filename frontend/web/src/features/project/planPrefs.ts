@@ -48,6 +48,12 @@ export function usePlanPrefs(): [PlanPrefs, (patch: Partial<PlanPrefs>) => void]
 export const NOTE_LAYERS = ["ARQ-EJES", "ARQ-COTAS", "ARQ-ETIQUETAS"];
 export const notesHidden = (discipline: string, hiddenLayers: string[]): string[] => (discipline === "arquitectura" ? NOTE_LAYERS.filter((l) => hiddenLayers.includes(l)) : NOTE_LAYERS);
 
+/** The groups the server takes out of a plan shown as an SVG (the plan as drawn has one group for each architecture layer: the background, the walls, the doors, the windows, the axes...): the layers the person hid, and in every discipline but architecture the annotations too. */
+export const layersHidden = (discipline: string, hiddenLayers: string[]): string[] => {
+  const hidden = hiddenLayers.filter((l) => /^ARQ-[A-Z]+$/.test(l));
+  return discipline === "arquitectura" ? hidden : Array.from(new Set([...NOTE_LAYERS, ...hidden]));
+};
+
 export const keyOf = (prefs: PlanPrefs, action: string): string => prefs.keys[action] ?? DEFAULT_KEYS[action] ?? "";
 
 // ---------------------------------------------------------------- unsent drafts

@@ -21,7 +21,7 @@ import { Changes, ChangesPanel, ChecksPanel, HistoryPanel, WarningsPanel } from 
 import PlanEditor, { Derived, Profile } from "./PlanEditor";
 import { BoardCircuit, Properties } from "./PlanPanels";
 import { blank, Drawing, levelNumber, metresPerUnit, nextLevel, Pt, Ref } from "./planEditing";
-import { clearDraft, loadDraft, notesHidden, saveDraft, usePlanPrefs } from "./planPrefs";
+import { clearDraft, layersHidden, loadDraft, saveDraft, usePlanPrefs } from "./planPrefs";
 import { profileFits } from "./planDisciplines";
 import { applyProposal, applyRuns, Architecture, BoardRef, allowedKinds, newSheetKey, RunsProposal, Clip, convertClip, Limits, Proposal, fromMetres, generationChecks, linkProblems, LinkTarget, Problem, stampClip, toMetres, warningTargets } from "./planTools";
 import type { Ghost } from "./planTypes";
@@ -412,7 +412,7 @@ export default function Layout({ client, code, canWrite, projectDiscipline, proj
   if (lv?.underlay) layerCounts["ARQ-FONDO"] = 1;
   const notes = lv?.architecture?.annotation_counts;                          // axes, dimensions and labels: kept apart from the building
   if (notes) Object.assign(layerCounts, { "ARQ-EJES": notes.axes ?? 0, "ARQ-COTAS": notes.dimensions ?? 0, "ARQ-ETIQUETAS": notes.labels ?? 0 });
-  const hiddenNotes = notesHidden(discipline, prefs.hiddenLayers);
+  const hiddenNotes = layersHidden(discipline, prefs.hiddenLayers);
   if (found) Object.assign(layerCounts, { "ARQ-MUROS": found.walls, "ARQ-PUERTAS": found.doors, "ARQ-VENTANAS": found.windows, "ARQ-HUECOS": found.openings ?? 0 });
   const tplHere = (templates.data ?? []).filter((x) => x.discipline === discipline);
 
