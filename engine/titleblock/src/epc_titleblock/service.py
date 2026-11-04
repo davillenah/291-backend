@@ -7,6 +7,7 @@ Request:
   {"schema_version": "1.0",
    "logos":  {"provider": "<file>", "client": "<file>"},                  optional, svg or png
    "common": {"empresa": "...", "cliente": "...", "proy_nombre": "...", ...},   fields every sheet shares
+   "sheet_config": {"A1": {...}, "A3": {...}},                           optional: how an organization changed the sheet of each format (see `layout`)
    "sheets": [{"name": "SLD_T1_H1", "format": "A1", "modifications": false, "fields": {"denominacion": "...", "pagina": "1 / 2"}}]}
 `name` is the sheet's own drawing code (the field `plano_propio`); `pagina` defaults to "<n> / <total>" and `formato` to the format of the sheet. A field a sheet does not give stays blank.
 """
@@ -17,7 +18,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-from epc_titleblock import sheet_generator
+from epc_titleblock import layout, sheet_generator
 
 SCHEMA_VERSION = "1.0"
 FIELDS = ("formato", "proy_fecha", "proy_nombre", "ver_fecha", "ver_nombre", "val_fecha", "val_nombre", "empresa", "empresa_cuit", "empresa_email", "empresa_web",
@@ -30,13 +31,18 @@ PROJECT_FIELDS = {"company": "empresa", "company_cuit": "empresa_cuit", "client"
                   "drawing_type": "tipo_plano", "replaces": "reemplaza", "replaced_by": "reemplazado_por", "internal_code": "plano_n"}
 
 
+def _own_sheets(titleblock: dict) -> dict:
+    """The sheets the organization changed, by format, when the project's title block data carries them."""
+    return {"sheet_config": titleblock["sheet_config"]} if titleblock.get("sheet_config") else {}
+
+
 def project_request(titleblock: dict, logos: dict = None, today: datetime.date = None) -> dict:
     """The common part of a request from the title block data of a project (company, client, who drew, checked and approved, description...):
     the three dates are the day the drawing is made. `sheets` are added by whoever draws."""
     day = (today or datetime.date.today()).strftime("%d/%m/%Y")
     common = {field: titleblock.get(key) or "" for key, field in PROJECT_FIELDS.items()}
     common.update(proy_fecha=day, ver_fecha=day, val_fecha=day)
-    return {"schema_version": SCHEMA_VERSION, "logos": {k: str(v) for k, v in (logos or {}).items()}, "common": common}
+    return {"schema_version": SCHEMA_VERSION, "logos": {k: str(v) for k, v in (logos or {}).items()}, "common": common, **_own_sheets(titleblock)}
 
 
 class RequestError(ValueError):
@@ -65,12 +71,23 @@ def _sheet_errors(i: int, sheet: dict) -> Dict[str, str]:
     return errors
 
 
+def _config_errors(request: dict) -> Dict[str, str]:
+    """What is wrong with the sheets of the organization a request brings (`sheet_config`, by format)."""
+    errors: Dict[str, str] = {}
+    for fmt, config in (request.get("sheet_config") or {}).items():
+        if fmt.upper() not in sheet_generator.FORMATOS:
+            errors[f"sheet_config.{fmt}"] = "one of " + ", ".join(sheet_generator.FORMATOS)
+        errors.update({f"sheet_config.{fmt}.{k}": v for k, v in layout.validate(config).items()})
+    return errors
+
+
 def validate(request: dict) -> Dict[str, str]:
     """{path: message} for what a request may not contain; empty when it is valid."""
     errors: Dict[str, str] = {}
     if request.get("schema_version", SCHEMA_VERSION) != SCHEMA_VERSION:
         errors["schema_version"] = f"only {SCHEMA_VERSION} is understood"
     errors.update({f"common.{k}": "unknown field" for k in (request.get("common") or {}) if k not in FIELDS})
+    errors.update(_config_errors(request))
     sheets = request.get("sheets") or []
     if not sheets:
         errors["sheets"] = "at least one sheet"
@@ -89,6 +106,11 @@ def _values(request: dict, sheet: dict, position: int, total: int) -> Dict[str, 
     fmt = str(sheet["format"]).upper()
     merged = {"formato": fmt, "pagina": f"{position} / {total}", "plano_propio": sheet["name"], **(request.get("common") or {}), **(sheet.get("fields") or {})}
     return {k: text_of(v) for k, v in merged.items()}
+
+
+def _config_of(request: dict, fmt: str):
+    """How the organization changed the sheet of a format (None: the standard)."""
+    return (request.get("sheet_config") or {}).get(fmt)
 
 
 def _logos(request: dict) -> tuple:
@@ -113,7 +135,7 @@ def render(request: dict) -> dict:
     total = len(request["sheets"])
     for position, sheet in enumerate(request["sheets"], 1):
         values = _values(request, sheet, position, total)
-        built = sheet_generator.build(str(sheet["format"]), bool(sheet.get("modifications")), logos)
+        built = sheet_generator.build(str(sheet["format"]), bool(sheet.get("modifications")), logos, config=_config_of(request, values["formato"]))
         sheets.append({"name": sheet["name"], "format": values["formato"], "svg": _fill(built["svg"], values), "title_block": _fill(built["title_block"], values),
                        "modifications_block": _fill(built["modifications_block"], values), "info": built["info"]})
     return {"sheets": sheets, "warnings": warnings}

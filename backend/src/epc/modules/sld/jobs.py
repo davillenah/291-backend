@@ -43,7 +43,7 @@ def _job(d: Path, bid: str, data: dict, name: str, diagrams: str = "sld") -> Non
         logos = {k: p for k, p in masterdata.logos(d).items() if p}
         criteria = engineering.criteria_values(d)
         data = lengths.apply(d, data)                                  # the length each circuit uses: the plan's or the board's
-        res = repository.run_design(work, name, {**data, "titleblock": titleblock(d, data.get("titleblock")), "upstream": _upstream(d, data["board"]),
+        res = repository.run_design(work, name, {**data, "titleblock": titleblock(d, data.get("titleblock"), sheets=True), "upstream": _upstream(d, data["board"]),
                                                  "validated": engineering.criteria_validated(d)}, criteria, logos, diagrams, catalogs.files(d))
         summary = repository.read_summary(work)
         log = list(summary.get("log", [])) + [f"AVISO {a}" for a in summary.get("avisos", [])]

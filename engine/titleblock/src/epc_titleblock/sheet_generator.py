@@ -24,12 +24,17 @@ Unidades mm, origen arriba-izquierda. Uso: python3 sheet-generator.py A0|A1|A2|A
 Genera también title-block-IRAM4508.svg y modifications-block-IRAM4508.svg junto a la salida.
 """
 import base64
+import functools
 import glob
+import json
 import os
 import re
 import struct
 import sys
+import types
 import xml.etree.ElementTree as ET
+
+from epc_titleblock import layout
 
 # formato: (ancho, alto, margen izq., margen sup./der./inf., columnas, filas)
 # A0: margen 20 en los 4 lados (archivado con banda adhesiva, fig. 16).
@@ -45,8 +50,87 @@ FORMATOS = {
 }
 
 
-def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool = False) -> dict:
-    """The sheet in memory: {"svg", "title_block", "modifications_block", "info"}.
+class Pluma(float):
+    """Un espesor en mm que sabe de qué rol es (para anotarlo en los elementos del rótulo)."""
+    def __new__(cls, valor, rol):
+        obj = super().__new__(cls, valor)
+        obj.rol = rol
+        return obj
+
+
+SUFIJO = {"": "line", "_txt": "txt", "_var": "var", "_rojo": "rojo"}
+SUFIJO_DE = {"line": "", "txt": "_txt", "var": "_var", "rojo": "_rojo"}
+
+
+def _simbolo_iso(sx: float, sy: float) -> str:
+    """El símbolo del método de proyección: tronco de cono y dos circunferencias (IRAM 4501), como un solo dibujo con su eje (`{pen}` es el espesor)."""
+    return (f'<polygon points="{sx:g},{sy - 1.3:g} {sx + 5:g},{sy - 2.6:g} {sx + 5:g},{sy + 2.6:g} {sx:g},{sy + 1.3:g}" fill="none" stroke-width="{{pen}}"/>\n'
+            f'<circle cx="{sx + 10.5:g}" cy="{sy:g}" r="2.6" fill="none" stroke-width="{{pen}}"/>\n'
+            f'<circle cx="{sx + 10.5:g}" cy="{sy:g}" r="1.3" fill="none" stroke-width="{{pen}}"/>\n'
+            f'<line x1="{sx - 1:g}" y1="{sy:g}" x2="{sx + 14.5:g}" y2="{sy:g}" stroke-width="{{pen}}"/>')
+
+
+def _simbolo(g, registrar, anchos: dict, grp: str, marcado: str, rol: str = "fine", dx: float = 0.0, dy: float = 0.0) -> None:
+    """Un dibujo que se mueve entero (el símbolo del método de proyección): `{pen}` del marcado es el espesor del rol."""
+    g(grp).append(_con_desplazamiento(marcado.replace("{pen}", f"{anchos[rol]}"), dx, dy))
+    registrar(grp, kind="symbol", svg=marcado, pen=rol, dx=float(dx), dy=float(dy))
+
+
+def _colocar_logo(g, registrar, buscar_logo, logo_anidado, text, libre: bool, L: str, prefijo: str, caja, leyenda: str, lx: float, ly: float, lh: float) -> None:
+    """El logo en su recuadro; sin logo, la leyenda de la casilla. Se anota como un solo elemento: la casilla."""
+    registrar(L, kind="logo", slot=prefijo, x=float(caja[0]), y=float(caja[1]), w=float(caja[2]), h=float(caja[3]), label=leyenda, lx=float(lx), ly=float(ly), lh=float(lh))
+    ruta = buscar_logo(prefijo)
+    if ruta:
+        g(L + "_logos").append(logo_anidado(ruta, *caja, prefijo + "-logo"))
+    else:
+        text(L + "_txt", lx, ly, leyenda.upper(), lh, "middle", weight="bold", anotar=False, libre=libre)
+
+
+def _modo(cfg: dict, iram: bool) -> str:
+    """Qué rótulo se dibuja: el de la organización (sus elementos), el de la figura 2 de IRAM 4508 o el rótulo final de referencia."""
+    return "iram" if iram else ("personal" if cfg["block"]["elements"] is not None else "final")
+
+
+def _registrar(elementos, activo: bool, grp: str, _anotar: bool = True, **e) -> None:
+    """Anota un elemento del rótulo tal como se dibuja (lo que el editor muestra y la organización puede cambiar); sólo el rótulo estándar y sin cambios se anota."""
+    if activo and _anotar and grp.startswith("rotulo"):
+        elementos.append({"id": f"e{len(elementos) + 1:02d}", "group": SUFIJO.get(grp[len("rotulo"):], "line"), **e})
+
+
+TAMANO_LIBRE = ("denominacion", "denominacion_2", "tipo_plano")            # quedan con su tamaño el título, el tipo de plano (círculo rojo) y el aviso legal
+
+
+def _altura_texto(grp: str, key, h: float, fijo: float, libre: bool) -> float:
+    """La altura de un texto: la de la norma para el rótulo final es una sola (`fijo`, 2 mm) salvo el título, el tipo de plano y el aviso legal; el rótulo de la organización lleva la de cada texto."""
+    return fijo if fijo and grp.startswith("rotulo") and key not in TAMANO_LIBRE and h != 1.1 and not libre else h
+
+
+def _con_desplazamiento(dibujo: str, dx: float, dy: float) -> str:
+    return f'<g transform="translate({dx:g} {dy:g})">{dibujo}</g>' if dx or dy else dibujo
+
+
+def _dibujar_elementos(G: str, elementos, plumas: dict, dib) -> None:
+    """El rótulo de la organización: cada elemento donde y como lo dejó (el texto sin el tamaño fijo del estándar). `dib` trae lo que dibuja cada clase de elemento: line, rect, text, simbolo y logo."""
+    for e in elementos:
+        kind = e["kind"]
+        grp = G if kind == "logo" else G + SUFIJO_DE[e.get("group", "var" if kind == "text" else "line")]
+        if kind == "line":
+            dib.line(grp, e["x1"], e["y1"], e["x2"], e["y2"], Pluma(layout.pen_width(e, plumas, "cell"), "cell"))
+        elif kind == "rect":
+            dib.rect(grp, e["x"], e["y"], e["w"], e["h"], Pluma(layout.pen_width(e, plumas, "outline"), "outline"))
+        elif kind == "text":
+            dib.text(grp, e["x"], e["y"], e.get("text", ""), e["h"], e.get("anchor", "start"), e.get("key") or None, e.get("rot", 0), "bold" if e.get("bold") else None, libre=True)
+        elif kind == "symbol":
+            dib.simbolo(grp, e["svg"], e.get("pen", "fine"), e.get("dx", 0.0), e.get("dy", 0.0))
+        else:
+            dib.logo(grp, e["slot"], (e["x"], e["y"], e["w"], e["h"]), e.get("label", ""), e.get("lx", e["x"] + e["w"] / 2), e.get("ly", e["y"] + e["h"] / 2), e.get("lh", 2.0))
+
+
+def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool = False, config=None) -> dict:
+    """The sheet in memory: {"svg", "title_block", "modifications_block", "info", "block_elements", "geometry"}.
+
+    `config` is what an organization changed of the standard sheet (margins, pens, text heights, the title block element by element: see `layout`); none draws the IRAM sheet as the norm says.
+    `block_elements` are the elements of the title block as drawn, to be edited and given back in `config["block"]["elements"]`.
 
     `logos` = {"provider": file, "client": file} (svg or png) that go in the boxes of the title block; none by default.
     The sheet keeps its fields as {placeholders}; `epc_titleblock.service` fills them."""
@@ -55,7 +139,11 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
     logos = logos or {}
     W, H, A_IZQ, A, N_COL, N_FIL = FORMATOS[FMT]
     CON_COORD = N_COL > 0
-    FR = 5 if CON_COORD else 0   # franja de coordenadas
+    cfg = layout.prepare(config, {"margin_left": A_IZQ, "margin": A, "strip": 5})        # raises ValueError when it is not valid
+    A_IZQ, A = cfg["frame"]["margin_left"], cfg["frame"]["margin"]
+    FR = cfg["frame"]["strip"] if CON_COORD else 0   # franja de coordenadas
+    MODO = _modo(cfg, iram)
+    PERSONAL = MODO == "personal"                                          # el rótulo lo trae la configuración, elemento por elemento
     FONT = "osifont, ISOCPEUR, 'DejaVu Sans', Arial, sans-serif"
 
     # Logos: se incrustan en los recuadros del rótulo final (LOGO EMPRESA / LOGO CLIENTE).
@@ -128,10 +216,12 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
         return (f'<g id="{gid}" data-archivo="{archivo}" transform="translate({ox:.4f} {oy:.4f}) scale({k:.6f})">'
                 + contenido + "</g>")
 
-    # Espesores
-    W_REC = 1.0       # recuadro (línea A, grupo d de IRAM 4502)
-    W_UTIL = 0.5      # límite de la zona útil y divisiones de coordenadas
-    W_08, W_04, W_02 = 0.8, 0.4, 0.2  # rótulo (4508 fig. 2)
+    # Espesores (los de la norma, o los de la organización)
+    plumas = cfg["pens"]
+    W_CORTE = Pluma(plumas["cut"], "cut")
+    W_REC = Pluma(plumas["frame"], "frame")       # recuadro (línea A, grupo d de IRAM 4502)
+    W_UTIL = Pluma(plumas["zone"], "zone")        # límite de la zona útil y divisiones de coordenadas
+    W_08, W_04, W_02 = Pluma(plumas["outline"], "outline"), Pluma(plumas["cell"], "cell"), Pluma(plumas["fine"], "fine")  # rótulo (4508 fig. 2)
 
     out = []
     grupos = {}
@@ -142,22 +232,28 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
         return grupos[name]
 
 
+    elementos = []        # el rótulo tal como se dibuja: lo que el editor muestra y la organización puede cambiar
+    registrar = functools.partial(_registrar, elementos, MODO == "final")
+
+
     def line(grp, x1, y1, x2, y2, sw):
         g(grp).append(f'<line x1="{x1:g}" y1="{y1:g}" x2="{x2:g}" y2="{y2:g}" stroke-width="{sw}"/>')
+        registrar(grp, kind="line", x1=float(x1), y1=float(y1), x2=float(x2), y2=float(y2), pen=getattr(sw, "rol", None))
 
 
     def rect(grp, x, y, w, h, sw):
         g(grp).append(f'<rect x="{x:g}" y="{y:g}" width="{w:g}" height="{h:g}" fill="none" stroke-width="{sw}"/>')
+        registrar(grp, kind="rect", x=float(x), y=float(y), w=float(w), h=float(h), pen=getattr(sw, "rol", None))
 
 
-    # texto del rótulo final a 2 mm; quedan con su tamaño el título, el tipo de plano (círculo rojo) y el aviso legal
-    TAMANO_LIBRE = ("denominacion", "denominacion_2", "tipo_plano")
-    H_FIJO = 2.0  # altura de 2 mm para el texto del rótulo final
+    simbolo = functools.partial(_simbolo, g, registrar, {"outline": W_08, "cell": W_04, "fine": W_02})
 
 
-    def text(grp, x, y, s, h, anchor="start", key=None, rot=0, weight=None):
-        if H_FIJO and grp.startswith("rotulo") and key not in TAMANO_LIBRE and h != 1.1:
-            h = H_FIJO
+    H_FIJO = cfg["text"]["block"]  # altura del texto del rótulo final (2 mm en la norma)
+
+
+    def text(grp, x, y, s, h, anchor="start", key=None, rot=0, weight=None, libre=False, anotar=True):
+        h = _altura_texto(grp, key, h, H_FIJO, libre)
         """(x, y): línea base; h: altura nominal de mayúscula (IRAM 4503)."""
         fs = h / 0.72
         a = f' text-anchor="{anchor}"' if anchor != "start" else ""
@@ -165,12 +261,13 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
         r = f' transform="rotate({rot} {x:g} {y:g})"' if rot else ""
         wgt = f' font-weight="{weight}"' if weight else ""
         g(grp).append(f'<text stroke="none" x="{x:g}" y="{y:g}" font-size="{fs:.3f}"{a}{k}{r}{wgt}>{s}</text>')
+        registrar(grp, anotar, kind="text", x=float(x), y=float(y), text=s, h=float(h), anchor=anchor, bold=weight == "bold", key=key or "", rot=rot)
 
 
     # ---------------- recuadro y zona útil ----------------
     x0, y0, x1, y1 = A_IZQ, A, W - A, H - A             # recuadro
     u0, v0, u1, v1 = x0 + FR, y0 + FR, x1 - FR, y1 - FR  # zona útil
-    rect("corte", 0, 0, W, H, 0.1)
+    rect("corte", 0, 0, W, H, W_CORTE)
     rect("recuadro", x0, y0, x1 - x0, y1 - y0, W_REC)
     if CON_COORD:
         rect("recuadro", u0, v0, u1 - u0, v1 - v0, W_UTIL)
@@ -178,7 +275,7 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
     # ---------------- coordenadas modulares ----------------
     mx, my = W / max(N_COL, 1), H / max(N_FIL, 1)
     letras = "MLKJHGFEDCBA"[12 - N_COL:]
-    th = 3.5
+    th = cfg["text"]["coordinates"]
     for i in range(1, N_COL):
         x = i * mx
         line("coordenadas", x, y0, x, v0, W_UTIL)
@@ -221,7 +318,7 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
         line("orientacion", cx + 3, v1 - 4, cx + 3, v1 - 1, W_04)
 
     # ---------------- rótulo IRAM 4508 fig. 2 y lista de modificaciones fig. 3 ----------------
-    RW, RH, MH = 175, 51, 21.5
+    RW, RH, MH = cfg["block"]["width"], cfg["block"]["height"], cfg["block"]["modifications_height"]
     rx, ry = u1 - RW, v1 - RH
     cx_ = [0, 26, 46, 56, 75, 120, 175]   # columnas 26/20/10/19/45/55
     XV = 64                               # borde izquierdo de la casilla 7
@@ -262,11 +359,7 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
         text(T, c[1] + 0.8, 19.6, "Escala:", lab)
         text(V, (c[1] + c[2]) / 2, 25.8, "{escala}", 2.8, "middle", key="escala")
         sy, sx = 32.5, c[1] + 3.5   # tronco de cono y dos circunferencias (IRAM 4501)
-        g(L).append(f'<polygon points="{sx:g},{sy - 1.3:g} {sx + 5:g},{sy - 2.6:g} {sx + 5:g},{sy + 2.6:g} {sx:g},{sy + 1.3:g}" '
-                    f'fill="none" stroke-width="{W_02}"/>')
-        g(L).append(f'<circle cx="{sx + 10.5:g}" cy="{sy:g}" r="2.6" fill="none" stroke-width="{W_02}"/>')
-        g(L).append(f'<circle cx="{sx + 10.5:g}" cy="{sy:g}" r="1.3" fill="none" stroke-width="{W_02}"/>')
-        line(L, sx - 1, sy, sx + 14.5, sy, W_02)
+        simbolo(L, _simbolo_iso(sx, sy))
         text(T, c[1] + 0.8, 37 + 3.2, "Toler.", lab)
         text(T, c[1] + 0.8, RH - 1.5, "Rug.", lab)
         text(V, (c[1] + c[2]) / 2, 45.2, "{tolerancia}", 1.6, "middle", key="tolerancia")
@@ -283,6 +376,9 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
         text(V, (c[5] + c[6]) / 2, 17 + 11, "{plano_n}", 5, "middle", key="plano_n")
         text(V, (c[5] + c[6]) / 2, 34 + 5.5, "{emision}", t25, "middle", key="emision")
         text(V, (c[5] + c[6]) / 2, 42.5 + 5.5, "{reemplaza}", t25, "middle", key="reemplaza")
+
+
+    colocar_logo = functools.partial(_colocar_logo, g, registrar, buscar_logo, logo_anidado, text, PERSONAL)
 
 
     def dibujar_final(G):
@@ -315,11 +411,7 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
         for prefijo, caja, leyenda, xc in (
                 ("provider", (xc_p - 11.2, cy_top, 22.4, cy_h), "LOGO EMPRESA", xc_p),
                 ("client", (xc_c - 11.4, cy_top, 22.8, cy_h), "LOGO CLIENTE", xc_c)):
-            ruta = buscar_logo(prefijo)
-            if ruta:
-                g(L + "_logos").append(logo_anidado(ruta, *caja, prefijo + "-logo"))
-            else:
-                tl(xc, Q(54), leyenda, 1.6, "middle")
+            colocar_logo(L, prefijo, caja, leyenda, xc, Q(54), H_FIJO)
         lab, val = 1.7, 1.9
         # tabla superior: fecha / responsable
         tl(P(190), 3.1, "FECHA", lab, "middle")
@@ -349,11 +441,7 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
         # símbolo de método de proyección ISO (E), debajo de Escala (IRAM 4501): tronco de cono y dos circunferencias
         cxs, cys = P(77), (Q(197) + Q(245)) / 2
         sx, sy = cxs - 6.05, cys
-        g(L).append(f'<polygon points="{sx:g},{sy - 1.3:g} {sx + 5:g},{sy - 2.6:g} {sx + 5:g},{sy + 2.6:g} {sx:g},{sy + 1.3:g}" '
-                    f'fill="none" stroke-width="{W_02}"/>')
-        g(L).append(f'<circle cx="{sx + 10.5:g}" cy="{sy:g}" r="2.6" fill="none" stroke-width="{W_02}"/>')
-        g(L).append(f'<circle cx="{sx + 10.5:g}" cy="{sy:g}" r="1.3" fill="none" stroke-width="{W_02}"/>')
-        line(L, sx - 1, sy, sx + 14.5, sy, W_02)
+        simbolo(L, _simbolo_iso(sx, sy))
         text(V, P(77), 32.5, "{escala}", 2.8, "middle", key="escala")
         # aviso legal centrado en horizontal y vertical dentro de la celda inferior izquierda
         yc = (Q(245) + Q(293)) / 2
@@ -397,10 +485,11 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
         text(V, (cx_[5] + RW) / 2, 13, "{plano_propio}", 3.5, "middle", key="plano_propio")
 
 
-    if iram:
-        dibujar_rotulo("rotulo")
+    if MODO == "personal":
+        _dibujar_elementos("rotulo", cfg["block"]["elements"], plumas, types.SimpleNamespace(line=line, rect=rect, text=text, simbolo=simbolo, logo=colocar_logo))
+        elementos[:] = cfg["block"]["elements"]                              # lo que se devuelve es el rótulo de la organización, como se dibujó
     else:
-        dibujar_final("rotulo")
+        {"iram": dibujar_rotulo, "final": dibujar_final}[MODO]("rotulo")
     BLOQUE_ROT = {k: grupos.pop(k, []) for k in ("rotulo", "rotulo_txt", "rotulo_var", "rotulo_rojo", "rotulo_logos")}
     dibujar_modificaciones("modif")
     BLOQUE_MOD = {k: grupos.pop(k) for k in ("modif", "modif_var")}
@@ -434,7 +523,7 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
 
     def documento_bloque(gid, partes, w, h, norma, titulo):
         doc = ['<?xml version="1.0" encoding="UTF-8"?>',
-               f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}mm" height="{h}mm" viewBox="-1 -1 {w + 2:g} {h + 2:g}" '
+               f'<svg xmlns="http://www.w3.org/2000/svg" width="{w:g}mm" height="{h:g}mm" viewBox="-1 -1 {w + 2:g} {h + 2:g}" '
                f'data-norma="{norma}" data-insercion="esquina superior izquierda (0, 0)">',
                f'<title>{titulo}</title>', f'<g font-family="{FONT}">']
         doc += bloque(gid, partes, 0, 0, norma) + ['</g>', '</svg>']
@@ -461,18 +550,38 @@ def build(fmt: str = "A0", modifications: bool = False, logos=None, iram: bool =
     svg += ['<g id="dibujo"><!-- insertar el diagrama aqui, dentro de la zona util y fuera del rotulo --></g>',
             '</g>', '</svg>']
 
-    return {"svg": "\n".join(svg),
+    return {"svg": "\n".join(svg), "block_elements": elementos,
+            "geometry": {"size": [W, H], "zone": [u0, v0, u1, v1], "block": [rx, ry, u1, v1], "modifications": [rx, ry - MH, u1, ry], "block_size": [RW, RH, MH]},
             "title_block": documento_bloque("rotulo_IRAM4508", BLOQUE_ROT, RW, RH, "IRAM 4508 fig. 2", "Rotulo IRAM 4508 fig. 2 (175 x 51)"),
             "modifications_block": documento_bloque("modificaciones_IRAM4508", BLOQUE_MOD, RW, MH, "IRAM 4508 fig. 3", "Lista de modificaciones IRAM 4508 fig. 3 (175 x 21,5)"),
-            "info": f"zona util {u0}..{u1} x {v0}..{v1}; rotulo x {rx}..{u1}, y {ry}..{v1}; modificaciones y {ry - MH}..{ry}"}
+            "info": f"zona util {u0:g}..{u1:g} x {v0:g}..{v1:g}; rotulo x {rx:g}..{u1:g}, y {ry:g}..{v1:g}; modificaciones y {ry - MH:g}..{ry:g}"}
 
+
+
+def standard_config(fmt: str) -> dict:
+    """The sheet of a format as the norm draws it, written as a configuration: what an organization starts from (frame, pens, text and the title block element by element)."""
+    _, _, margin_left, margin, columns, _ = FORMATOS[fmt.upper()]
+    return {"frame": {"margin_left": margin_left, "margin": margin, "strip": 5 if columns else 0}, "pens": dict(layout.DEFAULT_PENS), "text": dict(layout.DEFAULT_TEXT),
+            "block": {**layout.DEFAULT_BLOCK, "elements": build(fmt)["block_elements"]}}
+
+
+def _take_config(argv: list):
+    """The configuration the command line gives with `--config file.json` (how an organization changed the sheet, see `layout`), taken out of `argv`; None when it gives none."""
+    if "--config" not in argv:
+        return None
+    at = argv.index("--config")
+    with open(argv[at + 1], encoding="utf-8") as f:
+        config = json.load(f)
+    del argv[at:at + 2]
+    return config
 
 
 def main(argv=None) -> int:
-    """python -m epc_titleblock.sheet_generator A0|A1|A2|A3|A4 [out.svg] [--mod]: the sheet and its two blocks next to it."""
-    argv = sys.argv[1:] if argv is None else argv
+    """python -m epc_titleblock.sheet_generator A0|A1|A2|A3|A4 [out.svg] [--mod] [--config sheet.json]: the sheet and its two blocks next to it."""
+    argv = list(sys.argv[1:] if argv is None else argv)
+    config = _take_config(argv)
     args = [a for a in argv if not a.startswith("--")]
-    done = build(args[0] if args else "A0", "--mod" in argv, None, "--iram" in argv)
+    done = build(args[0] if args else "A0", "--mod" in argv, None, "--iram" in argv, config)
     fmt = (args[0] if args else "A0").upper()
     dst = os.path.abspath(args[1] if len(args) > 1 else f"sheet-IRAM-{fmt}{'-mod' if '--mod' in argv else ''}.svg")
     for path, key in ((dst, "svg"), (os.path.join(os.path.dirname(dst), "title-block-IRAM4508.svg"), "title_block"),

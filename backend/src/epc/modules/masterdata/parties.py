@@ -7,6 +7,7 @@ from typing import Dict, List, Optional
 from epc.core.errors import Invalid
 from epc.modules.masterdata import repository, service
 from epc.modules.projects import public as projects
+from epc.modules.sheets import public as sheets
 
 BLANK = {"drawn_by": "", "checked_by": "", "approved_by": ""}
 
@@ -61,12 +62,17 @@ def _save(d: Path, body) -> dict:
     return view(d)
 
 
-def titleblock(d: Path, discipline: str = "electrical") -> dict:
-    """The fields of the sheet's title block that belong to the project, not to a board."""
+def _organization_sheets(d: Path, wanted: bool) -> dict:
+    """The sheets as the organization drew them (the formats it did not change are the standard), when they are asked for to draw sheets."""
+    return {"sheet_config": sheets.sheet_config(_owner(d))} if wanted else {}
+
+
+def titleblock(d: Path, discipline: str = "electrical", sheets_of_the_organization: bool = False) -> dict:
+    """The fields of the sheet's title block that belong to the project, not to a board. To draw sheets (`sheets_of_the_organization`) it also carries the sheets as the organization drew them."""
     v = view(d)
     i, c, t = v["issuer"] or {}, v["client"], v["team"].get(discipline, BLANK)
     return {"company": i.get("legal_name", ""), "company_cuit": i.get("tax_id", ""), "client": c.get("name", ""), "client_cuit": c.get("tax_id", ""),
-            "drawn_by": t["drawn_by"], "checked_by": t["checked_by"], "approved_by": t["approved_by"]}
+            "drawn_by": t["drawn_by"], "checked_by": t["checked_by"], "approved_by": t["approved_by"], **_organization_sheets(d, sheets_of_the_organization)}
 
 
 def logos(d: Path) -> Dict[str, Optional[Path]]:
