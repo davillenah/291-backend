@@ -132,7 +132,7 @@ function Locked({ r, canWrite, base, disciplines, onChange }: { r: RequirementIt
       {(r.history ?? []).length > 0 && (
         <><h4>{t("u.r.history")}</h4>
           <ul className="trail">{r.history!.slice().reverse().map((h, i) => (
-            <li key={i}><span className="muted small">{new Date(h.at).toLocaleString()} · {h.by}</span> {t(("u.r.hist." + h.action) as Key)}{h.version ? ` v${h.version}` : ""}{h.rfc ? ` · ${h.rfc}` : ""}{h.fields?.length ? ` (${h.fields.map((f) => (FIELD_KEY[f] ? t(FIELD_KEY[f]) : f)).join(", ")})` : ""}{h.note ? ` — ${h.note}` : ""}</li>
+            <li key={i}><span className="muted small">{new Date(h.at).toLocaleString()} · {h.by}</span> {t(("u.r.hist." + (h.action === "change_requested" && h.fields?.includes("documents") ? "change_scope" : h.action)) as Key)}{h.version ? ` v${h.version}` : ""}{h.rfc ? ` · ${h.rfc}` : ""}{h.note ? ` — ${h.note}` : ""}</li>
           ))}</ul></>
       )}
     </div>

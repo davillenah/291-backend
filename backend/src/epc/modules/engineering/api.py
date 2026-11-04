@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 from fastapi.responses import FileResponse
 
-from epc.modules.engineering import service
-from epc.modules.engineering.models import CriterionIn
+from epc.modules.engineering import service, sources
+from epc.modules.engineering.models import CriterionIn, SourceIn
 from epc.modules.projects import public as projects
 
 # Internal workspace content (SVG previews, calculation lists): admin/engineer role only, never under /api/app.
@@ -36,6 +36,17 @@ def engineering_text(client: str, code: str, path: str, technical: bool = False)
 @router.get("/calculation")
 def engineering_calculation(client: str, code: str, path: str):
     return service.calculation_view(projects.get_project_dir(client, code), path)
+
+
+@router.get("/documents/{item_id}/source")
+def document_source(client: str, code: str, item_id: str):
+    """The editable source (Markdown or CSV) of a document of the discipline."""
+    return sources.read(projects.get_project_dir(client, code), item_id)
+
+
+@router.put("/documents/{item_id}/source")
+def save_document_source(client: str, code: str, item_id: str, body: SourceIn):
+    return sources.write(projects.get_project_dir(client, code), item_id, body.text, body.ready)
 
 
 # ---- design criteria: set by the organization (office configuration: the role guard that covers /api/data covers these) ----

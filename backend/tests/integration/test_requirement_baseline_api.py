@@ -74,7 +74,9 @@ class TestRequirementBaseline(unittest.TestCase):
         req = r.json()
         self.assertEqual((req["priority"], req["baseline"]["version"], req["change_requests"][0]["status"]), ("alta", 2, "approved"))
         self.assertEqual([h["action"] for h in req["history"]][-3:], ["change_requested", "baselined", "change_approved"])
-        self.assertEqual(sorted(x["doc"] for x in self.c.get(self.base + "/deliverables").json()), ["floor_plan", "sections"])
+        rows = self.c.get(self.base + "/deliverables").json()
+        self.assertEqual(sorted(x["doc"] for x in rows), ["floor_plan", "sections"])
+        self.assertEqual({x["doc"]: x.get("rfc") for x in rows}, {"floor_plan": None, "sections": "RFC-001"})          # the new one carries the change that brought it
         rfc = self.c.get("/api/projects/ACME/P-1/registers/change").json()[0]
         self.assertEqual((rfc["status"], rfc["decided_on"] != ""), ("approved", True))
         self.assertEqual(self.decide("approved").status_code, 409)                                  # it was decided once
