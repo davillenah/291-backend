@@ -14,9 +14,11 @@ from epc.core.fsutil import is_inside, read_json
 from epc.modules.catalogs import public as catalogs
 from epc.modules.engineering import public as engineering
 from epc.modules.identity import public as identity
-from epc.modules.layout import changes, levels as across, plenums as shafts, repository
+from epc.modules.masterdata import public as masterdata
+from epc.modules.layout import architecture_export, changes, levels as across, plenums as shafts, repository
 from epc.modules.layout.models import DrawingIn, PlenumIn
 from epc.modules.projects import public as projects
+from epc.modules.sheets import public as org_sheets
 from epc.modules.sld import public as sld
 
 MAX_UPLOAD = 25 * 1024 * 1024
@@ -518,6 +520,34 @@ def recognize_architecture(d: Path, level: str, units_per_metre: Optional[float]
         repository.save_underlay(d, level, ".svg", svg.encode("utf-8"))
     identity.audit_event("layout_architecture", target=f"{projects.project_id(d)}:{level}", org_slug=projects.read_meta(d).get("org", ""), detail={"source": arch.get("source"), **(arch.get("counts") or {})})
     return {"architecture": arch, "underlay_replaced": replaced, "view": view(d, level)}
+
+
+ARCH_OUT = "architecture"
+
+
+def export_architecture(d: Path, level: str, sheet_format: str, scale: Optional[int]) -> dict:
+    """The plan of the Architecture sheet as a DXF and a PDF, on the sheet of the organization (its margins, pens, text heights and title block) and with the project's fields in the title block."""
+    level = _level(level)
+    _architecture_only(d, level)
+    fmt = (sheet_format or "A1").upper()
+    if fmt not in architecture_export.FORMATS:
+        raise Invalid({"sheet": "one of " + ", ".join(architecture_export.FORMATS)})
+    original = repository.load_original(d, level)
+    if original is None:
+        raise Invalid({"file": "upload the plan first: a DXF, a PDF, an SVG or an image"})
+    meta = projects.read_meta(d)
+    org = meta.get("org", "")
+    names = architecture_export.run(original, repository.out_dir(d, level) / ARCH_OUT, fmt, org_sheets.drawing_style(org), org_sheets.sheet_config(org).get(fmt),
+                                    architecture_export.title_fields(masterdata.titleblock(d, "architecture"), meta.get("project_name", "")), scale)
+    identity.audit_event("layout_architecture_export", target=f"{projects.project_id(d)}:{level}", org_slug=org, detail={"format": fmt, "files": names})
+    return {"format": fmt, "files": names}
+
+
+def architecture_file(d: Path, level: str, name: str) -> Tuple[Path, str]:
+    out = repository.out_dir(d, _level(level)) / ARCH_OUT
+    if not name or not is_inside(out, name) or not (out / name).is_file() or Path(name).suffix not in architecture_export.KINDS:
+        raise NotFound("file not found")
+    return out / name, "application/pdf" if name.endswith(".pdf") else "application/dxf"
 
 
 def architecture(d: Path, level: str) -> dict:

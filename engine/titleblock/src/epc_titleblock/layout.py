@@ -63,6 +63,21 @@ def _section(config: dict, name: str, allowed, errors: Dict[str, str]) -> dict:
     return given
 
 
+NUMBERS = {"line": ("x1", "y1", "x2", "y2"), "rect": ("x", "y", "w", "h"), "text": ("x", "y", "h"), "symbol": ("dx", "dy"), "logo": ("x", "y", "w", "h")}
+
+
+def _measure_errors(where: str, e: dict) -> Dict[str, str]:
+    """The numbers of an element: where it is and how big, in mm."""
+    errors: Dict[str, str] = {}
+    for k in NUMBERS[e["kind"]]:
+        n = _num(e.get(k, 0 if e["kind"] == "symbol" else None))
+        if n is None or abs(n) > 1000:
+            errors[f"{where}.{k}"] = "a number in mm"
+        elif k in ("h", "w") and e["kind"] in ("rect", "logo") and n <= 0:
+            errors[f"{where}.{k}"] = "more than 0"
+    return errors
+
+
 def _element_errors(i: int, e: Any, width: float, height: float, seen: set) -> Dict[str, str]:
     where = f"block.elements[{i}]"
     if not isinstance(e, dict) or e.get("kind") not in KINDS:
@@ -72,17 +87,7 @@ def _element_errors(i: int, e: Any, width: float, height: float, seen: set) -> D
     if not isinstance(eid, str) or not eid.strip() or len(eid) > 24 or eid in seen:
         errors[f"{where}.id"] = "a short text, different for each element"
     seen.add(eid)
-    nums = {"line": ("x1", "y1", "x2", "y2"), "rect": ("x", "y", "w", "h"), "text": ("x", "y", "h"), "symbol": ("dx", "dy"), "logo": ("x", "y", "w", "h")}[e["kind"]]
-    for k in nums:
-        n = _num(e.get(k, 0 if e["kind"] == "symbol" else None))
-        if n is None or abs(n) > 1000:
-            errors[f"{where}.{k}"] = "a number in mm"
-        elif k in ("h", "w") and e["kind"] in ("rect", "logo") and n <= 0:
-            errors[f"{where}.{k}"] = "more than 0"
-    if e["kind"] == "text" and not 0.5 <= (_num(e.get("h")) or 0) <= 20:
-        errors[f"{where}.h"] = "a text height from 0,5 to 20 mm"
-    errors.update(_element_kind_errors(where, e))
-    return errors
+    return {**errors, **_measure_errors(where, e), **_element_kind_errors(where, e)}
 
 
 def markup_ok(text: str) -> bool:
@@ -100,33 +105,52 @@ def symbol_ok(markup: str) -> bool:
     return all(el.tag in SYMBOL_TAGS and all(k in SYMBOL_ATTRS for k in el.attrib) for el in root.iter())
 
 
-def _element_kind_errors(where: str, e: dict) -> Dict[str, str]:
+def _stroke_errors(where: str, e: dict) -> Dict[str, str]:
+    """A line or a rectangle: the role of its pen and, when it has its own, its width (`w` of a line, `lw` of a rectangle)."""
     errors: Dict[str, str] = {}
-    kind = e["kind"]
-    if kind in ("line", "rect"):
-        pen = e.get("pen")
-        w = _num(e.get("w")) if kind == "line" else _num(e.get("lw"))
-        if pen is not None and pen not in PEN_ROLES:
-            errors[f"{where}.pen"] = "one of " + ", ".join(PEN_ROLES)
-        if (kind == "line" and e.get("w") is not None or kind == "rect" and e.get("lw") is not None) and not (w is not None and 0.05 <= w <= 3.0):
-            errors[f"{where}.{'w' if kind == 'line' else 'lw'}"] = "a width from 0,05 to 3 mm"
-    if kind != "logo":
-        group = e.get("group", "var" if kind == "text" else "line")
-        if group not in GROUPS:
-            errors[f"{where}.group"] = "one of " + ", ".join(GROUPS)
-    if kind == "text":
-        if not isinstance(e.get("text", ""), str) or len(e.get("text", "")) > MAX_TEXT:
-            errors[f"{where}.text"] = f"a text of up to {MAX_TEXT} characters"
-        elif not markup_ok(e.get("text", "")):
-            errors[f"{where}.text"] = "plain text: write &amp; for &, &lt; for <; the only markup allowed is the bold part"
-        if e.get("anchor", "start") not in ANCHORS:
-            errors[f"{where}.anchor"] = "one of " + ", ".join(ANCHORS)
-    if kind == "symbol" and (not isinstance(e.get("svg"), str) or len(e["svg"]) > 2000 or not symbol_ok(e["svg"])):
-        errors[f"{where}.svg"] = "shapes only (polygon, polyline, circle, ellipse, line, rect, path) with their geometry and widths, up to 2000 characters"
-    if kind == "logo" and not isinstance(e.get("label", ""), str):
+    if e.get("pen") is not None and e["pen"] not in PEN_ROLES:
+        errors[f"{where}.pen"] = "one of " + ", ".join(PEN_ROLES)
+    key = "w" if e["kind"] == "line" else "lw"
+    own = _num(e.get(key))
+    if e.get(key) is not None and not (own is not None and 0.05 <= own <= 3.0):
+        errors[f"{where}.{key}"] = "a width from 0,05 to 3 mm"
+    return errors
+
+
+def _text_errors(where: str, e: dict) -> Dict[str, str]:
+    errors: Dict[str, str] = {}
+    text = e.get("text", "")
+    if not isinstance(text, str) or len(text) > MAX_TEXT:
+        errors[f"{where}.text"] = f"a text of up to {MAX_TEXT} characters"
+    elif not markup_ok(text):
+        errors[f"{where}.text"] = "plain text: write &amp; for &, &lt; for <; the only markup allowed is the bold part"
+    if not 0.5 <= (_num(e.get("h")) or 0) <= 20:
+        errors[f"{where}.h"] = "a text height from 0,5 to 20 mm"
+    if e.get("anchor", "start") not in ANCHORS:
+        errors[f"{where}.anchor"] = "one of " + ", ".join(ANCHORS)
+    return errors
+
+
+def _logo_errors(where: str, e: dict) -> Dict[str, str]:
+    errors: Dict[str, str] = {}
+    if not isinstance(e.get("label", ""), str):
         errors[f"{where}.label"] = "a text"
-    if kind == "logo" and e.get("slot") not in SLOTS:
+    if e.get("slot") not in SLOTS:
         errors[f"{where}.slot"] = "one of " + ", ".join(SLOTS)
+    return errors
+
+
+def _symbol_errors(where: str, e: dict) -> Dict[str, str]:
+    if not isinstance(e.get("svg"), str) or len(e["svg"]) > 2000 or not symbol_ok(e["svg"]):
+        return {f"{where}.svg": "shapes only (polygon, polyline, circle, ellipse, line, rect, path) with their geometry and widths, up to 2000 characters"}
+    return {}
+
+
+def _element_kind_errors(where: str, e: dict) -> Dict[str, str]:
+    kind = e["kind"]
+    errors = {"line": _stroke_errors, "rect": _stroke_errors, "text": _text_errors, "symbol": _symbol_errors, "logo": _logo_errors}[kind](where, e)
+    if kind != "logo" and e.get("group", "var" if kind == "text" else "line") not in GROUPS:
+        errors[f"{where}.group"] = "one of " + ", ".join(GROUPS)
     return errors
 
 

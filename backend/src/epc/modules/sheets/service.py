@@ -31,14 +31,19 @@ def _format(fmt: str) -> str:
     return fmt
 
 
+def _section(standard: dict, given: Optional[dict]) -> dict:
+    return {**standard, **(given or {})}
+
+
 def _full(fmt: str, config: Optional[dict]) -> dict:
     """The configuration with everything it did not say taken from the standard of the format."""
     standard = _engine()[2].standard_config(fmt)
     given = config or {}
     block = given.get("block") or {}
-    elements = block["elements"] if block.get("elements") is not None else standard["block"]["elements"]
-    return {"frame": {**standard["frame"], **(given.get("frame") or {})}, "pens": {**standard["pens"], **(given.get("pens") or {})}, "text": {**standard["text"], **(given.get("text") or {})},
-            "block": {**{k: v for k, v in standard["block"].items() if k != "elements"}, **{k: v for k, v in block.items() if k != "elements"}, "elements": elements}}
+    plain = lambda d: {k: v for k, v in d.items() if k != "elements"}                    # noqa: E731
+    elements = block.get("elements")
+    return {"frame": _section(standard["frame"], given.get("frame")), "pens": _section(standard["pens"], given.get("pens")), "text": _section(standard["text"], given.get("text")),
+            "block": {**plain(standard["block"]), **plain(block), "elements": standard["block"]["elements"] if elements is None else elements}}
 
 
 def preview(fmt: str, config: Optional[dict]) -> dict:
@@ -102,11 +107,15 @@ def style_view() -> dict:
     return {"custom": saved is not None, "style": effective, "standard": standard}
 
 
+def _style_changes(body: Dict[str, Any], standard: dict) -> dict:
+    """Only what differs from the standard (an organization keeps its changes, not a copy of the standard)."""
+    changes = {k: {n: v for n, v in (body.get(k) or {}).items() if standard[k].get(n) != v} for k in standard if k in body}
+    return {k: v for k, v in changes.items() if v}
+
+
 def style_save(body: Dict[str, Any]) -> dict:
     from epc_arch.drawing import style_errors
-    standard = _standard_style()
-    changes = {k: {n: v for n, v in (body.get(k) or {}).items() if standard[k].get(n) != v} for k in standard if k in body}
-    changes = {k: v for k, v in changes.items() if v}
+    changes = _style_changes(body, _standard_style())
     errors = style_errors(changes or None)
     if errors:
         raise Invalid({f"style.{k}": v for k, v in errors.items()})

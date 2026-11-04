@@ -96,6 +96,8 @@ export default function Layout({ client, code, canWrite, projectDiscipline, proj
   const [limits, setLimits] = useState<Record<string, Partial<Limits>>>({});
   const [roomRequest, setRoomRequest] = useState(0);
   const [recognizing, setRecognizing] = useState(false);
+  const [exported, setExported] = useState<{ format: string; files: string[] } | null>(null);          // the DXF and the PDF of the plan, on the organization's sheet
+  const [exporting, setExporting] = useState(false);
 
   const [prefs, setPrefs] = usePlanPrefs();
   const sheets = ov.data?.levels ?? [];
@@ -288,6 +290,12 @@ export default function Layout({ client, code, canWrite, projectDiscipline, proj
     } catch (x) { setErr(errorText(x)); }
     setRecognizing(false);
   };
+  const exportPlan = async (sheet: string) => {
+    if (!level || exporting) return;
+    setExporting(true); setExported(null);
+    try { setExported(await api<{ format: string; files: string[] }>(`${root}/${level}/architecture/export`, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ sheet }) })); setErr(""); } catch (x) { setErr(errorText(x)); }
+    setExporting(false);
+  };
   const familyLimits = () => Object.fromEntries(Object.entries(limits).map(([f, v]) => [f, Object.fromEntries(Object.entries(v).filter(([, x]) => typeof x === "number"))]));
   /** Save the drawing now (not a moment after the last change): the board reads the lengths the plan measured from what is saved. */
   const commit = async (next: Drawing) => {
@@ -440,6 +448,13 @@ export default function Layout({ client, code, canWrite, projectDiscipline, proj
           {write && isArchitecture && <label className="tool-ico wb-upload" title={lv?.underlay ? tl("layout.underlay") : tl("layout.noUnderlay")} aria-label={tl("layout.underlay")}><Icon name="upload" size={18} />
             <input type="file" accept=".png,.jpg,.jpeg,.svg,.dxf,.pdf" disabled={busy} onChange={(e) => { upload(e.target.files?.[0]); e.target.value = ""; }} /></label>}
           {write && isArchitecture && lv?.underlay && <button className="tool-ico" onClick={recognize} disabled={recognizing || busy} title={recognizing ? tl("plan.arch.working") : tl("plan.arch.recognize") + " — " + tl("plan.arch.help")} aria-label={tl("plan.arch.recognize")}><Icon name={recognizing ? "update" : "select"} size={18} /></button>}
+          {write && isArchitecture && lv?.underlay && (
+            <span className="row" style={{ gap: 4 }}>
+              <select aria-label={tl("plan.arch.sheet")} defaultValue="A1" id="arch-sheet" disabled={exporting}>{["A0", "A1", "A2", "A3", "A4"].map((f) => <option key={f} value={f}>{f}</option>)}</select>
+              <button className="tool-ico" onClick={() => exportPlan((document.getElementById("arch-sheet") as HTMLSelectElement | null)?.value ?? "A1")} disabled={exporting || busy} title={exporting ? tl("plan.arch.working") : tl("plan.arch.export")} aria-label={tl("plan.arch.export")}><Icon name={exporting ? "update" : "export"} size={18} /></button>
+              {exported?.files.map((f) => <a key={f} className="badge" href={`/api${root}/${level}/architecture/files/${encodeURIComponent(f)}`} download={f}>{f.split(".").pop()?.toUpperCase()}</a>)}
+            </span>
+          )}
           {isArchitecture && lv?.architecture && <span className="badge accent" title={[`${lv.architecture.counts.walls} ${tl("plan.arch.walls")}`, `${lv.architecture.counts.doors} ${tl("plan.arch.doors")}`, `${lv.architecture.counts.windows} ${tl("plan.arch.windows")}`, `${lv.architecture.counts.openings ?? 0} ${tl("plan.arch.openings")}`, ...lv.architecture.warnings].join("\n")}>{lv.architecture.counts.walls} {tl("plan.arch.walls")}</span>}
           {write && !drawing.scale && lv?.architecture?.scale_hint && <button onClick={useHintedScale} title={lv.architecture.scale_hint.basis}>{tl("plan.arch.useScale")}</button>}
           {discipline !== "electrica_BT" && (

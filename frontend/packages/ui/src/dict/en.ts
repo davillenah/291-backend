@@ -1780,6 +1780,8 @@ export const en = {
     "coord.view.reset": "Fit",
     "plan.checks.close": "Close",
     "plan.arch.recognize": "Recognize walls and doors",
+    "plan.arch.export": "Export the plan on the organization's sheet (DXF and PDF)",
+    "plan.arch.sheet": "Sheet format",
     "plan.arch.working": "Recognizing…",
     "plan.arch.help": "Reads the plan you uploaded (DXF, PDF or image) and looks for walls, doors and windows so you can draw along them.",
     "plan.arch.walls": "walls",

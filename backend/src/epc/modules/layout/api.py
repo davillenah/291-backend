@@ -2,7 +2,7 @@ from fastapi import APIRouter, UploadFile
 from fastapi.responses import FileResponse, Response
 
 from epc.modules.layout import service, templates
-from epc.modules.layout.models import ArchIn, DesignIn, DrawingIn, NewCircuits, PlenumIn, SizingIn, TemplateIn
+from epc.modules.layout.models import ArchExportIn, ArchIn, DesignIn, DrawingIn, NewCircuits, PlenumIn, SizingIn, TemplateIn
 from epc.modules.projects import public as projects
 
 # Internal engineering surface (the organization's own projects): never under /api/app.
@@ -90,6 +90,17 @@ def history_restore(client: str, code: str, level: str, snapshot: str):
 def recognize_architecture(client: str, code: str, level: str, body: ArchIn):
     """Walls, doors and windows of the plan that was uploaded (DXF, PDF or image), found by the architecture engine."""
     return service.recognize_architecture(projects.get_project_dir(client, code), level, body.units_per_metre)
+
+
+@router.post("/{level}/architecture/export")
+def export_architecture(client: str, code: str, level: str, body: ArchExportIn):
+    return service.export_architecture(projects.get_project_dir(client, code), level, body.sheet, body.scale)
+
+
+@router.get("/{level}/architecture/files/{name}")
+def get_architecture_file(client: str, code: str, level: str, name: str):
+    path, media = service.architecture_file(projects.get_project_dir(client, code), level, name)
+    return FileResponse(path, media_type=media, filename=name)
 
 
 @router.get("/{level}/architecture")
