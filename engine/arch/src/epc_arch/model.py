@@ -176,6 +176,7 @@ class Options:
     units_per_metre: Optional[float] = None
     page: int = 0
     background: bool = True               # draw the original linework faintly under the recognized elements
+    as_drawn: bool = False                # a vector PDF: show the page itself (as the person drew it) in place of the engine's drawing of the plan
 
 
 class ArchError(ValueError):

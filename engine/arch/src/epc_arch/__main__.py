@@ -28,10 +28,11 @@ def main(argv=None) -> int:
     ap.add_argument("--units-per-metre", type=float, default=None)
     ap.add_argument("--page", type=int, default=0)
     ap.add_argument("--background", action="store_true", help="draw the original linework faintly under the plan")
+    ap.add_argument("--as-drawn", action="store_true", help="a vector PDF: the SVG is the picture of the page, as the person drew it")
     a = ap.parse_args(argv)
     src = Path(a.plan)
     try:
-        sheet = recognize_sheet(src.read_bytes(), src.name, Options(units_per_metre=a.units_per_metre, page=a.page, background=a.background))
+        sheet = recognize_sheet(src.read_bytes(), src.name, Options(units_per_metre=a.units_per_metre, page=a.page, background=a.background, as_drawn=a.as_drawn))
     except ArchError as e:
         print(f"ERROR {e}", file=sys.stderr)
         return 1
