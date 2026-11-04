@@ -494,7 +494,7 @@ def _architecture_summary(d: Path, level: str) -> Optional[dict]:
 def _recognize_file(src: Path, units_per_metre: Optional[float]) -> Tuple[dict, str]:
     """Run the architecture engine on a file, as a process of its own (it reads files of any size and quality: it gets a time limit and cannot take the server down)."""
     with tempfile.TemporaryDirectory() as tmp:
-        args = [src, "--out", tmp] + (["--units-per-metre", units_per_metre] if units_per_metre else [])
+        args = [src, "--out", tmp, "--background"] + (["--units-per-metre", units_per_metre] if units_per_metre else [])
         res = engine.run_module("epc_arch", args, timeout=180)
         if res.returncode != 0:
             raise Invalid({"file": engine.tail(res, 300) or "the plan could not be recognized"})

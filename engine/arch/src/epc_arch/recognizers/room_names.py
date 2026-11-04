@@ -28,11 +28,12 @@ def key_of(name: str, ctx: Context) -> str:
 
 
 CODE = re.compile(r"^(?:[A-Z]|P[A-Z0-9]|PO)$")
+TAG_CODE = re.compile(r"^[A-Z]{1,3}-\d+$")
 
 
 def _clean(value: str) -> str:
     """The name part of a tag ("COCINA · 16 PB": the name, then the area and the floor): what comes before the dot, without the lone letters and floor codes the tag carries around it."""
-    words = value.split("·")[0].split()
+    words = [w for w in value.split("·")[0].split() if not TAG_CODE.match(w)]                 # `PT-03`, `P-03`, `V-01`: tags of the room, of a door, of a window
     while words and CODE.match(words[0]):
         words.pop(0)
     while words and CODE.match(words[-1]):
@@ -46,9 +47,22 @@ def _name(room: Room, texts: List[Text]) -> str:
     return " ".join(w for w in (_clean(t.value) for t in held) if w)
 
 
+TAG = re.compile(r"^(?P<code>[A-Z]{1,3}\s?-\s?\d+)\s*·\s*(?P<area>\d+(?:[.,]\d+)?)\s*m[²2]\s*$")
+
+
+def _tag(room: Room, texts: List[Text]) -> Tuple[str, Optional[float]]:
+    """The code and the area a tag inside the room carries ("PT-01 · 10,50 m²"): what the designer wrote, which is the plan's own figure for the room."""
+    for t in texts:
+        m = TAG.match(t.value.strip())
+        if m and _inside(room, _centre(t)):
+            return re.sub(r"\s", "", m["code"]), float(m["area"].replace(",", "."))
+    return "", None
+
+
 def name_rooms(rooms: List[Room], texts: List[Text], ctx: Context) -> List[Room]:
     out = []
     for r in rooms:
         name = _name(r, texts)
-        out.append(replace(r, name=name, key=key_of(name, ctx)) if name else r)
+        code, written = _tag(r, texts)
+        out.append(replace(r, name=name, key=key_of(name, ctx) if name else r.key, code=code, written_m2=written))
     return out

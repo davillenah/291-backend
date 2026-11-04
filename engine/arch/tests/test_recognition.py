@@ -90,7 +90,7 @@ class TestDxf(unittest.TestCase):
         self.assertEqual(len(a.rooms), 1)
         inner = (helpers.W - 2 * helpers.T) * (helpers.H - 2 * helpers.T)
         self.assertAlmostEqual(a.rooms[0].area_m2, inner, delta=0.08 * inner)
-        self.assertIn("ARQ-AMBIENTES", recognize(helpers.room_dxf(), "flat.dxf").svg)
+        self.assertNotIn("ARQ-AMBIENTES", recognize(helpers.room_dxf(), "flat.dxf").svg)                 # the rooms are not painted: their areas go in a table
 
     def test_a_flat_turned_to_any_angle_is_the_same_flat(self):
         for angle in (30.0, 90.0, 137.0):

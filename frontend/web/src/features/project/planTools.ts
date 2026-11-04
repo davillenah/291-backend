@@ -401,8 +401,10 @@ export function linkProblems(d: Drawing, base: string, k: number | null, resolve
 // ---------------------------------------------------------------- walls recognized in the plan
 export interface ArchWall { id: string; a: Pt; b: Pt; thickness: number; confidence: number }
 export interface ArchOpening { id: string; kind: "door" | "window" | "opening"; at: Pt; width: number; angle: number; wall: string; confidence: number; reason: string; hinge?: Pt; swing?: Pt }
+/** A room found in the plan: its name and code as the designer wrote them, the area written in its tag (when it has one) and the one measured from its walls. */
+export interface ArchRoom { id: string; name: string; code?: string; written_m2?: number | null; area_m2: number | null }
 export interface Architecture {
-  source: string; size: [number, number]; units_per_metre: number | null; wall_thickness: number | null; walls: ArchWall[]; openings: ArchOpening[]; warnings: string[];
+  source: string; size: [number, number]; units_per_metre: number | null; wall_thickness: number | null; walls: ArchWall[]; openings: ArchOpening[]; rooms?: ArchRoom[]; warnings: string[];
   scale_hint: { units_per_metre: number; basis: string; confidence: number } | null; counts: { walls: number; doors: number; windows: number; openings: number };
 }
 
