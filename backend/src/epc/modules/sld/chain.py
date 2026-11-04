@@ -1,4 +1,4 @@
-"""The chain of the electrical work: the load list says what each load asks for, the analysis says which board and which circuit each one goes to; from those two the boards and their circuits are made and
+"""The chain of the electrical work: the load list (an input of the project) says what each load asks for, the analysis says which board and which circuit each one goes to; from those two the boards and their circuits are made and
 the calculation, the memos (calculation memo and summary) and the single-line and multi-line diagrams are generated one after the other. The fine detail (lengths, methods of installation) is adjusted later
 over the circuits made here: a circuit that already exists keeps it."""
 import threading
@@ -7,11 +7,13 @@ from typing import Dict, List, Tuple
 
 from epc.core.errors import Invalid
 from epc.modules.engineering import public as engineering
+from epc.modules.intake import public as intake
 from epc.modules.sld import boards, jobs, repository
 from epc.modules.sld.models import Circuit, SldIn
-from epc.modules.sld.validation import PHASES, TOPOLOGIES, UNITS
+from epc.modules.sld.validation import TOPOLOGIES, UNITS
 
 Plan = Dict[str, List[dict]]
+SINGLE_PHASE = ("lighting", "receptacles", "instrumentation")          # the kinds of load that are wired on one phase; the rest are three-phase (the detail is adjusted later)
 
 
 def _number(text: str):
@@ -22,9 +24,8 @@ def _number(text: str):
 
 
 def _load_errors(tag: str, x: dict) -> Dict[str, str]:
-    """What is wrong with a load of the list (its power, its unit, its phases)."""
-    checks = (("load", (_number(x.get("load", "")) or 0) > 0, "a number > 0"), ("unit", x.get("unit", "") in UNITS, "one of " + ", ".join(UNITS)),
-              ("phase", x.get("phase", "3F") in PHASES, "one of " + ", ".join(PHASES)))
+    """What is wrong with a load of the list (its power and its unit)."""
+    checks = (("load", (_number(x.get("load", "")) or 0) > 0, "a number > 0"), ("unit", x.get("unit", "") in UNITS, "one of " + ", ".join(UNITS)))
     return {f"load:{tag}.{k}": message for k, ok, message in checks if not ok}
 
 
@@ -46,7 +47,7 @@ def _circuit(tag: str, group: List[dict], meta: dict) -> dict:
     """The circuit of a group of loads: their power added (they must share the unit), the phases and the topology the analysis gave."""
     unit = group[0]["unit"]
     total = round(sum(_number(x.get("load", "")) or 0 for x in group), 3)
-    return Circuit(tag=tag, description="; ".join(x.get("description") or x["tag"] for x in group)[:120], load=total, unit=unit, phase=group[0].get("phase") or "3F",
+    return Circuit(tag=tag, description="; ".join(x.get("description") or x["tag"] for x in group)[:120], load=total, unit=unit, phase="1F" if group[0].get("system") in SINGLE_PHASE else "3F",
                    topology=meta.get("topology") or "single", parent_tag=meta.get("parent", "")).model_dump()
 
 
@@ -54,20 +55,33 @@ def _same_unit(groups: Dict[Tuple[str, str], List[dict]]) -> Dict[str, str]:
     return {f"circuit:{c}.unit": "the loads of a circuit share the unit" for (_, c), g in groups.items() if len({x["unit"] for x in g}) > 1}
 
 
-def plan(loads: List[dict], assigns: List[dict]) -> Tuple[Plan, Dict[str, str]]:
-    """The circuits of each board: {board: [circuit]} and the errors; a circuit that only has others hanging from it (a feeder) is made without a load."""
-    groups, errors = _assigned(loads, assigns)
-    errors.update(_same_unit(groups))
+def _by_board(groups: Dict[Tuple[str, str], List[dict]], assigns: List[dict]) -> Plan:
+    """The circuit of each group of loads, on its board."""
     meta = {(a.get("board") or "TGBT", a.get("circuit") or a.get("tag")): a for a in assigns}
     out: Plan = {}
     for (board, tag), group in groups.items():
         if all(x.get("unit") for x in group):
             out.setdefault(board, []).append(_circuit(tag, group, meta[(board, tag)]))
-    errors.update({f"circuit:{c['tag']}.topology": "one of " + ", ".join(TOPOLOGIES) for cs in out.values() for c in cs if c["topology"] not in TOPOLOGIES})
-    for board, circuits in out.items():
-        have = {c["tag"] for c in circuits}
-        circuits[:0] = [Circuit(tag=p).model_dump() for p in sorted({c["parent_tag"] for c in circuits if c["parent_tag"]} - have)]
-    return out, errors
+    return out
+
+
+def _topology_errors(made: Plan) -> Dict[str, str]:
+    return {f"circuit:{c['tag']}.topology": "one of " + ", ".join(TOPOLOGIES) for cs in made.values() for c in cs if c["topology"] not in TOPOLOGIES}
+
+
+def _with_parents(circuits: List[dict]) -> List[dict]:
+    """The circuits with, first, the ones that only have others hanging from them (a feeder): made without a load."""
+    have = {c["tag"] for c in circuits}
+    return [Circuit(tag=p).model_dump() for p in sorted({c["parent_tag"] for c in circuits if c["parent_tag"]} - have)] + circuits
+
+
+def plan(loads: List[dict], assigns: List[dict]) -> Tuple[Plan, Dict[str, str]]:
+    """The circuits of each board: {board: [circuit]} and the errors."""
+    groups, errors = _assigned(loads, assigns)
+    errors.update(_same_unit(groups))
+    made = _by_board(groups, assigns)
+    errors.update(_topology_errors(made))
+    return {board: _with_parents(circuits) for board, circuits in made.items()}, errors
 
 
 def _board_id(d: Path, name: str) -> str:
@@ -102,9 +116,9 @@ def _generate(d: Path, ids: List[str]) -> None:
 
 def run(d: Path, wait: bool = False) -> dict:
     """Make the boards and circuits of the load list and the analysis and start generating everything: {boards: [id], started}. It stops with what is wrong if the data do not allow it."""
-    loads, assigns = engineering.table_rows(d, "load_list"), engineering.table_rows(d, "load_analysis")
+    loads, assigns = intake.load_list(d), engineering.table_rows(d, "load_analysis")
     if not loads:
-        raise Invalid({"load_list": "write the load list first"})
+        raise Invalid({"load_list": "write the load list in the input data first"})
     made, errors = plan(loads, assigns)
     if errors:
         raise Invalid(errors)

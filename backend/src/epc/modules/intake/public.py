@@ -2,7 +2,7 @@
 from pathlib import Path
 from typing import Dict
 
-from epc.modules.intake import service
+from epc.modules.intake import loads, service
 
 
 def input_counts(project_dir: Path) -> dict:
@@ -14,4 +14,9 @@ def titles_by_id(project_dir: Path) -> Dict[str, str]:
     return service.titles_by_id(project_dir)
 
 
-__all__ = ["input_counts", "titles_by_id"]
+def load_list(project_dir: Path) -> list:
+    """The load list of the electrical discipline as it was saved: [{tag, description, load, unit, system}]."""
+    return loads.read(project_dir)
+
+
+__all__ = ["input_counts", "titles_by_id", "load_list"]

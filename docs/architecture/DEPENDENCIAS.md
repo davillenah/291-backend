@@ -34,9 +34,9 @@ Cómo leerlo: **Usa** = de qué depende la unidad; **Lo usan** = quién se rompe
 | `backend.coordination` | `backend.core`, `backend.identity`, `backend.layout`, `backend.projects`, `plan` | `backend.app` |
 | `backend.core` | `drawing` | `backend.admin`, `backend.app`, `backend.backlog`, `backend.catalogs`, `backend.coordination`, `backend.deliverables`, `backend.engineering`, `backend.identity`, `backend.intake`, `backend.issuing`, `backend.knowledge`, `backend.layout`, `backend.lighting`, `backend.management`, `backend.masterdata`, `backend.norms`, `backend.projects`, `backend.receptacles`, `backend.registers`, `backend.reporting`, `backend.requirements`, `backend.schedule`, `backend.sheets`, `backend.sld`, `backend.wbs` |
 | `backend.deliverables` | `backend.core`, `backend.projects` | `backend.admin`, `backend.app`, `backend.engineering`, `backend.issuing`, `backend.management`, `backend.reporting`, `backend.requirements` |
-| `backend.engineering` | `aea90364`, `backend.core`, `backend.deliverables`, `backend.identity`, `backend.projects` | `backend.app`, `backend.issuing`, `backend.layout`, `backend.lighting`, `backend.receptacles`, `backend.sld` |
+| `backend.engineering` | `aea90364`, `backend.core`, `backend.deliverables`, `backend.identity`, `backend.intake`, `backend.projects` | `backend.app`, `backend.issuing`, `backend.layout`, `backend.lighting`, `backend.receptacles`, `backend.sld` |
 | `backend.identity` | `backend.core` | `backend.admin`, `backend.app`, `backend.catalogs`, `backend.coordination`, `backend.engineering`, `backend.layout`, `backend.lighting`, `backend.masterdata`, `backend.norms`, `backend.projects`, `backend.receptacles`, `backend.registers`, `backend.reporting`, `backend.requirements`, `backend.sheets` |
-| `backend.intake` | `backend.core`, `backend.projects` | `backend.app`, `backend.management`, `backend.reporting`, `backend.requirements` |
+| `backend.intake` | `backend.core`, `backend.projects` | `backend.app`, `backend.engineering`, `backend.management`, `backend.reporting`, `backend.requirements`, `backend.sld` |
 | `backend.issuing` | `backend.core`, `backend.deliverables`, `backend.engineering`, `backend.masterdata`, `backend.projects`, `drawing` | `backend.app` |
 | `backend.knowledge` | `backend.core`, `rules` | `backend.admin`, `backend.app` |
 | `backend.layout` | `arch`, `backend.catalogs`, `backend.core`, `backend.engineering`, `backend.identity`, `backend.masterdata`, `backend.projects`, `backend.sheets`, `backend.sld`, `dxf`, `plan`, `titleblock` | `backend.app`, `backend.coordination`, `backend.lighting`, `backend.receptacles` |
@@ -51,7 +51,7 @@ Cómo leerlo: **Usa** = de qué depende la unidad; **Lo usan** = quién se rompe
 | `backend.requirements` | `backend.core`, `backend.deliverables`, `backend.identity`, `backend.intake`, `backend.projects`, `backend.registers` | `backend.app`, `backend.management`, `backend.reporting` |
 | `backend.schedule` | `backend.core`, `backend.projects`, `backend.wbs` | `backend.app`, `backend.reporting` |
 | `backend.sheets` | `arch`, `backend.core`, `backend.identity`, `titleblock` | `backend.app`, `backend.layout`, `backend.masterdata` |
-| `backend.sld` | `aea90364`, `backend.catalogs`, `backend.core`, `backend.engineering`, `backend.masterdata`, `backend.projects`, `drawing` | `backend.app`, `backend.layout` |
+| `backend.sld` | `aea90364`, `backend.catalogs`, `backend.core`, `backend.engineering`, `backend.intake`, `backend.masterdata`, `backend.projects`, `drawing` | `backend.app`, `backend.layout` |
 | `backend.wbs` | `backend.core`, `backend.projects` | `backend.app`, `backend.backlog`, `backend.reporting`, `backend.schedule` |
 
 ## Paquetes externos por unidad del motor
