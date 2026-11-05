@@ -23,9 +23,10 @@ export function useDocuments(client: string, code: string, discipline: string, r
   return { known, all, rows, loaded: !!list.data && !!catalog.data, loading: list.loading || catalog.loading, error: list.error || catalog.error };
 }
 
-/** Where a document of the list is worked on: a plan opens its canvas, the single-line diagrams their technical information, the rest the editor. */
-export function destination(item: DeliverableItem, known: CatalogDoc[]): "layout" | "sld" | "documents" {
+/** Where a document of the list is worked on: a plan opens its canvas, the single-line diagrams their technical information, a memo its generators, the rest the editor. */
+export function destination(item: DeliverableItem, known: CatalogDoc[]): "layout" | "sld" | "memos" | "documents" {
   const tool = known.find((k) => k.key === item.doc)?.tool;
+  if (tool === "memos") return "memos";                                           // a memo is generated: its generators open in the middle
   return item.format === "dxf" && (tool === "layout" || tool === "sld") ? tool : "documents";
 }
 
@@ -50,7 +51,7 @@ export function DocList({ docs, current, onPick }: { docs: ReturnType<typeof use
 export default function Documents({ client, code, discipline, canWrite, item, tool, panel, onPanel, onWork, onChanged, onOpenTeam = () => undefined }: { client: string; code: string; discipline: string; canWrite: boolean; item?: DeliverableItem; tool: string; panel: Panel | string; onPanel: (p: Panel) => void; onWork: (tool: string) => void; onChanged: () => void; onOpenTeam?: () => void }) {
   const { t } = useI18n();
   if (panel) return <PanelView panel={panel} client={client} code={code} discipline={discipline} canWrite={canWrite} onPanel={onPanel} onOpenTeam={onOpenTeam} />;
-  return item ? <Editor key={item.id} client={client} code={code} item={item} tool={tool} canWrite={canWrite} onWork={onWork} onChanged={onChanged} /> : <div className="state">{t("eng.documents.pick")}</div>;
+  return item ? <Editor key={item.id} client={client} code={code} item={item} tool={tool} canWrite={canWrite} onWork={onWork} onPanel={onPanel} onOpenTeam={onOpenTeam} onChanged={onChanged} /> : <div className="state">{t("eng.documents.pick")}</div>;
 }
 
 /** What the tools of the left side open in the work area, in place of the editor. */
@@ -67,7 +68,7 @@ function PanelView({ panel, client, code, discipline, canWrite, onPanel, onOpenT
 }
 
 /** The editor of one document: its text (what git follows), saved by hand, and the mark that it is ready to issue. A drawing is made with its own tool. */
-function Editor({ client, code, item, tool, canWrite, onWork, onChanged }: { client: string; code: string; item: DeliverableItem; tool: string; canWrite: boolean; onWork: (tool: string) => void; onChanged: () => void }) {
+function Editor({ client, code, item, tool, canWrite, onWork, onPanel, onOpenTeam, onChanged }: { client: string; code: string; item: DeliverableItem; tool: string; canWrite: boolean; onWork: (tool: string) => void; onPanel: (p: Panel) => void; onOpenTeam: () => void; onChanged: () => void }) {
   const { t } = useI18n();
   const url = `/projects/${client}/${code}/engineering/documents/${item.id}/source`;
   const [rev, setRev] = useState(0);
@@ -93,6 +94,7 @@ function Editor({ client, code, item, tool, canWrite, onWork, onChanged }: { cli
         <span className="muted mono small">{s.path || item.code}</span>
       </div>
       {s.doc === "load_analysis" ? <AnalysisEditor client={client} code={code} canWrite={canWrite} onChanged={onChanged} />
+      : s.doc === "circuit_list" ? <><p className="muted small">{t("eng.documents.generated")}</p><SldInput part="circuits" client={client} code={code} onOpenFiles={() => onPanel("files")} onOpenParties={onOpenTeam} onOpenMemos={() => onPanel("memos")} /></>
       : s.generated ? <><p className="muted small">{t("eng.documents.generated")}</p><CsvGrid text={s.text} readOnly onChange={() => undefined} /></>
       : s.kind === "" ? (
         <div className="state">{t("eng.documents.drawing")} <button onClick={() => onWork(tool)}>{t("eng.documents.work")}</button></div>
