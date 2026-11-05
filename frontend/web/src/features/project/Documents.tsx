@@ -1,61 +1,59 @@
 import { useEffect, useState } from "react";
-import { DeliverableItem, DocumentCatalog, JSON_HEADERS, Key, State, api, errorText, useApi, useI18n } from "@epc/ui";
+import { DeliverableItem, DocumentCatalog, CatalogDoc, JSON_HEADERS, Key, State, api, errorText, useApi, useI18n } from "@epc/ui";
 import AnalysisEditor from "./AnalysisEditor";
 import CsvGrid from "./CsvGrid";
 import EngineeringFiles from "./EngineeringFiles";
 import Memos from "./Memos";
 import SldInput from "./SldInput";
 
-type Panel = "" | "sld" | "memos" | "files";
-const PANELS = ["sld", "memos", "files"] as const;
+export type Panel = "" | "sld" | "memos" | "files";
+export const PANELS = ["sld", "memos", "files"] as const;
 interface Source { id: string; name: string; doc?: string; kind: "" | "markdown" | "csv"; text: string; ready: boolean; generated?: boolean; path: string }
 
 const READY = ["in_review", "delivered"];
-const TOOL_ICON: Record<string, string> = { memos: "📄", files: "🗂", layout: "📐", sld: "⚡" };
 
-/** The documents of a discipline as they were registered (from a deliverable requirement): the list of the ones that can be worked on now (the ones that wait for another are not shown; the ready ones are checked),
- *  the editor of the one chosen (plain text a git can follow: Markdown or CSV, rendered when it is issued) and a bar of tools; the memos and the files of the project open below. */
-export default function Documents({ client, code, discipline, canWrite, panel, onPanel, onWork, onOpenTeam = () => undefined }: { client: string; code: string; discipline: string; canWrite: boolean; panel: Panel | string; onPanel: (p: Panel) => void; onWork: (tool: string) => void; onOpenTeam?: () => void }) {
-  const { t, lang } = useI18n();
-  const [rev, setRev] = useState(0);
-  const [picked, setPicked] = useState("");
+/** The documents of a discipline as they were registered (from a deliverable requirement): the ones that can be worked on now (the ones that wait for another are not shown), in the order of the catalog. */
+export function useDocuments(client: string, code: string, discipline: string, rev: number) {
   const list = useApi<DeliverableItem[]>(`/app/projects/${client}/${code}/deliverables?r=${rev}`);
   const catalog = useApi<DocumentCatalog>("/app/document-catalog");
-  if (!list.data || !catalog.data) return <State loading={list.loading || catalog.loading} error={list.error || catalog.error} />;
-  const known = catalog.data[discipline]?.documents ?? [];
+  const known: CatalogDoc[] = catalog.data?.[discipline]?.documents ?? [];
   const order = (x: DeliverableItem) => known.findIndex((k) => k.key === x.doc);
-  const all = list.data.filter((x) => x.discipline === discipline && x.doc);
-  const rows = all.filter((x) => (x.blocked_by ?? []).length === 0).sort((a, b) => order(a) - order(b));          // what is not yet enabled stays out of the list
-  const current = rows.find((x) => x.id === picked) ?? rows[0];
-  const tool = known.find((k) => k.key === current?.doc)?.tool ?? "";
-  const toggle = (p: Panel) => onPanel(panel === p ? "" : p);
+  const all = (list.data ?? []).filter((x) => x.discipline === discipline && x.doc);
+  const rows = all.filter((x) => (x.blocked_by ?? []).length === 0).sort((a, b) => order(a) - order(b));
+  return { known, all, rows, loaded: !!list.data && !!catalog.data, loading: list.loading || catalog.loading, error: list.error || catalog.error };
+}
+
+/** Where a document of the list is worked on: a plan opens its canvas, the single-line diagrams their technical information, the rest the editor. */
+export function destination(item: DeliverableItem, known: CatalogDoc[]): "layout" | "sld" | "documents" {
+  const tool = known.find((k) => k.key === item.doc)?.tool;
+  return item.format === "dxf" && (tool === "layout" || tool === "sld") ? tool : "documents";
+}
+
+/** The list of the documents (the right side of the engineering): the ready ones are checked. */
+export function DocList({ docs, current, onPick }: { docs: ReturnType<typeof useDocuments>; current?: string; onPick: (x: DeliverableItem) => void }) {
+  const { t, lang } = useI18n();
+  if (!docs.loaded) return <State loading={docs.loading} error={docs.error} />;
+  if (docs.all.length === 0) return <div className="state">{t("eng.documents.none")}</div>;
   return (
-    <>
-      {all.length === 0 && !panel ? <div className="state">{t("eng.documents.none")}</div> : (
-        <div className="docwork">
-          <nav className="doclist" aria-label={t("eng.sub.documents")}>
-            {rows.map((x) => (
-              <button key={x.id} className={"docitem" + (!panel && current?.id === x.id ? " on" : "") + (READY.includes(x.status) ? " ready" : "")} title={x.code} onClick={() => { setPicked(x.id); if (panel) onPanel(""); }}>
-                <span className="tick" aria-hidden>{READY.includes(x.status) ? "✓" : ""}</span>
-                <span>{known.find((k) => k.key === x.doc)?.[lang] ?? x.name}</span>
-              </button>
-            ))}
-          </nav>
-          <div className="docedit">
-            {panel ? <PanelView panel={panel} client={client} code={code} discipline={discipline} canWrite={canWrite} onPanel={onPanel} onOpenTeam={onOpenTeam} />
-              : current ? <Editor key={current.id} client={client} code={code} item={current} tool={tool} canWrite={canWrite} onWork={onWork} onChanged={() => setRev((r) => r + 1)} /> : <div className="state">{t("eng.documents.pick")}</div>}
-          </div>
-          <div className="doctools" role="toolbar" aria-label={t("eng.documents.tools")}>
-            {PANELS.filter((p) => p !== "sld" || discipline === "electrical").map((p) => <button key={p} className={panel === p ? "on" : ""} title={t(("eng.sub." + p) as Key)} aria-label={t(("eng.sub." + p) as Key)} onClick={() => toggle(p)}>{TOOL_ICON[p]}</button>)}
-            <button title={t("eng.sub.layout")} aria-label={t("eng.sub.layout")} onClick={() => onWork("layout")}>{TOOL_ICON.layout}</button>
-          </div>
-        </div>
-      )}
-    </>
+    <nav className="doclist" aria-label={t("eng.sub.documents")}>
+      {docs.rows.map((x) => (
+        <button key={x.id} className={"docitem" + (current === x.id ? " on" : "") + (READY.includes(x.status) ? " ready" : "")} title={x.code} onClick={() => onPick(x)}>
+          <span className="tick" aria-hidden>{READY.includes(x.status) ? "✓" : ""}</span>
+          <span>{docs.known.find((k) => k.key === x.doc)?.[lang] ?? x.name}</span>
+        </button>
+      ))}
+    </nav>
   );
 }
 
-/** What the tools of the bar open in the work area, in place of the editor: the technical information (the single-line data), the memos and the files of the project. */
+/** The work area of the engineering for a document or a tool: the editor of the document chosen (plain text a git can follow: Markdown or CSV, rendered when it is issued) or, in its place, the technical information, the memos or the files of the project. */
+export default function Documents({ client, code, discipline, canWrite, item, tool, panel, onPanel, onWork, onChanged, onOpenTeam = () => undefined }: { client: string; code: string; discipline: string; canWrite: boolean; item?: DeliverableItem; tool: string; panel: Panel | string; onPanel: (p: Panel) => void; onWork: (tool: string) => void; onChanged: () => void; onOpenTeam?: () => void }) {
+  const { t } = useI18n();
+  if (panel) return <PanelView panel={panel} client={client} code={code} discipline={discipline} canWrite={canWrite} onPanel={onPanel} onOpenTeam={onOpenTeam} />;
+  return item ? <Editor key={item.id} client={client} code={code} item={item} tool={tool} canWrite={canWrite} onWork={onWork} onChanged={onChanged} /> : <div className="state">{t("eng.documents.pick")}</div>;
+}
+
+/** What the tools of the left side open in the work area, in place of the editor. */
 function PanelView({ panel, client, code, discipline, canWrite, onPanel, onOpenTeam }: { panel: string; client: string; code: string; discipline: string; canWrite: boolean; onPanel: (p: Panel) => void; onOpenTeam: () => void }) {
   const { t } = useI18n();
   return (

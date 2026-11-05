@@ -1,14 +1,15 @@
+import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@epc/ui";
-import Documents from "./Documents";
+import Documents, { DocList, destination, useDocuments } from "./Documents";
 
 vi.mock("./SldInput", () => ({ default: () => <div>single-line data</div> }));          // the technical information has its own tests
 
-const doc = (key: string, es: string, tool: string, after: string[] = []) => ({ key, system: "general", type: "CAL", es, en: es, format: "pdf", tool, group: "calculation", after });
-const CATALOG = { electrical: { code: "E", systems: [{ key: "general", code: "GN", es: "General", en: "General" }], documents: [doc("calc_memo", "Memoria de cálculo", "memos"), doc("sld", "Diagrama unifilar", "sld", ["calc_memo"]), doc("tray_plan", "Plano troncal", "layout"), doc("load_analysis", "Análisis de cargas y demanda", "loads")] } };
-const row = (id: string, docKey: string, name: string, status = "planned", blocked: { name: string }[] = []) => ({ id, code: "P-" + id, name, discipline: "electrical", format: "pdf", revision: "Rev 00", status, due: "", doc: docKey, requirement: "REQ-001", downloadable: false, overdue: false, formats: [], doc_type: "other", subject: name, order: 1, after: [], blocked_by: blocked });
-const ROWS = [row("ENT-001", "calc_memo", "Memoria de cálculo", "in_review"), row("ENT-002", "sld", "Diagrama unifilar", "planned", [{ name: "Memoria de cálculo" }]), row("ENT-003", "tray_plan", "Plano troncal"), row("ENT-004", "load_analysis", "Análisis de cargas y demanda")];
+const doc = (key: string, es: string, tool: string, after: string[] = [], format = "pdf") => ({ key, system: "general", type: "CAL", es, en: es, format, tool, group: "calculation", after });
+const CATALOG = { electrical: { code: "E", systems: [{ key: "general", code: "GN", es: "General", en: "General" }], documents: [doc("calc_memo", "Memoria de cálculo", "memos"), doc("sld", "Diagrama unifilar", "sld", ["calc_memo"]), doc("tray_plan", "Plano troncal", "layout", [], "dxf"), doc("load_analysis", "Análisis de cargas y demanda", "loads")] } };
+const row = (id: string, docKey: string, name: string, status = "planned", blocked: { name: string }[] = [], format = "pdf") => ({ id, code: "P-" + id, name, discipline: "electrical", format, revision: "Rev 00", status, due: "", doc: docKey, requirement: "REQ-001", downloadable: false, overdue: false, formats: [], doc_type: "other", subject: name, order: 1, after: [], blocked_by: blocked });
+const ROWS = [row("ENT-001", "calc_memo", "Memoria de cálculo", "in_review"), row("ENT-002", "sld", "Diagrama unifilar", "planned", [{ name: "Memoria de cálculo" }]), row("ENT-003", "tray_plan", "Plano troncal", "planned", [], "dxf"), row("ENT-004", "load_analysis", "Análisis de cargas y demanda")];
 const SOURCE = { id: "ENT-001", name: "Memoria de cálculo", kind: "markdown", text: "# Memoria", ready: true, path: "electrical/documents/docs/P-ENT-001.md" };
 const puts: string[] = [];
 const posts: string[] = [];
@@ -29,16 +30,23 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
 const show = (panel = "") => {
   const calls = { panel: [] as string[], work: [] as string[] };
-  render(<I18nProvider><Documents client="ACME" code="P-1" discipline="electrical" canWrite panel={panel} onPanel={(p) => calls.panel.push(p)} onWork={(t) => calls.work.push(t)} /></I18nProvider>);
+  function Work() {                                       // the right side (the list) and the middle (the work area) the way the engineering puts them together
+    const [id, setId] = useState("");
+    const docs = useDocuments("ACME", "P-1", "electrical", 0);
+    const current = docs.rows.find((x) => x.id === id) ?? docs.rows[0];
+    return <><DocList docs={docs} current={current?.id} onPick={(x) => setId(x.id)} />
+      <Documents client="ACME" code="P-1" discipline="electrical" canWrite item={current} tool={docs.known.find((k) => k.key === current?.doc)?.tool ?? ""} panel={panel} onPanel={(p) => calls.panel.push(p)} onWork={(t) => calls.work.push(t)} onChanged={() => undefined} /></>;
+  }
+  render(<I18nProvider><Work /></I18nProvider>);
   return calls;
 };
 
-describe("Documents of a discipline: the list, the editor of the one chosen and the bar of tools", () => {
+describe("Documents of a discipline: the list at one side and the work area in the middle", () => {
   it("lists only the documents that are enabled and checks the ones that are ready", async () => {
     show();
     await screen.findByText("Plano troncal");
     expect(screen.queryByText("Diagrama unifilar")).toBeNull();                       // it waits for the memo: not shown
-    expect(screen.getByText("Memoria de cálculo").closest("button")!.className).toContain("ready");
+    expect(screen.getByText("Memoria de cálculo", { selector: "span" }).closest("button")!.className).toContain("ready");
     expect(screen.queryByText("Formato")).toBeNull();                                  // no format, status, date nor work column
   });
 
@@ -55,38 +63,35 @@ describe("Documents of a discipline: the list, the editor of the one chosen and 
 
   it("opens the analysis of loads with its own editor", async () => {
     show();
-    fireEvent.click(await screen.findByText("Análisis de cargas y demanda"));
+    fireEvent.click(await screen.findByText("Análisis de cargas y demanda", { selector: "span" }));
     expect((await screen.findAllByText("Sin grupo (tablero)")).length).toBeGreaterThan(0);
     expect(screen.getByLabelText("Topología M-01")).toBeTruthy();
   });
 
-  it("sends a drawing to its own tool", async () => {
+  it("sends a drawing without its own canvas to its tool", async () => {
     const calls = show();
     fireEvent.click(await screen.findByText("Plano troncal"));
     fireEvent.click(await screen.findByText("Trabajar"));
     expect(calls.work).toEqual(["layout"]);
   });
 
-  it("opens the memos and the files from the bar of tools", async () => {
-    const calls = show();
-    fireEvent.click(await screen.findByLabelText("Archivos"));
-    fireEvent.click(screen.getByLabelText("Memorias"));
-    expect(calls.panel).toEqual(["files", "memos"]);
-  });
-
-  it("shows the files panel when it is asked for (the links to the files open it)", async () => {
+  it("shows the tool asked for in place of the editor (the links to the files open it)", async () => {
     show("files");
     expect(await screen.findByRole("heading", { name: "Archivos" })).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "Memoria de cálculo" })).toBeNull();
   });
 
-  it("opens the technical information in the work area, in place of the editor, from the same bar", async () => {
-    const calls = show();
-    fireEvent.click(await screen.findByLabelText("Información técnica"));
-    expect(calls.panel).toEqual(["sld"]);
-    cleanup();
+  it("shows the technical information in the work area", async () => {
     show("sld");
     expect(await screen.findByRole("heading", { name: "Información técnica" })).toBeTruthy();
     expect(screen.getByText("single-line data")).toBeTruthy();
-    expect(screen.queryByRole("textbox", { name: "Memoria de cálculo" })).toBeNull();
+  });
+
+  it("opens a plan in its canvas, a single-line diagram in the technical information and a text in the editor", () => {
+    const known = CATALOG.electrical.documents;
+    const plan = ROWS[2];
+    expect(destination(plan as never, known as never)).toBe("layout");
+    expect(destination({ ...plan, doc: "sld" } as never, known as never)).toBe("sld");
+    expect(destination(ROWS[0] as never, known as never)).toBe("documents");
   });
 });
