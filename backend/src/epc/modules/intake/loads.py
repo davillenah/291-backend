@@ -31,6 +31,13 @@ def boards(d: Path) -> List[Dict[str, str]]:
     return [{"name": x["name"], "status": x.get("status") or "new"} for x in csvtable.parse(f.read_text(encoding="utf-8")) if x.get("name")] if f.is_file() else []
 
 
+def declare_board(d: Path, name: str, status: str = "new") -> None:
+    """Declare a board (when the project does not have it declared yet): a board the engineering works on takes part in the load list like the ones of the client."""
+    current = declared_boards(d)
+    if name.strip() and name.strip().lower() not in {b["name"].lower() for b in current}:
+        _write_boards(d, current + [{"name": name.strip(), "status": status}])
+
+
 def declared_boards(d: Path) -> List[Dict[str, str]]:
     """The boards the loads hang from: the ones declared or, when none was, the board by default."""
     return boards(d) or [{"name": DEFAULT_BOARD, "status": "new"}]

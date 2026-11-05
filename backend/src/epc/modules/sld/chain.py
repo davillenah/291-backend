@@ -63,14 +63,20 @@ def _generate(d: Path, ids: List[str]) -> None:
             repository.save_status(d, bid, {**repository.load_status(d, bid), "state": "failed", "error": str(exc)[:600]})
 
 
-def run(d: Path, wait: bool = False) -> Dict[str, object]:
-    """Make the circuit list, the board and its circuits and start generating everything: {boards: [id], started}. It stops with what is wrong if the data do not allow it."""
+def prepare(d: Path) -> List[str]:
+    """Make the circuit list, the boards and their circuits (nothing is drawn or calculated): the ids of the boards that have circuits. It stops with what is wrong if the data do not allow it."""
     circuits = engineering.circuits(d)
     if not circuits:
         raise Invalid({"load_list": "write the load list in the input data first"})
     ids = [_save(d, b["name"], plan([c for c in circuits if c["board"] == b["name"]])) for b in intake.declared_boards(d) if any(c["board"] == b["name"] for c in circuits)]
     boards.sync_declared(d)                                           # the boards declared with no loads yet exist too, and the board list is as they are
     engineering.publish_circuit_list(d)
+    return ids
+
+
+def run(d: Path, wait: bool = False) -> Dict[str, object]:
+    """Make the circuit list, the board and its circuits and start generating everything: {boards: [id], started}. It stops with what is wrong if the data do not allow it."""
+    ids = prepare(d)
     worker = threading.Thread(target=_generate, args=(d, ids), daemon=True)
     worker.start()
     if wait:

@@ -213,7 +213,13 @@ class TestLoadChain(unittest.TestCase):
         added = self.c.post(f"{sld}/typicals?board={bid}", json={"id": "group-differential", "count": 3, "load": 1.5, "length_m": 20}).json()["added"]
         self.assertEqual(added, ["C06", "C06-01", "C06-02", "C06-03"])                              # on from the highest number the board has
         board = {c["tag"]: c for c in self.c.get(f"{sld}?board={bid}").json()["input"]["circuits"]}
-        self.assertEqual((board["C06-02"]["parent_tag"], board["C06-02"]["kind"], board["C06-02"]["load"], board["C06-02"]["length_m"], board["C06"]["load"]), ("C06", "mcb", 1.5, 20, None))
+        self.assertEqual((board["C06-02"]["parent_tag"], board["C06-02"]["kind"], board["C06-02"]["load"], board["C06-02"]["length_m"], board["C06"]["load"]), ("C06", "auto", 1.5, 20, None))
+        rows = {x["tag"]: x for x in self.c.get(self.eng + "/analysis").json()["rows"]}
+        self.assertEqual((rows["E-01"]["origin"], rows["E-01"]["group"], rows["E-01"]["circuit"], rows["M-01"]["origin"]), ("engineering", "Grupo con diferencial 1", "C06-01", "list"))          # it is in the analysis, marked as the engineering's
+        self.assertEqual(len(self.c.get(self.loads).json()["rows"]), 5)                                    # and the client's load list was not touched
+        listed = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
+        csv = (self.d / "workspace" / "02-engineering" / "electrical" / "documents" / "docs" / (listed["circuit_list"]["code"] + ".csv")).read_text(encoding="utf-8")
+        self.assertIn("C06-03;TGBT;C06;", csv)                                                                # the circuit list has them
         self.assertEqual(jobs.generate(self.d, wait=True, diagrams="sld", bid=bid, refresh=True)["state"], "done")          # the calculation, the memo and the diagram, from what is there now
         text = self.drawn()
         for tag in added:
@@ -248,6 +254,78 @@ class TestLoadChain(unittest.TestCase):
         self.c.put(f"{sld}/symbol?board={bid}", json={"circuit": "C01", "index": 0, "had": "lv_mccb_motorized", "symbol": ""})        # the standard one back
         self.assertEqual(jobs.generate(self.d, wait=True, diagrams="sld", bid=bid, refresh=True)["state"], "done")
         self.assertIn(f'data-sid="{had}" data-tag="C01" data-idx="0"', self.drawn())
+
+    def test_every_change_from_the_drawing_can_be_undone_and_is_confirmed_with_a_message_like_a_commit(self):
+        import re
+        import subprocess
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(), "ready": True})
+        bid = chain.run(self.d, wait=True)["boards"][0]
+        sld = "/api/projects/ACME/P-1/sld"
+        self.assertEqual(self.c.get(f"{sld}/history?board={bid}").json(), {"pending": [], "done": [], "git": False})
+        self.assertEqual(self.c.post(f"{sld}/history/undo?board={bid}").status_code, 404)              # nothing to undo yet
+        self.c.post(f"{sld}/typicals?board={bid}", json={"id": "single-mcb"})
+        self.c.put(f"{sld}/layout?board={bid}", json={"all": [0, 5], "circuits": {"C01": [20, 0]}})
+        self.c.put(f"{sld}/symbol?board={bid}", json={"circuit": "C01", "index": 0, "had": "lv_mccb_basic", "symbol": "lv_mccb_lsig_drawout"})
+        pending = self.c.get(f"{sld}/history?board={bid}").json()["pending"]
+        self.assertEqual([e["kind"] for e in pending], ["typical", "layout", "symbol"])
+        board = lambda: self.c.get(f"{sld}?board={bid}").json()["input"]
+        self.assertEqual(next(c for c in board()["circuits"] if c["tag"] == "C01")["symbols"], {"0:lv_mccb_basic": "lv_mccb_lsig_drawout"})
+        done = self.c.post(f"{sld}/history/undo?board={bid}").json()                                  # the last one: the symbol
+        self.assertEqual((done["undone"]["kind"], done["left"]), ("symbol", 2))
+        self.assertEqual(next(c for c in board()["circuits"] if c["tag"] == "C01")["symbols"], {})
+        self.assertEqual(self.c.get(f"{sld}/layout?board={bid}").json()["circuits"], {"C01": [20.0, 0]})   # what came before is still there
+        self.assertEqual(self.c.post(f"{sld}/history/undo?board={bid}").json()["undone"]["kind"], "layout")
+        self.assertEqual(self.c.get(f"{sld}/layout?board={bid}").json()["circuits"], {})
+        self.assertEqual(self.c.post(f"{sld}/history/confirm?board={bid}", json={"message": "x"}).status_code, 422)          # a message is needed
+        ok = self.c.post(f"{sld}/history/confirm?board={bid}", json={"message": "Circuito de reserva pedido por el cliente"}).json()
+        self.assertEqual((ok["confirmed"], ok["commit"]), (1, ""))                                    # no git in the project: no commit
+        state = self.c.get(f"{sld}/history?board={bid}").json()
+        self.assertEqual((state["pending"], [e["message"] for e in state["done"]]), ([], ["Circuito de reserva pedido por el cliente"]))
+        self.assertEqual(self.c.post(f"{sld}/history/undo?board={bid}").status_code, 404)              # what was confirmed is not undone from here
+
+        def git(*a):
+            return subprocess.run(["git", "-C", str(self.d), *a], capture_output=True, text=True)
+        git("init", "-q"); git("config", "user.email", "t@t.t"); git("config", "user.name", "T")
+        self.assertTrue(self.c.get(f"{sld}/history?board={bid}").json()["git"])
+        self.c.put(f"{sld}/layout?board={bid}", json={"all": [0, 8], "circuits": {}})
+        made = self.c.post(f"{sld}/history/confirm?board={bid}", json={"message": "Subo el conjunto para dejar lugar al rotulo"}).json()
+        self.assertTrue(re.fullmatch(r"[0-9a-f]{4,}", made["commit"]), made)
+        self.assertIn("Subo el conjunto para dejar lugar al rotulo", git("log", "-1", "--format=%B").stdout)
+
+    def test_the_cable_of_a_circuit_is_changed_from_the_drawing_and_everything_is_calculated_again(self):
+        from epc.modules.sld import jobs
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(), "ready": True})
+        bid = chain.run(self.d, wait=True)["boards"][0]
+        sld = "/api/projects/ACME/P-1/sld"
+        self.assertEqual(self.c.put(f"{sld}/circuit?board={bid}", json={"circuit": "C01"}).status_code, 422)                     # nothing to change
+        self.assertEqual(self.c.put(f"{sld}/circuit?board={bid}", json={"circuit": "C99", "method": "B2"}).status_code, 422)
+        self.assertEqual(self.c.put(f"{sld}/circuit?board={bid}", json={"circuit": "C01", "method": "ZZ"}).status_code, 422)     # a method the tables do not have
+        done = self.c.put(f"{sld}/circuit?board={bid}", json={"circuit": "C01", "method": "B2", "insulation": "pvc", "material": "cu", "length_m": 45}).json()
+        self.assertEqual(done["changed"], {"method": "B2", "insulation": "pvc", "material": "cu", "length_m": 45.0})
+        c01 = next(c for c in self.c.get(f"{sld}?board={bid}").json()["input"]["circuits"] if c["tag"] == "C01")
+        self.assertEqual((c01["method"], c01["length_m"], c01["length_source"]), ("B2", 45, "data"))
+        self.assertEqual(jobs.generate(self.d, wait=True, diagrams="sld", bid=bid, refresh=True)["state"], "done")
+        row = next(r for r in self.c.get(f"{sld}/calculation?board={bid}").json()["rows"] if r["tag"] == "C01")
+        self.assertEqual((row["metodo"], row["aislacion"], row["material"]), ("B2", "pvc", "cu"))                                # the calculation used them
+        self.assertTrue(row["cable"].startswith("3x"))
+        self.assertEqual(self.c.get(f"{sld}/history?board={bid}").json()["pending"][-1]["kind"], "circuit")                     # and it can be undone
+
+    def test_a_typical_circuit_added_from_the_drawing_can_be_undone_with_its_loads_and_lists(self):
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(), "ready": True})
+        bid = chain.run(self.d, wait=True)["boards"][0]
+        sld = "/api/projects/ACME/P-1/sld"
+        listed = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
+        circuit_csv = self.d / "workspace" / "02-engineering" / "electrical" / "documents" / "docs" / (listed["circuit_list"]["code"] + ".csv")
+        self.c.post(f"{sld}/typicals?board={bid}", json={"id": "group-differential", "count": 2})
+        self.assertIn("C06-02", circuit_csv.read_text(encoding="utf-8"))
+        self.assertEqual(len(self.c.get(self.eng + "/analysis").json()["rows"]), 7)
+        self.c.post(f"{sld}/history/undo?board={bid}")
+        self.assertEqual(len(self.c.get(self.eng + "/analysis").json()["rows"]), 5)                      # the loads of the engineering are given back...
+        self.assertNotIn("C06", circuit_csv.read_text(encoding="utf-8"))                                  # ...and so are the lists
+        self.assertNotIn("C06", {c["tag"] for c in self.c.get(f"{sld}?board={bid}").json()["input"]["circuits"]})
 
     def test_the_chain_stops_without_loads(self):
         self.assertEqual(self.c.post("/api/projects/ACME/P-1/sld/chain").status_code, 422)

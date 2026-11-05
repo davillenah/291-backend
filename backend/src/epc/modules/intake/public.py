@@ -24,4 +24,8 @@ def declared_boards(project_dir: Path) -> list:
     return loads.declared_boards(project_dir)
 
 
-__all__ = ["input_counts", "titles_by_id", "load_list", "declared_boards"]
+def declare_board(project_dir: Path, name: str, status: str = "new") -> None:
+    loads.declare_board(project_dir, name, status)
+
+
+__all__ = ["input_counts", "titles_by_id", "load_list", "declared_boards", "declare_board"]

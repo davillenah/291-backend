@@ -4,7 +4,7 @@ from pathlib import Path
 from typing import Dict, List
 
 from epc.core.errors import Invalid, NotFound
-from epc.modules.sld import repository
+from epc.modules.sld import history, repository
 from epc.modules.sld.boards import _resolve
 
 LIMIT_ALL, LIMIT_CIRCUIT = 400.0, 600.0                 # how far (mm) the set or a circuit may be moved
@@ -61,5 +61,7 @@ def save(d: Path, body: dict, bid: str = "") -> dict:
     circuits = _circuits(body.get("circuits"), set(roots(saved)), errors)
     if errors:
         raise Invalid(errors)
+    if {"all": both, "circuits": circuits} != {"all": list((saved.get("layout") or {}).get("all") or [0, 0]), "circuits": dict((saved.get("layout") or {}).get("circuits") or {})}:
+        history.snapshot(d, bid, "layout", "Moved the drawing: " + (", ".join(f"{t} {v[0]:+g} mm" for t, v in circuits.items()) or "no circuit") + f"; the set {both[0]:+g}, {both[1]:+g} mm")
     repository.save_input(d, bid, {**{k: v for k, v in saved.items() if k != "schema_version"}, "layout": {"all": both, "circuits": circuits}})
     return view(d, bid)

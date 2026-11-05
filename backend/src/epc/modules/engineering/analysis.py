@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Dict, List, Optional
 
 from epc.core.errors import Invalid, NotFound
-from epc.modules.engineering import sources, tables
+from epc.modules.engineering import extra_loads, sources, tables
 from epc.modules.intake import public as intake
 
 DOC = "load_analysis"
@@ -36,10 +36,16 @@ class _Numbering:
         return f"{self.feeders[group]}-{self.inside[group]:02d}"
 
 
+def loads_of(d: Path) -> List[dict]:
+    """Every load of the project: the ones of the load list (what the client asked for) and the ones the engineering added (marked with their `origin`)."""
+    return [{**x, "origin": "list"} for x in intake.load_list(d)] + [{**x, "origin": "engineering", "board": x.get("board") or intake.declared_boards(d)[0]["name"]} for x in extra_loads.read(d)]
+
+
 def assigned(d: Path) -> Dict[str, Dict[str, str]]:
-    """What the analysis says about each load, as it was saved (by tag)."""
+    """What the analysis says about each load, as it was saved (by tag); the loads the engineering added come with the group and topology they were given, unless the analysis says otherwise."""
     path = sources.path_of(d, DOC)
-    return tables.assignments(path.read_text(encoding="utf-8")) if path and path.is_file() else {}
+    saved = tables.assignments(path.read_text(encoding="utf-8")) if path and path.is_file() else {}
+    return {**{x["tag"]: {"tag": x["tag"], "group": x["group"], "topology": x["topology"]} for x in extra_loads.read(d)}, **saved}
 
 
 def _circuit(code: str, parent: str, x: Optional[dict], group: str, topology: str, board: str = "") -> dict:
@@ -65,7 +71,7 @@ def _board_circuits(loads: List[dict], board: str, asg: Dict[str, Dict[str, str]
 
 def circuits(d: Path) -> List[dict]:
     """The circuits of the project, board by board (each board numbers its own from C01), in the order the boards were declared."""
-    asg, loads = assigned(d), intake.load_list(d)
+    asg, loads = assigned(d), loads_of(d)
     return [c for b in intake.declared_boards(d) for c in _board_circuits([x for x in loads if x["board"] == b["name"]], b["name"], asg)]
 
 
@@ -73,7 +79,7 @@ def view(d: Path) -> dict:
     """What the screen shows: every load with its group, its topology (and the ones it may have) and the circuit it came out as."""
     asg, made = assigned(d), {c["tag"]: c["circuit"] for c in circuits(d) if c["tag"]}
     rows = [{**x, "group": (asg.get(x["tag"], {}).get("group") or "").strip(), "topology": asg.get(x["tag"], {}).get("topology") or tables.default_of(x["system"]),
-             "options": tables.options_of(x["system"]), "circuit": made[x["tag"]]} for x in intake.load_list(d)]
+             "options": tables.options_of(x["system"]), "circuit": made[x["tag"]]} for x in loads_of(d)]
     return {"rows": rows, "groups": list(dict.fromkeys(r["group"] for r in rows if r["group"])), "ready": sources.is_ready(d, DOC)}
 
 
@@ -95,7 +101,7 @@ def save(d: Path, rows: List[dict], ready: Optional[bool] = None) -> dict:
     path = sources.path_of(d, DOC)
     if not path:
         raise NotFound("the analysis is not registered: ask for it in a deliverable requirement")
-    errors = _errors(rows, {x["tag"]: x for x in intake.load_list(d)})
+    errors = _errors(rows, {x["tag"]: x for x in loads_of(d)})
     if errors:
         raise Invalid(errors)
     path.parent.mkdir(parents=True, exist_ok=True)

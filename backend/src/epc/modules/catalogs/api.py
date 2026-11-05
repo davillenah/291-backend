@@ -3,7 +3,7 @@ from typing import Any, Dict, Optional
 from fastapi import APIRouter
 from pydantic import BaseModel
 
-from epc.modules.catalogs import service
+from epc.modules.catalogs import service, typicals
 from epc.modules.projects import public as projects
 
 # The company's catalogs sit with its master data (office configuration) and the project's with the project: the role guard that covers those prefixes covers these.
@@ -34,6 +34,25 @@ def company_layers_save(body: LayersIn):
 @company.delete("/drawing-layers")
 def company_layers_reset():
     return service.layers_reset("company")
+
+
+class TypicalsIn(BaseModel):
+    typicals: Dict[str, Optional[Dict[str, Any]]]
+
+
+@company.get("/typical-circuits")
+def company_typicals():
+    return typicals.view("company")
+
+
+@company.put("/typical-circuits")
+def company_typicals_save(body: TypicalsIn):
+    return typicals.save("company", body.model_dump())
+
+
+@company.delete("/typical-circuits")
+def company_typicals_reset():
+    return typicals.reset("company")
 
 
 @company.get("/standard-solutions")
