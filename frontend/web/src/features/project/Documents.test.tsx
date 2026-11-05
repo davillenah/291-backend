@@ -7,10 +7,11 @@ import Documents, { DocList, destination, memoGroup, useDocuments } from "./Docu
 vi.mock("./SldInput", () => ({ default: ({ part, onOpenDoc }: { part: string; onOpenDoc: (k: string) => void }) => <div>single-line data {part}<button onClick={() => onOpenDoc("circuit_list")}>open the other</button></div> }));          // the board and the diagrams have their own tests
 vi.mock("./Memos", () => ({ default: ({ only }: { only?: string }) => <div>{"memos of " + only}</div> }));
 
-const doc = (key: string, es: string, tool: string, after: string[] = [], format = "pdf") => ({ key, system: "general", type: "CAL", es, en: es, format, tool, group: "calculation", after });
+const doc = (key: string, es: string, tool: string, after: string[] = [], format = "pdf") => ({ key, system: "general", type: "CAL", es, en: es, format, tool, group: format === "dxf" ? "drawings" : "calculation", after });
 const CATALOG = { electrical: { code: "E", systems: [{ key: "general", code: "GN", es: "General", en: "General" }], documents: [doc("calc_memo", "Memoria de cálculo", "memos"), doc("sld", "Diagrama unifilar", "sld", ["calc_memo"]), doc("tray_plan", "Plano troncal", "layout", [], "dxf"), doc("load_analysis", "Análisis de cargas y demanda", "loads"), doc("board_list", "Listado de tableros", "loads"), doc("circuit_list", "Listado de circuitos", "loads")] } };
 const row = (id: string, docKey: string, name: string, status = "planned", blocked: { name: string }[] = [], format = "pdf") => ({ id, code: "P-" + id, name, discipline: "electrical", format, revision: "Rev 00", status, due: "", doc: docKey, requirement: "REQ-001", downloadable: false, overdue: false, formats: [], doc_type: "other", subject: name, order: 1, after: [], blocked_by: blocked });
 const ROWS = [row("ENT-001", "calc_memo", "Memoria de cálculo", "in_review"), row("ENT-002", "sld", "Diagrama unifilar", "planned", [{ name: "Memoria de cálculo" }]), row("ENT-003", "tray_plan", "Plano troncal", "planned", [], "dxf"), row("ENT-004", "load_analysis", "Análisis de cargas y demanda"), row("ENT-005", "board_list", "Listado de tableros"), row("ENT-006", "circuit_list", "Listado de circuitos")];
+const DIAGRAM = { path: "electrical/PQ-01/drawing/SLD_TGBT.svg", name: "SLD_TGBT", ext: ".svg", kind: "sld", what: "diagram", discipline: "electrical", package: "PQ-01" };
 const sourceOf = (id: string, doc: string) => ({ id, name: doc, doc, kind: "csv", text: "", ready: true, generated: true, path: "p.csv" });
 const SOURCE = { id: "ENT-001", name: "Memoria de cálculo", kind: "markdown", text: "# Memoria", ready: true, path: "electrical/documents/docs/P-ENT-001.md" };
 const puts: string[] = [];
@@ -24,7 +25,7 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
     if (init?.method === "PUT") puts.push(String(init.body));
     if (init?.method === "POST") posts.push(url);
-    const body = url.includes("/document-catalog") ? CATALOG : url.includes("/engineering/analysis") ? { rows: [{ tag: "M-01", description: "Extractor", load: "11", unit: "kW", system: "power", length: "30", group: "", topology: "DOL", options: ["DOL", "VFD"], circuit: "C01" }], groups: [], ready: false } : url.includes("/source") ? (url.includes("ENT-004") ? ANALYSIS : url.includes("ENT-005") ? sourceOf("ENT-005", "board_list") : url.includes("ENT-006") ? sourceOf("ENT-006", "circuit_list") : url.includes("ENT-003") ? { ...SOURCE, id: "ENT-003", kind: "", text: "", ready: false } : SOURCE) : url.includes("/deliverables") ? ROWS : url.includes("/engineering") ? { diagrams: [], documents: [] } : {};
+    const body = url.includes("/document-catalog") ? CATALOG : url.includes("/engineering/analysis") ? { rows: [{ tag: "M-01", description: "Extractor", load: "11", unit: "kW", system: "power", length: "30", group: "", topology: "DOL", options: ["DOL", "VFD"], circuit: "C01" }], groups: [], ready: false } : url.includes("/source") ? (url.includes("ENT-004") ? ANALYSIS : url.includes("ENT-005") ? sourceOf("ENT-005", "board_list") : url.includes("ENT-006") ? sourceOf("ENT-006", "circuit_list") : url.includes("ENT-003") ? { ...SOURCE, id: "ENT-003", kind: "", text: "", ready: false } : SOURCE) : url.includes("/deliverables") ? ROWS : url.includes("/engineering") ? { diagrams: [DIAGRAM], documents: [] } : {};
     return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" }, json: () => Promise.resolve(body), text: () => Promise.resolve(JSON.stringify(body)) });
   }));
 });
@@ -110,6 +111,21 @@ describe("Documents of a discipline: the list at one side and the work area in t
     expect(calls.docs).toEqual(["circuit_list"]);
     fireEvent.click(screen.getByText("Listado de circuitos", { selector: "span" }));
     expect(await screen.findByText(/single-line data circuits/)).toBeTruthy();
+  });
+
+  it("groups the documents (analysis, calculation, drawings...) and lists the diagrams the platform generated with the drawings", async () => {
+    const picked: string[] = [];
+    function Grouped() {
+      const docs = useDocuments("ACME", "P-1", "electrical", 0);
+      return <DocList docs={docs} onPick={() => undefined} onPickFile={(f) => picked.push(f.path)} />;
+    }
+    render(<I18nProvider><Grouped /></I18nProvider>);
+    await screen.findByText("Plano troncal");
+    for (const g of ["Cálculo", "Planos y diagramas"]) expect(screen.getByRole("group", { name: g })).toBeTruthy();
+    const drawings = screen.getByRole("group", { name: "Planos y diagramas" });
+    expect(drawings.textContent).toContain("Plano troncal");
+    fireEvent.click(drawings.querySelectorAll("button")[1]);                                          // after the plan: the diagram of the board
+    expect(picked).toEqual([DIAGRAM.path]);
   });
 
   it("gives each memo its group", () => {

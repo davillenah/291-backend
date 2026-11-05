@@ -21,6 +21,7 @@ beforeEach(() => {
     if (url.includes("/sld/memo")) return reply(MEMO);
     if (url.includes("/sld/calculation")) return reply({ rows: [{ tag: "C-01" }], criteria: null });
     if (url.includes("/sld/status")) return reply({ state: "done", outputs: [], log: [] });
+    if (url.includes("/sld/auto")) return reply({ conditions: true, pending: [], started: false }, 202);
     if (url.includes("/sld/generate")) return reply({ state: "running", outputs: [], log: [] }, 202);
     if (url.includes("/study") && url.includes("/remake")) return reply({ exists: true, stale: false });
     if (url.includes("/lighting/study") || url.includes("/receptacles/study")) return reply(studyExists ? { exists: true, stale: true, report: true, saved_at: "2026-11-01T10:00:00" } : { exists: false });
@@ -52,14 +53,15 @@ describe("Memos: every generator in one place", () => {
     await waitFor(() => expect(calls.some((c) => c.method === "POST" && wanted(c))).toBe(true));
   };
 
-  it("asks for the calculation alone with its own run", () => asks("Calcular cables y protecciones", (c) => c.url.includes("diagrams=calc")));
-  it("asks for the memo and the summary with their own run", () => asks("Generar memoria y síntesis", (c) => c.url.includes("diagrams=none")));
   it("asks for the lighting study to be calculated again from the saved sheet", () => asks("Calcular y generar memoria", (c) => c.url.includes("/lighting/study/L0%40electrica_BT/remake?lang=es")));
   it("asks for the socket outlets study to be calculated again from the saved sheet", () => asks("Calcular y generar memoria", (c) => c.url.includes("/receptacles/study/L0%40electrica_BT/remake?lang=es"), 1));
 
-  it("generates by itself what fell behind: the memo and summary of the board and the studies of the plans", async () => {
+  it("has no button to calculate the cables or to make the memo: the server makes what fell behind and the studies of the plans are made again by themselves", async () => {
     show();
-    await waitFor(() => expect(posts().some((u) => u.includes("/sld/generate") && u.includes("diagrams=none"))).toBe(true));
+    await screen.findByText("TGBT");
+    expect(screen.queryByRole("button", { name: "Calcular cables y protecciones" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Generar memoria y síntesis" })).toBeNull();
+    await waitFor(() => expect(posts().some((u) => u.endsWith("/sld/auto"))).toBe(true));          // it only asks the server to look
     await waitFor(() => expect(posts().filter((u) => u.includes("/remake"))).toHaveLength(2));        // lighting and socket outlets
   });
 
@@ -82,7 +84,7 @@ describe("Memos: every generator in one place", () => {
     show(false);
     await screen.findByText("TGBT");
     expect(posts()).toHaveLength(0);
-    for (const name of ["Calcular cables y protecciones", "Generar memoria y síntesis", "Calcular y generar memoria"]) {
+    for (const name of ["Calcular y generar memoria"]) {
       for (const b of screen.getAllByRole("button", { name })) expect((b as HTMLButtonElement).disabled).toBe(true);
     }
   });

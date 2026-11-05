@@ -55,6 +55,12 @@ def engine_topology(value: str) -> str:
     return tables.engine_topology(value)
 
 
+def documents_ready(project_dir: Path, keys) -> bool:
+    """Whether every document of `keys` (electrical) is registered in the project and ready to issue."""
+    from epc.modules.engineering import sources
+    return all(sources.is_ready(project_dir, k) for k in keys)
+
+
 def publish_circuit_list(project_dir: Path, board: str = "") -> bool:
     """Write the circuit list (a document the platform makes from the analysis, each circuit naming its board) and say it is ready; False when no requirement asked for it."""
     from epc.modules.engineering import analysis, sources, tables
