@@ -27,6 +27,25 @@ def _why(section, d: dict) -> dict:
     return {"governs": governs, "thermal_mm2": thermal, "minimum_mm2": minimum, "in_a": d.get("in_a"), "iz_a": d.get("iz_a"), "limit_pct": d.get("limite_pct"), "du_pct": d.get("du_propia_pct")}
 
 
+def cable_text(section, d: dict, cable_type: str = "tetra_sep") -> str:
+    """The cable of a circuit the way the single-line diagram writes it: `3x150/75 mm² + PE 75 mm²` (phases, neutral and protective conductor by the type of cable); empty while the calculation has no section."""
+    if not section:
+        return ""
+    pe = "–" if d.get("pe_mm2") is None else f"{d['pe_mm2']:g}"
+    neutral = "–" if d.get("neutro_mm2") is None else d["neutro_mm2"]
+    if d.get("fases") == 1:
+        return {"tetra_inc": f"2x{section} mm²"}.get(cable_type, f"2x{section} + PE {pe} mm²")
+    forms = {"unifilar": f"3x1x{section} + 1x{neutral} + PE {pe} mm²", "tetra_inc": f"3x{section}/2x{pe} mm²"}
+    return forms.get(cable_type, f"3x{section}/{neutral} mm² + PE {pe} mm²")
+
+
+def _write_cables(rows: list, detail: dict, saved: dict) -> None:
+    """Put on each row the cable written the way the diagram writes it (the type of cable is a datum of the circuit)."""
+    types = {c["tag"]: c.get("cable_type") or "tetra_sep" for c in saved.get("circuits", [])}
+    for r in rows:
+        r["cable"] = cable_text(r.get("S"), detail.get(r["tag"], {}), types.get(r["tag"], "tetra_sep"))
+
+
 def calculation(d: Path, bid: str = "") -> dict:
     """Result of the last calculation: one row per circuit (what the diagram was drawn from) and the criteria that governed it."""
     bid = _resolve(d, bid)
@@ -41,6 +60,7 @@ def calculation(d: Path, bid: str = "") -> dict:
     saved = (repository.load_input(d, bid) if bid else None) or {"circuits": []}
     desc = {c["tag"]: c.get("description", "") for c in saved.get("circuits", [])}
     rows = [{"tag": t, "description": _description(t, desc, detail), **v, **{k: detail.get(t, {}).get(k) for k in ("tipo", "limite_pct", "du_propia_pct", "iz_a", "cumple", "metodo", "material", "aislacion", "cadena")}, "why": _why(v.get("S"), detail.get(t, {}))} for t, v in calc.items()]
+    _write_cables(rows, detail, saved)
     return {"rows": rows, "feeders": _feeders(base, name),
             "criteria": {"limits_pct": crit.get("limites_pct"), "conductor": crit.get("conductor"), "rcd_ma": crit.get("rcd_ma")}}
 
