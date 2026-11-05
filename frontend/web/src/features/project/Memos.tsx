@@ -3,7 +3,8 @@ import { api, Badge, BoardMemoView, BoardRow, CalcView, errorText, Key, SldStatu
 import BoardMemo from "./BoardMemo";
 import type { LightingStudy } from "./lightingApi";
 
-interface Props { client: string; code: string; canWrite: boolean; onOpenFiles: () => void }
+export type MemoGroup = "boards" | "lighting" | "receptacles";
+interface Props { client: string; code: string; canWrite: boolean; onOpenFiles: () => void; only?: MemoGroup }
 interface SheetRow { level: string; discipline: string }
 
 /** A run that takes a while on the server: ask for its status in a moment until it is over, then say so. */
@@ -35,6 +36,12 @@ function BoardLine({ board, base, client, code, canWrite, rev, refresh }: { boar
   const calculated = (calc.data?.rows.length ?? 0) > 0;
   const m = memo.data;
   const memoState = !m?.available ? "none" : m.stale ? "stale" : "fresh";
+  const tried = useRef(false);                                   // the calculation, the memo and the summary make themselves once the circuits are there: one try per visit, a failure is shown and not repeated
+  useEffect(() => {
+    if (tried.current || !canWrite || run.busy || board.circuits === 0 || !memo.data || !calc.data || (calculated && memoState === "fresh")) return;
+    tried.current = true;
+    ask("none");
+  }, [memo.data, calc.data]);          // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="card" style={{ marginBottom: 10 }}>
       <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap", gap: 8 }}>
@@ -70,6 +77,12 @@ function LightLine({ sheet, base, canWrite, lang, rev, refresh, onOpenFiles, wha
   };
   const s = study.data;
   const state = !s?.exists ? "none" : s.stale ? "stale" : "fresh";
+  const tried = useRef(false);                                   // a study that exists and fell behind its plan is made again by itself; a plan with no study yet waits for its button (it may have nothing drawn)
+  useEffect(() => {
+    if (tried.current || !canWrite || state !== "stale") return;
+    tried.current = true;
+    remake();
+  }, [state]);          // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="card" style={{ marginBottom: 10 }}>
       <b>{sheet}</b>
@@ -86,7 +99,7 @@ function LightLine({ sheet, base, canWrite, lang, rev, refresh, onOpenFiles, wha
 }
 
 /** Every generator of memos of the project in one place: the cables and protections of each board, its memo and summary, and the lighting study of each plan. Issue turns them into PDF. */
-export default function Memos({ client, code, canWrite, onOpenFiles }: Props) {
+export default function Memos({ client, code, canWrite, onOpenFiles, only }: Props) {
   const { t, lang } = useI18n();
   const tl = (k: string) => t(k as Key);
   const base = `/projects/${client}/${code}`;
@@ -96,19 +109,26 @@ export default function Memos({ client, code, canWrite, onOpenFiles }: Props) {
   const refresh = () => setRev((n) => n + 1);
   if (!boards.data || !sheets.data) return <State loading={boards.loading || sheets.loading} error={boards.error || sheets.error} />;
   const electrical = sheets.data.levels.filter((x) => x.discipline === "electrica_BT");
+  const shows = (g: MemoGroup) => !only || only === g;                     // a memo is a document with its own group: it shows only its own
   return (
     <>
       <p className="muted small">{tl("memos.help")}</p>
-      <h3>{tl("memos.boards")}</h3>
-      {boards.data.length === 0 ? <div className="state">{tl("memos.noBoards")}</div>
-        : boards.data.map((b) => <BoardLine key={b.id} board={b} base={base} client={client} code={code} canWrite={canWrite} rev={rev} refresh={refresh} />)}
-      <h3>{tl("memos.lighting")}</h3>
-      {electrical.length === 0 ? <div className="state">{tl("memos.noSheets")}</div>
-        : electrical.map((x) => <LightLine key={x.level} sheet={x.level} base={base} canWrite={canWrite} lang={lang} rev={rev} refresh={refresh} onOpenFiles={onOpenFiles} />)}
-      <h3>{tl("memos.receptacles")}</h3>
-      {electrical.length === 0 ? <div className="state">{tl("memos.noSheets")}</div>
-        : electrical.map((x) => <LightLine key={x.level} what="receptacles" sheet={x.level} base={base} canWrite={canWrite} lang={lang} rev={rev} refresh={refresh} onOpenFiles={onOpenFiles} />)}
-      <p className="muted small" style={{ marginTop: 10 }}>{tl("memos.cablesNote")}</p>
+      {shows("boards") && <>
+        <h3>{tl("memos.boards")}</h3>
+        {boards.data.length === 0 ? <div className="state">{tl("memos.noBoards")}</div>
+          : boards.data.map((b) => <BoardLine key={b.id} board={b} base={base} client={client} code={code} canWrite={canWrite} rev={rev} refresh={refresh} />)}
+        <p className="muted small" style={{ marginTop: 10 }}>{tl("memos.cablesNote")}</p>
+      </>}
+      {shows("lighting") && <>
+        <h3>{tl("memos.lighting")}</h3>
+        {electrical.length === 0 ? <div className="state">{tl("memos.noSheets")}</div>
+          : electrical.map((x) => <LightLine key={x.level} sheet={x.level} base={base} canWrite={canWrite} lang={lang} rev={rev} refresh={refresh} onOpenFiles={onOpenFiles} />)}
+      </>}
+      {shows("receptacles") && <>
+        <h3>{tl("memos.receptacles")}</h3>
+        {electrical.length === 0 ? <div className="state">{tl("memos.noSheets")}</div>
+          : electrical.map((x) => <LightLine key={x.level} what="receptacles" sheet={x.level} base={base} canWrite={canWrite} lang={lang} rev={rev} refresh={refresh} onOpenFiles={onOpenFiles} />)}
+      </>}
     </>
   );
 }

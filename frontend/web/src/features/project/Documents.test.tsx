@@ -2,9 +2,10 @@ import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@epc/ui";
-import Documents, { DocList, destination, useDocuments } from "./Documents";
+import Documents, { DocList, destination, memoGroup, useDocuments } from "./Documents";
 
-vi.mock("./SldInput", () => ({ default: () => <div>single-line data</div> }));          // the technical information has its own tests
+vi.mock("./SldInput", () => ({ default: () => <div>single-line data</div> }));          // the board and the diagrams have their own tests
+vi.mock("./Memos", () => ({ default: ({ only }: { only?: string }) => <div>{"memos of " + only}</div> }));
 
 const doc = (key: string, es: string, tool: string, after: string[] = [], format = "pdf") => ({ key, system: "general", type: "CAL", es, en: es, format, tool, group: "calculation", after });
 const CATALOG = { electrical: { code: "E", systems: [{ key: "general", code: "GN", es: "General", en: "General" }], documents: [doc("calc_memo", "Memoria de cálculo", "memos"), doc("sld", "Diagrama unifilar", "sld", ["calc_memo"]), doc("tray_plan", "Plano troncal", "layout", [], "dxf"), doc("load_analysis", "Análisis de cargas y demanda", "loads")] } };
@@ -81,17 +82,28 @@ describe("Documents of a discipline: the list at one side and the work area in t
     expect(screen.queryByRole("textbox", { name: "Memoria de cálculo" })).toBeNull();
   });
 
-  it("shows the technical information in the work area", async () => {
-    show("sld");
-    expect(await screen.findByRole("heading", { name: "Información técnica" })).toBeTruthy();
-    expect(screen.getByText("single-line data")).toBeTruthy();
+  it("shows the diagram data (title block and buttons) in the work area", async () => {
+    show("diagram");
+    expect(await screen.findByText("single-line data")).toBeTruthy();
   });
 
-  it("opens a plan in its canvas, a single-line diagram in the technical information, a memo in its generators and a text in the editor", () => {
+  it("shows a memo with its own group only", async () => {
+    show("memos");
+    expect(await screen.findByText("memos of boards")).toBeTruthy();
+    expect(screen.queryByText("memos of lighting")).toBeNull();
+  });
+
+  it("gives each memo its group", () => {
+    expect(memoGroup("lighting_calc")).toBe("lighting");
+    expect(memoGroup("receptacles_calc")).toBe("receptacles");
+    expect(memoGroup("calc_memo")).toBe("boards");
+  });
+
+  it("opens a plan in its canvas, a single-line diagram in its data, a memo in its generators and a text in the editor", () => {
     const known = CATALOG.electrical.documents;
     const plan = ROWS[2];
     expect(destination(plan as never, known as never)).toBe("layout");
-    expect(destination({ ...plan, doc: "sld" } as never, known as never)).toBe("sld");
+    expect(destination({ ...plan, doc: "sld" } as never, known as never)).toBe("diagram");
     expect(destination(ROWS[0] as never, known as never)).toBe("memos");          // a memo opens its generators
     expect(destination(ROWS[3] as never, known as never)).toBe("documents");
   });

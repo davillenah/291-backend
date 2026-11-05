@@ -31,7 +31,8 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 
-const show = (canWrite = true) => render(<I18nProvider><Memos client="ACME" code="P-1" canWrite={canWrite} onOpenFiles={() => undefined} /></I18nProvider>);
+const show = (canWrite = true, only?: "boards" | "lighting" | "receptacles") => render(<I18nProvider><Memos client="ACME" code="P-1" canWrite={canWrite} onOpenFiles={() => undefined} only={only} /></I18nProvider>);
+const posts = () => calls.filter((c) => c.method === "POST").map((c) => c.url);
 
 describe("Memos: every generator in one place", () => {
   it("lists each board and each electrical sheet with the state of what is generated", async () => {
@@ -56,9 +57,31 @@ describe("Memos: every generator in one place", () => {
   it("asks for the lighting study to be calculated again from the saved sheet", () => asks("Calcular y generar memoria", (c) => c.url.includes("/lighting/study/L0%40electrica_BT/remake?lang=es")));
   it("asks for the socket outlets study to be calculated again from the saved sheet", () => asks("Calcular y generar memoria", (c) => c.url.includes("/receptacles/study/L0%40electrica_BT/remake?lang=es"), 1));
 
+  it("generates by itself what fell behind: the memo and summary of the board and the studies of the plans", async () => {
+    show();
+    await waitFor(() => expect(posts().some((u) => u.includes("/sld/generate") && u.includes("diagrams=none"))).toBe(true));
+    await waitFor(() => expect(posts().filter((u) => u.includes("/remake"))).toHaveLength(2));        // lighting and socket outlets
+  });
+
+  it("does not make by itself a study that does not exist yet (the plan may have nothing drawn)", async () => {
+    studyExists = false;
+    show();
+    await screen.findByText("TGBT");
+    await screen.findAllByText("Sin estudio");
+    expect(posts().filter((u) => u.includes("/remake"))).toHaveLength(0);
+  });
+
+  it("shows only the group of the memo it was asked for", async () => {
+    show(true, "lighting");
+    await screen.findByText("Iluminación: estudio y memoria de cada plano");
+    expect(screen.queryByText("TGBT")).toBeNull();
+    expect(screen.queryByText("Tomacorrientes por plano")).toBeNull();
+  });
+
   it("does not let someone who cannot write generate anything", async () => {
     show(false);
     await screen.findByText("TGBT");
+    expect(posts()).toHaveLength(0);
     for (const name of ["Calcular cables y protecciones", "Generar memoria y síntesis", "Calcular y generar memoria"]) {
       for (const b of screen.getAllByRole("button", { name })) expect((b as HTMLButtonElement).disabled).toBe(true);
     }

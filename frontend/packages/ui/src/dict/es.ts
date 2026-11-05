@@ -660,7 +660,7 @@ export const es = {
     "locale.es-AR": "Español",
     "eng.sub.memos": "Memorias",
     "memo.goMemos": "Generar en Memorias",
-    "memos.help": "Todos los generadores de memorias del proyecto, en un solo lugar: aquí se calcula y se genera, y en las pantallas de trabajo solo se ven los resultados. El PDF de cada memoria se hace al emitir.",
+    "memos.help": "Los generadores de memorias del proyecto, cada uno con su grupo: se calculan y se generan solos cuando la información está completa (cables y protecciones, memoria y síntesis de cada tablero, y los estudios cuando el plano cambia). Los botones sirven para volver a generarlos. El PDF de cada memoria se hace al emitir.",
     "memos.boards": "Tableros: cables y protecciones, memoria y síntesis",
     "memos.lighting": "Iluminación: estudio y memoria de cada plano",
     "memos.circuits": "circuitos",
