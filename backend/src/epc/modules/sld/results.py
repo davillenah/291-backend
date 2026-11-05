@@ -67,7 +67,7 @@ def calculation(d: Path, bid: str = "") -> dict:
 
 def _hash(d: Path, data: dict) -> str:
     """Fingerprint of what a calculation was made from: the board data and the document of standard solutions in force for the project (a change in either makes the memo stale)."""
-    return sha256_json([data, repository.solutions_digest(d)])[:16]
+    return sha256_json([{k: v for k, v in data.items() if k != "layout"}, repository.solutions_digest(d)])[:16]          # where the drawings were moved to does not change what is calculated
 
 
 def _upstream(d: Path, board: dict) -> Optional[dict]:

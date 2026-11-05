@@ -241,6 +241,10 @@ def design(data: dict, out_dir: Path, name: str, criteria: Optional[dict] = None
     figures_json = out / f"{name}_cifras.json"
     figures_json.write_text(json.dumps(figures, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     env = dict(os.environ, EPC_TITLEBLOCK_JSON=str(request_json), SLD_CALC_JSON=str(calc_json), SLD_CALC_DETAIL=str(detail_json), SLD_FIGURES_JSON=str(figures_json))
+    if data.get("layout"):                                      # the positions the person moved by hand: the single-line generator puts the circuits and the set where they were left
+        layout_json = out_dir / "layout.json"
+        layout_json.write_text(json.dumps(data["layout"], ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        env["SLD_LAYOUT_JSON"] = str(layout_json)
     log, error = [], None
     if "sld" in diagrams:
         run = subprocess.run([sys.executable, "-m", "epc_sld.sld_paginate", "default", str(xlsx), str(out), f"SLD_{name}", "default", "default", str(maxl)],

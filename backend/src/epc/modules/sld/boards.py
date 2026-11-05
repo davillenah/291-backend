@@ -79,7 +79,7 @@ def boards(d: Path) -> list:
         data = repository.load_input(d, bid) or {}
         b = {**Board().model_dump(), **(data.get("board") or {})}
         st = repository.load_status(d, bid)
-        out.append({"id": bid, "name": b["name"] or bid, "voltage_v": b["voltage_v"], "system": b["system"], "icc_ka": b["icc_ka"], "circuits": len(data.get("circuits") or []),
+        out.append({"id": bid, "file": st.get("name") or "", "name": b["name"] or bid, "voltage_v": b["voltage_v"], "system": b["system"], "icc_ka": b["icc_ka"], "circuits": len(data.get("circuits") or []),
                     "supplied_from": b["supplied_from"], "supply_tag": b["supply_tag"], "level": b["level"], "location": _location(data), "state": st.get("state", "idle"), "finished": st.get("finished")})
     return out
 
@@ -151,6 +151,7 @@ def save(d: Path, body: SldIn, bid: str = "", notify: bool = True) -> dict:
         raise Invalid(errors)
     if not bid:
         bid = repository.new_id(d, data["board"]["name"])
+    data["layout"] = (repository.load_input(d, bid) or {}).get("layout") or {}                   # the positions moved by hand are not what the screen of data sends: they stay
     repository.save_input(d, bid, data)
     _after_save(d, notify)
     return view(d, bid)

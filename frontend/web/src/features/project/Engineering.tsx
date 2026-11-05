@@ -44,7 +44,7 @@ export default function Engineering({ client, code, disciplines, onOpenTeam, sub
       </aside>
       <main className={"engmain" + (wide ? " wide" : "")}>
         {sub === "documents" && memo && !panel && <div className="docedit"><MemoDoc key={memo.board.id + memo.kind} client={client} code={code} board={memo.board} kind={memo.kind} canWrite={canWrite} /></div>}
-        {sub === "documents" && file && !memo && !panel && <div className="docedit"><FileView client={client} code={code} f={file} /></div>}
+        {sub === "documents" && file && !memo && !panel && <div className="docedit"><FileView client={client} code={code} f={file} canWrite={canWrite} /></div>}
         {sub === "documents" && !(memo && !panel) && !(file && !panel) && <div className="docedit"><Documents client={client} code={code} discipline={disc} canWrite={canWrite} item={current} tool={tool} panel={panel} onPanel={(p) => onSub(p || "documents")} onOpenTeam={onOpenTeam} onChanged={() => setRev((r) => r + 1)} onOpenDoc={(key) => { const x = docs.rows.find((r) => r.doc === key); if (x) { setPickedDoc(x.id); onSub("documents"); } }} onWork={(x) => onSub(x)} /></div>}
         {sub === "layout" && <Layout client={client} code={code} canWrite={canWrite} projectDiscipline={disc} projectDisciplines={shown} />}
         {sub === "coordination" && <Coordination client={client} code={code} discipline="" canWrite={canWrite} standalone />}

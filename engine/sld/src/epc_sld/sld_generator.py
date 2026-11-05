@@ -134,6 +134,14 @@ def _leg_text(r, tipo):
     return f"3x{S}/{N} mm² + PE {PE:g} mm²"
 
 
+def _pair(v):
+    """Un desplazamiento [dx, dy] en mm; lo que no sea un par de números vale 0."""
+    try:
+        return float(v[0]), float(v[1])
+    except (TypeError, ValueError, IndexError, KeyError):
+        return 0.0, 0.0
+
+
 def _bind(page, tx, ty, k):
     return f'<g transform="translate({tx:.2f},{ty:.2f}) scale({k:.4f})">' + '\n'.join(page) + '</g>'
 
@@ -153,6 +161,8 @@ class _Sheet:
         self.txt_vis = FS_TXT / self.s_diag if self.s_diag != 1.0 else None   # A3: texto del diagrama y tabla a 2 mm visibles (None = tamaño normal)
         self.sp = 1.6 if self.txt_vis is not None else 1.0   # A3: más separación entre líneas de texto (2 mm) para que no se solapen
         self.d, self.used, self.leaves, self.cache = [], set(), [], {}
+        self.blocks = []                    # (desde, hasta, circuito de cabecera): lo que se dibujó de cada circuito, para poder moverlo (SLD_LAYOUT_JSON)
+        self.shift_all, self.shift, self.bus_end = (0.0, 0.0), {}, BUS_END
         self.rol = 'sld.diagram'            # rol de las líneas que se dibujan ahora (la tabla y las referencias son anotación: sld.text)
         self.sin_tabla = env.get('SLD_SIN_TABLA', '') == '1'   # la tabla de cálculo sale en su propia lámina
         self.solo_tabla = env.get('SLD_SOLO_TABLA', '') == '1'
@@ -175,8 +185,43 @@ class _Sheet:
         self.drawn = set(u for t in self.roots for u in self.descendants(t))
         nl = max(1, len([t for t in self.drawn if not self.kids[t]]))
         self.pitch = min(68.0, (539.0 if sub else 540.0) / nl)   # hoja paginada: 40 mm reservados a la derecha de la barra para 'continua en hoja'
+        self.root_of = {u: r for r in self.roots for u in self.descendants(r)}
+        self.root_x, x = {}, X0                                  # el eje de cada circuito que cuelga de la barra, antes de moverlo
+        for r in self.roots:
+            self.root_x[r] = x + self.gw(r) / 2; x += self.gw(r)
+        self.read_layout()
 
     def descendants(self, t): return [t] + [u for k in self.kids[t] for u in self.descendants(k)]
+
+    # ---------- posiciones movidas a mano ----------
+    def read_layout(self):
+        """Las posiciones que se movieron a mano (SLD_LAYOUT_JSON: {"all": [dx, dy], "circuits": {TAG: [dx, 0]}}, en mm): el conjunto se mueve en los dos ejes y cada circuito que cuelga de la barra, a lo ancho."""
+        path = self.env.get('SLD_LAYOUT_JSON', '')
+        data = json.load(open(path, encoding='utf-8')) if path and os.path.exists(path) else {}
+        self.shift_all = _pair(data.get('all'))
+        self.shift = {t: _pair(v)[0] for t, v in (data.get('circuits') or {}).items() if t in self.root_x}
+        xs = [self.root_x[t] + self.dx(t) for t in self.roots]
+        self.bus_end = max(BUS_END, max(xs) + 5.0) if xs else BUS_END          # la barra llega hasta el último circuito
+
+    def dx(self, t): return self.shift.get(self.root_of.get(t, t), 0.0)
+
+    def mark(self, start, tag):
+        """Anota que lo dibujado desde `start` hasta ahora es del circuito de cabecera `tag`."""
+        if len(self.d) > start: self.blocks.append((start, len(self.d), tag))
+
+    def apply_layout(self):
+        """Agrupa lo dibujado de cada circuito en su <g data-circuit> (movido lo que se pidió) y todo el diagrama en <g data-block="all">: así el SVG se puede mover por grupos y el DXF sale donde se dejó."""
+        out, pos = [], 0
+        for start, end, tag in sorted(self.blocks):
+            out += self.d[pos:start]
+            dx = self.shift.get(tag, 0.0)
+            tr = f' transform="translate({dx:.2f},0)"' if dx else ''
+            out.append(f'<g data-circuit="{xesc(tag)}"{tr}>' + '\n'.join(self.d[start:end]) + '</g>')
+            pos = end
+        out += self.d[pos:]
+        ax, ay = self.shift_all
+        tr = f' transform="translate({ax:.2f},{ay:.2f})"' if (ax or ay) else ''
+        self.d = [f'<g data-block="all"{tr}>' + '\n'.join(out) + '</g>']
 
     def read_figures(self):
         """Las cifras del cálculo (solo se leen)."""
@@ -317,14 +362,14 @@ class _Sheet:
         line(xa, 35, xa, 40, RED)
         self.place('lv_mccb_basic', {'tag': 'Q-GRAL'}, xa, 40)
         line(xa, 75, xa, YBAR)
-        bus_start = 40.0 if self.prev_h else xa   # hoja con barra que viene: la barra llega al borde izquierdo del recuadro + 5 mm
-        line(bus_start, YBAR, BUS_END, YBAR, BLUE, 0.7)
+        bus_start = 40.0 if self.prev_h else min([xa] + [self.root_x[t] + self.dx(t) for t in self.roots])   # hoja con barra que viene: la barra llega al borde izquierdo del recuadro + 5 mm
+        line(bus_start, YBAR, self.bus_end, YBAR, BLUE, 0.7)
         if self.prev_h: T(bus_start, YBAR - 2, f"← VIENE DE HOJA {self.prev_h}", bold=True)
-        if self.next_h: T(BUS_END, YBAR + 4.6, f"CONTINÚA EN HOJA {self.next_h} →", anchor="end", bold=True)
+        if self.next_h: T(self.bus_end, YBAR + 4.6, f"CONTINÚA EN HOJA {self.next_h} →", anchor="end", bold=True)
         self.bdp = self.fig['bar']['in_a']
         T(xa + 4, YBAR - 2, 'BUS', bold=True)                  # extremo izquierdo, una sola vez
-        T(BUS_END, YBAR - 6, f"BARRA PRINCIPAL {self.bdp} A · {self.v:.0f} V · {self.tb['SISTEMA']}", anchor='end')  # extremo derecho, sobre la barra
-        T(BUS_END, YBAR - 2, f"Icc {self.icc:g} kA · 3F+N", anchor='end')
+        T(self.bus_end, YBAR - 6, f"BARRA PRINCIPAL {self.bdp} A · {self.v:.0f} V · {self.tb['SISTEMA']}", anchor='end')  # extremo derecho, sobre la barra
+        T(self.bus_end, YBAR - 2, f"Icc {self.icc:g} kA · 3F+N", anchor='end')
 
     def draw_feeder_text(self):
         """El texto de la acometida, junto al cable de entrada (horizontal, sobre el Q-GRAL): el cable y su protección vienen del tablero superior."""
@@ -336,7 +381,9 @@ class _Sheet:
     def draw_boards(self):
         x = X0
         for t in self.roots:
+            start = len(self.d)
             self.layout(t, x, YBAR + 4.22, top=True); x += self.gw(t)
+            self.mark(start, t)
 
     def leg_strings(self, t):
         r = self.r[t]
@@ -352,6 +399,7 @@ class _Sheet:
         self.y_out = max(low + 3 + GAP_PE + 2 + 8 + leg_max, low + CABLE_H + 8 + 3)  # ta = y_out-8, la flecha del símbolo queda en ta
         self.leg_tops = []
         for t, xc, ab in leaves:
+            start = len(self.d)
             ta = self.y_out - 8                       # flecha de salida (lv_cable_run) a 8 mm de la carga
             r = self.r[t]
             l2 = self.leg_strings(t)[1][0]
@@ -362,12 +410,13 @@ class _Sheet:
             self.leg_tops.append(ta - 2 - max(len(f"{t} / {r['L']:g} m"), len(l2), len('XLPE/Cu IRAM 2178')) * 2.3)
             lsid, lsl = self.load_of(t)
             self.place(lsid, lsl, xc, self.y_out)
+            self.mark(start, self.root_of[t])
 
     def draw_earth_bar(self):
         y_pe = max(ab for _, _, ab in self.leaves) + 3; x_pe0 = 46   # debajo de todos los simbolos de ramas, encima de leyendas
         print('PE y', round(y_pe,1), 'leyendas desde', round(min(self.leg_tops),1), file=sys.stderr)                     # barra PE encima de las leyendas de cable (como en la referencia)
-        x_cab1 = min(xc for _, xc, _ in self.leaves)                       # primer cable de salida
-        self.line(x_pe0, y_pe, BUS_END, y_pe, GREEN, 0.25, '10 1 2 1')
+        x_cab1 = min(xc + self.dx(t) for t, xc, _ in self.leaves)          # primer cable de salida
+        self.line(x_pe0, y_pe, self.bus_end, y_pe, GREEN, 0.25, '10 1 2 1')
         self.place('lv_earth_pe', {'tag': 'PE'}, x_pe0, y_pe)
         self.T(x_cab1 - 5, y_pe - 1.5, 'BARRA PE', anchor='end', col=GREEN)   # 5 mm antes de la linea roja
 
@@ -423,6 +472,7 @@ class _Sheet:
         return dict(RX=655.0, XC=655.0, XV=655.0, Y0=22.0, TIT=FS_TIT, LSR=5.5, WRAP=80, WRAPC=80, LSC=LS)
 
     def draw_references(self, g):
+        """Las referencias (símbolos y trazos); devuelve dónde terminan."""
         T, line, y = self.T, self.line, g['Y0']
         T(g['RX'], y, 'REFERENCIAS', size=g['TIT'], bold=True); y += 6
         for sid in sorted(self.used):
@@ -431,17 +481,19 @@ class _Sheet:
             T(g['RX'], y, sg, bold=True); T(g['RX'] + 18, y, ds); y += g['LSR']
         line(g['RX'], y, g['RX'] + 14, y, BLACK, 0.7); T(g['RX'] + 18, y + 1, 'Barra de potencia BDP (trazo 0,7)'); y += g['LSR']
         line(g['RX'], y, g['RX'] + 14, y, GREEN, 0.25, '10 1 2 1'); T(g['RX'] + 18, y + 1, 'Barra PE / proteccion (verde)')
+        return y + g['LSR']
 
-    def draw_calculations(self, g):
-        y = g['Y0']
+    def draw_calculations(self, g, y):
+        """Los cálculos referenciales desde `y`; devuelve dónde terminan."""
         self.T(g['XC'], y, 'CALCULOS (referencial)', size=g['TIT'], bold=True); y += 6
         for ln in self.fig['lines']:
             for w_ in textwrap.wrap(ln, g['WRAPC'] if self.a3 else 80):
                 self.T(g['XC'], y, w_); y += g['LSC']
+        return y
 
-    def draw_verification(self, g):
-        """Las verificaciones del tablero con su estado; devuelve dónde terminan."""
-        T, y, wrap, lsc = self.T, g['Y0'], g['WRAP'], g['LSC']
+    def draw_verification(self, g, y):
+        """Las verificaciones del tablero con su estado, desde `y`; devuelve dónde terminan."""
+        T, wrap, lsc = self.T, g['WRAP'], g['LSC']
         T(g['XV'], y, 'VERIFICACION', size=g['TIT'], bold=True); y += 6
         for c in self.fig['checks']:
             txt, ok = c['text'], c['ok']
@@ -470,9 +522,9 @@ class _Sheet:
     def draw_side_columns(self):
         g = self.reference_layout()
         self.txt_vis = None   # de aquí en adelante, el texto usa su tamaño (referencias en A3 ya van a 2 mm)
-        self.draw_references(g)
-        self.draw_calculations(g)
-        self.draw_notes(g, self.draw_verification(g))
+        y_ref = self.draw_references(g)
+        y_calc = self.draw_calculations(g, g['Y0'] if self.a3 else y_ref + 5)           # A3: una columna al lado de la otra; A1: una debajo de la otra (si no, se montan)
+        self.draw_notes(g, self.draw_verification(g, g['Y0'] if self.a3 else y_calc + 5))
         if self.solo_tabla: self.d = self.d[self.k_tab:self.k_ref]   # hoja solo de tabla: la tabla de circuitos sale en su propia lámina
 
     # ---------- rótulo + modificaciones + export ----------
@@ -561,7 +613,7 @@ class _Sheet:
     def build(self):
         self.read_board()
         self.draw_header(); self.draw_service(); self.draw_feeder_text(); self.draw_boards()
-        self.draw_outputs(); self.draw_earth_bar(); self.draw_box()
+        self.draw_outputs(); self.draw_earth_bar(); self.draw_box(); self.apply_layout()
         self.tree = []
         for t in self.roots: self.walk(t)
         self.draw_table()

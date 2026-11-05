@@ -1,0 +1,59 @@
+"""The positions of a single-line diagram that were moved by hand: the set up or down and sideways, and each circuit that hangs from the bar sideways (millimetres of the sheet). They are saved in the data of
+the board (a text a git follows), they do not change what is calculated (the memo does not go stale) and the generator draws the circuits where they were left."""
+from pathlib import Path
+from typing import Dict, List
+
+from epc.core.errors import Invalid, NotFound
+from epc.modules.sld import repository
+from epc.modules.sld.boards import _resolve
+
+LIMIT_ALL, LIMIT_CIRCUIT = 400.0, 600.0                 # how far (mm) the set or a circuit may be moved
+
+
+def _number(v, limit: float, where: str, errors: Dict[str, str]) -> float:
+    try:
+        x = float(v)
+    except (TypeError, ValueError):
+        errors[where] = "a number (mm)"
+        return 0.0
+    if abs(x) > limit:
+        errors[where] = f"at most {limit:g} mm either way"
+    return round(x, 2)
+
+
+def roots(saved: dict) -> List[str]:
+    """The circuits that hang from the bar (the ones that can be moved sideways)."""
+    return [c["tag"] for c in saved.get("circuits", []) if not (c.get("parent_tag") or "").strip()]
+
+
+def view(d: Path, bid: str = "") -> dict:
+    """{all: [dx, dy], circuits: {tag: [dx, 0]}, movable: [tags]} of a board."""
+    bid = _resolve(d, bid)
+    saved = repository.load_input(d, bid) if bid else None
+    if not saved:
+        raise NotFound("board not found")
+    own = saved.get("layout") or {}
+    return {"all": list(own.get("all") or [0, 0]), "circuits": dict(own.get("circuits") or {}), "movable": roots(saved)}
+
+
+def save(d: Path, body: dict, bid: str = "") -> dict:
+    """Keep the positions the person left (what is zero is not kept); it stops with what is wrong."""
+    bid = _resolve(d, bid)
+    saved = repository.load_input(d, bid) if bid else None
+    if not saved:
+        raise NotFound("board not found")
+    errors: Dict[str, str] = {}
+    raw = body.get("all") or [0, 0]
+    both = [_number(raw[i] if len(raw) > i else 0, LIMIT_ALL, f"all.{i}", errors) for i in (0, 1)]
+    movable, circuits = set(roots(saved)), {}
+    for tag, v in (body.get("circuits") or {}).items():
+        if tag not in movable:
+            errors[f"circuits.{tag}"] = "only the circuits that hang from the bar can be moved"
+            continue
+        dx = _number(v[0] if isinstance(v, list) and v else v, LIMIT_CIRCUIT, f"circuits.{tag}", errors)
+        if dx:
+            circuits[tag] = [dx, 0]
+    if errors:
+        raise Invalid(errors)
+    repository.save_input(d, bid, {**{k: v for k, v in saved.items() if k != "schema_version"}, "layout": {"all": both, "circuits": circuits}})
+    return view(d, bid)
