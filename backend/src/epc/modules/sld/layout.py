@@ -36,6 +36,19 @@ def view(d: Path, bid: str = "") -> dict:
     return {"all": list(own.get("all") or [0, 0]), "circuits": dict(own.get("circuits") or {}), "movable": roots(saved)}
 
 
+def _circuits(raw: dict, movable: set, errors: Dict[str, str]) -> Dict[str, list]:
+    """The circuits moved sideways, as [dx, 0] (what is zero is not kept)."""
+    out: Dict[str, list] = {}
+    for tag, v in (raw or {}).items():
+        if tag not in movable:
+            errors[f"circuits.{tag}"] = "only the circuits that hang from the bar can be moved"
+            continue
+        dx = _number(v[0] if isinstance(v, list) and v else v, LIMIT_CIRCUIT, f"circuits.{tag}", errors)
+        if dx:
+            out[tag] = [dx, 0]
+    return out
+
+
 def save(d: Path, body: dict, bid: str = "") -> dict:
     """Keep the positions the person left (what is zero is not kept); it stops with what is wrong."""
     bid = _resolve(d, bid)
@@ -45,14 +58,7 @@ def save(d: Path, body: dict, bid: str = "") -> dict:
     errors: Dict[str, str] = {}
     raw = body.get("all") or [0, 0]
     both = [_number(raw[i] if len(raw) > i else 0, LIMIT_ALL, f"all.{i}", errors) for i in (0, 1)]
-    movable, circuits = set(roots(saved)), {}
-    for tag, v in (body.get("circuits") or {}).items():
-        if tag not in movable:
-            errors[f"circuits.{tag}"] = "only the circuits that hang from the bar can be moved"
-            continue
-        dx = _number(v[0] if isinstance(v, list) and v else v, LIMIT_CIRCUIT, f"circuits.{tag}", errors)
-        if dx:
-            circuits[tag] = [dx, 0]
+    circuits = _circuits(body.get("circuits"), set(roots(saved)), errors)
     if errors:
         raise Invalid(errors)
     repository.save_input(d, bid, {**{k: v for k, v in saved.items() if k != "schema_version"}, "layout": {"all": both, "circuits": circuits}})

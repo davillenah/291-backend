@@ -185,13 +185,21 @@ class _Sheet:
         self.drawn = set(u for t in self.roots for u in self.descendants(t))
         nl = max(1, len([t for t in self.drawn if not self.kids[t]]))
         self.pitch = min(68.0, (539.0 if sub else 540.0) / nl)   # hoja paginada: 40 mm reservados a la derecha de la barra para 'continua en hoja'
-        self.root_of = {u: r for r in self.roots for u in self.descendants(r)}
-        self.root_x, x = {}, X0                                  # el eje de cada circuito que cuelga de la barra, antes de moverlo
-        for r in self.roots:
-            self.root_x[r] = x + self.gw(r) / 2; x += self.gw(r)
+        self.place_roots()
         self.read_layout()
 
     def descendants(self, t): return [t] + [u for k in self.kids[t] for u in self.descendants(k)]
+
+    def place_roots(self):
+        """De qué circuito de la barra cuelga cada uno y dónde está el eje de cada uno de ellos (antes de moverlo)."""
+        self.root_of = {u: r for r in self.roots for u in self.descendants(r)}
+        self.root_x, x = {}, X0
+        for r in self.roots:
+            self.root_x[r] = x + self.gw(r) / 2; x += self.gw(r)
+
+    def bar_start(self, xa):
+        """Dónde empieza la barra: en la acometida o, si se movió un circuito más a la izquierda, en ese circuito."""
+        return min([xa] + [self.root_x[t] + self.dx(t) for t in self.roots])
 
     # ---------- posiciones movidas a mano ----------
     def read_layout(self):
@@ -362,7 +370,7 @@ class _Sheet:
         line(xa, 35, xa, 40, RED)
         self.place('lv_mccb_basic', {'tag': 'Q-GRAL'}, xa, 40)
         line(xa, 75, xa, YBAR)
-        bus_start = 40.0 if self.prev_h else min([xa] + [self.root_x[t] + self.dx(t) for t in self.roots])   # hoja con barra que viene: la barra llega al borde izquierdo del recuadro + 5 mm
+        bus_start = 40.0 if self.prev_h else self.bar_start(xa)   # hoja con barra que viene: la barra llega al borde izquierdo del recuadro + 5 mm
         line(bus_start, YBAR, self.bus_end, YBAR, BLUE, 0.7)
         if self.prev_h: T(bus_start, YBAR - 2, f"← VIENE DE HOJA {self.prev_h}", bold=True)
         if self.next_h: T(self.bus_end, YBAR + 4.6, f"CONTINÚA EN HOJA {self.next_h} →", anchor="end", bold=True)
@@ -471,6 +479,10 @@ class _Sheet:
         self.line(648, 15, 648, 500, BLACK, 0.25)
         return dict(RX=655.0, XC=655.0, XV=655.0, Y0=22.0, TIT=FS_TIT, LSR=5.5, WRAP=80, WRAPC=80, LSC=LS)
 
+    def below(self, g, y):
+        """Dónde empieza la columna que sigue: A3 las pone una al lado de la otra (misma altura); A1, una debajo de la otra (si no, se montan)."""
+        return g['Y0'] if self.a3 else y + 5
+
     def draw_references(self, g):
         """Las referencias (símbolos y trazos); devuelve dónde terminan."""
         T, line, y = self.T, self.line, g['Y0']
@@ -523,8 +535,8 @@ class _Sheet:
         g = self.reference_layout()
         self.txt_vis = None   # de aquí en adelante, el texto usa su tamaño (referencias en A3 ya van a 2 mm)
         y_ref = self.draw_references(g)
-        y_calc = self.draw_calculations(g, g['Y0'] if self.a3 else y_ref + 5)           # A3: una columna al lado de la otra; A1: una debajo de la otra (si no, se montan)
-        self.draw_notes(g, self.draw_verification(g, g['Y0'] if self.a3 else y_calc + 5))
+        y_calc = self.draw_calculations(g, self.below(g, y_ref))
+        self.draw_notes(g, self.draw_verification(g, self.below(g, y_calc)))
         if self.solo_tabla: self.d = self.d[self.k_tab:self.k_ref]   # hoja solo de tabla: la tabla de circuitos sale en su propia lámina
 
     # ---------- rótulo + modificaciones + export ----------
