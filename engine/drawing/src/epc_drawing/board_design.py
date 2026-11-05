@@ -102,7 +102,7 @@ def excel_rows(data: dict):
         if c.get("route"):                                           # real route: its total is the length of the cable (single source)
             row["RUTA"] = c["route"]
             row["LONGITUD_m"] = round(sum(float(s["length_m"]) for s in c["route"]), 3)
-        circuitos.append({**row, **_flags(c)})
+        circuitos.append({**row, **_flags(c), **({"SIMBOLOS": c["symbols"]} if c.get("symbols") else {})})
     return tablero, circuitos
 
 

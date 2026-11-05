@@ -58,7 +58,7 @@ def _job(d: Path, bid: str, data: dict, name: str, diagrams: str = "sld") -> Non
     repository.save_status(d, bid, st)
 
 
-def generate(d: Path, wait: bool = False, diagrams: str = "sld", bid: str = "") -> dict:
+def generate(d: Path, wait: bool = False, diagrams: str = "sld", bid: str = "", refresh: bool = False) -> dict:
     if diagrams not in ("sld", "mld", "sld,mld", "none", "calc"):
         raise Invalid({"diagrams": "sld, mld, sld,mld, none (calculation and memo only) or calc (the calculation alone)"})
     bid = _resolve(d, bid)
@@ -68,7 +68,7 @@ def generate(d: Path, wait: bool = False, diagrams: str = "sld", bid: str = "") 
     errors = validate(saved)
     if errors:
         raise Invalid(errors)
-    if diagrams not in ("none", "calc"):                         # the memo and summary come before the diagram, calculated on the data as they are now
+    if diagrams not in ("none", "calc") and not refresh:         # the memo and summary come before the diagram, calculated on the data as they are now (a run that refreshes makes them itself)
         m = memo(d, bid)
         if not m["available"] or m["stale"]:
             raise Conflict({"memo": "calculate the memo and summary of the board first"})

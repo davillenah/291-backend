@@ -264,7 +264,26 @@ def _solucion(c, tag, top, tipo, in_a, i_b, icu, sens_ma, hay_hijos, documento):
     kind = str(c.get("KIND") or "auto").strip().lower() or "auto"
     f = SOL.facts(tag, str(c.get("DESCRIPCION") or ""), str(c.get("NOTAS") or ""), top, kind, str(c.get("FASE") or "3F").strip().upper(), tipo, in_a, i_b, icu, sens_ma,
                   hay_hijos, top in TOPOLOGIAS_MOTOR)
-    return SOL.resolve(f, documento)
+    return _swap_symbols(SOL.resolve(f, documento), c.get("SIMBOLOS"))
+
+
+def _short(symbol: str) -> str:
+    """The short name a symbol gets in the designation of a device (lv_mccb_lsig -> MCCB LSIG)."""
+    return (symbol[3:] if symbol.startswith("lv_") else symbol).upper().replace("_", " ")
+
+
+def _swap_symbols(sol: dict, swaps) -> dict:
+    """The symbols the person changed by hand in the chain of a circuit (`<position>:<symbol it had>` -> the symbol it has now): the device keeps its poles, label and slots and its short name follows the symbol.
+    A change that does not match the chain any more (the standard solution changed) is left out."""
+    if not swaps:
+        return sol
+    chain, disp = [dict(it) for it in sol["chain"]], sol["disp"]
+    for key, new in swaps.items():
+        pos, _, had = str(key).partition(":")
+        if pos.isdigit() and int(pos) < len(chain) and chain[int(pos)]["symbol"] == had:
+            old_short, chain[int(pos)]["symbol"], chain[int(pos)]["short"] = chain[int(pos)].get("short") or "", new, _short(new)
+            disp = disp.replace(old_short, _short(new), 1) if old_short else disp
+    return {**sol, "chain": chain, "disp": disp}
 
 
 _MATERIAL = {"cobre": "cu", "cu": "cu", "aluminio": "al", "al": "al"}

@@ -298,20 +298,22 @@ class _Sheet:
             elif el.getparent() is not None:
                 el.getparent().remove(el)
 
-    def sym_svg(self, sid, slots, x, y):
+    def sym_svg(self, sid, slots, x, y, mark=''):
         if not os.path.exists(self.sym_file(sid)):
             print('AVISO: falta símbolo', sid, '-> recuadro ??', file=sys.stderr)
-            return (f'<g class="sym" data-layer="sld.diagram" transform="translate({x:.2f},{y:.2f})">'
+            return (f'<g class="sym" data-layer="sld.diagram"{mark} transform="translate({x:.2f},{y:.2f})">'
                     '<rect x="-5" y="0" width="10" height="10" fill="none" stroke="#0000ff" stroke-width="0.25"/>'
                     '<text x="0" y="6.4" font-size="3.47" text-anchor="middle" font-family="Arial, sans-serif" fill="#000000">??</text></g>')
         frag = self.fragment(sid)
         self.tidy_slots(frag)
         if sid == 'lv_busbar_node': self.drop_bus_label(frag)
         self.fill_slots(frag, slots)
-        return f'<g class="sym" data-layer="sld.diagram" data-sid="{sid}" transform="translate({x:.2f},{y:.2f})">' + etree.tostring(frag, encoding='unicode') + '</g>'
+        return f'<g class="sym" data-layer="sld.diagram" data-sid="{sid}"{mark} transform="translate({x:.2f},{y:.2f})">' + etree.tostring(frag, encoding='unicode') + '</g>'
 
-    def place(self, sid, slots, x, y):
-        self.used.add(sid); self.d.append(self.sym_svg(sid, slots, x, y))
+    def place(self, sid, slots, x, y, tag='', idx=0):
+        """Pone un símbolo; los de la cadena de un circuito llevan su circuito y su lugar en la cadena (data-tag, data-idx) para poder cambiarlos desde el dibujo."""
+        mark = f' data-tag="{xesc(tag)}" data-idx="{idx}"' if tag else ''
+        self.used.add(sid); self.d.append(self.sym_svg(sid, slots, x, y, mark))
 
     def bottom_off(self, sid):
         if sid not in self.cat: return 10.0 if not os.path.exists(self.sym_file(sid)) else 5.0
@@ -327,11 +329,11 @@ class _Sheet:
         b = ' font-weight="bold"' if bold else ''
         self.d.append(f'<text data-layer="sld.text" x="{x:.2f}" y="{y:.2f}" font-size="{size}" font-family="{xesc(FONT)}" text-anchor="{anchor}" fill="{col}"{b}>{xesc(str(s))}</text>')
 
-    def draw_chain(self, elems, xc, y):
+    def draw_chain(self, elems, xc, y, tag=''):
         prev = None; yy = y
-        for sid, sl in elems:
+        for i, (sid, sl) in enumerate(elems):
             if prev is not None: self.line(xc, prev, xc, yy)
-            self.place(sid, sl, xc, yy)
+            self.place(sid, sl, xc, yy, tag, i)
             prev = yy + self.bottom_off(sid)
             yy = prev + GAP
         return prev
@@ -342,7 +344,7 @@ class _Sheet:
         w = self.gw(t); xc = x_left + w/2
         if top: self.place('lv_busbar_node', {}, xc, YBAR - 0.78)   # sin etiqueta por nodo: la barra se rotula una sola vez
         # datos de protección van en los slots del propio símbolo (sin bloque duplicado)
-        bottom = self.draw_chain(self.chain(t), xc, y_top)
+        bottom = self.draw_chain(self.chain(t), xc, y_top, t)
         if not self.kids[t]:
             self.leaves.append((t, xc, bottom))
             return
