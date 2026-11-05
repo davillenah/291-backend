@@ -14,12 +14,12 @@ const whyText = (r: CalcRow, t: (k: Key) => string): string => {
   return fill(t(("why." + w.governs) as Key));
 };
 
-/** The cable of a circuit in one phrase: its section, conductor and insulation, and the method of installation (what the calculation chose, or what was set by hand). */
+/** The cable of a circuit in one phrase, the way the single-line diagram writes it (`3x150/75 mm² + PE 75 mm² · XLPE/Cu`); before the calculation, what was set by hand. */
 const cableOf = (r: CalcRow | undefined, c: SldCircuit, crit?: { material: string; aislacion: string }): string => {
   const material = (c.material || r?.material || crit?.material || "").replace(/^./, (x) => x.toUpperCase());
   const insulation = (c.insulation || r?.aislacion || crit?.aislacion || "").toUpperCase();
-  const method = c.method || r?.metodo || "";
-  return [r ? `${r.S} mm²` : "", `${material} ${insulation}`.trim(), method].filter(Boolean).join(" · ");
+  if (r?.cable) return `${r.cable} · ${[insulation, material].filter(Boolean).join("/")}`;
+  return [`${material} ${insulation}`.trim(), c.method ?? ""].filter(Boolean).join(" · ");
 };
 
 /** The protection of a circuit: its type and capacity, and the sensitivity when it has a residual-current device. */
