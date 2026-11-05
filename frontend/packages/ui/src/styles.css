@@ -751,3 +751,14 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, trans
 .mdpaper hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
 .mdpaper table.eng-table { width: 100%; font-size: 12.5px; }
 .mdpaper table.eng-table th { background: var(--panel-2); }
+
+.sldtools { gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+.sldtools .grow { flex: 1; }
+.segmented { display: inline-flex; gap: 2px; padding: 3px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 10px; }
+.segmented button { border: 0; background: transparent; box-shadow: none; border-radius: 7px; color: var(--muted); }
+.segmented button.on { background: var(--panel); color: var(--accent); font-weight: 650; box-shadow: 0 1px 3px rgba(16, 26, 53, .14); }
+.sldcanvas { background: #fff; border: 1px solid var(--line); border-radius: var(--shape); overflow: auto; user-select: none; max-width: 100%; }
+.sldcanvas svg { display: block; width: 100%; height: auto; }
+.sldcanvas.circuit g[data-circuit] { cursor: ew-resize; }
+.sldcanvas.circuit g[data-circuit]:hover { opacity: .78; }
+.sldcanvas.all g[data-block] { cursor: move; }

@@ -169,5 +169,30 @@ class TestLoadChain(unittest.TestCase):
         self.assertEqual(bad.status_code, 422)
         self.assertEqual(self.c.put(self.loads, json={"rows": [{**LOADS[0], "board": "Otro"}], "boards": [{"name": "TGBT", "status": "new"}]}).status_code, 422)          # a load on a board nobody declared
 
+    def test_the_diagram_can_be_moved_by_hand_and_it_is_drawn_where_it_was_left(self):
+        from epc.modules.sld import jobs
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(), "ready": True})
+        bid = chain.run(self.d, wait=True)["boards"][0]
+        url = f"/api/projects/ACME/P-1/sld/layout?board={bid}"
+        first = self.c.get(url).json()
+        self.assertEqual((first["all"], first["circuits"]), ([0, 0], {}))
+        self.assertIn("C01", first["movable"])
+        self.assertNotIn("C04-01", first["movable"])                                                  # only what hangs from the bar moves sideways
+        bad = self.c.put(url, json={"all": [0, 0], "circuits": {"C04-01": [10, 0]}})
+        self.assertEqual(bad.status_code, 422)
+        self.assertEqual(self.c.put(url, json={"all": [0, 0], "circuits": {"C01": [9999, 0]}}).status_code, 422)
+        saved = self.c.put(url, json={"all": [0, 12], "circuits": {"C01": [40, 0], "C02": [0, 0]}}).json()
+        self.assertEqual((saved["all"], saved["circuits"]), ([0.0, 12.0], {"C01": [40.0, 0]}))          # what is zero is not kept
+        self.assertEqual(self.c.get(f"/api/projects/ACME/P-1/sld/memo?board={bid}").json()["stale"], False)    # moving the drawing does not change what is calculated
+        board = self.c.get(f"/api/projects/ACME/P-1/sld?board={bid}").json()["input"]
+        self.assertEqual(self.c.put(f"/api/projects/ACME/P-1/sld?board={bid}", json=board).status_code, 200)   # saving the data keeps the positions
+        self.assertEqual(self.c.get(url).json()["circuits"], {"C01": [40.0, 0]})
+        self.assertEqual(jobs.generate(self.d, wait=True, diagrams="sld", bid=bid)["state"], "done")
+        svgs = list((self.d / "workspace" / "02-engineering" / "electrical").rglob("SLD_*.svg"))
+        text = " ".join(p.read_text(encoding="utf-8") for p in svgs if "_TABLA" not in p.name)
+        self.assertIn('data-circuit="C01" transform="translate(40.00,0)"', text)
+        self.assertIn('data-block="all" transform="translate(0.00,12.00)"', text)
+
     def test_the_chain_stops_without_loads(self):
         self.assertEqual(self.c.post("/api/projects/ACME/P-1/sld/chain").status_code, 422)

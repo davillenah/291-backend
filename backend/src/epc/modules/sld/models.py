@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from pydantic import BaseModel
 
@@ -90,6 +90,11 @@ class SldIn(BaseModel):
     circuits: List[Circuit]
     feeders: List[Feeder] = []
     titleblock: Titleblock = Titleblock()
+
+
+class LayoutIn(BaseModel):
+    all: List[float] = [0, 0]                      # the whole set: [sideways, up/down] in mm
+    circuits: Dict[str, List[float]] = {}          # each circuit that hangs from the bar: [sideways, 0]
 
 
 class BoardIn(BaseModel):

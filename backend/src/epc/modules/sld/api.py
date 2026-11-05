@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
 from epc.modules.projects import public as projects
-from epc.modules.sld import auto, chain, service
-from epc.modules.sld.models import BoardIn, SldIn
+from epc.modules.sld import auto, chain, layout, service
+from epc.modules.sld.models import BoardIn, LayoutIn, SldIn
 
 # Internal engineering surface: admin/engineer role only (never under /api/app).
 router = APIRouter(prefix="/api/projects/{client}/{code}/sld")
@@ -22,6 +22,17 @@ def add_board(client: str, code: str, body: BoardIn):
 @router.delete("/boards/{board}")
 def delete_board(client: str, code: str, board: str):
     return service.remove_board(projects.get_project_dir(client, code), board)
+
+
+@router.get("/layout")
+def get_layout(client: str, code: str, board: str = ""):
+    """Where the diagram of the board was moved to by hand: the set ({all}) and the circuits that hang from the bar."""
+    return layout.view(projects.get_project_dir(client, code), board)
+
+
+@router.put("/layout")
+def put_layout(client: str, code: str, body: LayoutIn, board: str = ""):
+    return layout.save(projects.get_project_dir(client, code), body.model_dump(), board)
 
 
 @router.post("/boards/sync")

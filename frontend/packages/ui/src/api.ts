@@ -227,7 +227,9 @@ export interface SldFeeder { name: string; source: string; phase: string; length
 export interface FeederRow { name: string; source: string; phase: string; length_m: number; load_given: boolean; S_mm2: number; In: number; Ib: number; du_pct: number; disp: string; iz_a?: number | null; limite_pct?: number | null; cumple?: boolean | null; metodo?: string; aislacion?: string; material?: string; avisos?: string[] }
 export interface SldData { board: SldBoard; circuits: SldCircuit[]; feeders?: SldFeeder[]; titleblock: SldTitleblock }
 export interface SldStatus { state: "idle" | "running" | "done" | "failed"; name?: string; outputs: string[]; log: string[]; error?: string; started?: string; finished?: string }
-export interface BoardRow { id: string; name: string; voltage_v: number; system: string; icc_ka: number; circuits: number; supplied_from: string; supply_tag: string; state: string; finished?: string }
+export interface BoardRow {
+  file?: string;          // the name of its files (SLD_<file>.svg)
+  id: string; name: string; voltage_v: number; system: string; icc_ka: number; circuits: number; supplied_from: string; supply_tag: string; state: string; finished?: string }
 export interface MemoCurve { curva: string; In: number; min: number[][]; max: number[][] }
 export interface MemoSelectivity { aguas_arriba: string; aguas_abajo: string; relacion_termica: number | null; is_a: number; resultado: "total" | "parcial" | "revisar"; nota: string }
 export interface BoardMemoView {

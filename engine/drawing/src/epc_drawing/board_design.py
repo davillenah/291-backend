@@ -199,6 +199,14 @@ def _summary(name: str, avisos: list, log: list, res: dict, data: dict, diagrams
             "non_compliant": [t for t, d in res["detalle"].items() if not d["cumple"]], "diagrams": list(diagrams), "memo": memo["resumen"] if memo else None, "error": error}
 
 
+def _layout_env(data: dict, out_dir: Path, env: dict) -> None:
+    """The positions the person moved by hand: the single-line generator puts the circuits and the set where they were left."""
+    if data.get("layout"):
+        layout_json = out_dir / "layout.json"
+        layout_json.write_text(json.dumps(data["layout"], ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        env["SLD_LAYOUT_JSON"] = str(layout_json)
+
+
 def design(data: dict, out_dir: Path, name: str, criteria: Optional[dict] = None, logos: Optional[Dict[str, Path]] = None, maxl: int = 18,
            diagrams=("sld",)) -> dict:
     out_dir = Path(out_dir)
@@ -241,6 +249,7 @@ def design(data: dict, out_dir: Path, name: str, criteria: Optional[dict] = None
     figures_json = out / f"{name}_cifras.json"
     figures_json.write_text(json.dumps(figures, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     env = dict(os.environ, EPC_TITLEBLOCK_JSON=str(request_json), SLD_CALC_JSON=str(calc_json), SLD_CALC_DETAIL=str(detail_json), SLD_FIGURES_JSON=str(figures_json))
+    _layout_env(data, out_dir, env)
     log, error = [], None
     if "sld" in diagrams:
         run = subprocess.run([sys.executable, "-m", "epc_sld.sld_paginate", "default", str(xlsx), str(out), f"SLD_{name}", "default", "default", str(maxl)],
