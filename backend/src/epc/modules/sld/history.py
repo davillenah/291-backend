@@ -57,6 +57,22 @@ def view(d: Path, bid: str = "") -> dict:
     return {"pending": [e for e in entries if not e["committed"]], "done": [e for e in reversed(entries) if e["committed"]][:KEEP], "git": uses_git(d)}
 
 
+def _put(target: Path, text: Optional[str]) -> None:
+    """Give a file back as it was (or remove it when it did not exist)."""
+    if text is None:
+        target.unlink(missing_ok=True)
+    else:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(text, encoding="utf-8", newline="\n")
+
+
+def _restore(d: Path, bid: str, files: dict) -> None:
+    """The board and the other files of a snapshot, given back."""
+    _put(repository.input_file(d, bid), files["board"])
+    for rel, text in files["extra"].items():
+        _put(d / rel, text)
+
+
 def undo(d: Path, bid: str = "") -> dict:
     """Give back what the board had before the last pending change (and forget that change). Confirmed changes are not undone here: they are in the history (and in git)."""
     bid = _resolve(d, bid)
@@ -67,18 +83,7 @@ def undo(d: Path, bid: str = "") -> dict:
     last = pending[-1]
     snap = _dir(d, bid) / f"before-{last['n']:04d}.json"
     files = json.loads(snap.read_text(encoding="utf-8"))
-    own = repository.input_file(d, bid)
-    if files["board"] is None:
-        own.unlink(missing_ok=True)
-    else:
-        own.write_text(files["board"], encoding="utf-8", newline="\n")
-    for rel, text in files["extra"].items():
-        target = d / rel
-        if text is None:
-            target.unlink(missing_ok=True)
-        else:
-            target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_text(text, encoding="utf-8", newline="\n")
+    _restore(d, bid, files)
     snap.unlink(missing_ok=True)
     _write(d, bid, [e for e in entries if e["n"] != last["n"]])
     if files["extra"]:

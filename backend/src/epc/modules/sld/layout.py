@@ -49,6 +49,15 @@ def _circuits(raw: dict, movable: set, errors: Dict[str, str]) -> Dict[str, list
     return out
 
 
+def _record(d: Path, bid: str, saved: dict, both: list, circuits: dict) -> None:
+    """A move that changes where something is goes into the history (what was there is kept to undo it)."""
+    before = saved.get("layout") or {}
+    if {"all": both, "circuits": circuits} == {"all": list(before.get("all") or [0, 0]), "circuits": dict(before.get("circuits") or {})}:
+        return
+    moved = ", ".join(f"{t} {v[0]:+g} mm" for t, v in circuits.items()) or "no circuit"
+    history.snapshot(d, bid, "layout", f"Moved the drawing: {moved}; the set {both[0]:+g}, {both[1]:+g} mm")
+
+
 def save(d: Path, body: dict, bid: str = "") -> dict:
     """Keep the positions the person left (what is zero is not kept); it stops with what is wrong."""
     bid = _resolve(d, bid)
@@ -61,7 +70,6 @@ def save(d: Path, body: dict, bid: str = "") -> dict:
     circuits = _circuits(body.get("circuits"), set(roots(saved)), errors)
     if errors:
         raise Invalid(errors)
-    if {"all": both, "circuits": circuits} != {"all": list((saved.get("layout") or {}).get("all") or [0, 0]), "circuits": dict((saved.get("layout") or {}).get("circuits") or {})}:
-        history.snapshot(d, bid, "layout", "Moved the drawing: " + (", ".join(f"{t} {v[0]:+g} mm" for t, v in circuits.items()) or "no circuit") + f"; the set {both[0]:+g}, {both[1]:+g} mm")
+    _record(d, bid, saved, both, circuits)
     repository.save_input(d, bid, {**{k: v for k, v in saved.items() if k != "schema_version"}, "layout": {"all": both, "circuits": circuits}})
     return view(d, bid)
