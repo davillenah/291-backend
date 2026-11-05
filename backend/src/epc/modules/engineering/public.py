@@ -55,6 +55,31 @@ def engine_topology(value: str) -> str:
     return tables.engine_topology(value)
 
 
+def add_engineering_loads(project_dir: Path, rows: list) -> list:
+    """Add loads the engineering adds (not the client's list): they go through the analysis, the circuit list, the calculation and the memos like the others."""
+    from epc.modules.engineering import extra_loads
+    return extra_loads.append(project_dir, rows)
+
+
+def engineering_loads(project_dir: Path) -> list:
+    """The loads the engineering added, as they were saved."""
+    from epc.modules.engineering import extra_loads
+    return extra_loads.read(project_dir)
+
+
+def next_engineering_tags(project_dir: Path, count: int) -> list:
+    from epc.modules.engineering import extra_loads
+    return extra_loads.next_tags(project_dir, count)
+
+
+def change_files(project_dir: Path) -> list:
+    """The files (paths of the project) a change of the loads touches: what a snapshot keeps to undo it."""
+    from epc.modules.engineering import extra_loads, sources
+    analysis = sources.path_of(project_dir, "load_analysis")
+    rels = [extra_loads.file_of(project_dir), project_dir / "workspace" / "01-input" / "boards.csv"] + ([analysis] if analysis else [])
+    return [p.relative_to(project_dir).as_posix() for p in rels]
+
+
 def documents_ready(project_dir: Path, keys) -> bool:
     """Whether every document of `keys` (electrical) is registered in the project and ready to issue."""
     from epc.modules.engineering import sources

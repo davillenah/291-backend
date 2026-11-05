@@ -767,3 +767,18 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, trans
 .sldtools button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
 .sldcanvas.symbol g.sym[data-tag] { cursor: pointer; }
 .sldcanvas.symbol g.sym[data-tag]:hover { opacity: .6; }
+
+/* the single-line editor works like the plans: a stage that takes what is left, the canvas, and what is selected at the side */
+.docedit.fill { padding: 8px 10px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+.sldstage { display: flex; flex-direction: column; flex: 1; min-height: 0; gap: 4px; }
+.sldwork { position: relative; flex: 1; min-height: 420px; display: flex; }
+.sldcanvas { flex: 1; min-height: 0; overflow: hidden; cursor: grab; touch-action: none; }
+.sldcanvas svg { display: block; width: 100%; height: 100%; }
+.sldcanvas.bare svg * { visibility: hidden; }
+.sldcanvas.bare svg g[data-block], .sldcanvas.bare svg g[data-block] * { visibility: visible; }
+.sldcanvas .sel { filter: drop-shadow(0 0 1.2px #3157d6) drop-shadow(0 0 2.5px #3157d6); }
+.sldinspector { position: absolute; top: 8px; right: 8px; width: 290px; max-height: calc(100% - 16px); overflow: auto; display: flex; flex-direction: column; gap: 6px; padding: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--shape); box-shadow: var(--shadow-lg); }
+.sldmenu { position: fixed; z-index: 60; min-width: 190px; display: flex; flex-direction: column; padding: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow-lg); }
+.sldmenu button { text-align: left; border: 0; background: transparent; box-shadow: none; border-radius: 6px; padding: 6px 10px; }
+.sldmenu button:hover { background: var(--accent-soft); }
+@media (min-width: 900px) { .eng3.focus { grid-template-columns: minmax(0, 1fr); } .eng3.focus > .engside, .eng3.focus > .engdocs { display: none; } }

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { JSON_HEADERS, Key, State, api, errorText, useApi, useI18n } from "@epc/ui";
 
-interface Row { board?: string; tag: string; description: string; load: string; unit: string; system: string; length: string; group: string; topology: string; options: string[]; circuit: string }
+interface Row { origin?: string; board?: string; tag: string; description: string; load: string; unit: string; system: string; length: string; group: string; topology: string; options: string[]; circuit: string }
 interface View { rows: Row[]; groups: string[]; ready: boolean }
 
 const NA = "NA";                                         // a load with no topology (a sensor)
@@ -41,7 +41,7 @@ export default function AnalysisEditor({ client, code, canWrite, onChanged }: { 
       <tbody>
         {section(group).map((r) => (
           <tr key={r.tag}>
-            <td className="mono small">{r.tag}</td><td className="mono small muted">{r.board}</td><td>{r.description}</td><td>{r.load} {r.unit}</td><td>{t(("u.load.sys." + r.system) as Key)}</td>
+            <td className="mono small">{r.tag}{r.origin === "engineering" && <span className="badge accent" title={t("eng.analysis.engineeringHint")} style={{ marginLeft: 6 }}>{t("eng.analysis.engineering")}</span>}</td><td className="mono small muted">{r.board}</td><td>{r.description}</td><td>{r.load} {r.unit}</td><td>{t(("u.load.sys." + r.system) as Key)}</td>
             <td><select value={r.topology} disabled={!canWrite || r.options.length < 2} aria-label={`${t("eng.analysis.topology")} ${r.tag}`} onChange={(e) => set(r.tag, "topology", e.target.value)}>
               {r.options.map((o) => <option key={o} value={o}>{o === NA ? t("eng.analysis.na") : o}</option>)}</select></td>
             <td><select value={r.group} disabled={!canWrite} aria-label={`${t("eng.analysis.group")} ${r.tag}`} onChange={(e) => set(r.tag, "group", e.target.value)}>

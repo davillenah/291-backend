@@ -1,5 +1,5 @@
 import { useState } from "react";
-import SldEditor from "./SldEditor";
+import SldEditor, { isEditableSld } from "./SldEditor";
 import { Badge, CalcView, CalculationTable, EngFile, EngOverview, EngText, Key, Markdown, PdfViewer, State, docName, useApi, useI18n } from "@epc/ui";
 
 /** The files of the engineering workspace of a project (diagrams, calculations, documents) with a viewer for each; a project of several disciplines lists the ones of the discipline chosen. */
@@ -43,12 +43,12 @@ export default function Files({ client, code, discipline }: { client: string; co
 }
 
 /** One file of the engineering workspace in its viewer (a diagram, a calculation, a PDF or a text): what a click on a generated diagram of the document list shows. */
-export function FileView({ client, code, f, canWrite = false }: { client: string; code: string; f: EngFile; canWrite?: boolean }) {
+export function FileView({ client, code, f, canWrite = false, focused = false, onFocus }: { client: string; code: string; f: EngFile; canWrite?: boolean; focused?: boolean; onFocus?: (on: boolean) => void }) {
   const base = `/projects/${client}/${code}/engineering`;
   return (
     <>
       <div className="muted small" style={{ marginBottom: 8 }}>{f.discipline} / {f.package} / <span className="mono">{f.name}{f.ext}</span></div>
-      {f.what === "diagram" && f.ext === ".svg" && /^SLD_/.test(f.name) && !f.name.endsWith("_TABLA") ? <SldEditor client={client} code={code} path={f.path} name={f.name} canWrite={canWrite} />
+      {isEditableSld(f) ? <SldEditor client={client} code={code} path={f.path} name={f.name} canWrite={canWrite} focused={focused} onFocus={onFocus} />
         : f.what === "diagram" ? <SvgView base={base} f={f} /> : f.kind === "calculation" ? <CalcFile base={base} f={f} /> : f.kind === "pdf" ? <PdfView base={base} f={f} /> : <TextView base={base} f={f} />}
     </>
   );

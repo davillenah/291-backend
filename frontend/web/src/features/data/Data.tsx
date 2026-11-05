@@ -3,8 +3,9 @@ import { api, ApiError, Badge, ClientRecord, errorText, IssuerRecord, JSON_HEADE
 import NamingEditor from "./NamingEditor";
 import Sheets from "./sheets/Sheets";
 import DesignCriteria from "./DesignCriteria";
+import TypicalsEditor from "./TypicalsEditor";
 
-type Tab = "issuers" | "clients" | "people" | "layers" | "solutions" | "luminaires" | "receptacles" | "sheets" | "criteria";
+type Tab = "issuers" | "clients" | "people" | "layers" | "solutions" | "typicals" | "luminaires" | "receptacles" | "sheets" | "criteria";
 
 /** Information that does not change between projects, entered once (company, clients, people, logos). Admin/engineer role only. */
 export default function Data() {
@@ -15,7 +16,7 @@ export default function Data() {
   return (
     <Page title={t("data.title")} help={t("data.help")}>
       <div className="subtabs" role="tablist">
-        {(["issuers", "clients", "people", "layers", "solutions", "luminaires", "receptacles", "sheets", "criteria"] as Tab[]).map((x) => (
+        {(["issuers", "clients", "people", "layers", "solutions", "typicals", "luminaires", "receptacles", "sheets", "criteria"] as Tab[]).map((x) => (
           <button key={x} role="tab" aria-selected={tab === x} className={tab === x ? "on" : ""} onClick={() => setTab(x)}>{t(("data.tab." + x) as Key)}</button>
         ))}
       </div>
@@ -24,6 +25,7 @@ export default function Data() {
       {tab === "people" && <People write={write} />}
       {tab === "layers" && <LayersEditor bare path="/data/drawing-layers" />}
       {tab === "solutions" && <SolutionsEditor bare path="/data/standard-solutions" />}
+      {tab === "typicals" && <TypicalsEditor write={write} />}
       {tab === "luminaires" && <LuminairesEditor bare path="/data/luminaires" />}
       {tab === "receptacles" && <ReceptaclesEditor bare path="/data/receptacles" />}
       {tab === "sheets" && <Sheets write={write} />}

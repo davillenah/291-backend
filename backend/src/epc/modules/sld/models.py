@@ -115,6 +115,20 @@ class SymbolIn(BaseModel):
     symbol: str = ""                    # the one it should have; empty = the standard one back
 
 
+class CircuitPropsIn(BaseModel):
+    circuit: str
+    cable_type: Optional[str] = None
+    method: Optional[str] = None
+    insulation: Optional[str] = None
+    material: Optional[str] = None
+    length_m: Optional[float] = None
+    kind: Optional[str] = None
+
+
+class ConfirmIn(BaseModel):
+    message: str = ""                    # what was changed and why
+
+
 class BoardIn(BaseModel):
     name: str
     supplied_from: str = ""

@@ -1,34 +1,18 @@
 """What is done from the drawing of a board: add a circuit of the standardized ones (a group behind a differential and its breakers, a motor...), and change a symbol of the chain of a circuit for another of the
 library. They change the data of the board; the calculation, the memo and the diagrams are drawn again afterwards (`jobs.generate(..., refresh=True)`), based on the load, the cable and the rest of each circuit."""
 import json
-import re
 from pathlib import Path
 from typing import Dict, List
 
 from epc.core.errors import Invalid, NotFound
-from epc.modules.sld import repository
+from epc.modules.catalogs import public as catalogs
+from epc.modules.engineering import public as engineering
+from epc.modules.intake import public as intake
+from epc.modules.sld import chain, history, repository
 from epc.modules.sld.boards import _resolve, save
-from epc.modules.sld.models import Circuit, SldIn
+from epc.modules.sld.models import SldIn
 
 STRUCTURAL = ("lv_cable_arrow_in", "lv_cable_arrow_out", "lv_cable_run", "lv_busbar_node", "lv_earth_pe", "lv_earth_bar")          # the ones the diagram itself draws: not devices to choose
-
-# The standardized circuits: `parent` (a circuit that carries the ones under it; the standard solutions put a differential on it) and `child` (what is repeated `count` times).
-TYPICALS = {
-    "group-differential": {"name": {"es": "Grupo: 1 diferencial + termomagnéticas", "en": "Group: 1 differential + circuit breakers"}, "count": 10, "max": 40,
-                           "parent": {"description": {"es": "Grupo con diferencial", "en": "Group with differential"}, "phase": "3F", "kind": "auto", "topology": "single"},
-                           "child": {"description": {"es": "Circuito", "en": "Circuit"}, "phase": "1F", "kind": "mcb", "topology": "single", "load": 2.2, "unit": "kW", "length_m": 15}},
-    "motor-dol": {"name": {"es": "Motor con arranque directo y relé térmico", "en": "Motor, direct on line with overload relay"}, "count": 1, "max": 1,
-                  "child": {"description": {"es": "Motor", "en": "Motor"}, "phase": "3F", "kind": "auto", "topology": "dol_ol", "load": 7.5, "unit": "kW", "length_m": 30}},
-    "single-mcb": {"name": {"es": "Circuito monofásico con termomagnética", "en": "Single-phase circuit with a circuit breaker"}, "count": 1, "max": 40,
-                   "child": {"description": {"es": "Circuito", "en": "Circuit"}, "phase": "1F", "kind": "mcb", "topology": "single", "load": 2.2, "unit": "kW", "length_m": 15}},
-}
-
-
-def listing() -> List[dict]:
-    """The standardized circuits that can be added: {id, name {es, en}, count, max, load, unit, length_m, group}."""
-    return [{"id": k, "name": v["name"], "count": v["count"], "max": v["max"], "load": v["child"]["load"], "unit": v["child"]["unit"], "length_m": v["child"]["length_m"], "group": "parent" in v}
-            for k, v in TYPICALS.items()]
-
 
 def symbols() -> List[dict]:
     """The devices of the symbol library that can replace one of a chain: {id, name_es, name_en, tags}."""
@@ -37,12 +21,10 @@ def symbols() -> List[dict]:
     return [{"id": s["id"], "name_es": s.get("name_es", s["id"]), "name_en": s.get("name_en", s["id"]), "tags": s.get("tags", [])} for s in catalog if s["id"] not in STRUCTURAL]
 
 
-def _next_number(tags: List[str]) -> int:
-    return max([int(m.group(1)) for t in tags for m in [re.fullmatch(r"C(\d+)", t)] if m] or [0]) + 1
-
-
-def _make(spec: dict, lang: str, tag: str, parent: str, text: str, **over) -> dict:
-    return Circuit(**{**{k: v for k, v in spec.items() if k != "description"}, "tag": tag, "parent_tag": parent, "description": text, **over}).model_dump()
+def listing(d: Path) -> List[dict]:
+    """The standardized circuits that can be added (the organization's catalog): {id, name {es, en}, count, max, load, unit, length_m, group}."""
+    return [{"id": k, "name": v["name"], "count": v["count"], "max": v["max"], "load": v["child"]["load"], "unit": v["child"]["unit"], "length_m": v["child"]["length_m"], "group": "parent" in v}
+            for k, v in catalogs.typicals(d).items()]
 
 
 def _board(d: Path, bid: str):
@@ -53,10 +35,10 @@ def _board(d: Path, bid: str):
     return bid, saved
 
 
-def _kind(body: dict) -> dict:
-    kind = TYPICALS.get(str(body.get("id", "")))
+def _kind(d: Path, body: dict) -> dict:
+    kind = catalogs.typicals(d).get(str(body.get("id", "")))
     if not kind:
-        raise Invalid({"id": "one of " + ", ".join(TYPICALS)})
+        raise Invalid({"id": "one of " + ", ".join(catalogs.typicals(d))})
     return kind
 
 
@@ -67,16 +49,25 @@ def _count(kind: dict, body: dict) -> int:
     return count
 
 
-def _new_circuits(kind: dict, body: dict, tags: List[str]) -> List[dict]:
-    """The circuits a standardized one is made of, numbered on from the highest C number the board has: the parent that carries the others (when it has one) and the circuits repeated `count` times."""
+def _group_name(d: Path, spec: dict, lang: str) -> str:
+    """A name for the group of a typical that is not used by another group of the engineering of the project."""
+    base = spec["parent"]["description"][lang]
+    used = {x["group"] for x in engineering.engineering_loads(d)}
+    n = 1
+    while f"{base} {n}"[:40] in used:
+        n += 1
+    return f"{base} {n}"[:40]
+
+
+def _new_loads(d: Path, kind: dict, body: dict, board: str) -> List[dict]:
+    """The loads of the engineering a standardized circuit is made of (they go through the analysis like any load): the ones that are repeated, in a group behind a differential when the typical has one."""
     count, lang = _count(kind, body), "en" if body.get("lang") == "en" else "es"
     child = {**kind["child"], **{k: body[k] for k in ("load", "unit", "length_m") if body.get(k) not in (None, "")}}
     text = str(body.get("description") or "").strip() or kind["child"]["description"][lang]
-    n = _next_number(tags)
-    if "parent" in kind:
-        top = f"C{n:02d}"
-        return [_make({**kind["parent"], "load": None}, lang, top, "", kind["parent"]["description"][lang])] + [_make(child, lang, f"{top}-{i:02d}", top, f"{text} {i}") for i in range(1, count + 1)]
-    return [_make(child, lang, f"C{n + i:02d}", "", text if count == 1 else f"{text} {i + 1}") for i in range(count)]
+    group = _group_name(d, kind, lang) if "parent" in kind else ""
+    reason = f"typical circuit: {kind['name'][lang]}"
+    return [{"tag": tag, "description": text if count == 1 else f"{text} {i + 1}", "load": str(child["load"]), "unit": child["unit"], "system": child["system"], "length": str(child["length_m"]),
+             "board": board, "group": group, "topology": child["topology"], "reason": reason} for i, tag in enumerate(engineering.next_engineering_tags(d, count))]
 
 
 def _persist(d: Path, bid: str, saved: dict) -> None:
@@ -85,13 +76,19 @@ def _persist(d: Path, bid: str, saved: dict) -> None:
 
 
 def add_typical(d: Path, body: dict, bid: str = "") -> dict:
-    """Add a standardized circuit to the board (with the number of circuits, the load and the length asked for). {added: [tags]}."""
-    kind = _kind(body)
+    """Add a standardized circuit to the board: its loads are added to the engineering loads (the client's load list is not touched), so they take part in the analysis, the circuit list, the calculation and the
+    memos like any other; the board, its circuits and its lists are made again. {added: [circuits]}."""
+    kind = _kind(d, body)
     bid, saved = _board(d, bid)
-    added = _new_circuits(kind, body, [c["tag"] for c in saved["circuits"]])
-    saved["circuits"] += added
-    _persist(d, bid, saved)
-    return {"board_id": bid, "added": [c["tag"] for c in added]}
+    board = saved["board"]["name"]
+    loads = _new_loads(d, kind, body, board)
+    history.snapshot(d, bid, "typical", f"Added the standardized circuit {body['id']} ({len(loads)}): " + ", ".join(x["tag"] for x in loads), extra=engineering.change_files(d))
+    intake.declare_board(d, board)
+    engineering.add_engineering_loads(d, loads)
+    chain.prepare(d)
+    tags = {x["tag"] for x in loads}
+    made = [c["circuit"] for c in engineering.circuits(d) if c["board"] == board and (c["tag"] in tags or (c["group"] and c["group"] == loads[0]["group"]))]
+    return {"board_id": bid, "added": made, "loads": sorted(tags)}
 
 
 def _swapped(swaps: Dict[str, str], index: str, shown: str, new: str) -> Dict[str, str]:
@@ -111,6 +108,24 @@ def _circuit_named(saved: dict, tag: str) -> dict:
     return circuit
 
 
+PROPERTIES = ("cable_type", "method", "insulation", "material", "length_m", "kind")          # what the person can change of the cable (and the protection family) of a circuit from the drawing
+
+
+def change_circuit(d: Path, body: dict, bid: str = "") -> dict:
+    """Change the properties of the cable of a circuit (type of cable, method of installation, insulation, conductor, length) or the kind of its protection; what is not sent stays. The length said here is the one used."""
+    bid, saved = _board(d, bid)
+    circuit = _circuit_named(saved, str(body.get("circuit", "")))
+    given = {k: body[k] for k in PROPERTIES if k in body and body[k] is not None}
+    if not given:
+        raise Invalid({"circuit": "nothing to change"})
+    history.snapshot(d, bid, "circuit", f"Changed {circuit['tag']}: " + ", ".join(f"{k} = {v}" for k, v in given.items()))
+    circuit.update(given)
+    if "length_m" in given:
+        circuit["length_source"] = "data"                                                           # a length typed by hand is not replaced by the one of the plan
+    _persist(d, bid, saved)
+    return {"board_id": bid, "circuit": circuit["tag"], "changed": given}
+
+
 def change_symbol(d: Path, body: dict, bid: str = "") -> dict:
     """Change the symbol of a device of the chain of a circuit (`index` is its place in the chain and `had` the symbol the drawing shows there); an empty `symbol` gives the standard one back."""
     bid, saved = _board(d, bid)
@@ -118,6 +133,7 @@ def change_symbol(d: Path, body: dict, bid: str = "") -> dict:
     circuit = _circuit_named(saved, tag)
     if new and new not in {s["id"] for s in symbols()}:
         raise Invalid({"symbol": "it is not in the symbol library"})
+    history.snapshot(d, bid, "symbol", f"Changed the symbol of {tag}, place {int(index) + 1}: {body.get('had') or '?'} -> {new or 'the standard one'}")
     circuit["symbols"] = _swapped(dict(circuit.get("symbols") or {}), index, str(body.get("had") or ""), new)
     _persist(d, bid, saved)
     return {"board_id": bid, "circuit": tag, "symbols": circuit["symbols"]}

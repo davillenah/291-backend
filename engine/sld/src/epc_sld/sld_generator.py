@@ -421,7 +421,7 @@ class _Sheet:
             o = ta - CABLE_H                          # origen del símbolo lv_cable_run (extremo superior del tramo)
             assert o >= ab - 1e-6, f'cable {t}: tramo superior demasiado corto ({o - ab:.1f} mm)'
             line(xc, ab, xc, o, RED)
-            self.place('lv_cable_run', {'cable_tag': f"{t} / {r['L']:g} m", 'cable_spec': l2, 'cable_insulation': 'XLPE/Cu IRAM 2178'}, xc, o)
+            self.place('lv_cable_run', {'cable_tag': f"{t} / {r['L']:g} m", 'cable_spec': l2, 'cable_insulation': 'XLPE/Cu IRAM 2178'}, xc, o, t, 'cable')
             self.leg_tops.append(ta - 2 - max(len(f"{t} / {r['L']:g} m"), len(l2), len('XLPE/Cu IRAM 2178')) * 2.3)
             lsid, lsl = self.load_of(t)
             self.place(lsid, lsl, xc, self.y_out)

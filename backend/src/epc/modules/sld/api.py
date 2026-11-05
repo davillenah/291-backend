@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
 from epc.modules.projects import public as projects
-from epc.modules.sld import auto, chain, edits, layout, service
-from epc.modules.sld.models import BoardIn, LayoutIn, SldIn, SymbolIn, TypicalIn
+from epc.modules.sld import auto, chain, edits, history, layout, service
+from epc.modules.sld.models import BoardIn, CircuitPropsIn, ConfirmIn, LayoutIn, SldIn, SymbolIn, TypicalIn
 
 # Internal engineering surface: admin/engineer role only (never under /api/app).
 router = APIRouter(prefix="/api/projects/{client}/{code}/sld")
@@ -27,12 +27,18 @@ def delete_board(client: str, code: str, board: str):
 @router.get("/typicals")
 def get_typicals(client: str, code: str):
     """The standardized circuits that can be added from the drawing."""
-    return edits.listing()
+    return edits.listing(projects.get_project_dir(client, code))
 
 
 @router.post("/typicals", status_code=201)
 def add_typical(client: str, code: str, body: TypicalIn, board: str = ""):
     return edits.add_typical(projects.get_project_dir(client, code), body.model_dump(), board)
+
+
+@router.put("/circuit")
+def put_circuit(client: str, code: str, body: CircuitPropsIn, board: str = ""):
+    """Change the cable (type, method of installation, insulation, conductor, length) or the kind of protection of a circuit."""
+    return edits.change_circuit(projects.get_project_dir(client, code), body.model_dump(exclude_none=True), board)
 
 
 @router.get("/symbols")
@@ -44,6 +50,23 @@ def get_symbols(client: str, code: str):
 @router.put("/symbol")
 def put_symbol(client: str, code: str, body: SymbolIn, board: str = ""):
     return edits.change_symbol(projects.get_project_dir(client, code), body.model_dump(), board)
+
+
+@router.get("/history")
+def get_history(client: str, code: str, board: str = ""):
+    """The changes made from the drawing: the pending ones (not confirmed yet) and the confirmed ones."""
+    return history.view(projects.get_project_dir(client, code), board)
+
+
+@router.post("/history/undo")
+def undo_last(client: str, code: str, board: str = ""):
+    return history.undo(projects.get_project_dir(client, code), board)
+
+
+@router.post("/history/confirm")
+def confirm_changes(client: str, code: str, body: ConfirmIn, board: str = ""):
+    """Confirm the pending changes with a message, like a commit (and a git commit when the project works with git locally)."""
+    return history.confirm(projects.get_project_dir(client, code), body.message, board)
 
 
 @router.get("/layout")
