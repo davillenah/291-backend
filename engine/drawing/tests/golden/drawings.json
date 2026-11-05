@@ -29,11 +29,11 @@
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 381,
+     "TEXT": 409,
      "VPORT": 1
     },
-    "lines": 67936,
-    "sha256": "48ff7b6f574bbb28b4a709e574c7a01ab0f7b4f39941b5a3ccdd8fbebe3a0dab"
+    "lines": 69000,
+    "sha256": "20344c17219e75e2412fea84ea22c9be74345c0cf7f901e89bf8e6e50bdac12f"
    },
    "MLD_T1_H1.svg": {
     "elements": {
@@ -44,12 +44,12 @@
      "polygon": 3,
      "rect": 53,
      "svg": 1,
-     "text": 387,
+     "text": 415,
      "title": 1,
      "tspan": 4
     },
-    "lines": 1536,
-    "sha256": "23790ec71e45505e37bfbf676946594f542b09260ced462467f57123f1635310"
+    "lines": 1564,
+    "sha256": "a43b2a324285d43304cbe19ddefc9cc256511d66730f618445939e84ed665373"
    },
    "MLD_T1_H2.dxf": {
     "entities": {
@@ -78,11 +78,11 @@
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 282,
+     "TEXT": 307,
      "VPORT": 1
     },
-    "lines": 60096,
-    "sha256": "396791cda50ca66e758fb4bbc7a9f260d3ebf49c806e4f951209ebab7438dc6d"
+    "lines": 61046,
+    "sha256": "b9b10c0d29bdcb3d961ec235421bcb467228dc98fa887f472d2badc1f33ec1c4"
    },
    "MLD_T1_H2.svg": {
     "elements": {
@@ -93,12 +93,12 @@
      "polygon": 3,
      "rect": 18,
      "svg": 1,
-     "text": 288,
+     "text": 313,
      "title": 1,
      "tspan": 4
     },
-    "lines": 1164,
-    "sha256": "220e6372a29c45faab950b3c6a329900f2408c63524b53cb4a708c6738fdfbad"
+    "lines": 1189,
+    "sha256": "a5b475517878f57600bde8d17c427cdfef00f56bb50ff9a4a1ba0286b1de7eba"
    },
    "SLD_T1_H1.dxf": {
     "entities": {
@@ -127,11 +127,11 @@
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 213,
+     "TEXT": 249,
      "VPORT": 1
     },
-    "lines": 31430,
-    "sha256": "38dd8b7abe9eb0625a06b302294d3836db7386abaecbbc770cb1a8c327c02a9a"
+    "lines": 32798,
+    "sha256": "f0f3a8fb6386f1523d66ec36ca32d6f1a8708a1e12626919bf276c58df04ea16"
    },
    "SLD_T1_H1.svg": {
     "elements": {
@@ -142,12 +142,12 @@
      "polygon": 3,
      "rect": 14,
      "svg": 1,
-     "text": 219,
+     "text": 255,
      "title": 1,
      "tspan": 4
     },
-    "lines": 1023,
-    "sha256": "3483227cf24b45c29b8c7ea727cd8290ea96d450a3256b9de8da31f2005bd826"
+    "lines": 1095,
+    "sha256": "07f2423d5285f996f28155d67124dc86114400779c7302e6abd30c7c65ddf91d"
    },
    "SLD_T1_H1_calculo.json": {
     "lines": 49,
@@ -180,11 +180,11 @@
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 178,
+     "TEXT": 192,
      "VPORT": 1
     },
-    "lines": 26362,
-    "sha256": "547318280f3f6e3b1dd31707dbb07f18c75093738dbe5d5c08ff5f0097a2634d"
+    "lines": 26894,
+    "sha256": "25d72c69ef9c2730d8f4d04617ee36dd5f266c15f69c8c457ba3cbfdeaddbe0a"
    },
    "SLD_T1_H2.svg": {
     "elements": {
@@ -195,12 +195,12 @@
      "polygon": 3,
      "rect": 24,
      "svg": 1,
-     "text": 184,
+     "text": 198,
      "title": 1,
      "tspan": 4
     },
-    "lines": 882,
-    "sha256": "bc07835e47296eed5579b82da8540670f122d8baeeba43996ed259a3a9988a77"
+    "lines": 896,
+    "sha256": "7065d625bd25fed131208a867445d4fe25ae23d546edf83921b33da0f225960f"
    },
    "SLD_T1_H2_calculo.json": {
     "lines": 41,
@@ -233,11 +233,11 @@
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 177,
+     "TEXT": 197,
      "VPORT": 1
     },
-    "lines": 24796,
-    "sha256": "f1647e07f8abfdb76a244dfcd0418abde87e4a80265eebe443c5c1c59793b401"
+    "lines": 25556,
+    "sha256": "f93e8d8528030ec4c4158320d0c27f5fd10e33f8fd24b78052549192975eccb4"
    },
    "SLD_T1_H3.svg": {
     "elements": {
@@ -248,12 +248,12 @@
      "polygon": 3,
      "rect": 16,
      "svg": 1,
-     "text": 183,
+     "text": 203,
      "title": 1,
      "tspan": 4
     },
-    "lines": 874,
-    "sha256": "60b2e4197bbe0e2ec0fd334f3063cdff4d75c38851b1c2fa9da257ab0473f4b3"
+    "lines": 894,
+    "sha256": "17261190f2d3504954f532cb84c938fd1403eafdb559f15b09b25c23382c490d"
    },
    "SLD_T1_H3_calculo.json": {
     "lines": 57,
@@ -286,11 +286,11 @@
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 169,
+     "TEXT": 187,
      "VPORT": 1
     },
-    "lines": 25710,
-    "sha256": "95ac2864200a5644139432bd68c293c2782c098f2f61816ab5d3e26a3d383f5c"
+    "lines": 26394,
+    "sha256": "78c83c9d2411b614cae708c3f3cda01393f32e8cd114efba3fb65b3bd98d1528"
    },
    "SLD_T1_H4.svg": {
     "elements": {
@@ -301,12 +301,12 @@
      "polygon": 3,
      "rect": 15,
      "svg": 1,
-     "text": 175,
+     "text": 193,
      "title": 1,
      "tspan": 4
     },
-    "lines": 884,
-    "sha256": "52f6d18f4fb9777d76c679d701a89e195552a87c918da02ffb9dade6b5b87a40"
+    "lines": 902,
+    "sha256": "caf1671df2ae3ce3c78e2e798fecbc52372f316fd652397979fae76b236bebcd"
    },
    "SLD_T1_H4_calculo.json": {
     "lines": 49,
@@ -389,12 +389,12 @@
     "sha256": "8f6ba4a8520c626329a050469b469a666f02870558fad637b71bb1b39007e66a"
    },
    "T1_dimensionado_detalle.json": {
-    "lines": 1209,
-    "sha256": "e7879e1e28d235b208eb4ddba7d7d9596f91a81fe0c5355d0720454d2722e6e0"
+    "lines": 1262,
+    "sha256": "cfefd6b0cd7702b4dc10125be649ed17cae48e3ffd43d831b9964d265dfd6c9d"
    },
    "T1_entregable.json": {
     "lines": 184,
-    "sha256": "cde2e3d471475528e28437962262956293bda14c17634a8ce255e0770d24bc69"
+    "sha256": "4c402b4fb0791879f5eb3ca174d7fcf14996197804073696bdf09c87a605c8f3"
    },
    "T1_memoria.json": {
     "lines": 2252,
@@ -438,11 +438,11 @@
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 235,
+     "TEXT": 276,
      "VPORT": 1
     },
-    "lines": 36038,
-    "sha256": "4c10b4db8388c162a7a682687a5a713694644476be1bd1a02e3398f97212ed92"
+    "lines": 37596,
+    "sha256": "8c3696593b4e79328f1a287caf0189a8542b3e844142a7e5c761c92ac441c50e"
    },
    "SLD_T1_H1.svg": {
     "elements": {
@@ -453,12 +453,12 @@
      "polygon": 3,
      "rect": 24,
      "svg": 1,
-     "text": 241,
+     "text": 282,
      "title": 1,
      "tspan": 4
     },
-    "lines": 1205,
-    "sha256": "538ed603df507094876ba64939ea69141994cbdcc16a4480340431dd4b2a5060"
+    "lines": 1282,
+    "sha256": "d67fc38c905529e6ede87f0e88fafcd53e46819fb4237ea7802e989cef8076c1"
    },
    "SLD_T1_H1_calculo.json": {
     "lines": 65,
@@ -491,11 +491,11 @@
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 200,
+     "TEXT": 226,
      "VPORT": 1
     },
-    "lines": 28924,
-    "sha256": "2154ae7beb8218b9d58a316ebc79e4fc80869782c62660e4f5e6d1e614a8218b"
+    "lines": 29912,
+    "sha256": "21fddff479b4899c30cde06d8fff18ade5859a58f073d0d3772eb11e05cdf98f"
    },
    "SLD_T1_H2.svg": {
     "elements": {
@@ -506,12 +506,12 @@
      "polygon": 3,
      "rect": 20,
      "svg": 1,
-     "text": 206,
+     "text": 232,
      "title": 1,
      "tspan": 4
     },
-    "lines": 1051,
-    "sha256": "59f35ebc1dde34e42e0a5b88db2479a23ff9b4c340c6042cc957ab828bd54e43"
+    "lines": 1077,
+    "sha256": "a5b9900f4c1ef00d3854d8771e7dda576df53c9a6c9bf5ae3637bc85807bf442"
    },
    "SLD_T1_H2_calculo.json": {
     "lines": 73,
@@ -544,11 +544,11 @@
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 176,
+     "TEXT": 197,
      "VPORT": 1
     },
-    "lines": 27320,
-    "sha256": "349ab47a0e90d4591ca4f841baaa4a629b788d518ccbb7395e7e70b5c96016af"
+    "lines": 28118,
+    "sha256": "5ff3127cd2003045167b32ccf118d0dd9ff446ff91f7bc5c3ed26448b3397bd7"
    },
    "SLD_T1_H3.svg": {
     "elements": {
@@ -559,12 +559,12 @@
      "polygon": 3,
      "rect": 16,
      "svg": 1,
-     "text": 182,
+     "text": 203,
      "title": 1,
      "tspan": 4
     },
-    "lines": 956,
-    "sha256": "9960fdf1b928453e1d0306dd5f5421db7b6eb9bb9cf38ba9e6008fd3a457e695"
+    "lines": 977,
+    "sha256": "9ff3aef2eca5a325a612b7272d0bea4342f6c1f4169d076770f2045f1e358051"
    },
    "SLD_T1_H3_calculo.json": {
     "lines": 57,
@@ -647,12 +647,12 @@
     "sha256": "8f6ba4a8520c626329a050469b469a666f02870558fad637b71bb1b39007e66a"
    },
    "T1_dimensionado_detalle.json": {
-    "lines": 1209,
-    "sha256": "75c6445ec324be237903217941aea797d34421a43acd835f80142484af1458fd"
+    "lines": 1262,
+    "sha256": "59acc9d9ff3253248836f9004ea9e77eb10319d3cf820bb20c24f1e856174beb"
    },
    "T1_entregable.json": {
     "lines": 106,
-    "sha256": "802a3ddbd01ab0795dbfbde62dc355e7a6ad72dfb2244ebe70f936b8acfd02a2"
+    "sha256": "d63b810b965059651300204d82795ccb1c6578d97de25c6973ba8addc5a6fdbd"
    },
    "T1_memoria.json": {
     "lines": 2252,
@@ -696,11 +696,11 @@
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 174,
+     "TEXT": 183,
      "VPORT": 1
     },
-    "lines": 29416,
-    "sha256": "89ca9211e8107359545d3290ee6d4bd408d010ec99403b9feeb66c4387e6f0e5"
+    "lines": 29758,
+    "sha256": "4695e5e4f76f332dc77100c90cc98de5b012a97d2f1c23b3c900ac7e7aa0ec7b"
    },
    "MLD_T1.svg": {
     "elements": {
@@ -711,12 +711,12 @@
      "polygon": 3,
      "rect": 25,
      "svg": 1,
-     "text": 180,
+     "text": 189,
      "title": 1,
      "tspan": 4
     },
-    "lines": 590,
-    "sha256": "a3ed5237ad63071895d04f464601d2ade442229f9e5b0dcf1341b351b846c449"
+    "lines": 599,
+    "sha256": "291af653eb8889ff89763e2b3ea6fe1926deefd2fa206c53b97680719aa8ba1e"
    },
    "SLD_T1.dxf": {
     "entities": {
@@ -745,11 +745,11 @@
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 164,
+     "TEXT": 179,
      "VPORT": 1
     },
-    "lines": 22778,
-    "sha256": "8fc14e25dc6fcf83ad3662936ef9d06c1c693a54c298934ea563bad83bea8c47"
+    "lines": 23348,
+    "sha256": "244f998e64538b52a3a36facd7a9ecf94a7ae5599bbbda2f5eb3e0bdeb04daf6"
    },
    "SLD_T1.svg": {
     "elements": {
@@ -760,12 +760,12 @@
      "polygon": 3,
      "rect": 16,
      "svg": 1,
-     "text": 170,
+     "text": 185,
      "title": 1,
      "tspan": 4
     },
-    "lines": 728,
-    "sha256": "3c3b905ce0cdd86eb720e9d9baeaae88d0473512ab7a35b9026192fb274ea4d8"
+    "lines": 751,
+    "sha256": "d84a68ca65d73176f4227e61a31ec5da02f28440d8886ae46ad7abe9d5c1301f"
    },
    "SLD_T1_TABLA.dxf": {
     "entities": {
@@ -848,12 +848,12 @@
     "sha256": "07e6eecd13f4168fd59c91e7fdcab4c97294f2fdba4edfe635cf0830441018e7"
    },
    "T1_dimensionado_detalle.json": {
-    "lines": 203,
-    "sha256": "aa3da73833316a599962fbe8dfc1ed31c75d35daf2eb8a4482b82cd7b9a930a3"
+    "lines": 212,
+    "sha256": "64b32e07045c7b2039497008f9c56f44cc14cc77fe1dfd9eca43c827dbcbbc51"
    },
    "T1_entregable.json": {
     "lines": 80,
-    "sha256": "67717522c2b8a4833440b3601fea75e9b6a63c5f52e0fc0a552240bccb5c5ad0"
+    "sha256": "9b2873868326817439b880a1a9ac882a4bafb199c955a1eab63625d1315d852d"
    },
    "T1_memoria.json": {
     "lines": 436,

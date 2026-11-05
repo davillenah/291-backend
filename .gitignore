@@ -9,6 +9,8 @@ _study/
 *.dwg
 *.dwl
 *.dwl2
+*.ocs.lock
+*.ocs-autosave*
 !docs/**/*.pdf
 # study material and standards live only in /local/ (see docs/explanation/knowledge.md); knowledge extracted by Claude ships with the engine
 

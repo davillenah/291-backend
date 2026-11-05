@@ -151,6 +151,20 @@ def _bind(page, tx, ty, k):
     return f'<g transform="translate({tx:.2f},{ty:.2f}) scale({k:.4f})">' + '\n'.join(page) + '</g>'
 
 
+def _symbol_texts(tree, typed):
+    """Los textos de un símbolo que van fuera de su grupo: los de sus datos (label_slots) y, si `typed`, la etiqueta del tipo de dispositivo (MCB, MCCB, KM...)."""
+    texts = tree.xpath("//*[@id='label_slots']") + (tree.getroot().findall('{http://www.w3.org/2000/svg}text') if typed else [])
+    return ''.join(etree.tostring(t_, encoding='unicode') for t_ in texts)
+
+
+class _SheetLabels:
+    @staticmethod
+    def annotate(frag):
+        """La etiqueta del tipo de dispositivo (MCB, MCCB, KM...) es anotación, como los textos del símbolo."""
+        for t_ in frag.xpath("./*[local-name()='text']"):
+            t_.set('data-layer', 'sld.text')
+
+
 class _Sheet:
     """Una hoja del unifilar: lo que se lee, lo que se va dibujando (`d`, en el orden en que se apila) y las medidas que una etapa le pasa a la siguiente."""
 
@@ -265,16 +279,15 @@ class _Sheet:
                 return f
         return os.path.join(self.lib, sid + '.svg')
 
-    def fragment(self, sid):
-        """El símbolo como árbol listo para rellenar (el SVG se lee una vez por símbolo)."""
-        if sid not in self.cache:
+    def fragment(self, sid, typed=False):
+        """El símbolo como árbol listo para rellenar (el SVG se lee una vez por símbolo); `typed`: con la etiqueta del tipo de dispositivo (MCB, MCCB, KM...) que el símbolo lleva fuera de su grupo."""
+        key = (sid, typed)
+        if key not in self.cache:
             tree = etree.parse(self.sym_file(sid))
             el = tree.xpath(f"//*[@id='{sid}']")
             node = el[0] if el else tree.getroot()
-            lbl = tree.xpath("//*[@id='label_slots']")
-            extra = ''.join(etree.tostring(g, encoding='unicode') for g in lbl)
-            self.cache[sid] = etree.tostring(node, encoding='unicode') + extra
-        return etree.fromstring('<g xmlns="http://www.w3.org/2000/svg">' + self.cache[sid] + '</g>')
+            self.cache[key] = etree.tostring(node, encoding='unicode') + _symbol_texts(tree, typed)
+        return etree.fromstring('<g xmlns="http://www.w3.org/2000/svg">' + self.cache[key] + '</g>')
 
     @staticmethod
     def tidy_slots(frag):
@@ -282,6 +295,7 @@ class _Sheet:
             sl.attrib.pop('id', None); sl.set('fill', '#000000'); sl.set('data-layer', 'sld.text')      # los textos de un símbolo son anotación
             for t_ in sl.iter():
                 t_.attrib.pop('font-weight', None)
+        _SheetLabels.annotate(frag)
         for p in frag.xpath(".//*[@id='ports']") + frag.xpath(".//*[local-name()='metadata']"):
             if p.getparent() is not None: p.getparent().remove(p)
         frag.attrib.pop('id', None)
@@ -309,7 +323,7 @@ class _Sheet:
             return (f'<g class="sym" data-layer="sld.diagram"{mark} transform="translate({x:.2f},{y:.2f})">'
                     '<rect x="-5" y="0" width="10" height="10" fill="none" stroke="#0000ff" stroke-width="0.25"/>'
                     '<text x="0" y="6.4" font-size="3.47" text-anchor="middle" font-family="Arial, sans-serif" fill="#000000">??</text></g>')
-        frag = self.fragment(sid)
+        frag = self.fragment(sid, bool(mark))                            # los dispositivos de la cadena de un circuito (los que llevan marca) muestran su tipo
         self.tidy_slots(frag)
         if sid == 'lv_busbar_node': self.drop_bus_label(frag)
         self.fill_slots(frag, slots)
