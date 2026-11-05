@@ -116,6 +116,14 @@ def _supply_errors(d: Path, bid: str, board: dict) -> Dict[str, str]:
     return {}
 
 
+def _after_save(d: Path, notify: bool) -> None:
+    """Keep the board list as the boards are and let the memos know: a saved board whose memo is now behind is made again by itself."""
+    publish_list(d)
+    if notify:
+        from epc.modules.sld import auto
+        auto.schedule(d)
+
+
 def save(d: Path, body: SldIn, bid: str = "", notify: bool = True) -> dict:
     data = body.model_dump()
     for c in data["circuits"]:
@@ -132,10 +140,7 @@ def save(d: Path, body: SldIn, bid: str = "", notify: bool = True) -> dict:
     if not bid:
         bid = repository.new_id(d, data["board"]["name"])
     repository.save_input(d, bid, data)
-    publish_list(d)
-    if notify:
-        from epc.modules.sld import auto                                  # a saved board whose memo is now behind is made again by itself
-        auto.schedule(d)
+    _after_save(d, notify)
     return view(d, bid)
 
 
