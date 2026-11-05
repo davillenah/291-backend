@@ -39,6 +39,13 @@ def cable_text(section, d: dict, cable_type: str = "tetra_sep") -> str:
     return forms.get(cable_type, f"3x{section}/{neutral} mm² + PE {pe} mm²")
 
 
+def _write_cables(rows: list, detail: dict, saved: dict) -> None:
+    """Put on each row the cable written the way the diagram writes it (the type of cable is a datum of the circuit)."""
+    types = {c["tag"]: c.get("cable_type") or "tetra_sep" for c in saved.get("circuits", [])}
+    for r in rows:
+        r["cable"] = cable_text(r.get("S"), detail.get(r["tag"], {}), types.get(r["tag"], "tetra_sep"))
+
+
 def calculation(d: Path, bid: str = "") -> dict:
     """Result of the last calculation: one row per circuit (what the diagram was drawn from) and the criteria that governed it."""
     bid = _resolve(d, bid)
@@ -53,9 +60,7 @@ def calculation(d: Path, bid: str = "") -> dict:
     saved = (repository.load_input(d, bid) if bid else None) or {"circuits": []}
     desc = {c["tag"]: c.get("description", "") for c in saved.get("circuits", [])}
     rows = [{"tag": t, "description": _description(t, desc, detail), **v, **{k: detail.get(t, {}).get(k) for k in ("tipo", "limite_pct", "du_propia_pct", "iz_a", "cumple", "metodo", "material", "aislacion", "cadena")}, "why": _why(v.get("S"), detail.get(t, {}))} for t, v in calc.items()]
-    types = {c["tag"]: c.get("cable_type") or "tetra_sep" for c in saved.get("circuits", [])}
-    for r in rows:
-        r["cable"] = cable_text(r.get("S"), detail.get(r["tag"], {}), types.get(r["tag"], "tetra_sep"))
+    _write_cables(rows, detail, saved)
     return {"rows": rows, "feeders": _feeders(base, name),
             "criteria": {"limits_pct": crit.get("limites_pct"), "conductor": crit.get("conductor"), "rcd_ma": crit.get("rcd_ma")}}
 
