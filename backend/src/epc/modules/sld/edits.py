@@ -53,28 +53,44 @@ def _board(d: Path, bid: str):
     return bid, saved
 
 
-def add_typical(d: Path, body: dict, bid: str = "") -> dict:
-    """Add a standardized circuit to the board (with the number of circuits, the load and the length asked for); the tags go on from the highest C number the board has. {added: [tags]}."""
+def _kind(body: dict) -> dict:
     kind = TYPICALS.get(str(body.get("id", "")))
     if not kind:
         raise Invalid({"id": "one of " + ", ".join(TYPICALS)})
+    return kind
+
+
+def _count(kind: dict, body: dict) -> int:
     count = int(body.get("count") or kind["count"])
     if not 1 <= count <= kind["max"]:
         raise Invalid({"count": f"between 1 and {kind['max']}"})
-    lang = "en" if body.get("lang") == "en" else "es"
-    bid, saved = _board(d, bid)
+    return count
+
+
+def _new_circuits(kind: dict, body: dict, tags: List[str]) -> List[dict]:
+    """The circuits a standardized one is made of, numbered on from the highest C number the board has: the parent that carries the others (when it has one) and the circuits repeated `count` times."""
+    count, lang = _count(kind, body), "en" if body.get("lang") == "en" else "es"
     child = {**kind["child"], **{k: body[k] for k in ("load", "unit", "length_m") if body.get(k) not in (None, "")}}
     text = str(body.get("description") or "").strip() or kind["child"]["description"][lang]
-    n = _next_number([c["tag"] for c in saved["circuits"]])
-    added: List[dict] = []
+    n = _next_number(tags)
     if "parent" in kind:
         top = f"C{n:02d}"
-        added.append(_make({**kind["parent"], "load": None}, lang, top, "", kind["parent"]["description"][lang]))
-        added += [_make(child, lang, f"{top}-{i:02d}", top, f"{text} {i}") for i in range(1, count + 1)]
-    else:
-        added += [_make(child, lang, f"C{n + i:02d}", "", text if count == 1 else f"{text} {i + 1}") for i in range(count)]
-    saved["circuits"] += added
+        return [_make({**kind["parent"], "load": None}, lang, top, "", kind["parent"]["description"][lang])] + [_make(child, lang, f"{top}-{i:02d}", top, f"{text} {i}") for i in range(1, count + 1)]
+    return [_make(child, lang, f"C{n + i:02d}", "", text if count == 1 else f"{text} {i + 1}") for i in range(count)]
+
+
+def _persist(d: Path, bid: str, saved: dict) -> None:
+    """Save the board as it is now (what the screen of data saves); the calculation is made by whoever asked, once, afterwards."""
     save(d, SldIn(**{k: v for k, v in saved.items() if k in ("board", "circuits", "feeders", "titleblock")}), bid, notify=False)
+
+
+def add_typical(d: Path, body: dict, bid: str = "") -> dict:
+    """Add a standardized circuit to the board (with the number of circuits, the load and the length asked for). {added: [tags]}."""
+    kind = _kind(body)
+    bid, saved = _board(d, bid)
+    added = _new_circuits(kind, body, [c["tag"] for c in saved["circuits"]])
+    saved["circuits"] += added
+    _persist(d, bid, saved)
     return {"board_id": bid, "added": [c["tag"] for c in added]}
 
 
@@ -88,16 +104,20 @@ def _swapped(swaps: Dict[str, str], index: str, shown: str, new: str) -> Dict[st
     return swaps
 
 
-def change_symbol(d: Path, body: dict, bid: str = "") -> dict:
-    """Change the symbol of a device of the chain of a circuit (`index` is its place in the chain and `had` the symbol it has in the standard chain); an empty `symbol` gives the standard one back."""
-    bid, saved = _board(d, bid)
-    tag, index, new = str(body.get("circuit", "")), str(int(body.get("index", 0))), str(body.get("symbol") or "")
+def _circuit_named(saved: dict, tag: str) -> dict:
     circuit = next((c for c in saved["circuits"] if c["tag"] == tag), None)
     if circuit is None:
         raise Invalid({"circuit": "it is not a circuit of the board"})
+    return circuit
+
+
+def change_symbol(d: Path, body: dict, bid: str = "") -> dict:
+    """Change the symbol of a device of the chain of a circuit (`index` is its place in the chain and `had` the symbol the drawing shows there); an empty `symbol` gives the standard one back."""
+    bid, saved = _board(d, bid)
+    tag, index, new = str(body.get("circuit", "")), str(int(body.get("index", 0))), str(body.get("symbol") or "")
+    circuit = _circuit_named(saved, tag)
     if new and new not in {s["id"] for s in symbols()}:
         raise Invalid({"symbol": "it is not in the symbol library"})
-    swaps = _swapped(dict(circuit.get("symbols") or {}), index, str(body.get("had") or ""), new)
-    circuit["symbols"] = swaps
-    save(d, SldIn(**{k: v for k, v in saved.items() if k in ("board", "circuits", "feeders", "titleblock")}), bid, notify=False)
-    return {"board_id": bid, "circuit": tag, "symbols": swaps}
+    circuit["symbols"] = _swapped(dict(circuit.get("symbols") or {}), index, str(body.get("had") or ""), new)
+    _persist(d, bid, saved)
+    return {"board_id": bid, "circuit": tag, "symbols": circuit["symbols"]}

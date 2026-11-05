@@ -142,6 +142,11 @@ def _pair(v):
         return 0.0, 0.0
 
 
+def _mark(tag, idx):
+    """Los atributos con que un símbolo de la cadena de un circuito dice cuál es (circuito y lugar en la cadena); los demás no llevan."""
+    return f' data-tag="{xesc(tag)}" data-idx="{idx}"' if tag else ''
+
+
 def _bind(page, tx, ty, k):
     return f'<g transform="translate({tx:.2f},{ty:.2f}) scale({k:.4f})">' + '\n'.join(page) + '</g>'
 
@@ -312,7 +317,7 @@ class _Sheet:
 
     def place(self, sid, slots, x, y, tag='', idx=0):
         """Pone un símbolo; los de la cadena de un circuito llevan su circuito y su lugar en la cadena (data-tag, data-idx) para poder cambiarlos desde el dibujo."""
-        mark = f' data-tag="{xesc(tag)}" data-idx="{idx}"' if tag else ''
+        mark = _mark(tag, idx)
         self.used.add(sid); self.d.append(self.sym_svg(sid, slots, x, y, mark))
 
     def bottom_off(self, sid):
