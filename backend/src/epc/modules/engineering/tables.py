@@ -5,8 +5,9 @@ from typing import Dict, List
 from epc.core import csvtable
 
 ANALYSIS_HEADER = ["tag", "group", "topology"]
-CIRCUIT_HEADER = ["circuit", "parent", "description", "load", "unit", "group", "topology", "length_m"]
-HEADERS = {"load_analysis": ANALYSIS_HEADER, "circuit_list": CIRCUIT_HEADER}
+CIRCUIT_HEADER = ["circuit", "board", "parent", "description", "load", "unit", "group", "topology", "length_m"]
+BOARD_HEADER = ["board", "voltage_v", "system", "icc_ka", "supplied_from", "circuits", "circuit_tags"]          # each board names its circuits and each circuit names its board
+HEADERS = {"load_analysis": ANALYSIS_HEADER, "board_list": BOARD_HEADER, "circuit_list": CIRCUIT_HEADER}
 NOT_APPLICABLE = "NA"                                    # a load that has no topology (a sensor)
 parse = csvtable.parse
 

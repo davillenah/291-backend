@@ -80,11 +80,11 @@ function LengthSource({ c, info, sources, onChange, t }: { c: SldCircuit; info?:
   );
 }
 
-/** Which part of a board is shown, each one in the document it belongs to: the circuit list (the board, its incoming feeders and its circuits) or the diagrams (the title block, the memo they are drawn from and the buttons that draw them). */
-export type Part = "circuits" | "diagram";
+/** Which part of a board is shown, each one in the document it belongs to: the board list (the board and its incoming feeders, naming its circuits), the circuit list (the circuits, each naming its board) or the diagrams (the title block, the memo they are drawn from and the buttons that draw them). */
+export type Part = "boards" | "circuits" | "diagram";
 
 /** The boards of the project: each one has its own data, calculation and diagrams, and a project can start with one and add others later. */
-export default function SldInput({ client, code, onOpenFiles, onOpenParties, onOpenMemos, part }: { client: string; code: string; onOpenFiles: () => void; onOpenParties: () => void; onOpenMemos: () => void; part: Part }) {
+export default function SldInput({ client, code, onOpenFiles, onOpenParties, onOpenMemos, onOpenDoc, part }: { client: string; code: string; onOpenFiles: () => void; onOpenParties: () => void; onOpenMemos: () => void; onOpenDoc: (key: "board_list" | "circuit_list") => void; part: Part }) {
   const { t } = useI18n();
   const base = `/projects/${client}/${code}/sld`;
   const [tick, setTick] = useState(0);
@@ -127,15 +127,15 @@ export default function SldInput({ client, code, onOpenFiles, onOpenParties, onO
           </div>
         </div>
       )}
-      <BoardEditor key={id} part={part} client={client} code={code} board={id} boards={boards} onOpenFiles={onOpenFiles} onOpenParties={onOpenParties} onOpenMemos={onOpenMemos}
+      <BoardEditor key={id} part={part} client={client} code={code} board={id} boards={boards} onOpenFiles={onOpenFiles} onOpenParties={onOpenParties} onOpenMemos={onOpenMemos} onOpenDoc={onOpenDoc}
         onSaved={(bid) => { if (bid !== id) setCur(bid); setTick((n) => n + 1); }}
         onDeleted={() => { setCur(""); setTick((n) => n + 1); }} />
     </div>
   );
 }
 
-function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenParties, onOpenMemos, onSaved, onDeleted }:
-  { part: Part; client: string; code: string; board: string; boards: BoardRow[]; onOpenFiles: () => void; onOpenParties: () => void; onOpenMemos: () => void; onSaved: (id: string) => void; onDeleted: () => void }) {
+function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenParties, onOpenMemos, onOpenDoc, onSaved, onDeleted }:
+  { part: Part; onOpenDoc: (key: "board_list" | "circuit_list") => void; client: string; code: string; board: string; boards: BoardRow[]; onOpenFiles: () => void; onOpenParties: () => void; onOpenMemos: () => void; onSaved: (id: string) => void; onDeleted: () => void }) {
   const { t } = useI18n();
   const base = `/projects/${client}/${code}/sld`;
   const q = board ? `board=${encodeURIComponent(board)}` : "";
@@ -265,7 +265,7 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
 
   return (
     <div className="grid" style={{ gap: 14 }}>
-      {part === "circuits" && <>
+      {part === "boards" && <>
       <p className="muted small" style={{ margin: 0 }}>{t("sld.help")}</p>
       <div className="alert ok">{t("sld.notCriteria2")}</div>
 
@@ -298,6 +298,14 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
       <FeedersCard feeders={data.feeders ?? []} rows={calc.data?.feeders ?? []} phases={o.phases} methods={o.methods ?? []} insulations={o.insulations ?? []} materials={o.materials ?? []} defaults={view.data.wiring_defaults}
         blocked={!hasBoard ? t("sld.needBoard") : data.circuits.length === 0 ? t("feeder.needCircuits") : ""} busy={running} onChange={(next) => { const nd = { ...data, feeders: next }; setData(nd); calculate(nd); }} />
 
+      <div className="card">
+        <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
+          <h2 style={{ margin: 0 }}>{t("sld.circuitsOfBoard")} <span className="muted small">({data.circuits.length})</span></h2>
+          <button onClick={() => onOpenDoc("circuit_list")}>{t("sld.openCircuits")}</button>
+        </div>
+        <p className="mono small" style={{ margin: "8px 0 0" }}>{data.circuits.map((c) => c.tag).join(" · ") || "—"}</p>
+      </div>
+
       </>}
 
       {part === "diagram" && <>
@@ -321,6 +329,7 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
 
       {part === "circuits" && <>
       <div className="card">
+        <p className="small" style={{ margin: "0 0 8px" }}><b>{t("sld.board")}:</b> <span className="mono">{data.board.name || "—"}</span> <button onClick={() => onOpenDoc("board_list")}>{t("sld.openBoards")}</button></p>
         <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
           <h2 style={{ margin: 0 }}>{t("sld.circuits")} <span className="muted small">({data.circuits.length})</span></h2>
           <div className="row">
@@ -337,14 +346,14 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
           <div style={{ overflowX: "auto", marginTop: 6 }}>
             <table className="sldtable">
               <thead>
-                <tr><th><input type="checkbox" aria-label={t("bulk.all")} checked={picked.size === data.circuits.length && picked.size > 0} onChange={(e) => setPicked(e.target.checked ? new Set(data.circuits.map((_, i) => i)) : new Set())} /></th>{(["sld.tag", "sld.desc", "sld.load", "sld.length", "sld.install"] as Key[]).map((h) => <th key={h}>{t(h)}</th>)}{CALC_HEADS.map((h) => <th key={h}>{t(h)}</th>)}<th /></tr>
+                <tr><th><input type="checkbox" aria-label={t("bulk.all")} checked={picked.size === data.circuits.length && picked.size > 0} onChange={(e) => setPicked(e.target.checked ? new Set(data.circuits.map((_, i) => i)) : new Set())} /></th>{(["sld.tag", "sld.board", "sld.desc", "sld.load", "sld.length", "sld.install"] as Key[]).map((h) => <th key={h}>{t(h)}</th>)}{CALC_HEADS.map((h) => <th key={h}>{t(h)}</th>)}<th /></tr>
               </thead>
               <tbody>
                 {data.circuits.map((c, i) => (
                   <Fragment key={i}>
                   <tr className={editing?.index === i ? "draft" : undefined}>
                     <td><input type="checkbox" aria-label={`${t("bulk.pick")} ${c.tag}`} checked={picked.has(i)} onChange={(e) => setPicked((p) => { const n = new Set(p); if (e.target.checked) n.add(i); else n.delete(i); return n; })} /></td>
-                    <td className="mono">{c.tag}</td><td>{c.description}</td>
+                    <td className="mono">{c.tag}</td><td className="mono muted">{data.board.name}</td><td>{c.description}</td>
                     <td className="mono" style={{ whiteSpace: "nowrap" }}>{c.load ?? ""} {c.unit}</td>
                     <td className="mono">{(c.route?.length ?? 0) > 0 ? Math.round(c.route!.reduce((a, s) => a + (Number(s.length_m) || 0), 0) * 100) / 100 : c.length_m}</td>
                     <td style={{ whiteSpace: "nowrap" }}>{wiringOf(c, calc.data?.criteria?.conductor)}</td>
@@ -355,12 +364,12 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
                       <button onClick={() => removeCircuit(i)} title={t("sld.removeRow")} aria-label={t("sld.removeRow")} disabled={running}>✕</button>
                     </td>
                   </tr>
-                  {whyOf === i && calcOf.get(c.tag.trim())?.why && <tr className="muted"><td /><td colSpan={5 + CALC_HEADS.length}>{whyText(calcOf.get(c.tag.trim())!, t)}</td></tr>}
+                  {whyOf === i && calcOf.get(c.tag.trim())?.why && <tr className="muted"><td /><td colSpan={6 + CALC_HEADS.length}>{whyText(calcOf.get(c.tag.trim())!, t)}</td></tr>}
                   </Fragment>
                 ))}
                 {extra.map((r) => (
                   <tr key={"auto-" + r.tag} className="muted">
-                    <td /><td className="mono">{r.tag}</td><td colSpan={4}>{r.description} · {t("sld.autoGroup")}</td><CalcCells row={r} /><td />
+                    <td /><td className="mono">{r.tag}</td><td colSpan={5}>{r.description} · {t("sld.autoGroup")}</td><CalcCells row={r} /><td />
                   </tr>
                 ))}
               </tbody>
@@ -402,7 +411,7 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
 
       </>}
 
-      {part === "circuits" && <div className="row" style={{ flexWrap: "wrap" }}>
+      {part !== "diagram" && <div className="row" style={{ flexWrap: "wrap" }}>
         <button onClick={() => save()} disabled={!dirty || running}>{t("sld.save")}</button>
         {dirty && <span className="muted small">{t("sld.unsaved")}</span>}
         {!dirty && msg && <span className="muted small">{msg}</span>}

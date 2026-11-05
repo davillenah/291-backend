@@ -98,6 +98,6 @@ def save(d: Path, rows: List[dict], ready: Optional[bool] = None) -> dict:
     return view(d)
 
 
-def circuit_list(d: Path) -> List[List[str]]:
-    """The rows of the circuit list (what the analysis made): circuit, parent, description, load, unit, group, topology and length."""
-    return [[c["circuit"], c["parent"], c["description"], "" if c["load"] is None else c["load"], c["unit"], c["group"], c["topology"], c["length_m"]] for c in circuits(d)]
+def circuit_list(d: Path, board: str = "") -> List[List[str]]:
+    """The rows of the circuit list (what the analysis made): circuit, the board it hangs from, parent, description, load, unit, group, topology and length."""
+    return [[c["circuit"], board, c["parent"], c["description"], "" if c["load"] is None else c["load"], c["unit"], c["group"], c["topology"], c["length_m"]] for c in circuits(d)]

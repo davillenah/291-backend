@@ -55,7 +55,13 @@ def engine_topology(value: str) -> str:
     return tables.engine_topology(value)
 
 
-def publish_circuit_list(project_dir: Path) -> bool:
-    """Write the circuit list (a document the platform makes from the analysis) and say it is ready; False when no requirement asked for it."""
+def publish_circuit_list(project_dir: Path, board: str = "") -> bool:
+    """Write the circuit list (a document the platform makes from the analysis, each circuit naming its board) and say it is ready; False when no requirement asked for it."""
     from epc.modules.engineering import analysis, sources, tables
-    return sources.write_generated(project_dir, "circuit_list", tables.template("circuit_list", analysis.circuit_list(project_dir)))
+    return sources.write_generated(project_dir, "circuit_list", tables.template("circuit_list", analysis.circuit_list(project_dir, board)))
+
+
+def publish_board_list(project_dir: Path, rows: list) -> bool:
+    """Write the board list (the boards with the circuits each one has) and say it is ready; False when no requirement asked for it."""
+    from epc.modules.engineering import sources, tables
+    return sources.write_generated(project_dir, "board_list", tables.template("board_list", rows))

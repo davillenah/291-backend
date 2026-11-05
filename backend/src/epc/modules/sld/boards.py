@@ -83,6 +83,19 @@ def boards(d: Path) -> list:
     return out
 
 
+def board_rows(d: Path) -> list:
+    """The rows of the board list: board, voltage, system, short-circuit current, the board it is supplied from, and its circuits (how many and which): the circuit list names the board back."""
+    rows = boards(d)
+    names = {b["id"]: b["name"] for b in rows}
+    return [[b["name"], b["voltage_v"], b["system"], b["icc_ka"], names.get(b["supplied_from"], b["supplied_from"]), b["circuits"],
+             " ".join(c["tag"] for c in (repository.load_input(d, b["id"]) or {}).get("circuits") or [])] for b in rows]
+
+
+def publish_list(d: Path) -> None:
+    """Keep the board list (a document the platform makes) as the boards are."""
+    engineering.publish_board_list(d, board_rows(d))
+
+
 def _supply_errors(d: Path, bid: str, board: dict) -> Dict[str, str]:
     up = (board.get("supplied_from") or "").strip()
     if not up:
@@ -119,6 +132,7 @@ def save(d: Path, body: SldIn, bid: str = "") -> dict:
     if not bid:
         bid = repository.new_id(d, data["board"]["name"])
     repository.save_input(d, bid, data)
+    publish_list(d)
     return view(d, bid)
 
 
@@ -158,6 +172,7 @@ def create_board(d: Path, name: str, supplied_from: str = "", supply_tag: str = 
         raise Invalid(errors)
     bid = repository.new_id(d, name)
     repository.save_input(d, bid, data)                                    # a draft: it has no circuits yet, so it cannot be generated until they are added
+    publish_list(d)
     return view(d, bid)
 
 
@@ -170,6 +185,7 @@ def remove_board(d: Path, bid: str) -> list:
     if repository.load_status(d, bid).get("state") == "running":
         raise Conflict({"status": "a generation is running"})
     repository.delete_board(d, bid)
+    publish_list(d)
     return boards(d)
 
 
