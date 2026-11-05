@@ -87,11 +87,12 @@ describe("Documents of a discipline: the list at one side and the work area in t
     expect(screen.getByText("single-line data")).toBeTruthy();
   });
 
-  it("opens a plan in its canvas, a single-line diagram in the technical information and a text in the editor", () => {
+  it("opens a plan in its canvas, a single-line diagram in the technical information, a memo in its generators and a text in the editor", () => {
     const known = CATALOG.electrical.documents;
     const plan = ROWS[2];
     expect(destination(plan as never, known as never)).toBe("layout");
     expect(destination({ ...plan, doc: "sld" } as never, known as never)).toBe("sld");
-    expect(destination(ROWS[0] as never, known as never)).toBe("documents");
+    expect(destination(ROWS[0] as never, known as never)).toBe("memos");          // a memo opens its generators
+    expect(destination(ROWS[3] as never, known as never)).toBe("documents");
   });
 });

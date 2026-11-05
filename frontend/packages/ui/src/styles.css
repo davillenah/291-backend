@@ -736,3 +736,4 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, trans
   .engmain.wide { overflow: hidden; }
   .engmain.wide > * { flex: 1; min-height: 0; }
 }
+.docedit > * { flex-shrink: 0; }

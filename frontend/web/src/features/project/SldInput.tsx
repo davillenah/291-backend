@@ -80,8 +80,11 @@ function LengthSource({ c, info, sources, onChange, t }: { c: SldCircuit; info?:
   );
 }
 
+/** Which part of a board is shown: its technical information (the board, the feeders, the title block, the memo and the diagrams), its circuits (a document of the project: the circuit list) or everything. */
+export type Part = "all" | "info" | "circuits";
+
 /** The boards of the project: each one has its own data, calculation and diagrams, and a project can start with one and add others later. */
-export default function SldInput({ client, code, onOpenFiles, onOpenParties, onOpenMemos }: { client: string; code: string; onOpenFiles: () => void; onOpenParties: () => void; onOpenMemos: () => void }) {
+export default function SldInput({ client, code, onOpenFiles, onOpenParties, onOpenMemos, part = "all" }: { client: string; code: string; onOpenFiles: () => void; onOpenParties: () => void; onOpenMemos: () => void; part?: Part }) {
   const { t } = useI18n();
   const base = `/projects/${client}/${code}/sld`;
   const [tick, setTick] = useState(0);
@@ -124,15 +127,15 @@ export default function SldInput({ client, code, onOpenFiles, onOpenParties, onO
           </div>
         </div>
       )}
-      <BoardEditor key={id} client={client} code={code} board={id} boards={boards} onOpenFiles={onOpenFiles} onOpenParties={onOpenParties} onOpenMemos={onOpenMemos}
+      <BoardEditor key={id} part={part} client={client} code={code} board={id} boards={boards} onOpenFiles={onOpenFiles} onOpenParties={onOpenParties} onOpenMemos={onOpenMemos}
         onSaved={(bid) => { if (bid !== id) setCur(bid); setTick((n) => n + 1); }}
         onDeleted={() => { setCur(""); setTick((n) => n + 1); }} />
     </div>
   );
 }
 
-function BoardEditor({ client, code, board, boards, onOpenFiles, onOpenParties, onOpenMemos, onSaved, onDeleted }:
-  { client: string; code: string; board: string; boards: BoardRow[]; onOpenFiles: () => void; onOpenParties: () => void; onOpenMemos: () => void; onSaved: (id: string) => void; onDeleted: () => void }) {
+function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenParties, onOpenMemos, onSaved, onDeleted }:
+  { part: Part; client: string; code: string; board: string; boards: BoardRow[]; onOpenFiles: () => void; onOpenParties: () => void; onOpenMemos: () => void; onSaved: (id: string) => void; onDeleted: () => void }) {
   const { t } = useI18n();
   const base = `/projects/${client}/${code}/sld`;
   const q = board ? `board=${encodeURIComponent(board)}` : "";
@@ -262,6 +265,7 @@ function BoardEditor({ client, code, board, boards, onOpenFiles, onOpenParties, 
 
   return (
     <div className="grid" style={{ gap: 14 }}>
+      {part !== "circuits" && <>
       <p className="muted small" style={{ margin: 0 }}>{t("sld.help")}</p>
       <div className="alert ok">{t("sld.notCriteria2")}</div>
 
@@ -310,6 +314,9 @@ function BoardEditor({ client, code, board, boards, onOpenFiles, onOpenParties, 
         </div>
       </div>
 
+      </>}
+
+      {part !== "info" && <>
       <div className="card">
         <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
           <h2 style={{ margin: 0 }}>{t("sld.circuits")} <span className="muted small">({data.circuits.length})</span></h2>
@@ -390,6 +397,16 @@ function BoardEditor({ client, code, board, boards, onOpenFiles, onOpenParties, 
           onChange={(r) => draftSet({ route: r, ...(r.length ? { length_m: Math.round(r.reduce((a, s) => a + (Number(s.length_m) || 0), 0) * 100) / 100 } : {}) })} onClose={() => setRouteOpen(false)} />
       )}
 
+      </>}
+
+      {part === "circuits" && <div className="row" style={{ flexWrap: "wrap" }}>
+        <button onClick={() => save()} disabled={!dirty || running}>{t("sld.save")}</button>
+        {dirty && <span className="muted small">{t("sld.unsaved")}</span>}
+        {!dirty && msg && <span className="muted small">{msg}</span>}
+        {errList.map(([k, v]) => <span key={k} className="small" style={{ color: "var(--bad)" }}><span className="mono">{k}</span>: {v}</span>)}
+      </div>}
+
+      {part !== "circuits" && <>
       <div className="card">
         <h2>{t("memo.title")}</h2>
         <p className="muted small" style={{ margin: "2px 0 8px" }}>{t("memo.help")}</p>
@@ -425,6 +442,7 @@ function BoardEditor({ client, code, board, boards, onOpenFiles, onOpenParties, 
           </div>
         )}
       </div>
+      </>}
     </div>
   );
 }
