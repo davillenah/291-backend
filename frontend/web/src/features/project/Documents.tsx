@@ -3,11 +3,11 @@ import { DeliverableItem, DocumentCatalog, CatalogDoc, JSON_HEADERS, Key, State,
 import AnalysisEditor from "./AnalysisEditor";
 import CsvGrid from "./CsvGrid";
 import EngineeringFiles from "./EngineeringFiles";
-import Memos from "./Memos";
+import Memos, { MemoGroup } from "./Memos";
 import SldInput from "./SldInput";
 
-export type Panel = "" | "sld" | "memos" | "files";
-export const PANELS = ["sld", "memos", "files"] as const;
+export type Panel = "" | "diagram" | "memos" | "files";
+export const PANELS = ["diagram", "memos", "files"] as const;          // what a document or a tool opens in the middle in place of the editor
 interface Source { id: string; name: string; doc?: string; kind: "" | "markdown" | "csv"; text: string; ready: boolean; generated?: boolean; path: string }
 
 const READY = ["in_review", "delivered"];
@@ -24,11 +24,16 @@ export function useDocuments(client: string, code: string, discipline: string, r
 }
 
 /** Where a document of the list is worked on: a plan opens its canvas, the single-line diagrams their technical information, a memo its generators, the rest the editor. */
-export function destination(item: DeliverableItem, known: CatalogDoc[]): "layout" | "sld" | "memos" | "documents" {
+export function destination(item: DeliverableItem, known: CatalogDoc[]): "layout" | "diagram" | "memos" | "documents" {
   const tool = known.find((k) => k.key === item.doc)?.tool;
-  if (tool === "memos") return "memos";                                           // a memo is generated: its generators open in the middle
-  return item.format === "dxf" && (tool === "layout" || tool === "sld") ? tool : "documents";
+  if (tool === "memos") return "memos";                                           // a memo is generated: it is shown in the middle with its own group
+  if (item.format === "dxf" && tool === "sld") return "diagram";                  // the single-line and multi-line diagrams: title block and buttons that draw them
+  return item.format === "dxf" && tool === "layout" ? "layout" : "documents";
 }
+
+const MEMO_GROUP: Record<string, MemoGroup> = { lighting_calc: "lighting", receptacles_calc: "receptacles" };
+/** The group of memos a document shows: the lighting and the socket outlets have their own, the others are the calculation of the boards. */
+export const memoGroup = (doc?: string): MemoGroup => MEMO_GROUP[doc ?? ""] ?? "boards";
 
 /** The list of the documents (the right side of the engineering): the ready ones are checked. */
 export function DocList({ docs, current, onPick }: { docs: ReturnType<typeof useDocuments>; current?: string; onPick: (x: DeliverableItem) => void }) {
@@ -50,18 +55,21 @@ export function DocList({ docs, current, onPick }: { docs: ReturnType<typeof use
 /** The work area of the engineering for a document or a tool: the editor of the document chosen (plain text a git can follow: Markdown or CSV, rendered when it is issued) or, in its place, the technical information, the memos or the files of the project. */
 export default function Documents({ client, code, discipline, canWrite, item, tool, panel, onPanel, onWork, onChanged, onOpenTeam = () => undefined }: { client: string; code: string; discipline: string; canWrite: boolean; item?: DeliverableItem; tool: string; panel: Panel | string; onPanel: (p: Panel) => void; onWork: (tool: string) => void; onChanged: () => void; onOpenTeam?: () => void }) {
   const { t } = useI18n();
-  if (panel) return <PanelView panel={panel} client={client} code={code} discipline={discipline} canWrite={canWrite} onPanel={onPanel} onOpenTeam={onOpenTeam} />;
+  if (panel) return <PanelView panel={panel} item={item} client={client} code={code} discipline={discipline} canWrite={canWrite} onPanel={onPanel} onOpenTeam={onOpenTeam} />;
   return item ? <Editor key={item.id} client={client} code={code} item={item} tool={tool} canWrite={canWrite} onWork={onWork} onPanel={onPanel} onOpenTeam={onOpenTeam} onChanged={onChanged} /> : <div className="state">{t("eng.documents.pick")}</div>;
 }
 
-/** What the tools of the left side open in the work area, in place of the editor. */
-function PanelView({ panel, client, code, discipline, canWrite, onPanel, onOpenTeam }: { panel: string; client: string; code: string; discipline: string; canWrite: boolean; onPanel: (p: Panel) => void; onOpenTeam: () => void }) {
-  const { t } = useI18n();
+/** What a document or a tool of the left side opens in the middle, in place of the editor: the diagrams of a board, the memos of the group of the document, or the files of the project. */
+function PanelView({ panel, item, client, code, discipline, canWrite, onPanel, onOpenTeam }: { panel: string; item?: DeliverableItem; client: string; code: string; discipline: string; canWrite: boolean; onPanel: (p: Panel) => void; onOpenTeam: () => void }) {
+  const { t, lang } = useI18n();
+  const catalog = useApi<DocumentCatalog>("/app/document-catalog");
+  const spec = catalog.data?.[discipline]?.documents.find((k) => k.key === item?.doc);
+  const title = panel === "files" ? t("eng.sub.files") : (spec?.[lang] ?? item?.name ?? t(("eng.sub." + panel) as Key));
   return (
     <>
-      <h3 style={{ margin: 0 }}>{t(("eng.sub." + panel) as Key)}</h3>
-      {panel === "sld" && <SldInput client={client} code={code} onOpenFiles={() => onPanel("files")} onOpenParties={onOpenTeam} onOpenMemos={() => onPanel("memos")} />}
-      {panel === "memos" && <Memos client={client} code={code} canWrite={canWrite} onOpenFiles={() => onPanel("files")} />}
+      <h3 style={{ margin: 0 }}>{title}</h3>
+      {panel === "diagram" && <SldInput part="diagram" client={client} code={code} onOpenFiles={() => onPanel("files")} onOpenParties={onOpenTeam} onOpenMemos={() => onPanel("memos")} />}
+      {panel === "memos" && <Memos only={memoGroup(item?.doc)} client={client} code={code} canWrite={canWrite} onOpenFiles={() => onPanel("files")} />}
       {panel === "files" && <EngineeringFiles client={client} code={code} discipline={discipline} />}
     </>
   );

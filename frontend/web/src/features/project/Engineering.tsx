@@ -8,7 +8,7 @@ import { Key, useI18n } from "@epc/ui";
 type Sub = "documents" | "layout" | "coordination" | "catalogs";
 const SUBS: Sub[] = ["documents", "layout", "coordination", "catalogs"];
 
-/** Engineering workspace of a project, in three columns like a piece of software: at the left the disciplines and the tools (technical information, files, plans, coordination, catalogs), in the middle the work area
+/** Engineering workspace of a project, in three columns like a piece of software: at the left the disciplines and the tools (files, plans, coordination, catalogs), in the middle the work area
  *  (the editor of the document chosen, a tool, or the canvas of a plan) and at the right the documents of the discipline: a click on one opens it in the middle. Engineer/admin only. */
 export default function Engineering({ client, code, disciplines, onOpenTeam, sub: subParam, onSub, canWrite }: { client: string; code: string; disciplines: string[]; onOpenTeam: () => void; sub: string; onSub: (x: string) => void; canWrite: boolean }) {
   const { t } = useI18n();
@@ -23,7 +23,7 @@ export default function Engineering({ client, code, disciplines, onOpenTeam, sub
   const inDocs = sub === "documents" && !panel;
   const current = docs.rows.find((x) => x.id === pickedDoc) ?? (inDocs ? docs.rows[0] : undefined);
   const tool = docs.known.find((k) => k.key === current?.doc)?.tool ?? "";
-  const tools: string[] = [...(disc === "electrical" ? ["sld"] : []), "files", "layout", "coordination", "catalogs"];
+  const tools: string[] = ["files", "layout", "coordination", "catalogs"];
   const isOn = (x: string) => (PANELS as readonly string[]).includes(x) ? panel === x : sub === x && !panel;
   const wide = sub === "layout";          // the canvas of the plans takes the whole middle
   return (

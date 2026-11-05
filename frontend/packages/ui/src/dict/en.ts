@@ -660,7 +660,7 @@ export const en = {
     "locale.es-AR": "Spanish",
     "eng.sub.memos": "Memos",
     "memo.goMemos": "Generate in Memos",
-    "memos.help": "Every memo generator of the project in one place: calculation and generation happen here, and the work screens only show the results. The PDF of each memo is made when it is issued.",
+    "memos.help": "The memo generators of the project, each with its own group: they calculate and generate themselves when the information is complete (cables and protections, memo and summary of each board, and the studies when the plan changes). The buttons generate them again. The PDF of each memo is made when it is issued.",
     "memos.boards": "Boards: cables and protections, memo and summary",
     "memos.lighting": "Lighting: study and memo of each plan",
     "memos.circuits": "circuits",

@@ -80,11 +80,11 @@ function LengthSource({ c, info, sources, onChange, t }: { c: SldCircuit; info?:
   );
 }
 
-/** Which part of a board is shown: its technical information (the board, the feeders, the title block, the memo and the diagrams), its circuits (a document of the project: the circuit list) or everything. */
-export type Part = "all" | "info" | "circuits";
+/** Which part of a board is shown, each one in the document it belongs to: the circuit list (the board, its incoming feeders and its circuits) or the diagrams (the title block, the memo they are drawn from and the buttons that draw them). */
+export type Part = "circuits" | "diagram";
 
 /** The boards of the project: each one has its own data, calculation and diagrams, and a project can start with one and add others later. */
-export default function SldInput({ client, code, onOpenFiles, onOpenParties, onOpenMemos, part = "all" }: { client: string; code: string; onOpenFiles: () => void; onOpenParties: () => void; onOpenMemos: () => void; part?: Part }) {
+export default function SldInput({ client, code, onOpenFiles, onOpenParties, onOpenMemos, part }: { client: string; code: string; onOpenFiles: () => void; onOpenParties: () => void; onOpenMemos: () => void; part: Part }) {
   const { t } = useI18n();
   const base = `/projects/${client}/${code}/sld`;
   const [tick, setTick] = useState(0);
@@ -265,7 +265,7 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
 
   return (
     <div className="grid" style={{ gap: 14 }}>
-      {part !== "circuits" && <>
+      {part === "circuits" && <>
       <p className="muted small" style={{ margin: 0 }}>{t("sld.help")}</p>
       <div className="alert ok">{t("sld.notCriteria2")}</div>
 
@@ -298,6 +298,9 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
       <FeedersCard feeders={data.feeders ?? []} rows={calc.data?.feeders ?? []} phases={o.phases} methods={o.methods ?? []} insulations={o.insulations ?? []} materials={o.materials ?? []} defaults={view.data.wiring_defaults}
         blocked={!hasBoard ? t("sld.needBoard") : data.circuits.length === 0 ? t("feeder.needCircuits") : ""} busy={running} onChange={(next) => { const nd = { ...data, feeders: next }; setData(nd); calculate(nd); }} />
 
+      </>}
+
+      {part === "diagram" && <>
       <div className="card">
         <h2>{t("sld.titleblock")}</h2>
         {view.data.parties && (
@@ -316,7 +319,7 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
 
       </>}
 
-      {part !== "info" && <>
+      {part === "circuits" && <>
       <div className="card">
         <div className="row" style={{ justifyContent: "space-between", flexWrap: "wrap" }}>
           <h2 style={{ margin: 0 }}>{t("sld.circuits")} <span className="muted small">({data.circuits.length})</span></h2>
@@ -406,7 +409,7 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
         {errList.map(([k, v]) => <span key={k} className="small" style={{ color: "var(--bad)" }}><span className="mono">{k}</span>: {v}</span>)}
       </div>}
 
-      {part !== "circuits" && <>
+      {part === "diagram" && <>
       <div className="card">
         <h2>{t("memo.title")}</h2>
         <p className="muted small" style={{ margin: "2px 0 8px" }}>{t("memo.help")}</p>
