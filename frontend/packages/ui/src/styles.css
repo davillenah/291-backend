@@ -392,17 +392,25 @@ textarea.mono { font-family: var(--mono); font-size: 13px; }
 }
 
 /* ---- layout workbench: the plan editor is a single page (a toolbox of buttons on the left, the canvas, a panel on the right) ---- */
-.benchbar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
-.benchbar b { font-family: var(--display); font-size: 16px; }
-.benchbar .tabs { flex: 1 1 100%; margin-bottom: 0; }
-.project:not(.bench) .benchbar { margin-bottom: 14px; }
-.project.bench .benchbar { flex: none; }
+/* the project page: a bar that stays (the name of the project, centered, and under it the sections of the engineering at the left and the tabs of the project at the right) and a body that scrolls by itself */
+.pbar { flex: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; padding-bottom: 8px; border-bottom: 1px solid var(--edge); }
+.pbar-title { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; }
+.pbar-name { display: flex; gap: 8px; align-items: center; justify-content: center; min-width: 0; }
+.pbar-name b { font-family: var(--display); font-size: 17px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pbar-nav { display: flex; gap: 8px 16px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+.pbar-sub { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; min-width: 0; }
+.pbar-sub .subtabs { margin: 0; }
+.pbar-nav > .tabs { margin: 0 0 0 auto; border-bottom: 0; }
+.pbody { min-width: 0; }
+.project.bench .pbody { flex: 1; min-height: 0; display: flex; flex-direction: column; }
 @media (min-width: 900px) {
-  .benchbar { flex-wrap: nowrap; }
-  .benchbar > * { flex: none; }
-  .benchbar > b { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .project .benchbar .tabs { flex: 0 1 auto; min-width: 0; margin: 0 0 0 auto; justify-content: flex-start; border-bottom: 0; scrollbar-width: none; }
-  .project .benchbar .tabs button { min-height: 28px; padding: 3px 10px; font-size: 13px; }
+  .main:has(.project) { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 10px; }
+  .project { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .pbody { flex: 1; overflow: auto; }
+  .project .pbar-nav .tabs { flex: 0 1 auto; min-width: 0; scrollbar-width: none; }
+  .project .pbar-nav .tabs button { min-height: 28px; padding: 3px 10px; font-size: 13px; }
+  .docwork { height: 100%; grid-template-rows: minmax(0, 1fr); align-items: stretch; }
+  .docwork > .doclist, .docwork > .docedit { max-height: none; min-height: 0; overflow: auto; }
   .workbench .wb-top { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
   .workbench .wb-top > * { flex: none; }
   .wb-top .add-sheet.compact { width: 54px; }
@@ -448,8 +456,6 @@ textarea.mono { font-family: var(--mono); font-size: 13px; }
 .wb-panel .card { border: 0; box-shadow: none; padding: 0; background: none; overflow: visible; }
 .wb-panel .card > h2:first-child { margin: 0 0 8px; padding: 0; background: none; border: 0; }
 @media (min-width: 900px) {
-  .main:has(.workbench) { display: flex; flex-direction: column; overflow: hidden; padding-bottom: 10px; }
-  .project.bench { flex: 1; min-height: 0; display: flex; flex-direction: column; }
   .workbench { flex: 1; min-height: 0; }
   .wb-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 8px; }
   .wb-editor, .wb-canvas, .wb-side { min-height: 0; }

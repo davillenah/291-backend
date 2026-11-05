@@ -3,6 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@epc/ui";
 import Documents from "./Documents";
 
+vi.mock("./SldInput", () => ({ default: () => <div>single-line data</div> }));          // the technical information has its own tests
+
 const doc = (key: string, es: string, tool: string, after: string[] = []) => ({ key, system: "general", type: "CAL", es, en: es, format: "pdf", tool, group: "calculation", after });
 const CATALOG = { electrical: { code: "E", systems: [{ key: "general", code: "GN", es: "General", en: "General" }], documents: [doc("calc_memo", "Memoria de cálculo", "memos"), doc("sld", "Diagrama unifilar", "sld", ["calc_memo"]), doc("tray_plan", "Plano troncal", "layout"), doc("load_analysis", "Análisis de cargas y demanda", "loads")] } };
 const row = (id: string, docKey: string, name: string, status = "planned", blocked: { name: string }[] = []) => ({ id, code: "P-" + id, name, discipline: "electrical", format: "pdf", revision: "Rev 00", status, due: "", doc: docKey, requirement: "REQ-001", downloadable: false, overdue: false, formats: [], doc_type: "other", subject: name, order: 1, after: [], blocked_by: blocked });
@@ -75,5 +77,16 @@ describe("Documents of a discipline: the list, the editor of the one chosen and 
   it("shows the files panel when it is asked for (the links to the files open it)", async () => {
     show("files");
     expect(await screen.findByRole("heading", { name: "Archivos" })).toBeTruthy();
+  });
+
+  it("opens the technical information in the work area, in place of the editor, from the same bar", async () => {
+    const calls = show();
+    fireEvent.click(await screen.findByLabelText("Información técnica"));
+    expect(calls.panel).toEqual(["sld"]);
+    cleanup();
+    show("sld");
+    expect(await screen.findByRole("heading", { name: "Información técnica" })).toBeTruthy();
+    expect(screen.getByText("single-line data")).toBeTruthy();
+    expect(screen.queryByRole("textbox", { name: "Memoria de cálculo" })).toBeNull();
   });
 });
