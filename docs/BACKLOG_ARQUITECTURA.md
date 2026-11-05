@@ -53,3 +53,18 @@ Resultado con el motor actual (reconocido/dibujado): DXF puertas 43/48, ventanas
 - [ ] Falta verificar con un proyecto real que la lámina propia (márgenes, rótulo) sale bien en los unifilares y multifilares: la configuración ya viaja en `titleblock.sheet_config`.
 - [ ] La franja de coordenadas se escribe en mm (es demasiado angosta para arrastrarla); los márgenes sí se arrastran en la vista de toda la lámina.
 - [ ] `epc_plan` (DXF de las disciplinas) y los generadores de unifilares dibujan con sus propias plumas: no leen todavía las de la organización.
+
+## Más adelante (decidido el 5 nov 2026)
+Lo que el dueño del proyecto anotó para después; nada de esto se hace ahora.
+- [ ] **Fotos con OpenCV** (Apache-2.0, `opencv-python-headless`): corregir la perspectiva marcando 4 puntos, detectar líneas en cualquier ángulo (hoy una imagen solo lee muros horizontales, verticales y a 45°), normalizar sombras e iluminación. La escala de una foto sin escala escrita sale de una calibración manual (dos puntos y la distancia real). OCR opcional con Tesseract (Apache-2.0) para cotas y escala escrita. Los clientes entregan fotos, PDF o DWG, casi nunca IFC.
+- **DWG: no se necesita** (decisión del dueño). Si algún día hiciera falta, no existe un lector abierto de licencia permisiva: se convertiría a DXF con un programa externo que instala el usuario (ODA File Converter, o LibreDWG, que es GPL), nunca empaquetado ni enlazado.
+- Evitar: PyMuPDF (AGPL), potrace (GPL) y cualquier librería GPL enlazada al motor.
+
+### Modelo único 2D/3D con exportación a IFC (propuesta; falta ADR)
+La idea: el motor lee la arquitectura que llega, se muestra en el navegador y se trabaja siempre en 2D (plantas, vistas, cortes y secciones); el 3D se puede ver en cualquier momento. Sobre ese modelo se incrustan canalizaciones, bandejas, cables y motores, y al exportar sale un IFC final.
+- **La fuente es el modelo propio, en texto, versionado en git** (un JSON por nivel, claves ordenadas, identificadores estables). El IFC es una salida generada, no la fuente: un IFC regenerado cambia sus números internos y llenaría git de ruido. Los GlobalId del IFC se derivan de forma determinista de los identificadores estables del modelo, para que dos exportaciones iguales den el mismo archivo.
+- **El 3D no necesita IFC para verse:** Three.js (MIT) o R3F (MIT) leen el mismo modelo y extruyen muros, losas y locales. web-ifc (MPL-2.0) solo haría falta para abrir IFC de terceros.
+- **Alturas:** un plano 2D no trae cotas; el modelo pide la cota de cada nivel, la altura de muros y las alturas de aberturas (con valores por defecto editables), y lo eléctrico usa las alturas de montaje de los criterios de diseño.
+- Fases: (1) modelo de arquitectura v1 en texto, con identificadores estables y aceptación de lo reconocido antes de guardarlo; (2) visor 3D en el navegador; (3) elementos eléctricos con su cota (bandejas, canalizaciones, cables, tableros, motores); (4) cortes, secciones y elevaciones obtenidos del modelo; (5) exportación IFC4 con IfcOpenShell (LGPL, en el servidor), con IfcCableCarrierSegment, IfcElectricDistributionBoard, IfcLightFixture, IfcMotor y sus conjuntos de propiedades.
+- Hasta que se escriba el ADR no se agrega ninguna dependencia.
+
