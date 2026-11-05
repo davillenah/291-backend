@@ -3,7 +3,7 @@ import BulkWiring, { WiringPatch } from "./BulkWiring";
 import BoardMemo from "./BoardMemo";
 import FeedersCard from "./FeedersCard";
 import RouteEditor from "./RouteEditor";
-import { api, ApiError, Badge, BoardMemoView, BoardRow, CALC_HEADS, CalcCells, CalcHeader, CalcRow, CalcView, JSON_HEADERS, Key, LengthInfo, SldCircuit, SldData, SldStatus, SldView, State, WiringDefaults, useApi, useI18n } from "@epc/ui";
+import { api, ApiError, Badge, BoardMemoView, BoardRow, CalcHeader, CalcRow, CalcView, JSON_HEADERS, Key, LengthInfo, SldCircuit, SldData, SldStatus, SldView, State, WiringDefaults, useApi, useI18n } from "@epc/ui";
 
 /** How a circuit is wired, in a few words: the method of installation, the conductor and the insulation (what it leaves to the design criteria is read from them). */
 /** In a few words, what decided the section of a circuit. */
@@ -14,8 +14,34 @@ const whyText = (r: CalcRow, t: (k: Key) => string): string => {
   return fill(t(("why." + w.governs) as Key));
 };
 
-const wiringOf = (c: SldCircuit, crit?: { material: string; aislacion: string }): string =>
-  `${c.method || "–"} · ${(c.material || crit?.material || "").replace(/^./, (x) => x.toUpperCase())} ${(c.insulation || crit?.aislacion || "").toUpperCase()}`.trim();
+/** The cable of a circuit in one phrase: its section, conductor and insulation, and the method of installation (what the calculation chose, or what was set by hand). */
+const cableOf = (r: CalcRow | undefined, c: SldCircuit, crit?: { material: string; aislacion: string }): string => {
+  const material = (c.material || r?.material || crit?.material || "").replace(/^./, (x) => x.toUpperCase());
+  const insulation = (c.insulation || r?.aislacion || crit?.aislacion || "").toUpperCase();
+  const method = c.method || r?.metodo || "";
+  return [r ? `${r.S} mm²` : "", `${material} ${insulation}`.trim(), method].filter(Boolean).join(" · ");
+};
+
+/** The protection of a circuit: its type and capacity, and the sensitivity when it has a residual-current device. */
+const protectionOf = (r: CalcRow | undefined, rcdMa?: number | null): string => {
+  if (!r) return "";
+  const shorts = (r.cadena ?? []).map((x) => x.short ?? "").filter(Boolean);
+  const main = shorts[0] || (r.disp.split(/[ >]/)[0] ?? "");
+  const rcd = shorts.find((x) => /RC|RCD|ELCB|DIF/i.test(x));
+  return [`${main} ${r.In} A`.trim(), rcd && rcdMa ? `${rcd} ${rcdMa} mA` : ""].filter(Boolean).join(" · ");
+};
+
+/** The cells of the calculation a circuit list shows: the cable, the accumulated voltage drop, the protection and whether it complies (the rest of the calculation is in the memo). */
+function CircuitCalc({ row, c, crit, rcdMa }: { row?: CalcRow; c?: SldCircuit; crit?: { material: string; aislacion: string }; rcdMa?: number | null }) {
+  return (
+    <>
+      <td style={{ whiteSpace: "nowrap" }}>{c ? cableOf(row, c, crit) : row ? `${row.S} mm²` : ""}</td>
+      <td className="mono">{row?.dU ?? ""}</td>
+      <td style={{ whiteSpace: "nowrap" }}>{protectionOf(row, rcdMa)}</td>
+      <td>{row?.cumple == null ? "" : row.cumple ? <Badge tone="ok">✓</Badge> : <Badge tone="bad">✗</Badge>}</td>
+    </>
+  );
+}
 
 const blankCircuit = (): SldCircuit => ({
   tag: "", description: "", load: null, unit: "kW", destination: "", parent_tag: "", topology: "single", phase: "3F",
@@ -346,7 +372,7 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
           <div style={{ overflowX: "auto", marginTop: 6 }}>
             <table className="sldtable">
               <thead>
-                <tr><th><input type="checkbox" aria-label={t("bulk.all")} checked={picked.size === data.circuits.length && picked.size > 0} onChange={(e) => setPicked(e.target.checked ? new Set(data.circuits.map((_, i) => i)) : new Set())} /></th>{(["sld.tag", "sld.board", "sld.desc", "sld.load", "sld.length", "sld.install"] as Key[]).map((h) => <th key={h}>{t(h)}</th>)}{CALC_HEADS.map((h) => <th key={h}>{t(h)}</th>)}<th /></tr>
+                <tr><th><input type="checkbox" aria-label={t("bulk.all")} checked={picked.size === data.circuits.length && picked.size > 0} onChange={(e) => setPicked(e.target.checked ? new Set(data.circuits.map((_, i) => i)) : new Set())} /></th>{(["sld.tag", "sld.board", "sld.desc", "sld.load", "sld.length", "sld.col.cable", "sld.col.du", "sld.col.protection", "sld.col.ok"] as Key[]).map((h) => <th key={h}>{t(h)}</th>)}<th /></tr>
               </thead>
               <tbody>
                 {data.circuits.map((c, i) => (
@@ -356,20 +382,19 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
                     <td className="mono">{c.tag}</td><td className="mono muted">{data.board.name}</td><td>{c.description}</td>
                     <td className="mono" style={{ whiteSpace: "nowrap" }}>{c.load ?? ""} {c.unit}</td>
                     <td className="mono">{(c.route?.length ?? 0) > 0 ? Math.round(c.route!.reduce((a, s) => a + (Number(s.length_m) || 0), 0) * 100) / 100 : c.length_m}</td>
-                    <td style={{ whiteSpace: "nowrap" }}>{wiringOf(c, calc.data?.criteria?.conductor)}</td>
-                    <CalcCells row={calcOf.get(c.tag.trim())} />
+                    <CircuitCalc row={calcOf.get(c.tag.trim())} c={c} crit={calc.data?.criteria?.conductor} rcdMa={calc.data?.criteria?.rcd_ma} />
                     <td style={{ whiteSpace: "nowrap" }}>
                       {calcOf.get(c.tag.trim())?.why && <><button onClick={() => setWhyOf(whyOf === i ? null : i)} aria-pressed={whyOf === i} title={t("why.title")} aria-label={t("why.title")}>ⓘ</button>{" "}</>}
                       <button onClick={() => { setEditing({ index: i, draft: JSON.parse(JSON.stringify(c)) }); setRouteOpen(false); setErrors({}); }} title={t("sld.editRow")} aria-label={t("sld.editRow")} disabled={running}>✎</button>{" "}
                       <button onClick={() => removeCircuit(i)} title={t("sld.removeRow")} aria-label={t("sld.removeRow")} disabled={running}>✕</button>
                     </td>
                   </tr>
-                  {whyOf === i && calcOf.get(c.tag.trim())?.why && <tr className="muted"><td /><td colSpan={6 + CALC_HEADS.length}>{whyText(calcOf.get(c.tag.trim())!, t)}</td></tr>}
+                  {whyOf === i && calcOf.get(c.tag.trim())?.why && <tr className="muted"><td /><td colSpan={9}>{whyText(calcOf.get(c.tag.trim())!, t)}</td></tr>}
                   </Fragment>
                 ))}
                 {extra.map((r) => (
                   <tr key={"auto-" + r.tag} className="muted">
-                    <td /><td className="mono">{r.tag}</td><td colSpan={5}>{r.description} · {t("sld.autoGroup")}</td><CalcCells row={r} /><td />
+                    <td /><td className="mono">{r.tag}</td><td colSpan={4}>{r.description} · {t("sld.autoGroup")}</td><CircuitCalc row={r} rcdMa={calc.data?.criteria?.rcd_ma} /><td />
                   </tr>
                 ))}
               </tbody>

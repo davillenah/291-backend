@@ -41,6 +41,17 @@ export default function Files({ client, code, discipline }: { client: string; co
   );
 }
 
+/** One file of the engineering workspace in its viewer (a diagram, a calculation, a PDF or a text): what a click on a generated diagram of the document list shows. */
+export function FileView({ client, code, f }: { client: string; code: string; f: EngFile }) {
+  const base = `/projects/${client}/${code}/engineering`;
+  return (
+    <>
+      <div className="muted small" style={{ marginBottom: 8 }}>{f.discipline} / {f.package} / <span className="mono">{f.name}{f.ext}</span></div>
+      {f.what === "diagram" ? <SvgView base={base} f={f} /> : f.kind === "calculation" ? <CalcFile base={base} f={f} /> : f.kind === "pdf" ? <PdfView base={base} f={f} /> : <TextView base={base} f={f} />}
+    </>
+  );
+}
+
 /** A document made as a PDF (a calculation report), shown by the program's PDF reader. */
 function PdfView({ base, f }: { base: string; f: EngFile }) {
   return <PdfViewer key={f.path} path={`${base}/pdf?path=${encodeURIComponent(f.path)}`} title={f.name} />;

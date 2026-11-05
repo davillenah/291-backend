@@ -3,7 +3,8 @@ import Layout from "./Layout";
 import Catalogs from "./Catalogs";
 import Coordination from "./Coordination";
 import Documents, { DocList, PANELS, destination, useDocuments } from "./Documents";
-import { Key, useI18n } from "@epc/ui";
+import { FileView } from "./EngineeringFiles";
+import { EngFile, Key, useI18n } from "@epc/ui";
 
 type Sub = "documents" | "layout" | "coordination" | "catalogs";
 const SUBS: Sub[] = ["documents", "layout", "coordination", "catalogs"];
@@ -14,6 +15,7 @@ export default function Engineering({ client, code, disciplines, onOpenTeam, sub
   const { t } = useI18n();
   const [picked, setPicked] = useState("");
   const [pickedDoc, setPickedDoc] = useState("");
+  const [file, setFile] = useState<EngFile | null>(null);          // a diagram the platform generated, open in the middle
   const [rev, setRev] = useState(0);
   const shown = disciplines.includes("architecture") ? disciplines : ["architecture", ...disciplines];          // Architecture is always the first: its plan is the one every other discipline draws over
   const disc = shown.includes(picked) ? picked : disciplines.includes("electrical") ? "electrical" : shown[0] ?? "electrical";
@@ -31,22 +33,23 @@ export default function Engineering({ client, code, disciplines, onOpenTeam, sub
       <aside className="engside" aria-label={t("eng.discipline")}>
         <h4>{t("eng.discipline")}</h4>
         <div className="engnav" role="group" aria-label={t("eng.discipline")}>
-          {shown.map((x) => <button key={x} className={disc === x ? "on" : ""} aria-pressed={disc === x} onClick={() => { setPicked(x); setPickedDoc(""); onSub("documents"); }}>{t(("projects.disc." + x) as Key)}</button>)}
+          {shown.map((x) => <button key={x} className={disc === x ? "on" : ""} aria-pressed={disc === x} onClick={() => { setPicked(x); setPickedDoc(""); setFile(null); onSub("documents"); }}>{t(("projects.disc." + x) as Key)}</button>)}
         </div>
         <h4>{t("eng.documents.tools")}</h4>
         <div className="engnav" role="group" aria-label={t("eng.documents.tools")}>
-          {tools.map((x) => <button key={x} className={isOn(x) ? "on" : ""} onClick={() => onSub(x)}>{t(("eng.sub." + x) as Key)}</button>)}
+          {tools.map((x) => <button key={x} className={isOn(x) ? "on" : ""} onClick={() => { setFile(null); onSub(x); }}>{t(("eng.sub." + x) as Key)}</button>)}
         </div>
       </aside>
       <main className={"engmain" + (wide ? " wide" : "")}>
-        {sub === "documents" && <div className="docedit"><Documents client={client} code={code} discipline={disc} canWrite={canWrite} item={current} tool={tool} panel={panel} onPanel={(p) => onSub(p || "documents")} onOpenTeam={onOpenTeam} onChanged={() => setRev((r) => r + 1)} onOpenDoc={(key) => { const x = docs.rows.find((r) => r.doc === key); if (x) { setPickedDoc(x.id); onSub("documents"); } }} onWork={(x) => onSub(x)} /></div>}
+        {sub === "documents" && file && !panel && <div className="docedit"><FileView client={client} code={code} f={file} /></div>}
+        {sub === "documents" && !(file && !panel) && <div className="docedit"><Documents client={client} code={code} discipline={disc} canWrite={canWrite} item={current} tool={tool} panel={panel} onPanel={(p) => onSub(p || "documents")} onOpenTeam={onOpenTeam} onChanged={() => setRev((r) => r + 1)} onOpenDoc={(key) => { const x = docs.rows.find((r) => r.doc === key); if (x) { setPickedDoc(x.id); onSub("documents"); } }} onWork={(x) => onSub(x)} /></div>}
         {sub === "layout" && <Layout client={client} code={code} canWrite={canWrite} projectDiscipline={disc} projectDisciplines={shown} />}
         {sub === "coordination" && <Coordination client={client} code={code} discipline="" canWrite={canWrite} standalone />}
         {sub === "catalogs" && <Catalogs client={client} code={code} />}
       </main>
       <aside className="engdocs" aria-label={t("eng.sub.documents")}>
         <h4>{t("eng.sub.documents")}</h4>
-        <DocList docs={docs} current={current?.id} onPick={(x) => { setPickedDoc(x.id); onSub(destination(x, docs.known)); }} />
+        <DocList docs={docs} current={file ? undefined : current?.id} onPick={(x) => { setFile(null); setPickedDoc(x.id); onSub(destination(x, docs.known)); }} currentFile={file?.path} onPickFile={(f) => { setFile(f); onSub("documents"); }} />
       </aside>
     </div>
   );

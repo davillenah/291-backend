@@ -115,5 +115,32 @@ class TestLoadChain(unittest.TestCase):
         self.assertTrue(self.c.get(url).json()["generated"])
         self.assertEqual(self.c.put(url, json={"text": "x"}).status_code, 409)
 
+    def wait_for(self, condition, seconds=90):
+        import time
+        end = time.time() + seconds
+        while time.time() < end:
+            if condition():
+                return True
+            time.sleep(0.5)
+        return False
+
+    def test_the_memos_make_themselves_when_the_conditions_are_met_and_again_when_something_changes(self):
+        from epc.modules.sld import auto
+        url = "/api/projects/ACME/P-1/sld"
+        self.assertFalse(auto.conditions(self.d))                                                       # nothing is ready yet: nothing is made
+        self.assertEqual(self.c.post(url + "/auto").json(), {"conditions": False, "pending": [], "started": False})
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(), "ready": True})
+        res = chain.run(self.d, wait=True)
+        bid = res["boards"][0]
+        memo = lambda: self.c.get(f"{url}/memo?board={bid}").json()
+        self.assertTrue(auto.conditions(self.d))
+        self.assertEqual(auto.pending(self.d), [])                                                      # the chain left everything made
+        board = self.c.get(f"{url}?board={bid}").json()["input"]
+        board["circuits"][0]["length_m"] = 55                                                           # something changes: the memo falls behind...
+        self.assertEqual(self.c.put(f"{url}?board={bid}", json=board).status_code, 200)
+        self.assertTrue(self.wait_for(lambda: memo()["available"] and not memo()["stale"]), memo())      # ...and it is made again with nobody asking
+        self.assertEqual(auto.pending(self.d), [])
+
     def test_the_chain_stops_without_loads(self):
         self.assertEqual(self.c.post("/api/projects/ACME/P-1/sld/chain").status_code, 422)

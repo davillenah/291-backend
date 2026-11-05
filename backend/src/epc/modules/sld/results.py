@@ -40,7 +40,7 @@ def calculation(d: Path, bid: str = "") -> dict:
     crit = read_json(base / f"{name}_criterios.json", {}) or {}
     saved = (repository.load_input(d, bid) if bid else None) or {"circuits": []}
     desc = {c["tag"]: c.get("description", "") for c in saved.get("circuits", [])}
-    rows = [{"tag": t, "description": _description(t, desc, detail), **v, **{k: detail.get(t, {}).get(k) for k in ("tipo", "limite_pct", "du_propia_pct", "iz_a", "cumple")}, "why": _why(v.get("S"), detail.get(t, {}))} for t, v in calc.items()]
+    rows = [{"tag": t, "description": _description(t, desc, detail), **v, **{k: detail.get(t, {}).get(k) for k in ("tipo", "limite_pct", "du_propia_pct", "iz_a", "cumple", "metodo", "material", "aislacion", "cadena")}, "why": _why(v.get("S"), detail.get(t, {}))} for t, v in calc.items()]
     return {"rows": rows, "feeders": _feeders(base, name),
             "criteria": {"limits_pct": crit.get("limites_pct"), "conductor": crit.get("conductor"), "rcd_ma": crit.get("rcd_ma")}}
 

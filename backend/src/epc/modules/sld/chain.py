@@ -49,7 +49,7 @@ def _save(d: Path, circuits: List[dict]) -> str:
     bid = _board_id(d, BOARD)
     data = boards.view(d, bid)["input"]
     data["circuits"] = _merged(data["circuits"], circuits)
-    boards.save(d, SldIn(**data), bid)
+    boards.save(d, SldIn(**data), bid, notify=False)                    # the chain makes everything itself, right after
     return bid
 
 
