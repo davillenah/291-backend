@@ -72,10 +72,20 @@ def load_plugins():
     return out
 
 
+def _travels(f, rel):
+    """Whether a file of an engine package goes in the plugin: not caches, PDFs nor what a CAD editor leaves while it holds a symbol open (lock and autosave files)."""
+    return not (set(rel.parts) & {"__pycache__"}) and f.suffix not in {".pyc", ".pdf", ".lock"} and "autosave" not in f.name and ".egg-info" not in str(rel)
+
+
+def _hashed(p):
+    """Whether a file takes part in the hash of a package: only sources (generated folders differ per machine and would change the hash; neither do the lock and autosave files of a CAD editor)."""
+    return (p.is_file() and not (set(p.parts) & {"__pycache__", ".git", "build", "dist"}) and p.suffix not in {".pyc", ".lock"} and "autosave" not in p.name
+            and not any(x.endswith(".egg-info") for x in p.parts))
+
+
 def tree_hash(d):
     h = hashlib.sha256()
-    for f in sorted(p for p in d.rglob("*") if p.is_file() and not (set(p.parts) & {"__pycache__", ".git", "build", "dist"}) and p.suffix not in {".pyc", ".lock"} and "autosave" not in p.name
-                    and not any(x.endswith(".egg-info") for x in p.parts)):          # only sources: generated folders differ per machine and would change the hash
+    for f in sorted(p for p in d.rglob("*") if _hashed(p)):
         h.update(str(f.relative_to(d)).replace("\\", "/").encode())
         h.update(f.read_bytes())
     return h.hexdigest()[:16]
@@ -182,7 +192,7 @@ def assemble(m, dest: Path):
     for a in m.get("engine", []):                       # engine packages travel with the plugin under lib/
         for f in sorted((ENGINE / a / "src").rglob("*")):
             rel = f.relative_to(ENGINE / a / "src")
-            if f.is_file() and not (set(rel.parts) & {"__pycache__"}) and f.suffix not in {".pyc", ".pdf", ".lock"} and "autosave" not in f.name and ".egg-info" not in str(rel):          # a lock file is a CAD editor holding a symbol open, not a source
+            if f.is_file() and _travels(f, rel):
                 (dest / "lib" / rel).parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(f, dest / "lib" / rel)
     for rel in m.get("engine_data", []):                # data the engine reads (e.g. the design-criteria catalog): generated from its single source in engine/
