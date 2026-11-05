@@ -1,45 +1,53 @@
 import { useState } from "react";
-import { createPortal } from "react-dom";
 import Layout from "./Layout";
 import Catalogs from "./Catalogs";
 import Coordination from "./Coordination";
-import Documents from "./Documents";
+import Documents, { DocList, PANELS, destination, useDocuments } from "./Documents";
 import { Key, useI18n } from "@epc/ui";
 
 type Sub = "documents" | "layout" | "coordination" | "catalogs";
-const PANELS = ["sld", "memos", "files"] as const;          // the technical information, the memos and the files of the project are tools of the Documents section: they open in its work area (the links that name them open it with the tool)
+const SUBS: Sub[] = ["documents", "layout", "coordination", "catalogs"];
 
-/** Engineering workspace of a project: one section for the documents and the technical information (a list, a work area and a bar of tools), the drawings (every discipline over the plan), the coordination between disciplines and the catalogs of the project. Engineer/admin only.
- *  The disciplines and the sections go in `slot` (the bar of the project, at the same level as its tabs) when the page gives one. */
-export default function Engineering({ client, code, disciplines, onOpenTeam, sub: subParam, onSub, canWrite, slot }: { client: string; code: string; disciplines: string[]; onOpenTeam: () => void; sub: string; onSub: (x: string) => void; canWrite: boolean; slot?: HTMLElement | null }) {
+/** Engineering workspace of a project, in three columns like a piece of software: at the left the disciplines and the tools (technical information, memos, files, plans, coordination, catalogs), in the middle the work area
+ *  (the editor of the document chosen, a tool, or the canvas of a plan) and at the right the documents of the discipline: a click on one opens it in the middle. Engineer/admin only. */
+export default function Engineering({ client, code, disciplines, onOpenTeam, sub: subParam, onSub, canWrite }: { client: string; code: string; disciplines: string[]; onOpenTeam: () => void; sub: string; onSub: (x: string) => void; canWrite: boolean }) {
   const { t } = useI18n();
   const [picked, setPicked] = useState("");
+  const [pickedDoc, setPickedDoc] = useState("");
+  const [rev, setRev] = useState(0);
   const shown = disciplines.includes("architecture") ? disciplines : ["architecture", ...disciplines];          // Architecture is always the first: its plan is the one every other discipline draws over
   const disc = shown.includes(picked) ? picked : disciplines.includes("electrical") ? "electrical" : shown[0] ?? "electrical";
-  const SUBS = ["documents", "layout", "coordination", "catalogs"] as Sub[];
-  const sub = (SUBS as readonly string[]).includes(subParam) ? (subParam as Sub) : "documents";
   const panel = (PANELS as readonly string[]).includes(subParam) ? subParam : "";
-  const bar = (
-    <>
-      {shown.length > 1 && (
-        <div className="filters" role="group" aria-label={t("eng.discipline")}>
-          {shown.map((x) => <button key={x} className={"chipbtn" + (disc === x ? " on" : "")} onClick={() => setPicked(x)}>{t(("projects.disc." + x) as Key)}</button>)}
-        </div>
-      )}
-      <div className="subtabs" role="tablist">
-        {SUBS.map((x) => (
-          <button key={x} role="tab" aria-selected={sub === x} className={sub === x ? "on" : ""} onClick={() => onSub(x)}>{t(("eng.sub." + x) as Key)}</button>
-        ))}
-      </div>
-    </>
-  );
+  const sub: Sub = (SUBS as string[]).includes(subParam) ? (subParam as Sub) : "documents";
+  const docs = useDocuments(client, code, disc, rev);
+  const inDocs = sub === "documents" && !panel;
+  const current = docs.rows.find((x) => x.id === pickedDoc) ?? (inDocs ? docs.rows[0] : undefined);
+  const tool = docs.known.find((k) => k.key === current?.doc)?.tool ?? "";
+  const tools: string[] = [...(disc === "electrical" ? ["sld"] : []), "memos", "files", "layout", "coordination", "catalogs"];
+  const isOn = (x: string) => (PANELS as readonly string[]).includes(x) ? panel === x : sub === x && !panel;
+  const wide = sub === "layout";          // the canvas of the plans takes the whole middle
   return (
-    <>
-      {slot ? createPortal(bar, slot) : <div className="pbar-sub">{bar}</div>}
-      {sub === "documents" && <Documents client={client} code={code} discipline={disc} canWrite={canWrite} panel={panel} onPanel={(p) => onSub(p || "documents")} onOpenTeam={onOpenTeam} onWork={(tool) => (PANELS as readonly string[]).includes(tool) ? onSub(tool) : onSub((SUBS as readonly string[]).includes(tool) ? tool : "documents")} />}
-      {sub === "layout" && <Layout client={client} code={code} canWrite={canWrite} projectDiscipline={disc} projectDisciplines={shown} />}
-      {sub === "coordination" && <Coordination client={client} code={code} discipline="" canWrite={canWrite} standalone />}
-      {sub === "catalogs" && <Catalogs client={client} code={code} />}
-    </>
+    <div className="eng3">
+      <aside className="engside" aria-label={t("eng.discipline")}>
+        <h4>{t("eng.discipline")}</h4>
+        <div className="engnav" role="group" aria-label={t("eng.discipline")}>
+          {shown.map((x) => <button key={x} className={disc === x ? "on" : ""} aria-pressed={disc === x} onClick={() => { setPicked(x); setPickedDoc(""); onSub("documents"); }}>{t(("projects.disc." + x) as Key)}</button>)}
+        </div>
+        <h4>{t("eng.documents.tools")}</h4>
+        <div className="engnav" role="group" aria-label={t("eng.documents.tools")}>
+          {tools.map((x) => <button key={x} className={isOn(x) ? "on" : ""} onClick={() => onSub(x)}>{t(("eng.sub." + x) as Key)}</button>)}
+        </div>
+      </aside>
+      <main className={"engmain" + (wide ? " wide" : "")}>
+        {sub === "documents" && <div className="docedit"><Documents client={client} code={code} discipline={disc} canWrite={canWrite} item={current} tool={tool} panel={panel} onPanel={(p) => onSub(p || "documents")} onOpenTeam={onOpenTeam} onChanged={() => setRev((r) => r + 1)} onWork={(x) => onSub(x)} /></div>}
+        {sub === "layout" && <Layout client={client} code={code} canWrite={canWrite} projectDiscipline={disc} projectDisciplines={shown} />}
+        {sub === "coordination" && <Coordination client={client} code={code} discipline="" canWrite={canWrite} standalone />}
+        {sub === "catalogs" && <Catalogs client={client} code={code} />}
+      </main>
+      <aside className="engdocs" aria-label={t("eng.sub.documents")}>
+        <h4>{t("eng.sub.documents")}</h4>
+        <DocList docs={docs} current={current?.id} onPick={(x) => { setPickedDoc(x.id); onSub(destination(x, docs.known)); }} />
+      </aside>
+    </div>
   );
 }

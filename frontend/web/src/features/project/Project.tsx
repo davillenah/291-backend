@@ -26,7 +26,6 @@ export default function Project() {
   const sub = place.sub ?? "";
   const base = `/app/projects/${client}/${code}`;
   const p = useApi<PortfolioProject>(base);
-  const [slot, setSlot] = useState<HTMLElement | null>(null);          // where the engineering sections go: in the bar, at the level of the tabs
   const [rev, setRev] = useState(0);                       // bump to reload lists after sending information
   const go = (x: Tab, extra: Record<string, string> = {}) => setSp({ tab: x, ...extra });
   const goSub = (x: string) => setSp({ tab, sub: x });
@@ -54,10 +53,7 @@ export default function Project() {
           <Link to="/" className="muted" aria-label={t("u.p.back")} title={t("u.p.back")}>←</Link>
           <div className="pbar-name"><b title={`${d.client} · ${d.code}`}>{d.name}</b><HealthBadge health={d.health} closed={closed} /></div>
         </div>
-        <div className="pbar-nav">
-          <div className="pbar-sub" ref={setSlot} />
-          {tabs}
-        </div>
+        <div className="pbar-nav">{tabs}</div>
       </div>
       <div className="pbody">
       {tab === "overview" && <div className="phead">
@@ -80,7 +76,7 @@ export default function Project() {
 
       {tab === "overview" && <Overview d={d} base={base} rev={rev} go={go} />}
       {tab === "plan" && <Management base={base} client={client} code={code} engineer={engineer} sub={sub} onSub={goSub} />}
-      {tab === "engineering" && <Engineering client={client} code={code} disciplines={d.disciplines} onOpenTeam={() => go("plan", { sub: "team" })} sub={sub} onSub={goSub} canWrite={can("workspace", "write")} slot={slot} />}
+      {tab === "engineering" && <Engineering client={client} code={code} disciplines={d.disciplines} onOpenTeam={() => go("plan", { sub: "team" })} sub={sub} onSub={goSub} canWrite={can("workspace", "write")} />}
       {tab === "inputs" && <Inputs canWrite={canWrite} base={base} rev={rev} onSent={() => setRev((n) => n + 1)} initialKind={sp.get("kind") || "voice_of_customer"} engineer={engineer} client={client} code={code} onAnalyze={(id) => go("requirements", { from: id })} electrical={d.disciplines.includes("electrical")} />}
       {tab === "requirements" && <Requirements canWrite={canWrite} base={base} rev={rev} onChange={() => setRev((n) => n + 1)} disciplines={d.disciplines} startFrom={sp.get("from") || undefined} />}
       {tab === "reports" && <Reports base={base} go={go} engineer={engineer} client={client} code={code} sub={sub} onSub={goSub} can={can} />}
