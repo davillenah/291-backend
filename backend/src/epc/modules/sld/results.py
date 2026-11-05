@@ -31,15 +31,12 @@ def cable_text(section, d: dict, cable_type: str = "tetra_sep") -> str:
     """The cable of a circuit the way the single-line diagram writes it: `3x150/75 mm² + PE 75 mm²` (phases, neutral and protective conductor by the type of cable); empty while the calculation has no section."""
     if not section:
         return ""
-    pe, neutral = d.get("pe_mm2"), d.get("neutro_mm2")
-    pe_text = f"{pe:g}" if pe is not None else "–"
+    pe = "–" if d.get("pe_mm2") is None else f"{d['pe_mm2']:g}"
+    neutral = "–" if d.get("neutro_mm2") is None else d["neutro_mm2"]
     if d.get("fases") == 1:
-        return f"2x{section} mm²" if cable_type == "tetra_inc" else f"2x{section} + PE {pe_text} mm²"
-    if cable_type == "unifilar":
-        return f"3x1x{section} + 1x{neutral if neutral is not None else '–'} + PE {pe_text} mm²"
-    if cable_type == "tetra_inc":
-        return f"3x{section}/2x{pe_text} mm²"
-    return f"3x{section}/{neutral if neutral is not None else '–'} mm² + PE {pe_text} mm²"
+        return {"tetra_inc": f"2x{section} mm²"}.get(cable_type, f"2x{section} + PE {pe} mm²")
+    forms = {"unifilar": f"3x1x{section} + 1x{neutral} + PE {pe} mm²", "tetra_inc": f"3x{section}/2x{pe} mm²"}
+    return forms.get(cable_type, f"3x{section}/{neutral} mm² + PE {pe} mm²")
 
 
 def calculation(d: Path, bid: str = "") -> dict:
