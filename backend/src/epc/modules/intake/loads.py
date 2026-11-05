@@ -117,24 +117,45 @@ def _with_boards(rows: List[dict], names: List[str], errors: Dict[str, str]) -> 
     return out
 
 
-def save(d: Path, rows: List[dict], declared: Optional[List[dict]] = None) -> List[Dict[str, str]]:
-    """Save the whole list (what the screen sends) and, when it says so, the boards it hangs from (new or existing, and their names); it stops with what is wrong in each row."""
-    if len(rows) > MAX_ROWS:
-        raise Invalid({"rows": f"at most {MAX_ROWS}"})
-    errors: Dict[str, str] = _board_errors(declared) if declared is not None else {}
-    names = [str(b["name"]).strip() for b in declared] if declared is not None and not errors else [b["name"] for b in declared_boards(d)]
+def _names(d: Path, declared: Optional[List[dict]], errors: Dict[str, str]) -> List[str]:
+    """The names of the boards the loads may hang from: the ones being declared (when they are fine) or the ones already declared."""
+    if declared is not None and not errors:
+        return [str(b["name"]).strip() for b in declared]
+    return [b["name"] for b in declared_boards(d)]
+
+
+def _row_errors(rows: List[dict]) -> Dict[str, str]:
+    errors: Dict[str, str] = {}
     for i, x in enumerate(rows):
         errors.update(_errors(i, x))
-    if not errors:
-        rows = _with_boards(rows, names, errors)
-    tagged = _tagged(rows) if not errors else []
+    return errors
+
+
+def _checked(d: Path, rows: List[dict], declared: Optional[List[dict]]) -> List[dict]:
+    """The loads ready to be written (each with its tag and its board), or `Invalid` with what is wrong in the boards or in each row."""
+    errors = _board_errors(declared) if declared is not None else {}
+    names = _names(d, declared, errors)
+    errors.update(_row_errors(rows))
+    tagged = [] if errors else _tagged(_with_boards(rows, names, errors))
     if len({x["tag"].lower() for x in tagged}) != len(tagged):
         errors["rows"] = "a tag is repeated"
     if errors:
         raise Invalid(errors)
+    return tagged
+
+
+def _line(x: dict) -> List[str]:
+    return [x["tag"], str(x["description"]).strip(), str(x["load"]).replace(",", "."), x["unit"], x["system"], str(x.get("length") or 0).replace(",", "."), x["board"]]
+
+
+def save(d: Path, rows: List[dict], declared: Optional[List[dict]] = None) -> List[Dict[str, str]]:
+    """Save the whole list (what the screen sends) and, when it says so, the boards it hangs from (new or existing, and their names); it stops with what is wrong in each row."""
+    if len(rows) > MAX_ROWS:
+        raise Invalid({"rows": f"at most {MAX_ROWS}"})
+    tagged = _checked(d, rows, declared)
     if declared is not None:
         _write_boards(d, declared)
     f = _file(d)
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(csvtable.dump(HEADER, [[x["tag"], str(x["description"]).strip(), str(x["load"]).replace(",", "."), x["unit"], x["system"], str(x.get("length") or 0).replace(",", "."), x["board"]] for x in tagged]), encoding="utf-8", newline="\n")
+    f.write_text(csvtable.dump(HEADER, [_line(x) for x in tagged]), encoding="utf-8", newline="\n")
     return read(d)
