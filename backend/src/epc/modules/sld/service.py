@@ -27,6 +27,7 @@ from epc.modules.sld.boards import (  # noqa: F401
     example,
     remove_board,
     save,
+    sync_declared,
     status,
     titleblock,
     view,

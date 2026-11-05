@@ -3,14 +3,19 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@epc/ui";
 import LoadList from "./LoadList";
 
-const VIEW = { rows: [{ tag: "M-01", description: "Extractor", load: "11", unit: "kW", system: "power" }], units: ["A", "W", "kW", "HP"], systems: ["lighting", "power", "general"] };
+let boards: { name: string; status: string }[] = [{ name: "TGBT", status: "new" }];
+const VIEW = () => ({ rows: [{ tag: "M-01", description: "Extractor", load: "11", unit: "kW", system: "power", length: "0", board: "TGBT" }], boards, units: ["A", "W", "kW", "HP"], systems: ["lighting", "power", "general"] });
 const puts: string[] = [];
+const posts: string[] = [];
 
 beforeEach(() => {
   puts.length = 0;
+  posts.length = 0;
+  boards = [{ name: "TGBT", status: "new" }];
   vi.stubGlobal("fetch", vi.fn((_url: string, init?: RequestInit) => {
     if (init?.method === "PUT") puts.push(String(init.body));
-    return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" }, json: () => Promise.resolve(VIEW), text: () => Promise.resolve(JSON.stringify(VIEW)) });
+    if (init?.method === "POST") posts.push(_url);
+    return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" }, json: () => Promise.resolve(VIEW()), text: () => Promise.resolve(JSON.stringify(VIEW())) });
   }));
 });
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
@@ -34,7 +39,22 @@ describe("the load list in the input data", () => {
     fireEvent.click(screen.getByText("Guardar listado"));
     await waitFor(() => expect(puts).toHaveLength(1));
     const rows = JSON.parse(puts[0]).rows;
-    expect(rows[1]).toEqual({ tag: "", description: "Luminarias", load: "1,5", unit: "kW", system: "lighting", length: "0" });
+    expect(rows[1]).toEqual({ tag: "", description: "Luminarias", load: "1,5", unit: "kW", system: "lighting", length: "0", board: "TGBT" });
+    expect(JSON.parse(puts[0]).boards).toEqual([{ name: "TGBT", status: "new" }]);
+    await waitFor(() => expect(posts).toEqual(["/api/projects/ACME/P-1/sld/boards/sync"]));          // the boards that were declared are made and the board list is made
+  });
+
+  it("asks whether the board is new or existing, and its name, before any load is entered", async () => {
+    boards = [];
+    show();
+    await screen.findByText("Crear tablero");
+    expect((screen.getByText("Agregar carga") as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.click(screen.getByText("Crear tablero"));
+    fireEvent.change(screen.getByLabelText("Nombre del tablero 1"), { target: { value: "TDS-01" } });
+    fireEvent.change(screen.getByLabelText("Estado del tablero 1"), { target: { value: "existing" } });
+    fireEvent.click(screen.getByText("Guardar listado"));
+    await waitFor(() => expect(puts).toHaveLength(1));
+    expect(JSON.parse(puts[0]).boards).toEqual([{ name: "TDS-01", status: "existing" }]);
   });
 
   it("only reads when the person cannot write", async () => {

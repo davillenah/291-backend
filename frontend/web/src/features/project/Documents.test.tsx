@@ -14,6 +14,7 @@ const ROWS = [row("ENT-001", "calc_memo", "Memoria de cálculo", "in_review"), r
 const DIAGRAM = { path: "electrical/PQ-01/drawing/SLD_TGBT.svg", name: "SLD_TGBT", ext: ".svg", kind: "sld", what: "diagram", discipline: "electrical", package: "PQ-01" };
 const sourceOf = (id: string, doc: string) => ({ id, name: doc, doc, kind: "csv", text: "", ready: true, generated: true, path: "p.csv" });
 const SOURCE = { id: "ENT-001", name: "Memoria de cálculo", kind: "markdown", text: "# Memoria", ready: true, path: "electrical/documents/docs/P-ENT-001.md" };
+let BOARDS: unknown[] = [];
 const puts: string[] = [];
 const posts: string[] = [];
 const CSV = (board: string) => ["tag;board;circuit;parent;topology", `M-01;${board};M-01;;single`, ""].join("\n");
@@ -21,11 +22,12 @@ const ANALYSIS = { id: "ENT-004", name: "Análisis de cargas y demanda", doc: "l
 
 beforeEach(() => {
   puts.length = 0;
+  BOARDS = [];
   posts.length = 0;
   vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
     if (init?.method === "PUT") puts.push(String(init.body));
     if (init?.method === "POST") posts.push(url);
-    const body = url.includes("/document-catalog") ? CATALOG : url.includes("/engineering/analysis") ? { rows: [{ tag: "M-01", description: "Extractor", load: "11", unit: "kW", system: "power", length: "30", group: "", topology: "DOL", options: ["DOL", "VFD"], circuit: "C01" }], groups: [], ready: false } : url.includes("/source") ? (url.includes("ENT-004") ? ANALYSIS : url.includes("ENT-005") ? sourceOf("ENT-005", "board_list") : url.includes("ENT-006") ? sourceOf("ENT-006", "circuit_list") : url.includes("ENT-003") ? { ...SOURCE, id: "ENT-003", kind: "", text: "", ready: false } : SOURCE) : url.includes("/deliverables") ? ROWS : url.includes("/engineering") ? { diagrams: [DIAGRAM], documents: [] } : {};
+    const body = url.includes("/sld/boards") ? BOARDS : url.includes("/document-catalog") ? CATALOG : url.includes("/engineering/analysis") ? { rows: [{ tag: "M-01", description: "Extractor", load: "11", unit: "kW", system: "power", length: "30", group: "", topology: "DOL", options: ["DOL", "VFD"], circuit: "C01" }], groups: [], ready: false } : url.includes("/source") ? (url.includes("ENT-004") ? ANALYSIS : url.includes("ENT-005") ? sourceOf("ENT-005", "board_list") : url.includes("ENT-006") ? sourceOf("ENT-006", "circuit_list") : url.includes("ENT-003") ? { ...SOURCE, id: "ENT-003", kind: "", text: "", ready: false } : SOURCE) : url.includes("/deliverables") ? ROWS : url.includes("/engineering") ? { diagrams: [DIAGRAM], documents: [] } : {};
     return Promise.resolve({ ok: true, status: 200, headers: { get: () => "application/json" }, json: () => Promise.resolve(body), text: () => Promise.resolve(JSON.stringify(body)) });
   }));
 });
@@ -126,6 +128,21 @@ describe("Documents of a discipline: the list at one side and the work area in t
     expect(drawings.textContent).toContain("Plano troncal");
     fireEvent.click(drawings.querySelectorAll("button")[1]);                                          // after the plan: the diagram of the board
     expect(picked).toEqual([DIAGRAM.path]);
+  });
+
+  it("lists the memo and the summary of each board as their own documents, in place of the generic memo", async () => {
+    BOARDS = [{ id: "tgbt", name: "TGBT", circuits: 2, state: "idle" }, { id: "asdas", name: "asdas", circuits: 0, state: "idle" }];
+    const memos: string[] = [];
+    function Memos() {
+      const docs = useDocuments("ACME", "P-1", "electrical", 0);
+      return <DocList docs={docs} onPick={() => undefined} onPickMemo={(b, kind) => memos.push(kind + b.name)} />;
+    }
+    render(<I18nProvider><Memos /></I18nProvider>);
+    fireEvent.click(await screen.findByText("Memoria de cálculo TGBT"));
+    fireEvent.click(screen.getByText("Síntesis de proyecto asdas"));
+    expect(memos).toEqual(["MCTGBT", "SPasdas"]);
+    expect(screen.getByText("Memoria de cálculo asdas")).toBeTruthy();
+    expect(screen.queryByText("Memoria de cálculo", { selector: "span" })).toBeNull();                    // the generic one is gone: there is one per board
   });
 
   it("gives each memo its group", () => {

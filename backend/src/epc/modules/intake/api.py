@@ -23,18 +23,21 @@ async def add_input(client: str, code: str, kind: str = Form(...), title: str = 
 
 
 class LoadsIn(BaseModel):
-    rows: List[Dict[str, Any]]             # each: {tag (optional), description, load, unit, system}
+    rows: List[Dict[str, Any]]             # each: {tag (optional), description, load, unit, system, length, board}
+    boards: Optional[List[Dict[str, Any]]] = None          # the boards the loads hang from, each {name, status: new | existing}; none: they stay as they were
 
 
 @router.get("/loads")
 def get_loads(client: str, code: str):
     """The load list of the electrical discipline: [{tag, description, load, unit, system}]."""
-    return {"rows": loads.read(projects.get_project_dir(client, code)), "units": loads.UNITS, "systems": loads.SYSTEMS}
+    d = projects.get_project_dir(client, code)
+    return {"rows": loads.read(d), "boards": loads.boards(d), "units": loads.UNITS, "systems": loads.SYSTEMS, "board_status": loads.BOARD_STATUS}
 
 
 @router.put("/loads")
 def put_loads(client: str, code: str, body: LoadsIn):
-    return {"rows": loads.save(projects.get_project_dir(client, code), body.rows), "units": loads.UNITS, "systems": loads.SYSTEMS}
+    d = projects.get_project_dir(client, code)
+    return {"rows": loads.save(d, body.rows, body.boards), "boards": loads.boards(d), "units": loads.UNITS, "systems": loads.SYSTEMS, "board_status": loads.BOARD_STATUS}
 
 
 class StatusIn(BaseModel):

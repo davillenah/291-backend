@@ -7,10 +7,10 @@ from typing import Dict, List
 
 from epc.core.errors import Invalid
 from epc.modules.engineering import public as engineering
+from epc.modules.intake import public as intake
 from epc.modules.sld import boards, jobs, repository
 from epc.modules.sld.models import Circuit, SldIn
 
-BOARD = "TGBT"                                           # the main board: the groups hang from it as feeders
 SINGLE_PHASE = ("lighting", "receptacles", "instrumentation")          # the kinds of load wired on one phase; the rest are three-phase (the detail is adjusted later)
 
 
@@ -45,8 +45,8 @@ def _merged(old: List[dict], new: List[dict]) -> List[dict]:
     return merged + [c for c in old if c["tag"] not in {n["tag"] for n in new}]
 
 
-def _save(d: Path, circuits: List[dict]) -> str:
-    bid = _board_id(d, BOARD)
+def _save(d: Path, name: str, circuits: List[dict]) -> str:
+    bid = _board_id(d, name)
     data = boards.view(d, bid)["input"]
     data["circuits"] = _merged(data["circuits"], circuits)
     boards.save(d, SldIn(**data), bid, notify=False)                    # the chain makes everything itself, right after
@@ -68,10 +68,11 @@ def run(d: Path, wait: bool = False) -> Dict[str, object]:
     circuits = engineering.circuits(d)
     if not circuits:
         raise Invalid({"load_list": "write the load list in the input data first"})
-    bid = _save(d, plan(circuits))
-    engineering.publish_circuit_list(d, BOARD)
-    worker = threading.Thread(target=_generate, args=(d, [bid]), daemon=True)
+    ids = [_save(d, b["name"], plan([c for c in circuits if c["board"] == b["name"]])) for b in intake.declared_boards(d) if any(c["board"] == b["name"] for c in circuits)]
+    boards.sync_declared(d)                                           # the boards declared with no loads yet exist too, and the board list is as they are
+    engineering.publish_circuit_list(d)
+    worker = threading.Thread(target=_generate, args=(d, ids), daemon=True)
     worker.start()
     if wait:
         worker.join()
-    return {"boards": [bid], "started": True}
+    return {"boards": ids, "started": True}

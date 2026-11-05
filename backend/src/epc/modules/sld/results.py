@@ -103,4 +103,5 @@ def memo(d: Path, bid: str = "") -> dict:
         return {"available": False, "stale": False, "outdated": _outdated(st, d, saved), "memo": None, "files": []}
     stale = st.get("input_hash") != _hash(d, lengths.apply(d, saved))                # a change in the plan that alters a length makes the memo stale
     files = [f for f in (f"docs/{st['name']}_MC.md", f"docs/{st['name']}_SP.md") if (repository.pkg(d) / f).is_file()]
-    return {"available": True, "stale": stale, "outdated": stale, "memo": m, "files": files, "finished": st.get("finished")}
+    paths = [f"{repository.DISCIPLINE}/{repository.PACKAGE}/{f}" for f in files]                      # where the engineering viewer finds them
+    return {"available": True, "stale": stale, "outdated": stale, "memo": m, "files": files, "paths": paths, "finished": st.get("finished")}

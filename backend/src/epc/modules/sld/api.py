@@ -24,6 +24,12 @@ def delete_board(client: str, code: str, board: str):
     return service.remove_board(projects.get_project_dir(client, code), board)
 
 
+@router.post("/boards/sync")
+def sync_boards(client: str, code: str):
+    """Make the boards the load list declared (new or existing) and refresh the board list."""
+    return service.sync_declared(projects.get_project_dir(client, code))
+
+
 @router.get("")
 def get_sld(client: str, code: str, board: str = ""):
     return service.view(projects.get_project_dir(client, code), board)

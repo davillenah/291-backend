@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { JSON_HEADERS, Key, State, api, errorText, useApi, useI18n } from "@epc/ui";
 
-interface Row { tag: string; description: string; load: string; unit: string; system: string; length: string; group: string; topology: string; options: string[]; circuit: string }
+interface Row { board?: string; tag: string; description: string; load: string; unit: string; system: string; length: string; group: string; topology: string; options: string[]; circuit: string }
 interface View { rows: Row[]; groups: string[]; ready: boolean }
 
 const NA = "NA";                                         // a load with no topology (a sensor)
@@ -37,11 +37,11 @@ export default function AnalysisEditor({ client, code, canWrite, onChanged }: { 
   const table = (group: string) => (
     <table className="csvgrid" key={group || "-"}>
       <caption style={{ textAlign: "left", fontWeight: 600 }}>{group || t("eng.analysis.noGroup")}</caption>
-      <thead><tr><th>{t("u.load.tag")}</th><th>{t("u.load.desc")}</th><th>{t("u.load.value")}</th><th>{t("u.load.system")}</th><th>{t("eng.analysis.topology")}</th><th>{t("eng.analysis.group")}</th><th>{t("eng.analysis.circuit")}</th></tr></thead>
+      <thead><tr><th>{t("u.load.tag")}</th><th>{t("u.load.board")}</th><th>{t("u.load.desc")}</th><th>{t("u.load.value")}</th><th>{t("u.load.system")}</th><th>{t("eng.analysis.topology")}</th><th>{t("eng.analysis.group")}</th><th>{t("eng.analysis.circuit")}</th></tr></thead>
       <tbody>
         {section(group).map((r) => (
           <tr key={r.tag}>
-            <td className="mono small">{r.tag}</td><td>{r.description}</td><td>{r.load} {r.unit}</td><td>{t(("u.load.sys." + r.system) as Key)}</td>
+            <td className="mono small">{r.tag}</td><td className="mono small muted">{r.board}</td><td>{r.description}</td><td>{r.load} {r.unit}</td><td>{t(("u.load.sys." + r.system) as Key)}</td>
             <td><select value={r.topology} disabled={!canWrite || r.options.length < 2} aria-label={`${t("eng.analysis.topology")} ${r.tag}`} onChange={(e) => set(r.tag, "topology", e.target.value)}>
               {r.options.map((o) => <option key={o} value={o}>{o === NA ? t("eng.analysis.na") : o}</option>)}</select></td>
             <td><select value={r.group} disabled={!canWrite} aria-label={`${t("eng.analysis.group")} ${r.tag}`} onChange={(e) => set(r.tag, "group", e.target.value)}>

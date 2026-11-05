@@ -61,10 +61,10 @@ def documents_ready(project_dir: Path, keys) -> bool:
     return all(sources.is_ready(project_dir, k) for k in keys)
 
 
-def publish_circuit_list(project_dir: Path, board: str = "") -> bool:
+def publish_circuit_list(project_dir: Path) -> bool:
     """Write the circuit list (a document the platform makes from the analysis, each circuit naming its board) and say it is ready; False when no requirement asked for it."""
     from epc.modules.engineering import analysis, sources, tables
-    return sources.write_generated(project_dir, "circuit_list", tables.template("circuit_list", analysis.circuit_list(project_dir, board)))
+    return sources.write_generated(project_dir, "circuit_list", tables.template("circuit_list", analysis.circuit_list(project_dir)))
 
 
 def publish_board_list(project_dir: Path, rows: list) -> bool:
