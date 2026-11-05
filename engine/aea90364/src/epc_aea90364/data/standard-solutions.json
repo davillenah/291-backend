@@ -27,7 +27,8 @@
      },
      "slots": {
       "rated_current": "{in_a:g} A",
-      "sensitivity": "{rcd_ma:g} mA"
+      "sensitivity": "{rcd_ma:g} mA",
+      "tag": "{tag}"
      }
     }
    ],
@@ -55,7 +56,9 @@
      },
      "slots": {
       "curve_rating": "MA {in_a:g}",
-      "breaking_capacity": "{icu_ka:g} kA"
+      "breaking_capacity": "{icu_ka:g} kA",
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A"
      },
      "if": {
       "in_a": {
@@ -68,7 +71,9 @@
      "short": "MCCB",
      "poles": 3,
      "slots": {
-      "tag": "{tag}"
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A",
+      "breaking_capacity": "{icu_ka:g} kA"
      },
      "if": {
       "in_a": {
@@ -81,7 +86,8 @@
      "short": "KM",
      "poles": 3,
      "slots": {
-      "tag": "KM1"
+      "tag": "KM1",
+      "rated_current": "{in_a:g} A"
      }
     }
    ]
@@ -110,7 +116,9 @@
      },
      "slots": {
       "curve_rating": "C{in_a:g}",
-      "breaking_capacity": "{icu_ka:g} kA"
+      "breaking_capacity": "{icu_ka:g} kA",
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A"
      },
      "if": {
       "in_a": {
@@ -123,7 +131,9 @@
      "short": "MCCB",
      "poles": 3,
      "slots": {
-      "tag": "{tag}"
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A",
+      "breaking_capacity": "{icu_ka:g} kA"
      },
      "if": {
       "in_a": {
@@ -136,7 +146,8 @@
      "short": "KM",
      "poles": 3,
      "slots": {
-      "tag": "KM1"
+      "tag": "KM1",
+      "rated_current": "{in_a:g} A"
      }
     },
     {
@@ -144,7 +155,8 @@
      "short": "OL",
      "poles": 3,
      "slots": {
-      "tag": "OL"
+      "tag": "OL",
+      "rated_current": "{in_a:g} A"
      }
     }
    ]
@@ -173,7 +185,9 @@
      },
      "slots": {
       "curve_rating": "C{in_a:g}",
-      "breaking_capacity": "{icu_ka:g} kA"
+      "breaking_capacity": "{icu_ka:g} kA",
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A"
      },
      "if": {
       "in_a": {
@@ -186,7 +200,9 @@
      "short": "MCCB",
      "poles": 3,
      "slots": {
-      "tag": "{tag}"
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A",
+      "breaking_capacity": "{icu_ka:g} kA"
      },
      "if": {
       "in_a": {
@@ -199,7 +215,8 @@
      "short": "KM",
      "poles": 3,
      "slots": {
-      "tag": "KM1"
+      "tag": "KM1",
+      "rated_current": "{in_a:g} A"
      }
     },
     {
@@ -207,7 +224,8 @@
      "short": "KM",
      "poles": 3,
      "slots": {
-      "tag": "KM2 Y"
+      "tag": "KM2 Y",
+      "rated_current": "{in_a:g} A"
      }
     },
     {
@@ -215,7 +233,8 @@
      "short": "KM",
      "poles": 3,
      "slots": {
-      "tag": "KM3 D"
+      "tag": "KM3 D",
+      "rated_current": "{in_a:g} A"
      }
     },
     {
@@ -223,7 +242,8 @@
      "short": "OL",
      "poles": 3,
      "slots": {
-      "tag": "OL"
+      "tag": "OL",
+      "rated_current": "{in_a:g} A"
      }
     }
    ]
@@ -252,7 +272,9 @@
      },
      "slots": {
       "curve_rating": "C{in_a:g}",
-      "breaking_capacity": "{icu_ka:g} kA"
+      "breaking_capacity": "{icu_ka:g} kA",
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A"
      },
      "if": {
       "in_a": {
@@ -265,7 +287,9 @@
      "short": "MCCB",
      "poles": 3,
      "slots": {
-      "tag": "{tag}"
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A",
+      "breaking_capacity": "{icu_ka:g} kA"
      },
      "if": {
       "in_a": {
@@ -278,7 +302,8 @@
      "short": "SS",
      "poles": 3,
      "slots": {
-      "tag": "SS"
+      "tag": "SS",
+      "rated_current": "{in_a:g} A"
      }
     }
    ]
@@ -307,7 +332,9 @@
      },
      "slots": {
       "curve_rating": "C{in_a:g}",
-      "breaking_capacity": "{icu_ka:g} kA"
+      "breaking_capacity": "{icu_ka:g} kA",
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A"
      },
      "if": {
       "in_a": {
@@ -320,7 +347,9 @@
      "short": "MCCB",
      "poles": 3,
      "slots": {
-      "tag": "{tag}"
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A",
+      "breaking_capacity": "{icu_ka:g} kA"
      },
      "if": {
       "in_a": {
@@ -365,7 +394,8 @@
       "curve_rating": "C{in_a:g}",
       "sensitivity": "{rcd_ma:g} mA",
       "breaking_capacity": "{icu_ka:g} kA",
-      "tag": "{tag}"
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A"
      }
     },
     {
@@ -373,7 +403,8 @@
      "short": "KM",
      "poles": 3,
      "slots": {
-      "tag": "KM1"
+      "tag": "KM1",
+      "rated_current": "{in_a:g} A"
      }
     }
    ]
@@ -401,7 +432,8 @@
      },
      "slots": {
       "rated_current": "{in_a:g} A",
-      "breaking_capacity": "{icu_ka:g} kA"
+      "breaking_capacity": "{icu_ka:g} kA",
+      "tag": "{tag}"
      }
     }
    ]
@@ -428,7 +460,9 @@
       "3F+N": 4
      },
      "slots": {
-      "tag": "{tag}"
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A",
+      "breaking_capacity": "{icu_ka:g} kA"
      }
     }
    ]
@@ -458,7 +492,9 @@
       "3F+N": 4
      },
      "slots": {
-      "tag": "{tag}"
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A",
+      "breaking_capacity": "{icu_ka:g} kA"
      }
     }
    ]
@@ -493,7 +529,8 @@
       "curve_rating": "C{in_a:g}",
       "sensitivity": "{rcd_ma:g} mA",
       "breaking_capacity": "{icu_ka:g} kA",
-      "tag": "{tag}"
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A"
      }
     }
    ]
@@ -526,7 +563,8 @@
      },
      "slots": {
       "rated_current": "{in_a:g} A",
-      "sensitivity": "{rcd_ma:g} mA"
+      "sensitivity": "{rcd_ma:g} mA",
+      "tag": "{tag}"
      }
     }
    ],
@@ -556,7 +594,9 @@
      },
      "slots": {
       "curve_rating": "C{in_a:g}",
-      "breaking_capacity": "{icu_ka:g} kA"
+      "breaking_capacity": "{icu_ka:g} kA",
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A"
      }
     }
    ]
@@ -593,7 +633,8 @@
      },
      "slots": {
       "rated_current": "{in_a:g} A",
-      "sensitivity": "{rcd_ma:g} mA"
+      "sensitivity": "{rcd_ma:g} mA",
+      "tag": "{tag}"
      }
     },
     {
@@ -611,7 +652,9 @@
      },
      "slots": {
       "curve_rating": "C{in_a:g}",
-      "breaking_capacity": "{icu_ka:g} kA"
+      "breaking_capacity": "{icu_ka:g} kA",
+      "tag": "{tag}",
+      "rated_current": "{in_a:g} A"
      }
     }
    ],
