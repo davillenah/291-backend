@@ -5,7 +5,7 @@ import SldEditor, { layoutOf, parseSvg, translateOf } from "./SldEditor";
 
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 841 594" onload="alert(1)"><script>alert(2)</script>
 <g id="dibujo"><g data-block="all"><line x1="0" y1="0" x2="10" y2="0"/>
-<g data-circuit="C01"><rect data-id="c01" x="0" y="0" width="5" height="5"/></g>
+<g data-circuit="C01"><g class="sym" data-sid="lv_mccb_basic" data-tag="C01" data-idx="0"><rect data-id="c01" x="0" y="0" width="5" height="5"/></g></g>
 <g data-circuit="C02" transform="translate(40.00,0)"><rect data-id="c02" x="0" y="0" width="5" height="5"/></g>
 <g data-circuit="C01"><rect data-id="c01-out" x="0" y="50" width="5" height="5"/></g>
 </g></g></svg>`;
@@ -21,6 +21,8 @@ beforeEach(() => {
   vi.stubGlobal("fetch", vi.fn((url: string, init?: RequestInit) => {
     calls.push({ method: init?.method ?? "GET", url, body: String(init?.body ?? "") });
     if (url.includes("/engineering/svg")) return reply(SVG);
+    if (url.includes("/sld/typicals") && init?.method !== "POST") return reply([{ id: "group-differential", name: { es: "Grupo: 1 diferencial + termomagnéticas", en: "Group" }, count: 10, max: 40, load: 2.2, unit: "kW", length_m: 15, group: true }]);
+    if (url.includes("/sld/symbols")) return reply([{ id: "lv_mccb_lsig_drawout", name_es: "MCCB con unidad LSIG extraíble", name_en: "MCCB LSIG drawout", tags: ["MCCB", "LSIG"] }, { id: "lv_mcb", name_es: "Termomagnética", name_en: "MCB", tags: [] }]);
     if (url.includes("/sld/boards")) return reply([BOARD]);
     if (url.includes("/sld/status")) return reply({ state: "done", outputs: [], log: [] });
     return reply({});
@@ -97,5 +99,35 @@ describe("moving a single-line diagram by hand", () => {
     fireEvent.mouseDown(piece("c01"), { button: 0, clientX: 0, clientY: 0 });
     fireEvent.mouseMove(screen.getByLabelText("SLD_TGBT"), { clientX: 25, clientY: 0 });
     expect(group("c01").getAttribute("transform")).toBeNull();
+  });
+
+  it("adds a standardized circuit from the drawing and has everything calculated again", async () => {
+    show();
+    await waitFor(() => expect(piece("c01")).toBeTruthy());
+    fireEvent.click(screen.getByText("+ Circuito típico"));
+    expect(await screen.findByText("Grupo: 1 diferencial + termomagnéticas")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Cantidad"), { target: { value: "4" } });
+    fireEvent.click(screen.getByText("Agregar y calcular"));
+    await waitFor(() => expect(calls.some((c) => c.url.includes("/sld/generate"))).toBe(true));
+    const post = calls.find((c) => c.method === "POST" && c.url.includes("/sld/typicals"))!;
+    expect(JSON.parse(post.body)).toMatchObject({ id: "group-differential", count: 4, lang: "es" });
+    expect(calls.find((c) => c.url.includes("/sld/generate"))!.url).toContain("refresh=true");          // the calculation, the memo and the diagram, from what the board has now
+    expect(await screen.findByText(/se calculó y se dibujó/)).toBeTruthy();
+  });
+
+  it("changes the symbol of a device by clicking it in the drawing", async () => {
+    show();
+    await waitFor(() => expect(piece("c01")).toBeTruthy());
+    fireEvent.click(screen.getByText("Cambiar símbolo"));
+    fireEvent.mouseDown(piece("c01"), { button: 0, clientX: 0, clientY: 0 });
+    expect(await screen.findByText("lv_mccb_basic")).toBeTruthy();
+    expect(group("c01").getAttribute("transform")).toBeNull();                                           // clicking does not move anything
+    fireEvent.change(screen.getByLabelText("Buscar símbolo"), { target: { value: "lsig" } });
+    expect(screen.queryByText(/Termomagnética/)).toBeNull();                                           // the list is filtered
+    fireEvent.change(screen.getByLabelText("Símbolo nuevo"), { target: { value: "lv_mccb_lsig_drawout" } });
+    fireEvent.click(screen.getByText("Cambiar", { selector: "button" }));
+    await waitFor(() => expect(calls.some((c) => c.url.includes("/sld/generate"))).toBe(true));
+    const put = calls.find((c) => c.method === "PUT" && c.url.includes("/sld/symbol"))!;
+    expect(JSON.parse(put.body)).toEqual({ circuit: "C01", index: 0, had: "lv_mccb_basic", symbol: "lv_mccb_lsig_drawout" });
   });
 });

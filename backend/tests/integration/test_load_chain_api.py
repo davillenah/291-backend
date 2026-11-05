@@ -194,5 +194,60 @@ class TestLoadChain(unittest.TestCase):
         self.assertIn('data-circuit="C01" transform="translate(40.00,0)"', text)
         self.assertIn('data-block="all" transform="translate(0.00,12.00)"', text)
 
+    def drawn(self):
+        """The text of the single-line SVG of the board (not the table sheet), as it was last published."""
+        svgs = list((self.d / "workspace" / "02-engineering" / "electrical").rglob("SLD_*.svg"))
+        return " ".join(p.read_text(encoding="utf-8") for p in svgs if "_TABLA" not in p.name)
+
+    def test_a_standardized_circuit_is_added_from_the_drawing_and_everything_is_calculated_again(self):
+        import re
+        from epc.modules.sld import jobs
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(), "ready": True})
+        bid = chain.run(self.d, wait=True)["boards"][0]
+        sld = "/api/projects/ACME/P-1/sld"
+        typicals = {t["id"]: t for t in self.c.get(sld + "/typicals").json()}
+        self.assertEqual((typicals["group-differential"]["count"], typicals["group-differential"]["group"]), (10, True))
+        bad = self.c.post(f"{sld}/typicals?board={bid}", json={"id": "group-differential", "count": 99})
+        self.assertEqual(bad.status_code, 422)
+        added = self.c.post(f"{sld}/typicals?board={bid}", json={"id": "group-differential", "count": 3, "load": 1.5, "length_m": 20}).json()["added"]
+        self.assertEqual(added, ["C06", "C06-01", "C06-02", "C06-03"])                              # on from the highest number the board has
+        board = {c["tag"]: c for c in self.c.get(f"{sld}?board={bid}").json()["input"]["circuits"]}
+        self.assertEqual((board["C06-02"]["parent_tag"], board["C06-02"]["kind"], board["C06-02"]["load"], board["C06-02"]["length_m"], board["C06"]["load"]), ("C06", "mcb", 1.5, 20, None))
+        self.assertEqual(jobs.generate(self.d, wait=True, diagrams="sld", bid=bid, refresh=True)["state"], "done")          # the calculation, the memo and the diagram, from what is there now
+        text = self.drawn()
+        for tag in added:
+            self.assertIn(f'data-tag="{tag}"', text)
+        self.assertEqual(self.c.get(f"{sld}/memo?board={bid}").json()["stale"], False)
+        calc = self.c.get(f"{sld}/calculation?board={bid}").json()["rows"]
+        self.assertTrue({"C06", "C06-01", "C06-03"} <= {r["tag"] for r in calc})
+        self.assertTrue(next(r for r in calc if r["tag"] == "C06")["disp"].startswith("RCCB"))      # the group is behind a differential
+
+    def test_a_symbol_of_a_chain_is_changed_by_clicking_it_and_the_calculation_is_made_again(self):
+        import re
+        from epc.modules.sld import jobs
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(), "ready": True})
+        bid = chain.run(self.d, wait=True)["boards"][0]
+        sld = "/api/projects/ACME/P-1/sld"
+        self.assertIn("lv_mccb_lsig_drawout", {s["id"] for s in self.c.get(sld + "/symbols").json()})
+        self.assertNotIn("lv_busbar_node", {s["id"] for s in self.c.get(sld + "/symbols").json()})          # what the diagram draws by itself is not a device to choose
+        first = re.search(r'data-sid="([a-z0-9_]+)" data-tag="C01" data-idx="0"', self.drawn())
+        self.assertIsNotNone(first)
+        had = first.group(1)
+        self.assertEqual(self.c.put(f"{sld}/symbol?board={bid}", json={"circuit": "C01", "index": 0, "had": had, "symbol": "lv_nope"}).status_code, 422)
+        self.assertEqual(self.c.put(f"{sld}/symbol?board={bid}", json={"circuit": "C99", "index": 0, "had": had, "symbol": "lv_mccb_lsig_drawout"}).status_code, 422)
+        done = self.c.put(f"{sld}/symbol?board={bid}", json={"circuit": "C01", "index": 0, "had": had, "symbol": "lv_mccb_lsig_drawout"}).json()
+        self.assertEqual(done["symbols"], {f"0:{had}": "lv_mccb_lsig_drawout"})
+        self.assertEqual(jobs.generate(self.d, wait=True, diagrams="sld", bid=bid, refresh=True)["state"], "done")
+        self.assertIn('data-sid="lv_mccb_lsig_drawout" data-tag="C01" data-idx="0"', self.drawn())
+        disp = next(r for r in self.c.get(f"{sld}/calculation?board={bid}").json()["rows"] if r["tag"] == "C01")["disp"]
+        self.assertIn("MCCB LSIG DRAWOUT", disp)                                                    # the designation follows the symbol
+        again = self.c.put(f"{sld}/symbol?board={bid}", json={"circuit": "C01", "index": 0, "had": "lv_mccb_lsig_drawout", "symbol": "lv_mccb_motorized"}).json()          # a second change, from the one the drawing shows now
+        self.assertEqual(again["symbols"], {f"0:{had}": "lv_mccb_motorized"})                      # it is still kept against the standard symbol
+        self.c.put(f"{sld}/symbol?board={bid}", json={"circuit": "C01", "index": 0, "had": "lv_mccb_motorized", "symbol": ""})        # the standard one back
+        self.assertEqual(jobs.generate(self.d, wait=True, diagrams="sld", bid=bid, refresh=True)["state"], "done")
+        self.assertIn(f'data-sid="{had}" data-tag="C01" data-idx="0"', self.drawn())
+
     def test_the_chain_stops_without_loads(self):
         self.assertEqual(self.c.post("/api/projects/ACME/P-1/sld/chain").status_code, 422)

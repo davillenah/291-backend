@@ -762,3 +762,8 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, trans
 .sldcanvas.circuit g[data-circuit] { cursor: ew-resize; }
 .sldcanvas.circuit g[data-circuit]:hover { opacity: .78; }
 .sldcanvas.all g[data-block] { cursor: move; }
+
+.sldpanel { display: flex; gap: 8px 10px; align-items: center; flex-wrap: wrap; padding: 8px 10px; margin: 4px 0 8px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--shape); }
+.sldtools button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); }
+.sldcanvas.symbol g.sym[data-tag] { cursor: pointer; }
+.sldcanvas.symbol g.sym[data-tag]:hover { opacity: .6; }

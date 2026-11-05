@@ -65,6 +65,11 @@ def _flags(c: dict) -> dict:
     return {"MOMENTOS": True} if c.get("moments") else {}
 
 
+def _swaps(c: dict) -> dict:
+    """The symbols of the chain the person changed by hand (see aea_pipeline): not an Excel column either."""
+    return {"SIMBOLOS": c["symbols"]} if c.get("symbols") else {}
+
+
 def _board_from_sheet(ws) -> dict:
     values = {row[0]: row[1] for row in ws.iter_rows(values_only=True) if row and row[0]}
     return {key: values[col] for col, key in BOARD_ROWS if values.get(col) is not None}
@@ -102,7 +107,7 @@ def excel_rows(data: dict):
         if c.get("route"):                                           # real route: its total is the length of the cable (single source)
             row["RUTA"] = c["route"]
             row["LONGITUD_m"] = round(sum(float(s["length_m"]) for s in c["route"]), 3)
-        circuitos.append({**row, **_flags(c)})
+        circuitos.append({**row, **_flags(c), **_swaps(c)})
     return tablero, circuitos
 
 

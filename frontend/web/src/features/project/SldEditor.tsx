@@ -1,7 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { BoardRow, JSON_HEADERS, State, api, errorText, useApi, useI18n } from "@epc/ui";
 
-type Mode = "circuit" | "all";
+type Mode = "circuit" | "all" | "symbol";
+interface Typical { id: string; name: { es: string; en: string }; count: number; max: number; load: number; unit: string; length_m: number; group: boolean }
+interface Sym { id: string; name_es: string; name_en: string; tags: string[] }
+interface Picked { tag: string; idx: number; shown: string }
 export interface Layout { all: [number, number]; circuits: Record<string, [number, number]> }
 
 /** The translation a group of the diagram carries (what the generator wrote, or what was dragged): [dx, dy] in millimetres of the sheet. */
@@ -34,7 +37,7 @@ const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 /** A single-line diagram (SVG) that can be moved by hand: each circuit that hangs from the bar sideways and the whole set in both directions. Save keeps the positions (a text a git follows) and the diagram is drawn
  *  again with them, the DXF and the PDF included; Cancel goes back to where it was. */
 export default function SldEditor({ client, code, path, name, canWrite }: { client: string; code: string; path: string; name: string; canWrite: boolean }) {
-  const { t } = useI18n();
+  const { t, lang } = useI18n();
   const base = `/projects/${client}/${code}`;
   const boards = useApi<BoardRow[]>(`${base}/sld/boards`);
   const board = boards.data?.find((b) => b.file && b.file === name.replace(/^SLD_/, "").replace(/_H\d+$/, ""));
@@ -48,6 +51,13 @@ export default function SldEditor({ client, code, path, name, canWrite }: { clie
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState("");
   const [zoom, setZoom] = useState(0);                       // 0 = fit to width
+  const [adding, setAdding] = useState(false);              // the panel to add a standardized circuit
+  const [form, setForm] = useState({ id: "", count: "", load: "", length: "" });
+  const [picked, setPicked] = useState<Picked | null>(null);          // the device of the drawing whose symbol is being changed
+  const [filter, setFilter] = useState("");
+  const [choice, setChoice] = useState("");
+  const typicals = useApi<Typical[]>(adding ? `${base}/sld/typicals` : null);
+  const library = useApi<Sym[]>(mode === "symbol" ? `${base}/sld/symbols` : null);
   const [pieces, setPieces] = useState(-1);                   // how many circuits the drawing can move (-1: not read yet; 0: it was drawn before they could be moved)
 
   useEffect(() => {
@@ -73,6 +83,11 @@ export default function SldEditor({ client, code, path, name, canWrite }: { clie
   const start = (e: React.MouseEvent) => {
     if (!canWrite || e.button !== 0) return;
     const target = e.target as Element;
+    if (mode === "symbol") {                                    // a click on a device of a circuit: its symbol can be changed for another of the library
+      const sym = target.closest("g.sym[data-tag]");
+      if (sym) { setPicked({ tag: sym.getAttribute("data-tag") ?? "", idx: Number(sym.getAttribute("data-idx") ?? 0), shown: sym.getAttribute("data-sid") ?? "" }); setChoice(""); }
+      return;
+    }
     const g = mode === "circuit" ? target.closest("g[data-circuit]") : target.closest("g[data-block]");
     if (!g) return;
     e.preventDefault();
@@ -95,7 +110,7 @@ export default function SldEditor({ client, code, path, name, canWrite }: { clie
   /** Draw the diagram again (the DXF and the PDF too) and wait for it; the drawing on the screen is then the new one. */
   const redraw = async () => {
     if (!board) return;
-    await api(`${base}/sld/generate?diagrams=sld&board=${encodeURIComponent(board.id)}`, { method: "POST" });
+    await api(`${base}/sld/generate?diagrams=sld&refresh=true&board=${encodeURIComponent(board.id)}`, { method: "POST" });          // the calculation, the memo and the diagram, from what the board has now
     for (let i = 0; i < 180; i++) {
       const s = await api<{ state: string }>(`${base}/sld/status?board=${encodeURIComponent(board.id)}`);
       if (s.state !== "running") break;
@@ -108,12 +123,27 @@ export default function SldEditor({ client, code, path, name, canWrite }: { clie
     try { await work(); setMsg(done); } catch (e) { setMsg(errorText(e)); }
     setBusy(false);
   };
-  const save = () => run(async () => {
+  const keepMoves = async () => {                              // what was moved is kept before anything else changes the drawing
     const svg = host.current?.querySelector("svg");
-    if (!svg || !board) return;
-    await api(`${base}/sld/layout?board=${encodeURIComponent(board.id)}`, { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(layoutOf(svg)) });
+    if (dirty && svg && board) await api(`${base}/sld/layout?board=${encodeURIComponent(board.id)}`, { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify(layoutOf(svg)) });
+  };
+  const save = () => run(async () => { await keepMoves(); await redraw(); }, t("eng.sld.saved"));
+  const addTypical = () => run(async () => {
+    const chosen = typicals.data?.find((x) => x.id === form.id) ?? typicals.data?.[0];
+    if (!chosen || !board) return;
+    await keepMoves();
+    const num = (v: string) => (v.trim() === "" ? undefined : Number(v.replace(",", ".")));
+    await api(`${base}/sld/typicals?board=${encodeURIComponent(board.id)}`, { method: "POST", headers: JSON_HEADERS, body: JSON.stringify({ id: chosen.id, count: num(form.count), load: num(form.load), length_m: num(form.length), lang }) });
+    setAdding(false);
     await redraw();
-  }, t("eng.sld.saved"));
+  }, t("eng.sld.added"));
+  const changeSymbol = (symbol: string) => run(async () => {
+    if (!picked || !board) return;
+    await keepMoves();
+    await api(`${base}/sld/symbol?board=${encodeURIComponent(board.id)}`, { method: "PUT", headers: JSON_HEADERS, body: JSON.stringify({ circuit: picked.tag, index: picked.idx, had: picked.shown, symbol }) });
+    setPicked(null);
+    await redraw();
+  }, t("eng.sld.changed"));
 
   if (!boards.data && boards.loading) return <State loading />;
   const editable = canWrite && !!board;
@@ -124,8 +154,10 @@ export default function SldEditor({ client, code, path, name, canWrite }: { clie
           <div className="segmented" role="group" aria-label={t("eng.sld.mode")}>
             <button className={mode === "circuit" ? "on" : ""} aria-pressed={mode === "circuit"} onClick={() => setMode("circuit")}>{t("eng.sld.moveCircuits")}</button>
             <button className={mode === "all" ? "on" : ""} aria-pressed={mode === "all"} onClick={() => setMode("all")}>{t("eng.sld.moveAll")}</button>
+            <button className={mode === "symbol" ? "on" : ""} aria-pressed={mode === "symbol"} onClick={() => setMode("symbol")}>{t("eng.sld.changeSymbol")}</button>
           </div>
         )}
+        {editable && <button className={adding ? "on" : ""} aria-pressed={adding} onClick={() => setAdding(!adding)} disabled={busy}>{t("eng.sld.addTypical")}</button>}
         <button onClick={() => setZoom((z) => (z || 100) + 25)}>{t("eng.zoomIn")}</button>
         <button onClick={() => setZoom((z) => Math.max(25, (z || 100) - 25))}>{t("eng.zoomOut")}</button>
         <button onClick={() => setZoom(0)}>{t("eng.fit")}</button>
@@ -137,8 +169,32 @@ export default function SldEditor({ client, code, path, name, canWrite }: { clie
           <button className="primary" onClick={save} disabled={!dirty || busy}>{busy ? t("eng.sld.drawing") : t("eng.documents.save")}</button>
         </>}
       </div>
+      {editable && adding && (
+        <div className="sldpanel" role="group" aria-label={t("eng.sld.addTypical")}>
+          <b>{t("eng.sld.typical")}</b>
+          <select value={form.id || typicals.data?.[0]?.id || ""} onChange={(e) => setForm({ ...form, id: e.target.value })} aria-label={t("eng.sld.typical")}>
+            {(typicals.data ?? []).map((x) => <option key={x.id} value={x.id}>{x.name[lang === "en" ? "en" : "es"]}</option>)}
+          </select>
+          <label className="small">{t("eng.sld.typCount")} <input value={form.count} placeholder={String(typicals.data?.find((x) => x.id === (form.id || typicals.data?.[0]?.id))?.count ?? "")} inputMode="numeric" onChange={(e) => setForm({ ...form, count: e.target.value })} aria-label={t("eng.sld.typCount")} style={{ width: 70 }} /></label>
+          <label className="small">{t("eng.sld.typLoad")} <input value={form.load} placeholder={String(typicals.data?.find((x) => x.id === (form.id || typicals.data?.[0]?.id))?.load ?? "")} inputMode="decimal" onChange={(e) => setForm({ ...form, load: e.target.value })} aria-label={t("eng.sld.typLoad")} style={{ width: 80 }} /></label>
+          <label className="small">{t("eng.sld.typLength")} <input value={form.length} placeholder={String(typicals.data?.find((x) => x.id === (form.id || typicals.data?.[0]?.id))?.length_m ?? "")} inputMode="decimal" onChange={(e) => setForm({ ...form, length: e.target.value })} aria-label={t("eng.sld.typLength")} style={{ width: 80 }} /></label>
+          <button className="primary" onClick={addTypical} disabled={busy || !typicals.data}>{t("eng.sld.typAdd")}</button>
+        </div>
+      )}
+      {editable && picked && mode === "symbol" && (
+        <div className="sldpanel" role="group" aria-label={t("eng.sld.changeSymbol")}>
+          <b>{picked.tag} · {picked.idx + 1}</b> <span className="mono small">{picked.shown}</span>
+          <input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder={t("eng.sld.search")} aria-label={t("eng.sld.search")} style={{ width: 160 }} />
+          <select size={6} value={choice} onChange={(e) => setChoice(e.target.value)} aria-label={t("eng.sld.newSymbol")} style={{ minWidth: 260 }}>
+            {(library.data ?? []).filter((x) => `${x.id} ${x.name_es} ${x.name_en} ${x.tags.join(" ")}`.toLowerCase().includes(filter.toLowerCase())).map((x) => <option key={x.id} value={x.id}>{x[lang === "en" ? "name_en" : "name_es"]} ({x.id})</option>)}
+          </select>
+          <button className="primary" onClick={() => changeSymbol(choice)} disabled={busy || !choice}>{t("eng.sld.apply")}</button>
+          <button onClick={() => changeSymbol("")} disabled={busy}>{t("eng.sld.standard")}</button>
+          <button onClick={() => setPicked(null)}>{t("eng.sld.close")}</button>
+        </div>
+      )}
       {editable && pieces === 0 && <div className="alert warn">{t("eng.sld.old")} <button onClick={() => run(redraw, t("eng.sld.saved"))} disabled={busy}>{busy ? t("eng.sld.drawing") : t("eng.sld.redraw")}</button></div>}
-      {editable && pieces !== 0 && <p className="muted small" style={{ margin: "2px 0 6px" }}>{t(mode === "circuit" ? "eng.sld.helpCircuits" : "eng.sld.helpAll")}</p>}
+      {editable && pieces !== 0 && <p className="muted small" style={{ margin: "2px 0 6px" }}>{t(mode === "circuit" ? "eng.sld.helpCircuits" : mode === "all" ? "eng.sld.helpAll" : "eng.sld.helpSymbol")}</p>}
       <div className={"sldcanvas" + (editable ? " " + mode : "")} ref={host} style={zoom ? { width: `${zoom}%` } : undefined}
         onMouseDown={start} onMouseMove={move} onMouseUp={end} onMouseLeave={end} aria-label={name} />
     </>

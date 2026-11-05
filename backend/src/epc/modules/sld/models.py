@@ -50,6 +50,7 @@ class Circuit(BaseModel):
     insulation: str = ""                    # pvc | xlpe; empty = the one of the design criteria
     material: str = ""                      # cu | al; empty = the one of the design criteria
     route: List[Segment] = []               # real route of the outgoing cable; empty = installed as the circuit says; its total is the length
+    symbols: Dict[str, str] = {}            # symbols of its chain the person changed by hand: "<place in the chain>:<symbol it had>" -> the symbol it has now
 
 
 class Titleblock(BaseModel):
@@ -95,6 +96,23 @@ class SldIn(BaseModel):
 class LayoutIn(BaseModel):
     all: List[float] = [0, 0]                      # the whole set: [sideways, up/down] in mm
     circuits: Dict[str, List[float]] = {}          # each circuit that hangs from the bar: [sideways, 0]
+
+
+class TypicalIn(BaseModel):
+    id: str
+    count: Optional[int] = None
+    load: Optional[float] = None
+    unit: Optional[str] = None
+    length_m: Optional[float] = None
+    description: str = ""
+    lang: str = "es"
+
+
+class SymbolIn(BaseModel):
+    circuit: str
+    index: int = 0
+    had: str = ""                       # the symbol that place has in the standard chain
+    symbol: str = ""                    # the one it should have; empty = the standard one back
 
 
 class BoardIn(BaseModel):

@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
 from epc.modules.projects import public as projects
-from epc.modules.sld import auto, chain, layout, service
-from epc.modules.sld.models import BoardIn, LayoutIn, SldIn
+from epc.modules.sld import auto, chain, edits, layout, service
+from epc.modules.sld.models import BoardIn, LayoutIn, SldIn, SymbolIn, TypicalIn
 
 # Internal engineering surface: admin/engineer role only (never under /api/app).
 router = APIRouter(prefix="/api/projects/{client}/{code}/sld")
@@ -22,6 +22,28 @@ def add_board(client: str, code: str, body: BoardIn):
 @router.delete("/boards/{board}")
 def delete_board(client: str, code: str, board: str):
     return service.remove_board(projects.get_project_dir(client, code), board)
+
+
+@router.get("/typicals")
+def get_typicals(client: str, code: str):
+    """The standardized circuits that can be added from the drawing."""
+    return edits.listing()
+
+
+@router.post("/typicals", status_code=201)
+def add_typical(client: str, code: str, body: TypicalIn, board: str = ""):
+    return edits.add_typical(projects.get_project_dir(client, code), body.model_dump(), board)
+
+
+@router.get("/symbols")
+def get_symbols(client: str, code: str):
+    """The devices of the symbol library a symbol of a chain can be changed for."""
+    return edits.symbols()
+
+
+@router.put("/symbol")
+def put_symbol(client: str, code: str, body: SymbolIn, board: str = ""):
+    return edits.change_symbol(projects.get_project_dir(client, code), body.model_dump(), board)
 
 
 @router.get("/layout")
@@ -58,9 +80,9 @@ def get_example(client: str, code: str):
 
 
 @router.post("/generate", status_code=202)
-def generate(client: str, code: str, diagrams: str = "sld", board: str = ""):
+def generate(client: str, code: str, diagrams: str = "sld", board: str = "", refresh: bool = False):
     """diagrams: sld (default), mld or sld,mld. The calculation, governed by the design criteria, is redone every time."""
-    return service.generate(projects.get_project_dir(client, code), diagrams=diagrams, bid=board)
+    return service.generate(projects.get_project_dir(client, code), diagrams=diagrams, bid=board, refresh=refresh)
 
 
 @router.post("/auto", status_code=202)
