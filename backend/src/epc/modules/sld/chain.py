@@ -69,7 +69,7 @@ def run(d: Path, wait: bool = False) -> Dict[str, object]:
     if not circuits:
         raise Invalid({"load_list": "write the load list in the input data first"})
     bid = _save(d, plan(circuits))
-    engineering.publish_circuit_list(d)
+    engineering.publish_circuit_list(d, BOARD)
     worker = threading.Thread(target=_generate, args=(d, [bid]), daemon=True)
     worker.start()
     if wait:

@@ -53,10 +53,10 @@ export function DocList({ docs, current, onPick }: { docs: ReturnType<typeof use
 }
 
 /** The work area of the engineering for a document or a tool: the editor of the document chosen (plain text a git can follow: Markdown or CSV, rendered when it is issued) or, in its place, the technical information, the memos or the files of the project. */
-export default function Documents({ client, code, discipline, canWrite, item, tool, panel, onPanel, onWork, onChanged, onOpenTeam = () => undefined }: { client: string; code: string; discipline: string; canWrite: boolean; item?: DeliverableItem; tool: string; panel: Panel | string; onPanel: (p: Panel) => void; onWork: (tool: string) => void; onChanged: () => void; onOpenTeam?: () => void }) {
+export default function Documents({ client, code, discipline, canWrite, item, tool, panel, onPanel, onWork, onChanged, onOpenTeam = () => undefined, onOpenDoc = () => undefined }: { client: string; code: string; discipline: string; canWrite: boolean; item?: DeliverableItem; tool: string; panel: Panel | string; onPanel: (p: Panel) => void; onWork: (tool: string) => void; onChanged: () => void; onOpenTeam?: () => void; onOpenDoc?: (key: string) => void }) {
   const { t } = useI18n();
   if (panel) return <PanelView panel={panel} item={item} client={client} code={code} discipline={discipline} canWrite={canWrite} onPanel={onPanel} onOpenTeam={onOpenTeam} />;
-  return item ? <Editor key={item.id} client={client} code={code} item={item} tool={tool} canWrite={canWrite} onWork={onWork} onPanel={onPanel} onOpenTeam={onOpenTeam} onChanged={onChanged} /> : <div className="state">{t("eng.documents.pick")}</div>;
+  return item ? <Editor key={item.id} client={client} code={code} item={item} tool={tool} canWrite={canWrite} onWork={onWork} onPanel={onPanel} onOpenTeam={onOpenTeam} onOpenDoc={onOpenDoc} onChanged={onChanged} /> : <div className="state">{t("eng.documents.pick")}</div>;
 }
 
 /** What a document or a tool of the left side opens in the middle, in place of the editor: the diagrams of a board, the memos of the group of the document, or the files of the project. */
@@ -68,7 +68,7 @@ function PanelView({ panel, item, client, code, discipline, canWrite, onPanel, o
   return (
     <>
       <h3 style={{ margin: 0 }}>{title}</h3>
-      {panel === "diagram" && <SldInput part="diagram" client={client} code={code} onOpenFiles={() => onPanel("files")} onOpenParties={onOpenTeam} onOpenMemos={() => onPanel("memos")} />}
+      {panel === "diagram" && <SldInput part="diagram" client={client} code={code} onOpenFiles={() => onPanel("files")} onOpenParties={onOpenTeam} onOpenMemos={() => onPanel("memos")} onOpenDoc={() => undefined} />}
       {panel === "memos" && <Memos only={memoGroup(item?.doc)} client={client} code={code} canWrite={canWrite} onOpenFiles={() => onPanel("files")} />}
       {panel === "files" && <EngineeringFiles client={client} code={code} discipline={discipline} />}
     </>
@@ -76,7 +76,7 @@ function PanelView({ panel, item, client, code, discipline, canWrite, onPanel, o
 }
 
 /** The editor of one document: its text (what git follows), saved by hand, and the mark that it is ready to issue. A drawing is made with its own tool. */
-function Editor({ client, code, item, tool, canWrite, onWork, onPanel, onOpenTeam, onChanged }: { client: string; code: string; item: DeliverableItem; tool: string; canWrite: boolean; onWork: (tool: string) => void; onPanel: (p: Panel) => void; onOpenTeam: () => void; onChanged: () => void }) {
+function Editor({ client, code, item, tool, canWrite, onWork, onPanel, onOpenTeam, onOpenDoc, onChanged }: { client: string; code: string; item: DeliverableItem; tool: string; canWrite: boolean; onWork: (tool: string) => void; onPanel: (p: Panel) => void; onOpenTeam: () => void; onOpenDoc: (key: string) => void; onChanged: () => void }) {
   const { t } = useI18n();
   const url = `/projects/${client}/${code}/engineering/documents/${item.id}/source`;
   const [rev, setRev] = useState(0);
@@ -102,7 +102,7 @@ function Editor({ client, code, item, tool, canWrite, onWork, onPanel, onOpenTea
         <span className="muted mono small">{s.path || item.code}</span>
       </div>
       {s.doc === "load_analysis" ? <AnalysisEditor client={client} code={code} canWrite={canWrite} onChanged={onChanged} />
-      : s.doc === "circuit_list" ? <><p className="muted small">{t("eng.documents.generated")}</p><SldInput part="circuits" client={client} code={code} onOpenFiles={() => onPanel("files")} onOpenParties={onOpenTeam} onOpenMemos={() => onPanel("memos")} /></>
+      : s.doc === "circuit_list" || s.doc === "board_list" ? <><p className="muted small">{t("eng.documents.generated")}</p><SldInput part={s.doc === "board_list" ? "boards" : "circuits"} client={client} code={code} onOpenFiles={() => onPanel("files")} onOpenParties={onOpenTeam} onOpenMemos={() => onPanel("memos")} onOpenDoc={onOpenDoc} /></>
       : s.generated ? <><p className="muted small">{t("eng.documents.generated")}</p><CsvGrid text={s.text} readOnly onChange={() => undefined} /></>
       : s.kind === "" ? (
         <div className="state">{t("eng.documents.drawing")} <button onClick={() => onWork(tool)}>{t("eng.documents.work")}</button></div>

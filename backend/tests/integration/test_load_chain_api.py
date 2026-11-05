@@ -45,7 +45,8 @@ class TestLoadChain(unittest.TestCase):
     def test_the_load_list_is_not_a_deliverable_and_the_circuit_list_comes_after_the_analysis(self):
         self.assertNotIn("load_list", self.rows)
         self.assertEqual(self.rows["load_analysis"]["blocked_by"], [])
-        self.assertEqual([x["name"] for x in self.rows["circuit_list"]["blocked_by"]], ["Análisis de cargas y demanda"])
+        self.assertEqual([x["name"] for x in self.rows["board_list"]["blocked_by"]], ["Análisis de cargas y demanda"])
+        self.assertEqual([x["name"] for x in self.rows["circuit_list"]["blocked_by"]], ["Listado de tableros"])          # the boards first: each circuit names its board
         self.assertEqual([x["name"] for x in self.rows["calc_memo"]["blocked_by"]], ["Listado de circuitos"])
 
     def test_the_loads_have_a_unique_tag_that_is_never_given_again(self):
@@ -101,7 +102,11 @@ class TestLoadChain(unittest.TestCase):
         listed = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
         self.assertEqual(listed["circuit_list"]["status"], "in_review")                              # the circuit list is made and ready
         text = (self.d / "workspace" / "02-engineering" / "electrical" / "documents" / "docs" / (listed["circuit_list"]["code"] + ".csv")).read_text(encoding="utf-8")
-        self.assertEqual(text.splitlines()[:2], ["circuit;parent;description;load;unit;group;topology;length_m", "C01;;Extractor;11;kW;;DOL;30.0"])
+        self.assertEqual(text.splitlines()[:2], ["circuit;board;parent;description;load;unit;group;topology;length_m", "C01;TGBT;;Extractor;11;kW;;DOL;30.0"])          # a circuit names its board...
+        boards = (self.d / "workspace" / "02-engineering" / "electrical" / "documents" / "docs" / (listed["board_list"]["code"] + ".csv")).read_text(encoding="utf-8").splitlines()
+        self.assertEqual(listed["board_list"]["status"], "in_review")
+        self.assertEqual(boards[0], "board;voltage_v;system;icc_ka;supplied_from;circuits;circuit_tags")
+        self.assertTrue(boards[1].startswith("TGBT;") and boards[1].endswith(";6;C01 C02 C03 C04 C04-01 C04-02"), boards[1])          # ...and the board names its circuits
         self.assertEqual(chain.run(self.d, wait=True)["boards"], res["boards"])                      # a second time keeps the same board
 
     def test_the_circuit_list_is_made_by_the_platform(self):
