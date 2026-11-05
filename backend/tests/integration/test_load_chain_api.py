@@ -56,7 +56,7 @@ class TestLoadChain(unittest.TestCase):
         self.assertEqual([x["tag"] for x in rows], ["M-01", "L-01", "S-01", "G-01", "G-02"])
         self.assertEqual(rows[0]["length"], "30")
         text = (self.d / "workspace" / "01-input" / "loads.csv").read_text(encoding="utf-8")
-        self.assertEqual(text.splitlines()[:2], ["tag;description;load;unit;system;length", "M-01;Extractor;11;kW;power;30"])
+        self.assertEqual(text.splitlines()[:2], ["tag;description;load;unit;system;length;board", "M-01;Extractor;11;kW;power;30;TGBT"])
         self.put_loads([x for x in rows if x["tag"] != "G-02"])                                      # G-02 is given up...
         again = self.put_loads([*self.c.get(self.loads).json()["rows"], {"description": "Tomas 03", "load": "1", "unit": "kW", "system": "receptacles", "length": "5"}])
         self.assertEqual(again.json()["rows"][-1]["tag"], "G-02")                                    # ...the next one goes on from the highest left (G-01): G-02 is not new after a delete
@@ -105,8 +105,8 @@ class TestLoadChain(unittest.TestCase):
         self.assertEqual(text.splitlines()[:2], ["circuit;board;parent;description;load;unit;group;topology;length_m", "C01;TGBT;;Extractor;11;kW;;DOL;30.0"])          # a circuit names its board...
         boards = (self.d / "workspace" / "02-engineering" / "electrical" / "documents" / "docs" / (listed["board_list"]["code"] + ".csv")).read_text(encoding="utf-8").splitlines()
         self.assertEqual(listed["board_list"]["status"], "in_review")
-        self.assertEqual(boards[0], "board;voltage_v;system;icc_ka;supplied_from;circuits;circuit_tags")
-        self.assertTrue(boards[1].startswith("TGBT;") and boards[1].endswith(";6;C01 C02 C03 C04 C04-01 C04-02"), boards[1])          # ...and the board names its circuits
+        self.assertEqual(boards[0], "board;status;voltage_v;system;icc_ka;supplied_from;circuits;circuit_tags")
+        self.assertTrue(boards[1].startswith("TGBT;new;") and boards[1].endswith(";6;C01 C02 C03 C04 C04-01 C04-02"), boards[1])          # ...and the board names its circuits
         self.assertEqual(chain.run(self.d, wait=True)["boards"], res["boards"])                      # a second time keeps the same board
 
     def test_the_circuit_list_is_made_by_the_platform(self):
@@ -141,6 +141,33 @@ class TestLoadChain(unittest.TestCase):
         self.assertEqual(self.c.put(f"{url}?board={bid}", json=board).status_code, 200)
         self.assertTrue(self.wait_for(lambda: memo()["available"] and not memo()["stale"]), memo())      # ...and it is made again with nobody asking
         self.assertEqual(auto.pending(self.d), [])
+
+    def test_the_boards_are_declared_with_the_loads_new_or_existing_and_each_one_numbers_its_circuits(self):
+        rows = [{**LOADS[0], "board": "TGBT"}, {**LOADS[1], "board": "TDS-01"}, {**LOADS[3], "board": "TDS-01"}]
+        r = self.c.put(self.loads, json={"rows": rows, "boards": [{"name": "TGBT", "status": "new"}, {"name": "TDS-01", "status": "existing"}]})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual(r.json()["boards"], [{"name": "TGBT", "status": "new"}, {"name": "TDS-01", "status": "existing"}])
+        self.assertEqual([x["board"] for x in r.json()["rows"]], ["TGBT", "TDS-01", "TDS-01"])
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(), "ready": True})
+        self.assertEqual([(c["board"], c["circuit"]) for c in __import__("epc.modules.engineering.public", fromlist=["circuits"]).circuits(self.d)], [("TGBT", "C01"), ("TDS-01", "C01"), ("TDS-01", "C02")])
+        res = chain.run(self.d, wait=True)
+        self.assertEqual(len(res["boards"]), 2)
+        docs = self.d / "workspace" / "02-engineering" / "electrical" / "documents" / "docs"
+        listed = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
+        boards = (docs / (listed["board_list"]["code"] + ".csv")).read_text(encoding="utf-8").splitlines()
+        self.assertEqual(sorted(x.split(";")[:2] for x in boards[1:]), [["TDS-01", "existing"], ["TGBT", "new"]])
+        circuits = (docs / (listed["circuit_list"]["code"] + ".csv")).read_text(encoding="utf-8").splitlines()
+        self.assertEqual([x.split(";")[:2] for x in circuits[1:]], [["C01", "TGBT"], ["C01", "TDS-01"], ["C02", "TDS-01"]])
+
+    def test_a_declared_board_with_no_loads_yet_is_made_and_listed(self):
+        self.c.put(self.loads, json={"rows": [{**LOADS[0], "board": "TGBT"}], "boards": [{"name": "TGBT", "status": "new"}, {"name": "TG-NUEVO", "status": "new"}]})
+        self.assertEqual(self.c.post("/api/projects/ACME/P-1/sld/boards/sync").status_code, 200)
+        self.assertEqual(sorted(b["name"] for b in self.c.get("/api/projects/ACME/P-1/sld/boards").json()), ["TG-NUEVO", "TGBT"])
+
+    def test_the_boards_of_the_list_are_checked(self):
+        bad = self.c.put(self.loads, json={"rows": [{**LOADS[0], "board": "Otro"}], "boards": [{"name": "TGBT", "status": "new"}, {"name": "tgbt", "status": "old"}]})
+        self.assertEqual(bad.status_code, 422)
+        self.assertEqual(self.c.put(self.loads, json={"rows": [{**LOADS[0], "board": "Otro"}], "boards": [{"name": "TGBT", "status": "new"}]}).status_code, 422)          # a load on a board nobody declared
 
     def test_the_chain_stops_without_loads(self):
         self.assertEqual(self.c.post("/api/projects/ACME/P-1/sld/chain").status_code, 422)

@@ -1,7 +1,7 @@
 """The load list of the electrical discipline: an input data of the project, written before any design (what each load asks for and what kind of load it is). It is kept as plain text a git can follow
 (`workspace/01-input/loads.csv`) and is what the analysis of loads starts from."""
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from epc.core import csvtable
 from epc.core.errors import Invalid
@@ -9,7 +9,11 @@ from epc.core.errors import Invalid
 UNITS = ("A", "W", "kW", "MW", "VA", "kVA", "MVA", "HP")
 SYSTEMS = ("lighting", "receptacles", "hvac_power", "power", "instrumentation", "general")          # lighting, sockets, HVAC, motors, sensors and the rest
 TAG_PREFIX = {"lighting": "L", "receptacles": "G", "hvac_power": "H", "power": "M", "instrumentation": "S", "general": "O"}          # circuits are the C ones: a load never takes that letter
-HEADER = ["tag", "description", "load", "unit", "system", "length"]          # length: the distance in metres from the board to the load
+HEADER = ["tag", "description", "load", "unit", "system", "length", "board"]          # length: the distance in metres from the board to the load; board: the name of the board it hangs from
+BOARD_HEADER = ["name", "status"]
+BOARD_STATUS = ("new", "existing")                      # a board the project makes or one that is already there
+DEFAULT_BOARD = "TGBT"          # the board of a load list that never said any
+MAX_BOARDS, MAX_BOARD_NAME = 40, 60
 MAX_ROWS, MAX_DESCRIPTION = 500, 120
 
 
@@ -17,10 +21,26 @@ def _file(d: Path) -> Path:
     return d / "workspace" / "01-input" / "loads.csv"
 
 
+def _boards_file(d: Path) -> Path:
+    return d / "workspace" / "01-input" / "boards.csv"
+
+
+def boards(d: Path) -> List[Dict[str, str]]:
+    """The boards the project declared when the load list was written: [{name, status}] (status: new or existing); none when it never said."""
+    f = _boards_file(d)
+    return [{"name": x["name"], "status": x.get("status") or "new"} for x in csvtable.parse(f.read_text(encoding="utf-8")) if x.get("name")] if f.is_file() else []
+
+
+def declared_boards(d: Path) -> List[Dict[str, str]]:
+    """The boards the loads hang from: the ones declared or, when none was, the board by default."""
+    return boards(d) or [{"name": DEFAULT_BOARD, "status": "new"}]
+
+
 def read(d: Path) -> List[Dict[str, str]]:
-    """The loads as they were saved: [{tag, description, load, unit, system, length}]."""
+    """The loads as they were saved: [{tag, description, load, unit, system, length, board}]; a load that names no board hangs from the first one."""
     f = _file(d)
-    return [{"length": "0", **x} for x in csvtable.parse(f.read_text(encoding="utf-8"))] if f.is_file() else []
+    first = declared_boards(d)[0]["name"]
+    return [{"length": "0", **x, "board": x.get("board") or first} for x in csvtable.parse(f.read_text(encoding="utf-8"))] if f.is_file() else []
 
 
 def _number(text) -> float:
@@ -64,19 +84,78 @@ def _tagged(rows: List[dict]) -> List[dict]:
     return [{**x, "tag": str(x.get("tag", "")).strip() or _next_tag(TAG_PREFIX[x["system"]], used, count)} for x in rows]
 
 
-def save(d: Path, rows: List[dict]) -> List[Dict[str, str]]:
-    """Save the whole list (what the screen sends); it stops with what is wrong in each row."""
-    if len(rows) > MAX_ROWS:
-        raise Invalid({"rows": f"at most {MAX_ROWS}"})
+def _board_errors(rows: List[dict]) -> Dict[str, str]:
+    errors: Dict[str, str] = {}
+    names = [str(b.get("name", "")).strip() for b in rows]
+    for i, b in enumerate(rows):
+        if not 0 < len(names[i]) <= MAX_BOARD_NAME:
+            errors[f"board:{i + 1}.name"] = f"required, up to {MAX_BOARD_NAME} characters"
+        if b.get("status") not in BOARD_STATUS:
+            errors[f"board:{i + 1}.status"] = "one of " + ", ".join(BOARD_STATUS)
+    if len({n.lower() for n in names}) != len(names):
+        errors["boards"] = "a board name is repeated"
+    if len(rows) > MAX_BOARDS:
+        errors["boards"] = f"at most {MAX_BOARDS}"
+    return errors
+
+
+def _write_boards(d: Path, rows: List[dict]) -> None:
+    f = _boards_file(d)
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(csvtable.dump(BOARD_HEADER, [[str(b["name"]).strip(), b["status"]] for b in rows]), encoding="utf-8", newline="\n")
+
+
+def _with_boards(rows: List[dict], names: List[str], errors: Dict[str, str]) -> List[dict]:
+    """Every load with the name of the board it hangs from, as the boards were declared (a load that names none hangs from the first one)."""
+    by_lower = {n.lower(): n for n in names}
+    out = []
+    for i, x in enumerate(rows):
+        name = by_lower.get(str(x.get("board") or names[0]).strip().lower())
+        if name is None:
+            errors[f"row:{i + 1}.board"] = "one of the boards of the list"
+        out.append({**x, "board": name or ""})
+    return out
+
+
+def _names(d: Path, declared: Optional[List[dict]], errors: Dict[str, str]) -> List[str]:
+    """The names of the boards the loads may hang from: the ones being declared (when they are fine) or the ones already declared."""
+    if declared is not None and not errors:
+        return [str(b["name"]).strip() for b in declared]
+    return [b["name"] for b in declared_boards(d)]
+
+
+def _row_errors(rows: List[dict]) -> Dict[str, str]:
     errors: Dict[str, str] = {}
     for i, x in enumerate(rows):
         errors.update(_errors(i, x))
-    tagged = _tagged(rows) if not errors else []
+    return errors
+
+
+def _checked(d: Path, rows: List[dict], declared: Optional[List[dict]]) -> List[dict]:
+    """The loads ready to be written (each with its tag and its board), or `Invalid` with what is wrong in the boards or in each row."""
+    errors = _board_errors(declared) if declared is not None else {}
+    names = _names(d, declared, errors)
+    errors.update(_row_errors(rows))
+    tagged = [] if errors else _tagged(_with_boards(rows, names, errors))
     if len({x["tag"].lower() for x in tagged}) != len(tagged):
         errors["rows"] = "a tag is repeated"
     if errors:
         raise Invalid(errors)
+    return tagged
+
+
+def _line(x: dict) -> List[str]:
+    return [x["tag"], str(x["description"]).strip(), str(x["load"]).replace(",", "."), x["unit"], x["system"], str(x.get("length") or 0).replace(",", "."), x["board"]]
+
+
+def save(d: Path, rows: List[dict], declared: Optional[List[dict]] = None) -> List[Dict[str, str]]:
+    """Save the whole list (what the screen sends) and, when it says so, the boards it hangs from (new or existing, and their names); it stops with what is wrong in each row."""
+    if len(rows) > MAX_ROWS:
+        raise Invalid({"rows": f"at most {MAX_ROWS}"})
+    tagged = _checked(d, rows, declared)
+    if declared is not None:
+        _write_boards(d, declared)
     f = _file(d)
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(csvtable.dump(HEADER, [[x["tag"], str(x["description"]).strip(), str(x["load"]).replace(",", "."), x["unit"], x["system"], str(x.get("length") or 0).replace(",", ".")] for x in tagged]), encoding="utf-8", newline="\n")
+    f.write_text(csvtable.dump(HEADER, [_line(x) for x in tagged]), encoding="utf-8", newline="\n")
     return read(d)

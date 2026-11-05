@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Badge, DeliverableItem, DocumentCatalog, CatalogDoc, EngFile, EngOverview, JSON_HEADERS, Key, State, api, docName, errorText, useApi, useI18n } from "@epc/ui";
+import { Badge, BoardRow, DeliverableItem, DocumentCatalog, CatalogDoc, EngFile, EngOverview, JSON_HEADERS, Key, State, api, docName, errorText, useApi, useI18n } from "@epc/ui";
 import AnalysisEditor from "./AnalysisEditor";
 import CsvGrid from "./CsvGrid";
 import EngineeringFiles from "./EngineeringFiles";
@@ -16,13 +16,15 @@ const READY = ["in_review", "delivered"];
 export function useDocuments(client: string, code: string, discipline: string, rev: number) {
   const list = useApi<DeliverableItem[]>(`/app/projects/${client}/${code}/deliverables?r=${rev}`);
   const catalog = useApi<DocumentCatalog>("/app/document-catalog");
+  const boardList = useApi<BoardRow[]>(discipline === "electrical" ? `/projects/${client}/${code}/sld/boards?r=${rev}` : null);
   const overview = useApi<EngOverview>(`/projects/${client}/${code}/engineering?r=${rev}`);
   const diagrams: EngFile[] = (overview.data?.diagrams ?? []).filter((f) => f.discipline === discipline);          // the diagrams the platform generated, one per board
   const known: CatalogDoc[] = catalog.data?.[discipline]?.documents ?? [];
   const order = (x: DeliverableItem) => known.findIndex((k) => k.key === x.doc);
+  const boards: BoardRow[] = Array.isArray(boardList.data) ? boardList.data : [];
   const all = (list.data ?? []).filter((x) => x.discipline === discipline && x.doc);
-  const rows = all.filter((x) => (x.blocked_by ?? []).length === 0).sort((a, b) => order(a) - order(b));
-  return { known, all, rows, diagrams, loaded: !!list.data && !!catalog.data, loading: list.loading || catalog.loading, error: list.error || catalog.error };
+  const rows = all.filter((x) => (x.blocked_by ?? []).length === 0 && !(x.doc === "calc_memo" && boards.length > 0)).sort((a, b) => order(a) - order(b));          // the memo of the calculation is one per board: the boards list them
+  return { known, all, rows, diagrams, boards, loaded: !!list.data && !!catalog.data, loading: list.loading || catalog.loading, error: list.error || catalog.error };
 }
 
 /** Where a document of the list is worked on: a plan opens its canvas, the single-line diagrams their technical information, a memo its generators, the rest the editor. */
@@ -40,12 +42,12 @@ export const memoGroup = (doc?: string): MemoGroup => MEMO_GROUP[doc ?? ""] ?? "
 const GROUPS = ["analysis", "calculation", "drawings", "specification", "report"] as const;          // the order the work goes
 
 /** The list of the documents (the right side of the engineering), by group: analysis, calculation, drawings and diagrams (the plans and the diagrams the platform generated), specifications and reports. The ready ones are checked. */
-export function DocList({ docs, current, onPick, currentFile, onPickFile }: { docs: ReturnType<typeof useDocuments>; current?: string; onPick: (x: DeliverableItem) => void; currentFile?: string; onPickFile?: (f: EngFile) => void }) {
+export function DocList({ docs, current, onPick, currentFile, onPickFile, currentMemo, onPickMemo }: { docs: ReturnType<typeof useDocuments>; current?: string; onPick: (x: DeliverableItem) => void; currentFile?: string; onPickFile?: (f: EngFile) => void; currentMemo?: string; onPickMemo?: (b: BoardRow, kind: "MC" | "SP") => void }) {
   const { t, lang } = useI18n();
   if (!docs.loaded) return <State loading={docs.loading} error={docs.error} />;
   if (docs.all.length === 0 && docs.diagrams.length === 0) return <div className="state">{t("eng.documents.none")}</div>;
   const groupOf = (x: DeliverableItem) => docs.known.find((k) => k.key === x.doc)?.group ?? "other";
-  const keys = [...GROUPS, "other"].filter((g) => docs.rows.some((x) => groupOf(x) === g) || (g === "drawings" && docs.diagrams.length > 0));
+  const keys = [...GROUPS, "other"].filter((g) => docs.rows.some((x) => groupOf(x) === g) || (g === "drawings" && docs.diagrams.length > 0) || (g === "calculation" && docs.boards.length > 0));
   return (
     <nav className="doclist" aria-label={t("eng.sub.documents")}>
       {keys.map((g) => (
@@ -57,6 +59,12 @@ export function DocList({ docs, current, onPick, currentFile, onPickFile }: { do
               <span>{docs.known.find((k) => k.key === x.doc)?.[lang] ?? x.name}</span>
             </button>
           ))}
+          {g === "calculation" && docs.boards.flatMap((b) => (["MC", "SP"] as const).map((kind) => (
+            <button key={b.id + kind} className={"docitem" + (currentMemo === b.id + kind ? " on" : "")} title={b.name} onClick={() => onPickMemo?.(b, kind)}>
+              <span className="tick" aria-hidden />
+              <span>{t(kind === "MC" ? "eng.memo.calc" : "eng.memo.summary")} {b.name}</span>
+            </button>
+          )))}
           {g === "drawings" && docs.diagrams.map((f) => (
             <button key={f.path} className={"docitem" + (currentFile === f.path ? " on" : "")} title={f.path} onClick={() => onPickFile?.(f)}>
               <span className="tick" aria-hidden />

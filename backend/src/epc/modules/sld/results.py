@@ -92,6 +92,11 @@ def _outdated(st: dict, d: Path, saved: Optional[dict]) -> bool:
     return bool(saved) and st.get("state") == "done" and bool(st.get("input_hash")) and st["input_hash"] != _hash(d, lengths.apply(d, saved))
 
 
+def _engineering_paths(files: list) -> list:
+    """Where the engineering viewer finds the memo files (relative to the engineering workspace)."""
+    return [f"{repository.DISCIPLINE}/{repository.PACKAGE}/{f}" for f in files]
+
+
 def memo(d: Path, bid: str = "") -> dict:
     """Calculation memo and summary of the board (what the last calculation produced) and whether the data changed since."""
     bid = _resolve(d, bid)
@@ -103,4 +108,4 @@ def memo(d: Path, bid: str = "") -> dict:
         return {"available": False, "stale": False, "outdated": _outdated(st, d, saved), "memo": None, "files": []}
     stale = st.get("input_hash") != _hash(d, lengths.apply(d, saved))                # a change in the plan that alters a length makes the memo stale
     files = [f for f in (f"docs/{st['name']}_MC.md", f"docs/{st['name']}_SP.md") if (repository.pkg(d) / f).is_file()]
-    return {"available": True, "stale": stale, "outdated": stale, "memo": m, "files": files, "finished": st.get("finished")}
+    return {"available": True, "stale": stale, "outdated": stale, "memo": m, "files": files, "paths": _engineering_paths(files), "finished": st.get("finished")}

@@ -19,4 +19,9 @@ def load_list(project_dir: Path) -> list:
     return loads.read(project_dir)
 
 
-__all__ = ["input_counts", "titles_by_id", "load_list"]
+def declared_boards(project_dir: Path) -> list:
+    """The boards the loads hang from: [{name, status}] (status: new or existing); the board by default when the list never declared any."""
+    return loads.declared_boards(project_dir)
+
+
+__all__ = ["input_counts", "titles_by_id", "load_list", "declared_boards"]

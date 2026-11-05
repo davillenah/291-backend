@@ -740,3 +740,14 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, trans
 .docgroup { display: flex; flex-direction: column; gap: 2px; margin-bottom: 8px; }
 .docgroup h5 { margin: 6px 8px 4px; font-family: var(--font); font-size: 10.5px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .docgroup .docitem .badge { margin-left: auto; font-size: 10.5px; }
+
+.boardsask { padding: 10px 12px; margin: 8px 0 12px; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--shape); }
+.mdpaper { max-width: 960px; margin: 0 auto; padding: 28px 36px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--shape); box-shadow: var(--shadow); }
+.mdpaper .md { font-size: 14px; }
+.mdpaper h2 { font-size: 22px; margin: 4px 0 10px; }
+.mdpaper h3 { font-size: 17px; margin: 22px 0 8px; padding-bottom: 4px; border-bottom: 1px solid var(--line); }
+.mdpaper h4 { font-size: 15px; margin: 16px 0 6px; }
+.mdpaper ol { margin: 6px 0; padding-left: 22px; }
+.mdpaper hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+.mdpaper table.eng-table { width: 100%; font-size: 12.5px; }
+.mdpaper table.eng-table th { background: var(--panel-2); }

@@ -6,6 +6,7 @@ from typing import Dict
 
 from epc.core.errors import Conflict, Invalid, NotFound
 from epc.modules.engineering import public as engineering
+from epc.modules.intake import public as intake
 from epc.modules.masterdata import public as masterdata
 from epc.modules.projects import public as projects
 from epc.modules.sld import lengths, repository
@@ -87,8 +88,19 @@ def board_rows(d: Path) -> list:
     """The rows of the board list: board, voltage, system, short-circuit current, the board it is supplied from, and its circuits (how many and which): the circuit list names the board back."""
     rows = boards(d)
     names = {b["id"]: b["name"] for b in rows}
-    return [[b["name"], b["voltage_v"], b["system"], b["icc_ka"], names.get(b["supplied_from"], b["supplied_from"]), b["circuits"],
+    status = {b["name"].lower(): b["status"] for b in intake.declared_boards(d)}          # a board that was declared says whether it is new or already there
+    return [[b["name"], status.get(b["name"].lower(), "new"), b["voltage_v"], b["system"], b["icc_ka"], names.get(b["supplied_from"], b["supplied_from"]), b["circuits"],
              " ".join(c["tag"] for c in (repository.load_input(d, b["id"]) or {}).get("circuits") or [])] for b in rows]
+
+
+def sync_declared(d: Path) -> list:
+    """Make the boards the load list declared (new or existing) that the project does not have yet and keep the board list as they are; the boards that already exist are not touched."""
+    have = {b["name"].lower() for b in boards(d)}
+    for b in intake.declared_boards(d):
+        if b["name"].lower() not in have:
+            create_board(d, b["name"])
+    publish_list(d)
+    return boards(d)
 
 
 def publish_list(d: Path) -> None:

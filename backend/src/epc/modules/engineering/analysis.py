@@ -42,25 +42,31 @@ def assigned(d: Path) -> Dict[str, Dict[str, str]]:
     return tables.assignments(path.read_text(encoding="utf-8")) if path and path.is_file() else {}
 
 
-def _circuit(code: str, parent: str, x: Optional[dict], group: str, topology: str) -> dict:
+def _circuit(code: str, parent: str, x: Optional[dict], group: str, topology: str, board: str = "") -> dict:
     """A row of the circuit list: a load's circuit, or the feeder of a group (it has no load of its own: it carries the ones under it)."""
     if x is None:
-        return {"circuit": code, "parent": "", "description": group, "load": None, "unit": "kW", "group": group, "topology": tables.default_of("general"), "length_m": 0.0, "tag": "", "system": "general"}
-    return {"circuit": code, "parent": parent, "description": x["description"], "load": x["load"], "unit": x["unit"], "group": group, "topology": topology,
+        return {"circuit": code, "board": board, "parent": "", "description": group, "load": None, "unit": "kW", "group": group, "topology": tables.default_of("general"), "length_m": 0.0, "tag": "", "system": "general"}
+    return {"circuit": code, "board": board, "parent": parent, "description": x["description"], "load": x["load"], "unit": x["unit"], "group": group, "topology": topology,
             "length_m": float(str(x.get("length") or 0).replace(",", ".")), "tag": x["tag"], "system": x["system"]}
 
 
-def circuits(d: Path) -> List[dict]:
-    """The circuits of the project in order: for each load its circuit and, ahead of the first load of a group, the feeder of the group."""
-    asg, num, out = assigned(d), _Numbering(), []
-    for x in intake.load_list(d):
+def _board_circuits(loads: List[dict], board: str, asg: Dict[str, Dict[str, str]]) -> List[dict]:
+    """The circuits of one board: C01, C02... for its loads and, ahead of the first load of a group, the feeder of the group."""
+    num, out = _Numbering(), []
+    for x in loads:
         a = asg.get(x["tag"], {})
         group = (a.get("group") or "").strip()
         feeder = num.feeder(group) if group else None
         if feeder:
-            out.append(_circuit(feeder, "", None, group, ""))
-        out.append(_circuit(num.of(group), num.feeders.get(group, ""), x, group, a.get("topology") or tables.default_of(x["system"])))
+            out.append(_circuit(feeder, "", None, group, "", board))
+        out.append(_circuit(num.of(group), num.feeders.get(group, ""), x, group, a.get("topology") or tables.default_of(x["system"]), board))
     return out
+
+
+def circuits(d: Path) -> List[dict]:
+    """The circuits of the project, board by board (each board numbers its own from C01), in the order the boards were declared."""
+    asg, loads = assigned(d), intake.load_list(d)
+    return [c for b in intake.declared_boards(d) for c in _board_circuits([x for x in loads if x["board"] == b["name"]], b["name"], asg)]
 
 
 def view(d: Path) -> dict:
@@ -98,6 +104,6 @@ def save(d: Path, rows: List[dict], ready: Optional[bool] = None) -> dict:
     return view(d)
 
 
-def circuit_list(d: Path, board: str = "") -> List[List[str]]:
+def circuit_list(d: Path) -> List[List[str]]:
     """The rows of the circuit list (what the analysis made): circuit, the board it hangs from, parent, description, load, unit, group, topology and length."""
-    return [[c["circuit"], board, c["parent"], c["description"], "" if c["load"] is None else c["load"], c["unit"], c["group"], c["topology"], c["length_m"]] for c in circuits(d)]
+    return [[c["circuit"], c["board"], c["parent"], c["description"], "" if c["load"] is None else c["load"], c["unit"], c["group"], c["topology"], c["length_m"]] for c in circuits(d)]
