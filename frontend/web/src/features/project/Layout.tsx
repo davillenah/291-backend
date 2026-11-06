@@ -39,7 +39,7 @@ const SNAP_TOL_M = 0.15;                                                       /
 
 /** Layout of the routes over the architectural plan: one drawing per level and discipline (L0 ground, L1.. up, L-1.. down), the tables the engine derives from it, the DXF and PDF,
  *  and the coordination with the drawings of the other disciplines, which stay separate: they are seen as footprints only. */
-export default function Layout({ client, code, canWrite, projectDiscipline, projectDisciplines }: { client: string; code: string; canWrite: boolean; projectDiscipline?: string; projectDisciplines?: string[] }) {
+export default function Layout({ client, code, canWrite, projectDiscipline, projectDisciplines, startLevel }: { client: string; code: string; canWrite: boolean; projectDiscipline?: string; projectDisciplines?: string[]; startLevel?: string }) {
   const { t, lang } = useI18n();
   const tl = (k: string) => t(k as Key);
   const root = `/projects/${client}/${code}/layout`;
@@ -125,6 +125,12 @@ export default function Layout({ client, code, canWrite, projectDiscipline, proj
     return () => document.removeEventListener("pointerdown", away);
   }, [panel]);
   useEffect(() => { if (ov.data && !level) setLevel(ov.data.levels[0]?.level ?? ""); }, [ov.data]);
+  useEffect(() => {                                    // a plan chosen in the documents is one floor: its canvas opens on that level, on a sheet of the discipline of the document
+    const profiles = ov.data?.profiles; if (!startLevel || !profiles) return;
+    const onFloor = sheets.filter((x) => x.base === startLevel);
+    const fits = onFloor.find((x) => { const p = profiles.find((y) => y.id === x.discipline); return !p || profileFits(p, projectDiscipline, projectDisciplines); }) ?? onFloor[0];
+    if (fits) setLevel(fits.level);
+  }, [startLevel, ov.data?.levels.length]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { const id = window.setInterval(() => tick((n) => n + 1), 15000); return () => window.clearInterval(id); }, []);
   useEffect(() => {
     if (!level) { setLv(null); setDrawing(blank()); setDerived(null); return; }
@@ -405,6 +411,8 @@ export default function Layout({ client, code, canWrite, projectDiscipline, proj
   const subs = ov.data.profiles.find((p) => p.id === discipline)?.subdisciplines ?? [];
   const subName = (id: string) => subs.find((x) => x.id === id)?.name[lang] ?? subs.find((x) => x.id === id)?.name.es ?? "";
   const plansHere = sameBase.filter((x) => x.discipline === discipline).map((x) => ({ level: x.level, name: x.level === level ? drawing.plan_name ?? x.plan_name : x.plan_name, sub: subName(x.level === level ? drawing.subdiscipline ?? x.subdiscipline : x.subdiscipline) }));
+  const at = Math.max(0, plansHere.findIndex((x) => x.level === level));          // the sheets of the plan: the number of this one and what it shows go in the title block
+  const sheetNote = plansHere.length ? [tl("plan.sheetOf").replace("{n}", String(at + 1)).replace("{m}", String(plansHere.length)), plansHere[at]?.name ?? ""].filter(Boolean) : [];
   const profName = (id: string) => ov.data!.profiles.find((p) => p.id === id)?.name[lang] ?? id;
   const ago = savedAt ? Math.max(0, Math.round((Date.now() - savedAt) / 1000)) : 0;
   const tabs: { id: Panel; label: string; icon: string; badge?: number }[] = [
@@ -499,7 +507,7 @@ export default function Layout({ client, code, canWrite, projectDiscipline, proj
           <PlanEditor drawing={drawing} onChange={change} derived={dp} profile={profile} lang={lang} readOnly={!write}
             underlayUrl={lv?.underlay ? `/api${root}/${level}/underlay?v=${lv.underlay.version}-${stamp}${hiddenNotes.length ? `&hide=${hiddenNotes.join(",")}` : ""}` : null} underlayKind={lv?.underlay?.kind} t={tl}
             selection={selection} onSelect={setSelection} highlight={focus ? d?.circuits?.[focus]?.lines ?? [] : []} focusCircuit={focus}
-            allowedKinds={allowedKinds(subs, drawing.subdiscipline)} sheetKey={level} sheetTitle={`${project}_${level}`} architecture={arch} prefs={[prefs, setPrefs]} proposal={runs} lightMarks={[...marksOf(lighting), ...emergencyMarksOf(lighting), ...receptacleMarks(rec.proposal)]} lightMaps={mapsOf(lighting)} boards={ov.data.boards} roomRequest={roomRequest} ghosts={ghosts} pins={pins} onPin={onPin} problems={problems}
+            allowedKinds={allowedKinds(subs, drawing.subdiscipline)} sheetKey={level} sheetTitle={`${project}_${level}`} sheetNote={sheetNote} architecture={arch} prefs={[prefs, setPrefs]} proposal={runs} lightMarks={[...marksOf(lighting), ...emergencyMarksOf(lighting), ...receptacleMarks(rec.proposal)]} lightMaps={mapsOf(lighting)} boards={ov.data.boards} roomRequest={roomRequest} ghosts={ghosts} pins={pins} onPin={onPin} problems={problems}
             freeCircuits={ov.data.circuits.map((c) => c.tag).filter((tag) => !drawing.circuits.some((c) => c.tag === tag))} circuitTags={ov.data.circuits.map((c) => c.tag)} focusRequest={focusReq}
             onCopyLevels={(c) => { setCopying(c); setTargets([]); }} onNewPin={(at) => { setPinAt(at); setPinText(""); }} onReserve={reserve} onTemplateSave={saveTemplate} pendingClip={clip} onClipUsed={() => setClip(null)} />
           <aside className="wb-side" aria-label={tl("layout.panel")}>

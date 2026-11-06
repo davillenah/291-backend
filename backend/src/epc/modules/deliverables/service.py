@@ -117,32 +117,59 @@ def _prefix(d: Path, discipline: str, doc: dict) -> str:
     return f"{projects.read_meta(d).get('project_code') or d.name}-{spec['code']}-{system}-{doc['type']}-"
 
 
-def _planned(d: Path, req: dict, doc: dict, number: int) -> dict:
+def _floors_of(req: dict, doc: dict) -> int:
+    """A plan document is one deliverable per floor of the requirement; the others are one."""
+    return max(1, int(req.get("floors") or 1)) if doc.get("per_floor") else 1
+
+
+def _planned(d: Path, req: dict, doc: dict, number: int, floor: int = 0) -> dict:
     """The deliverable a requirement asks for: one document, however many sheets it has; planned until engineering works on it."""
     lang = "es" if str(projects.read_meta(d).get("locale", "es")).startswith("es") else "en"
-    return {"code": f"{_prefix(d, req['discipline'], doc)}{number:03d}", "name": doc[lang], "discipline": req["discipline"], "format": doc["format"], "revision": "Rev 00", "status": "planned", "due": "",
+    name = f"{doc[lang]} L{floor}" if doc.get("per_floor") else doc[lang]
+    return {"code": f"{_prefix(d, req['discipline'], doc)}{number:03d}", "name": name, **({"level": f"L{floor}"} if doc.get("per_floor") else {}), "discipline": req["discipline"], "format": doc["format"], "revision": "Rev 00", "status": "planned", "due": "",
             "requirement": req["id"], "doc": doc["key"], "system": doc["system"]}
 
 
-def _registered(d: Path, req: dict, has: set, seq: int, rfc: str = "") -> List[dict]:
+def _registered(d: Path, req: dict, has: dict, seq: int, rfc: str = "") -> List[dict]:
     """The planned deliverables of the documents a requirement picks and nobody has registered yet (ids go on from the last one; the number goes on by code prefix); `rfc` is the change that added them."""
     docs, out, used = _documents(req["discipline"]), [], {}
-    for key in (k for k in req.get("documents") or [] if k in docs and k not in has):
+    for key in (k for k in req.get("documents") or [] if k in docs):
         prefix = _prefix(d, req["discipline"], docs[key])
-        used[prefix] = used.get(prefix, next_code_number(d, prefix) - 1) + 1
-        seq += 1
-        out.append({"id": f"ENT-{seq:03d}", **_planned(d, req, docs[key], used[prefix]), **({"rfc": rfc} if rfc else {})})
+        for floor in range(_floors_of(req, docs[key])):
+            if f"L{floor}" in has.get(key, set()) or (not docs[key].get("per_floor") and key in has):
+                continue
+            used[prefix] = used.get(prefix, next_code_number(d, prefix) - 1) + 1
+            seq += 1
+            out.append({"id": f"ENT-{seq:03d}", **_planned(d, req, docs[key], used[prefix], floor), **({"rfc": rfc} if rfc else {})})
     return out
 
 
+def _registered_levels(items: List[dict], discipline: str) -> dict:
+    """Document -> the levels already registered for it (a plan has one per floor; an old plan with no level is the ground one)."""
+    has: dict = {}
+    for x in items:
+        if x.get("discipline") == discipline and x.get("doc"):
+            has.setdefault(x["doc"], set()).add(x.get("level") or "L0")
+    return has
+
+
+def _stays(x: dict, req: dict, picked: List[str], floors: dict) -> bool:
+    """Whether a deliverable stays when the requirement is synced: not of this requirement, worked on already, or still picked and on a floor the requirement still has."""
+    if x.get("requirement") != req["id"] or x.get("status") != "planned":
+        return True
+    if x.get("doc") not in picked:
+        return False
+    return not x.get("level") or int(x["level"][1:] or 0) < floors.get(x["doc"], 1)
+
+
 def sync_requirement(d: Path, req: dict, rfc: str = "") -> None:
-    """Make the deliverables of a requirement the ones it picks (`documents`): the ones it no longer picks leave while still planned; the ones it picks that nobody registered are registered (a trunk
-    document that two requirements ask for is one deliverable). `rfc` is the approved change that brings the new ones."""
+    """Make the deliverables of a requirement the ones it picks (`documents`, a plan once per floor): the ones it no longer picks leave while still planned; the ones it picks that nobody registered are
+    registered (a trunk document that two requirements ask for is one deliverable). `rfc` is the approved change that brings the new ones."""
     picked = list(req.get("documents") or [])
     items = repository.read_items(d)
-    has = {x.get("doc") for x in items if x.get("discipline") == req["discipline"] and x.get("doc")}
-    keep = [x for x in items if x.get("requirement") != req["id"] or x.get("doc") in picked or x.get("status") != "planned"]
-    repository.write_items(d, keep + _registered(d, req, has, ids.max_seq(items, "ENT-"), rfc))
+    floors = {k: _floors_of(req, v) for k, v in _documents(req["discipline"]).items()}
+    keep = [x for x in items if _stays(x, req, picked, floors)]
+    repository.write_items(d, keep + _registered(d, req, _registered_levels(items, req["discipline"]), ids.max_seq(items, "ENT-"), rfc))
 
 
 # what engineering produces (the kind of document its name says) is the document of the catalog it fulfils

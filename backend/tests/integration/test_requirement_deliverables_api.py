@@ -48,6 +48,15 @@ class TestRequirementDeliverables(unittest.TestCase):
         self.assertEqual(sorted(x["code"] for x in rows), ["P-1-A-GN-PLN-001", "P-1-A-GN-SEC-001"])          # <project>-<discipline>-<system>-<type>-<number>
         self.assertEqual(len({x["id"] for x in rows}), 2)
 
+    def test_a_plan_is_one_deliverable_per_floor_and_the_floors_are_validated(self):
+        r = self.req(documents=["floor_plan", "sections"], floors=3)
+        self.assertEqual(r.status_code, 201, r.text)
+        rows = self.listed()
+        plans = sorted((x["level"], x["code"]) for x in rows if x["doc"] == "floor_plan")
+        self.assertEqual(plans, [("L0", "P-1-A-GN-PLN-001"), ("L1", "P-1-A-GN-PLN-002"), ("L2", "P-1-A-GN-PLN-003")])          # one plan per floor, one code each
+        self.assertEqual(len([x for x in rows if x["doc"] == "sections"]), 1)          # the other documents are one
+        self.assertEqual(self.req(documents=["floor_plan"], floors=0).status_code, 422)
+
     def test_saving_again_does_not_duplicate_and_unpicking_removes_the_planned_one(self):
         rid = self.req(documents=["floor_plan", "sections"]).json()["id"]
         self.assertEqual(len(self.listed()), 2)

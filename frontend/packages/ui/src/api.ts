@@ -123,12 +123,12 @@ export interface DeliverableItem {
   id: string; code: string; name: string; discipline: string; format: string; revision: string; status: string;
   due?: string; delivered_on?: string; downloadable: boolean; overdue: boolean; formats: string[];
   doc_type: string; subject: string; order: number;       // the kind of document, what it is about and its place in the sequence of development
-  doc?: string; requirement?: string; rfc?: string; system?: string;     // the document of the catalog it is, the requirement that asked for it and its system (lighting, receptacles...)
+  doc?: string; level?: string; requirement?: string; rfc?: string; system?: string;     // the document of the catalog it is, the requirement that asked for it and its system (lighting, receptacles...)
   after?: DeliverableLink[]; blocked_by?: DeliverableLink[]; // what it comes after, and which of those are not yet in review or delivered
 }
 export interface DeliverableLink { id: string; code: string; name: string; ready: boolean }
 /** A document a discipline delivers (the catalog): its name in each language, its format and the engineering tool where it is worked on. */
-export interface CatalogDoc { key: string; system: string; type: string; es: string; en: string; format: string; tool: string; group: string; after: string[]; source?: string; generated?: boolean }
+export interface CatalogDoc { key: string; system: string; type: string; es: string; en: string; format: string; tool: string; group: string; after: string[]; source?: string; generated?: boolean; per_floor?: boolean }
 export interface CatalogSystem { key: string; code: string; es: string; en: string }
 export type DocumentCatalog = Record<string, { code: string; systems: CatalogSystem[]; documents: CatalogDoc[] }>
 export interface PackageGroup { id: string; emission: string; transmittal: string; rev: string; count: number }
@@ -144,7 +144,7 @@ export interface RequirementItem {
   id: string; statement: string; type: string; priority: string; discipline: string; acceptance: string[]; open_questions: string[];
   source_titles: string[]; status: string;
   baseline?: { version: number; at: string; by: string } | null; history?: RequirementEvent[]; change_requests?: ChangeRequest[];
-  description?: string; deliverable?: string; documents?: string[]; origin?: string; source_intake?: string[]; checklist?: { text: string; done: boolean }[];
+  description?: string; deliverable?: string; documents?: string[]; floors?: number; origin?: string; source_intake?: string[]; checklist?: { text: string; done: boolean }[];
   answered_questions?: { question: string; answer: string; by: string; by_email?: string; at: string }[];
 }
 export interface ReportItem { id: string; title: string; type: string; date: string; summary: string; downloadable: boolean }

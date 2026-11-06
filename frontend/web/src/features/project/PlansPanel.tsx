@@ -24,8 +24,9 @@ export default function PlansPanel({ discipline, plans, current, canWrite, subdi
       <p className="muted small" style={{ margin: "0 0 8px" }}>{tl("plan.plans.help")}</p>
       <h4 className="coord-h">{discipline}</h4>
       <ul className="plan-list">
-        {plans.map((p) => (
+        {plans.map((p, i) => (
           <li key={p.level} className={p.level === current ? "on" : ""}>
+            <span className="muted small mono" title={tl("plan.sheetOf").replace("{n}", String(i + 1)).replace("{m}", String(plans.length))}>{i + 1}</span>
             <div className="plan-main">
               {p.level === current && canWrite
                 ? <input defaultValue={p.name} key={p.level + p.name} placeholder={tl("plan.plans.main")} aria-label={tl("plan.plans.rename")} title={tl("plan.plans.rename")}

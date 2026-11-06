@@ -20,7 +20,7 @@ DELIVERABLES = ("analysis", "drawings", "calculation", "specification", "report"
 
 
 # what a requirement says (and a baseline fixes); the rest of its record (status, history, change requests) is kept by the system
-DEFAULTS = {"statement": "", "type": "funcional", "priority": "media", "discipline": "general", "deliverable": "", "documents": [], "description": "", "acceptance": [], "checklist": [], "open_questions": [], "source_intake": []}
+DEFAULTS = {"statement": "", "type": "funcional", "priority": "media", "discipline": "general", "deliverable": "", "documents": [], "floors": 1, "description": "", "acceptance": [], "checklist": [], "open_questions": [], "source_intake": []}
 
 
 def fields_of(req: dict) -> dict:
@@ -38,7 +38,7 @@ def _who() -> str:
 
 
 def _view(d: Path, r: dict, titles: dict) -> dict:
-    return {**r, "baseline": r.get("baseline"), "history": r.get("history", []), "change_requests": r.get("change_requests", []), "answered_questions": r.get("answered_questions", []), "checklist": r.get("checklist", []), "description": r.get("description", ""), "deliverable": r.get("deliverable", ""), "documents": r.get("documents", []),
+    return {**r, "baseline": r.get("baseline"), "history": r.get("history", []), "change_requests": r.get("change_requests", []), "answered_questions": r.get("answered_questions", []), "checklist": r.get("checklist", []), "description": r.get("description", ""), "deliverable": r.get("deliverable", ""), "documents": r.get("documents", []), "floors": r.get("floors", 1),
             "origin": r.get("origin", "claude"), "source_titles": [titles.get(i, i) for i in r.get("source_intake", [])]}
 
 
@@ -103,6 +103,15 @@ def _documents(cur: dict, kind: str, discipline: str, errors: Dict[str, str]) ->
     return deliverables.close_documents(discipline, picked)          # a document brings what it comes after
 
 
+def _floors(cur: dict, errors: Dict[str, str]) -> int:
+    """How many floors the plans of the requirement are drawn for (one plan per floor): a whole number from 1 to 60."""
+    raw = cur.get("floors", 1)
+    ok = isinstance(raw, int) and not isinstance(raw, bool) and 1 <= raw <= 60
+    if not ok:
+        errors["floors"] = "a whole number from 1 to 60"
+    return raw if ok else 1
+
+
 def _clean(d: Path, data: dict, base: Optional[dict] = None) -> dict:
     """The fields of a requirement from what the person sent (over `base`, the requirement as it is when it is edited), or the errors."""
     errors: Dict[str, str] = {}
@@ -126,6 +135,7 @@ def _clean(d: Path, data: dict, base: Optional[dict] = None) -> dict:
     if deliverable and deliverable not in DELIVERABLES:
         errors["deliverable"] = "invalid"
     documents = _documents(cur, kind, discipline, errors)
+    floors = _floors(cur, errors)
     description = str(cur.get("description", "")).strip()
     if len(description) > MAX_TEXT:
         errors["description"] = f"at most {MAX_TEXT} characters"
@@ -138,7 +148,7 @@ def _clean(d: Path, data: dict, base: Optional[dict] = None) -> dict:
     checklist = _checklist(cur.get("checklist"), errors)
     if errors:
         raise Invalid(errors)
-    return {"statement": statement, "type": kind, "priority": priority, "discipline": discipline, "deliverable": deliverable, "documents": documents, "description": description, "acceptance": acceptance,
+    return {"statement": statement, "type": kind, "priority": priority, "discipline": discipline, "deliverable": deliverable, "documents": documents, "floors": floors, "description": description, "acceptance": acceptance,
             "checklist": checklist, "open_questions": questions, "source_intake": source}
 
 
