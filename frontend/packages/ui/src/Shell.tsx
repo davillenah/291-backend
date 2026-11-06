@@ -39,6 +39,7 @@ export function Shell({ nav, me, children }: { nav: NavItem[]; me?: Me | null; c
             <span>{me?.org || t("app.tagline")}</span>
           </div>
         </div>
+        <div id="titlebar-center" className="titlebar-center" />          {/* what a page puts in the middle of the bar: the name of the project */}
         <div className="tools">
           <button className="lang" onClick={() => setLang(lang === "es" ? "en" : "es")} aria-label="Language">{lang === "es" ? "EN" : "ES"}</button>
           <button onClick={theme.toggle} aria-label={t("theme.toggle")} title={t("theme.toggle")}><Icon name={theme.isDark ? "sun" : "moon"} size={18} /></button>
