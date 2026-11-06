@@ -6,9 +6,9 @@ import { systemOn, tick, tickSystem } from "./documentsModel";
 const JSON_HEADERS = { "Content-Type": "application/json" };
 const TYPES = ["funcional", "no funcional", "restricción", "documental"];
 
-interface Draft { statement: string; type: string; priority: string; discipline: string; deliverable: string; documents: string[]; description: string; acceptance: string[]; checklist: { text: string; done: boolean }[]; open_questions: string[]; source_intake: string[] }
-const blank = (discipline: string): Draft => ({ statement: "", type: "funcional", priority: "media", discipline, deliverable: "", documents: [], description: "", acceptance: [], checklist: [], open_questions: [], source_intake: [] });
-const draftOf = (r: RequirementItem): Draft => ({ statement: r.statement, type: r.type, priority: r.priority, discipline: r.discipline, deliverable: r.deliverable ?? "", documents: r.documents ?? [], description: r.description ?? "", acceptance: r.acceptance, checklist: r.checklist ?? [], open_questions: r.open_questions, source_intake: r.source_intake ?? [] });
+interface Draft { statement: string; type: string; priority: string; discipline: string; deliverable: string; documents: string[]; floors: number; description: string; acceptance: string[]; checklist: { text: string; done: boolean }[]; open_questions: string[]; source_intake: string[] }
+const blank = (discipline: string): Draft => ({ statement: "", type: "funcional", priority: "media", discipline, deliverable: "", documents: [], floors: 1, description: "", acceptance: [], checklist: [], open_questions: [], source_intake: [] });
+const draftOf = (r: RequirementItem): Draft => ({ statement: r.statement, type: r.type, priority: r.priority, discipline: r.discipline, deliverable: r.deliverable ?? "", documents: r.documents ?? [], floors: r.floors ?? 1, description: r.description ?? "", acceptance: r.acceptance, checklist: r.checklist ?? [], open_questions: r.open_questions, source_intake: r.source_intake ?? [] });
 
 /** The requirements of a project: the disciplines on the left, the requirement being read or written in the middle (its description, its checklist, how it is verified, its open questions) and the kinds of requirement
  *  on the right (functional, constraints, and the deliverables: analysis, drawings, calculation memos...). A requirement can be written by hand: when the analysis is not left to Claude, or to add what nobody sent. */
@@ -272,6 +272,12 @@ function Editor({ base, id, change, disciplines, initial, requirement, from, onD
             );
           })}
           {errs.documents && <small className="err">{errs.documents}</small>}
+          {docs.some((x) => d.documents.includes(x.key) && x.per_floor) && (          // the plans are drawn once per floor: how many floors the building has
+            <label className="field floors"><span>{t("u.r.floors")}</span>
+              <input type="number" min={1} max={60} value={d.floors} onChange={(e) => set({ floors: Math.max(1, Math.min(60, Math.round(Number(e.target.value)) || 1)) })} />
+              <small className="muted">{t("u.r.floorsHelp")}</small>
+              {errs.floors && <small className="err">{errs.floors}</small>}
+            </label>)}
         </fieldset>
       )}
       <label className="field"><span>{t("u.r.description")}</span>

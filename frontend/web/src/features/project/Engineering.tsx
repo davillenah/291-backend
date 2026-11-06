@@ -35,7 +35,7 @@ export default function Engineering({ client, code, disciplines, onOpenTeam, sub
         {sub === "documents" && memo && !panel && <div className="docedit"><MemoDoc key={memo.board.id + memo.kind} client={client} code={code} board={memo.board} kind={memo.kind} canWrite={canWrite} /></div>}
         {sub === "documents" && file && !memo && !panel && <div className={"docedit" + (isEditableSld(file) ? " fill" : "")}><FileView client={client} code={code} f={file} canWrite={canWrite} focused={focused} onFocus={setFocused} /></div>}
         {sub === "documents" && !(memo && !panel) && !(file && !panel) && <div className="docedit"><Documents client={client} code={code} discipline={disc} canWrite={canWrite} item={current} tool={tool} panel={panel} onPanel={(p) => onSub(p || "documents")} onOpenTeam={onOpenTeam} onChanged={() => setRev((r) => r + 1)} onOpenDoc={(key) => { const x = docs.rows.find((r) => r.doc === key); if (x) { setPickedDoc(x.id); onSub("documents"); } }} onWork={(x) => onSub(x)} /></div>}
-        {sub === "layout" && <Layout client={client} code={code} canWrite={canWrite} projectDiscipline={disc} projectDisciplines={shown} />}
+        {sub === "layout" && <Layout client={client} code={code} canWrite={canWrite} projectDiscipline={disc} projectDisciplines={shown} startLevel={pickedItem?.level} />}
       </main>
       <aside className="engdocs" aria-label={t("eng.sub.documents")}>
         <h4>{t("eng.sub.documents")}</h4>
