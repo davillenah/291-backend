@@ -1,7 +1,9 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Badge, HealthBadge, Key, Me, PortfolioProject, Progress, State, phaseKey, useApi, useFmt, useI18n } from "@epc/ui";
 import AnalysisPanel from "./AnalysisPanel";
+import Coordination from "./Coordination";
 import Engineering from "./Engineering";
 import Inputs from "./Inputs";
 import Overview from "./Overview";
@@ -27,6 +29,8 @@ export default function Project() {
   const base = `/app/projects/${client}/${code}`;
   const p = useApi<PortfolioProject>(base);
   const [rev, setRev] = useState(0);                       // bump to reload lists after sending information
+  const [bar, setBar] = useState<HTMLElement | null>(null);          // the middle of the blue bar at the top of the window, where the name of the project goes
+  useEffect(() => { setBar(document.getElementById("titlebar-center")); }, []);
   const go = (x: Tab, extra: Record<string, string> = {}) => setSp({ tab: x, ...extra });
   const goSub = (x: string) => setSp({ tab, sub: x });
 
@@ -48,6 +52,12 @@ export default function Project() {
   );
   return (
     <div className={bench ? "project bench" : "project"}>
+      {bar && createPortal(
+        <>
+          <Link to="/" className="bar-back" aria-label={t("u.p.back")} title={t("u.p.back")}>←</Link>
+          <b className="bar-name" title={`${d.client} · ${d.code}`}>{d.name}</b>
+          <HealthBadge health={d.health} closed={closed} />
+        </>, bar)}
       <div className="pbar">
         <div className="pbar-title">
           <Link to="/" className="muted" aria-label={t("u.p.back")} title={t("u.p.back")}>←</Link>
@@ -77,6 +87,7 @@ export default function Project() {
       {tab === "overview" && <Overview d={d} base={base} rev={rev} go={go} />}
       {tab === "plan" && <Management base={base} client={client} code={code} engineer={engineer} sub={sub} onSub={goSub} />}
       {tab === "engineering" && <Engineering client={client} code={code} disciplines={d.disciplines} onOpenTeam={() => go("plan", { sub: "team" })} sub={sub} onSub={goSub} canWrite={can("workspace", "write")} />}
+      {tab === "coordination" && <Coordination client={client} code={code} discipline="" canWrite={can("workspace", "write")} standalone />}
       {tab === "inputs" && <Inputs canWrite={canWrite} base={base} rev={rev} onSent={() => setRev((n) => n + 1)} initialKind={sp.get("kind") || "voice_of_customer"} engineer={engineer} client={client} code={code} onAnalyze={(id) => go("requirements", { from: id })} electrical={d.disciplines.includes("electrical")} />}
       {tab === "requirements" && <Requirements canWrite={canWrite} base={base} rev={rev} onChange={() => setRev((n) => n + 1)} disciplines={d.disciplines} startFrom={sp.get("from") || undefined} />}
       {tab === "reports" && <Reports base={base} go={go} engineer={engineer} client={client} code={code} sub={sub} onSub={goSub} can={can} />}

@@ -27,3 +27,8 @@ Estado: `[ ]` pendiente, `[~]` hecho en parte (se dice qué falta), `[x]` hecho.
 ## Entregables y pruebas
 11. [ ] **Memoria en Word y logos en el rótulo de la memoria.** El **mapa de lux a DXF** queda **en espera** (2026-11-01), con todo lo de optimizar el DXF.
 12. [ ] **Casos de prueba con planos reales** (PDF de CAD con mucho rayado) para ajustar el reconocimiento de muros. Hacen falta los archivos reales del dueño; el caso sintético de 200.000 trazos ya está cubierto.
+
+## Más adelante (decidido el 2026-11-06)
+- [ ] **Catálogo de fabricantes y equipos** (a nivel de la organización) para cuando se haga el **listado de materiales**: fabricante, modelo, características y precio de referencia de cada equipo (interruptores, tableros, cables, bandejas, luminarias, motores). Los símbolos ya tienen los campos de fabricante y unidad de disparo, que hoy quedan vacíos en el dibujo por falta de datos.
+- Los catálogos son **solo de la organización**: la pantalla "Catálogos del proyecto" se quitó de Ingeniería. Los endpoints del nivel de proyecto siguen en el servidor y los proyectos siguen a la organización.
+
