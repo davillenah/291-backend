@@ -2,15 +2,15 @@ import { useState } from "react";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { I18nProvider } from "@epc/ui";
-import Documents, { DocList, destination, memoGroup, useDocuments } from "./Documents";
+import Documents, { DocList, DocTree, destination, memoGroup, useDocuments } from "./Documents";
 
 vi.mock("./SldInput", () => ({ default: ({ part, onOpenDoc }: { part: string; onOpenDoc: (k: string) => void }) => <div>single-line data {part}<button onClick={() => onOpenDoc("circuit_list")}>open the other</button></div> }));          // the board and the diagrams have their own tests
 vi.mock("./Memos", () => ({ default: ({ only }: { only?: string }) => <div>{"memos of " + only}</div> }));
 
 const doc = (key: string, es: string, tool: string, after: string[] = [], format = "pdf") => ({ key, system: "general", type: "CAL", es, en: es, format, tool, group: format === "dxf" ? "drawings" : "calculation", after });
-const CATALOG = { electrical: { code: "E", systems: [{ key: "general", code: "GN", es: "General", en: "General" }], documents: [doc("calc_memo", "Memoria de cálculo", "memos"), doc("sld", "Diagrama unifilar", "sld", ["calc_memo"]), doc("tray_plan", "Plano troncal", "layout", [], "dxf"), doc("load_analysis", "Análisis de cargas y demanda", "loads"), doc("board_list", "Listado de tableros", "loads"), doc("circuit_list", "Listado de circuitos", "loads")] } };
+const CATALOG = { civil: { code: "C", systems: [{ key: "general", code: "GN", es: "General", en: "General" }, { key: "foundations", code: "CM", es: "Cimentaciones", en: "Foundations" }], documents: [{ ...doc("soil_analysis", "Estudio de suelos", "files"), group: "analysis" }, { ...doc("foundation_plan", "Plano de cimentación", "files", [], "dxf"), system: "foundations" }] }, electrical: { code: "E", systems: [{ key: "general", code: "GN", es: "General", en: "General" }], documents: [doc("calc_memo", "Memoria de cálculo", "memos"), doc("sld", "Diagrama unifilar", "sld", ["calc_memo"]), doc("tray_plan", "Plano troncal", "layout", [], "dxf"), doc("load_analysis", "Análisis de cargas y demanda", "loads"), doc("board_list", "Listado de tableros", "loads"), doc("circuit_list", "Listado de circuitos", "loads")] } };
 const row = (id: string, docKey: string, name: string, status = "planned", blocked: { name: string }[] = [], format = "pdf") => ({ id, code: "P-" + id, name, discipline: "electrical", format, revision: "Rev 00", status, due: "", doc: docKey, requirement: "REQ-001", downloadable: false, overdue: false, formats: [], doc_type: "other", subject: name, order: 1, after: [], blocked_by: blocked });
-const ROWS = [row("ENT-001", "calc_memo", "Memoria de cálculo", "in_review"), row("ENT-002", "sld", "Diagrama unifilar", "planned", [{ name: "Memoria de cálculo" }]), row("ENT-003", "tray_plan", "Plano troncal", "planned", [], "dxf"), row("ENT-004", "load_analysis", "Análisis de cargas y demanda"), row("ENT-005", "board_list", "Listado de tableros"), row("ENT-006", "circuit_list", "Listado de circuitos")];
+const ROWS = [row("ENT-001", "calc_memo", "Memoria de cálculo", "in_review"), row("ENT-002", "sld", "Diagrama unifilar", "planned", [{ name: "Memoria de cálculo" }]), row("ENT-003", "tray_plan", "Plano troncal", "planned", [], "dxf"), row("ENT-004", "load_analysis", "Análisis de cargas y demanda"), row("ENT-005", "board_list", "Listado de tableros"), row("ENT-006", "circuit_list", "Listado de circuitos"), { ...row("ENT-101", "soil_analysis", "Estudio de suelos"), discipline: "civil" }, { ...row("ENT-102", "foundation_plan", "Plano de cimentación", "planned", [], "dxf"), discipline: "civil" }];
 const DIAGRAM = { path: "electrical/PQ-01/drawing/SLD_TGBT.svg", name: "SLD_TGBT", ext: ".svg", kind: "sld", what: "diagram", discipline: "electrical", package: "PQ-01" };
 const sourceOf = (id: string, doc: string) => ({ id, name: doc, doc, kind: "csv", text: "", ready: true, generated: true, path: "p.csv" });
 const SOURCE = { id: "ENT-001", name: "Memoria de cálculo", kind: "markdown", text: "# Memoria", ready: true, path: "electrical/documents/docs/P-ENT-001.md" };
@@ -158,5 +158,26 @@ describe("Documents of a discipline: the list at one side and the work area in t
     expect(destination({ ...plan, doc: "sld" } as never, known as never)).toBe("diagram");
     expect(destination(ROWS[0] as never, known as never)).toBe("memos");          // a memo opens its generators
     expect(destination(ROWS[3] as never, known as never)).toBe("documents");
+  });
+
+  it("puts every discipline at the right as a part that opens, with the systems and the groups of its documents inside", async () => {
+    const picks: string[] = [];
+    function Tree() {
+      return <DocTree client="ACME" code="P-1" disciplines={["civil", "electrical"]} rev={0} active="civil" onOpen={() => undefined} onPick={(d, x) => picks.push(`${d}:${x.doc}`)} onPickFile={() => undefined} onPickMemo={() => undefined} />;
+    }
+    render(<I18nProvider><Tree /></I18nProvider>);
+    const civil = await screen.findByRole("button", { name: /Civil/ });
+    expect(civil.getAttribute("aria-expanded")).toBe("true");                                           // the active one starts open
+    expect(screen.getByRole("button", { name: /Eléctrica/ }).getAttribute("aria-expanded")).toBe("false");
+    expect(await screen.findByRole("button", { name: /Cimentaciones/ })).toBeTruthy();                   // a discipline with several systems: a part for each...
+    expect(screen.getByRole("group", { name: "Análisis" })).toBeTruthy();                                 // ...and the groups inside
+    fireEvent.click(screen.getByText("Plano de cimentación"));
+    expect(picks).toEqual(["civil:foundation_plan"]);
+    fireEvent.click(screen.getByRole("button", { name: /Cimentaciones/ }));                               // a system closes
+    expect(screen.queryByText("Plano de cimentación")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Eléctrica/ }));                                   // another discipline opens
+    expect(await screen.findByText("Plano troncal")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: /Civil/ }));                                       // and the first one closes
+    expect(screen.queryByText("Estudio de suelos")).toBeNull();
   });
 });
