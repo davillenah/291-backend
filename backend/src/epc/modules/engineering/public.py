@@ -104,6 +104,23 @@ def publish_selectivity_study(project_dir: Path, text: str) -> bool:
     return sources.write_generated(project_dir, "selectivity_study", text)
 
 
+def cable_list_header() -> list:
+    from epc.modules.engineering import tables
+    return list(tables.CABLE_HEADER)
+
+
+def cable_list_text(rows: list) -> str:
+    """A cable list as the document is written: the header and a line per cable (`rows`: dicts with the columns of the header)."""
+    from epc.modules.engineering import tables
+    return tables.template("cable_list", [[r.get(k, "") for k in tables.CABLE_HEADER] for r in rows])
+
+
+def publish_generated(project_dir: Path, doc_key: str, text: str) -> bool:
+    """Write a document the platform makes and say it is ready; False when no requirement asked for it."""
+    from epc.modules.engineering import sources
+    return sources.write_generated(project_dir, doc_key, text)
+
+
 def publish_board_list(project_dir: Path, rows: list) -> bool:
     """Write the board list (the boards with the circuits each one has) and say it is ready; False when no requirement asked for it."""
     from epc.modules.engineering import sources, tables

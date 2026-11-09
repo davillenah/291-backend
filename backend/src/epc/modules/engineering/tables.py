@@ -7,7 +7,9 @@ from epc.core import csvtable
 ANALYSIS_HEADER = ["tag", "group", "topology"]
 CIRCUIT_HEADER = ["circuit", "board", "parent", "description", "load", "unit", "group", "topology", "length_m"]
 BOARD_HEADER = ["board", "status", "voltage_v", "system", "icc_ka", "supplied_from", "circuits", "circuit_tags"]          # each board names its circuits and each circuit names its board
-HEADERS = {"load_analysis": ANALYSIS_HEADER, "board_list": BOARD_HEADER, "circuit_list": CIRCUIT_HEADER}
+CABLE_HEADER = ["cable", "board", "from", "to", "system", "cable_type", "section_mm2", "conductor", "insulation", "method", "length_m", "in_a", "ib_a", "du_pct", "complies"]          # one row per cable
+CABLE_LISTS = ("cable_list", "lighting_cables", "receptacles_cables", "hvac_power_cables", "power_cables")
+HEADERS = {"load_analysis": ANALYSIS_HEADER, "board_list": BOARD_HEADER, "circuit_list": CIRCUIT_HEADER, **{k: CABLE_HEADER for k in CABLE_LISTS}}
 NOT_APPLICABLE = "NA"                                    # a load that has no topology (a sensor)
 parse = csvtable.parse
 
