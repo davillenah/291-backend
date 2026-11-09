@@ -77,7 +77,8 @@ Motores nuevos, o ampliaciones de `epc_aea90364`, con la skill `epc291-engine-bu
   - es un paquete de norma nuevo: el PDF fuente no se versiona y las reglas pasan por la revisión del dueño.
 
 ### E4 · Entregables finales
-- [ ] **E4-01** Informe técnico eléctrico (`electrical_report`) generado desde el proyecto: alcance, criterios, resumen de tableros y de cálculos, y observaciones.
+- [x] **E4-01** (2026-11-09) Informe técnico eléctrico generado (`electrical_report`): alcance, criterios del cálculo, una fila por tablero (circuitos, potencia, sección máxima, cumplimiento y estado) y observaciones (circuitos que no cumplen, tableros sin calcular o desactualizados), con la lista de documentos de respaldo. No incluye texto de criterios de diseño redactado por el agente ni conclusiones → `E4-06`.
+- [ ] **E4-06** Informe técnico: capítulo de criterios de diseño y conclusiones redactados (Document Writer) a partir de los resultados.
 - [ ] **E4-02** Pliego técnico eléctrico (`electrical_spec`) con el agente Document Writer. Antes hay que elegir una sola estructura de pliego (`PLG-01`).
 - [ ] **E4-03** Memorias en Word y logos en el rótulo de las memorias (ver también `ILU-14` e `ILU-22`).
 - [ ] **E4-04** Vista de impresión del plano con la lámina IRAM y su rótulo (hoy es una hoja simple con un rótulo básico; es lo mismo que `TRZ-07` y `TRZ-16`).
