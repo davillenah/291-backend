@@ -15,6 +15,7 @@ class Board(BaseModel):
     earth_ohm: float = 0                    # resistance of the earth electrode (ohm; 0: not given): the earthing study checks it against what the differential asks for
     soil_rho: float = 0                     # resistivity of the soil (ohm.m; 0: not given): without the resistance, the study proposes rods from it
     pf_target: float = 0                    # power factor the reactive compensation aims at (0: the one of the tables)
+    ups_minutes: float = 15                 # autonomy of the UPS of the board (minutes)
     demand_factor: float = 1.0              # simultaneity of the loads of the board (maximum demand / installed power): the load schedule gives the demand with it
     frequency_hz: float = 50
     project: str = ""
@@ -56,6 +57,7 @@ class Circuit(BaseModel):
     method: str = ""                        # method of installation of the tables (B1, B2, C, E, F, G, D1, D2); empty = the one of the criteria
     insulation: str = ""                    # pvc | xlpe; empty = the one of the design criteria
     material: str = ""                      # cu | al; empty = the one of the design criteria
+    backup: str = ""                        # essential service: "gen" (on the generator set) or "ups" (on the UPS, which the set also feeds); empty: not essential. A circuit takes the one of the nearest group above it
     grouped: Optional[int] = None           # circuits laid together with this one (lowers Iz); empty = the ones the plan counts on its busiest stretch, or alone when it has no plan
     route: List[Segment] = []               # real route of the outgoing cable; empty = installed as the circuit says; its total is the length
     symbols: Dict[str, str] = {}            # symbols of its chain the person changed by hand: "<place in the chain>:<symbol it had>" -> the symbol it has now

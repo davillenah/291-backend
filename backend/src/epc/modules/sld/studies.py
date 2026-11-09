@@ -143,8 +143,8 @@ def publish_selectivity(d: Path) -> bool:
 
 def publish_all(d: Path) -> List[str]:
     """Make every document of the project that comes from the memos of the boards again; the documents written (the ones no requirement asked for are not)."""
-    from epc.modules.sld import earthing, reactive
-    made = [("short_circuit_study", publish_short_circuit(d)), ("selectivity_study", publish_selectivity(d)), ("earthing_study", earthing.publish(d)), ("reactive_study", reactive.publish(d)), ("load_schedule", loadschedule.publish(d))]
+    from epc.modules.sld import backup, earthing, reactive
+    made = [("short_circuit_study", publish_short_circuit(d)), ("selectivity_study", publish_selectivity(d)), ("earthing_study", earthing.publish(d)), ("reactive_study", reactive.publish(d)), ("backup_study", backup.publish(d)), ("load_schedule", loadschedule.publish(d))]
     return [k for k, ok in made if ok] + cablelist.publish(d)
 
 

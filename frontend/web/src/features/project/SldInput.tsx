@@ -84,6 +84,7 @@ function CircuitInputs({ c, set, parents, o, lengthCell, t, focus, defaults }: {
       <td>{pick(c.method ?? "", o.methods ?? [], (v) => set({ method: v }), (m) => `${m} · ${t(("sld.method." + m) as Key)}`, defaults?.method)}</td>
       <td>{pick(c.insulation ?? "", o.insulations ?? [], (v) => set({ insulation: v }), (m) => m.toUpperCase(), defaults?.insulation)}</td>
       <td>{pick(c.material ?? "", o.materials ?? [], (v) => set({ material: v }), (m) => t(("sld.material." + m) as Key), defaults?.material)}</td>
+      <td><select value={c.backup ?? ""} onChange={(e) => set({ backup: e.target.value })} aria-label={t("sld.backup")} title={t("sld.backupHint")}><option value="">{t("sld.backup.none")}</option><option value="gen">{t("sld.backup.gen")}</option><option value="ups">{t("sld.backup.ups")}</option></select></td>
       <td><input className="w-num" type="number" min={1} max={20} step={1} value={c.grouped ?? ""} onChange={(e) => set({ grouped: num(e.target.value) })} placeholder={t("sld.groupedAuto")} title={t("sld.groupedHint")} aria-label={t("sld.grouped")} /></td>
     </>
   );
@@ -322,6 +323,7 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
           {numeric("earth_ohm", "sld.earthOhm")}
           {numeric("soil_rho", "sld.soilRho")}
           {numeric("pf_target", "sld.pfTarget", "0.01")}
+          {numeric("ups_minutes", "sld.upsMinutes")}
           {field("sld.suppliedFrom", <select value={data.board.supplied_from} onChange={(e) => set("board", { supplied_from: e.target.value, supply_tag: e.target.value ? data.board.supply_tag : "" })}>
             <option value="">{t("sld.suppliedNone")}</option>{boards.filter((b) => b.id !== board).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>)}
           {data.board.supplied_from && text("supply_tag", "board", "sld.supplyTag")}
@@ -416,7 +418,7 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
             <p className="small" style={{ margin: "0 0 4px" }}><b>{editing.index === null ? t("sld.newCircuit") : `${t("sld.editing")} ${data.circuits[editing.index]?.tag ?? ""}`}</b></p>
             <table className="sldtable">
               <thead>
-                <tr>{(["sld.tag", "sld.desc", "sld.load", "sld.unit", "sld.dest", "sld.parent", "sld.topology", "sld.phase", "sld.length", "sld.fp", "sld.eff", "sld.kind", "sld.cable", "sld.install", "sld.insulation", "sld.conductor", "sld.grouped"] as Key[]).map((h) => <th key={h}>{t(h)}</th>)}<th /></tr>
+                <tr>{(["sld.tag", "sld.desc", "sld.load", "sld.unit", "sld.dest", "sld.parent", "sld.topology", "sld.phase", "sld.length", "sld.fp", "sld.eff", "sld.kind", "sld.cable", "sld.install", "sld.insulation", "sld.conductor", "sld.backup", "sld.grouped"] as Key[]).map((h) => <th key={h}>{t(h)}</th>)}<th /></tr>
               </thead>
               <tbody>
                 <tr className="draft" onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "BUTTON") { e.preventDefault(); accept(); } else if (e.key === "Escape") closeForm(); }}>
