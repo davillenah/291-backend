@@ -51,7 +51,7 @@ class TestNorms(unittest.TestCase):
         units = {u["id"]: u for u in self.c.get(f"{self.base}/units").json()}
         self.assertEqual(units[UNIT_771]["counts"], {"total": 82, "approved": 0, "rejected": 0, "pending": 82, "stale": 0})
         self.assertEqual(sum(u["counts"]["total"] for u in units.values() if u["kind"] == "rule"), 177)
-        self.assertEqual((units[TABLES]["counts"]["total"], units[CRIT]["counts"]["total"]), (29, len(self.read("design-criteria.json")["criteria"])))
+        self.assertEqual((units[TABLES]["counts"]["total"], units[CRIT]["counts"]["total"]), (32, len(self.read("design-criteria.json")["criteria"])))
         self.assertIn("AEA 90364-7-771 (2006)", units[UNIT_771]["name"])
         pts = self.c.get(f"{self.base}/units/{UNIT_771}/points?q=tomacorriente").json()
         self.assertTrue(pts["total"] >= 1 and all(p["status"] == "pending" for p in pts["items"]))

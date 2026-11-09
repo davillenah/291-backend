@@ -76,5 +76,31 @@ class TestProteccion(unittest.TestCase):
         self.assertFalse(P.verifica_it_segunda_falla(0.5, 300, neutro_distribuido=True)["cumple"])  # 300 > 230
 
 
+class TestProtectionConstantsLiveInTheTables(unittest.TestCase):
+    """The k factors of the protection of conductors are data of the norm page (aea_tables.json), not code."""
+    def test_policy_hands_over_what_the_tables_hold(self):
+        from epc_aea90364 import policy
+        self.assertEqual(policy.k_max_i2_iz(), T.constante("proteccion_k_max_i2_iz"))
+        self.assertEqual(policy.k2_convencional(), {"mcb": 1.45, "mccb": 1.30, "fusible_gg": 1.60})
+        self.assertEqual(policy.k1_no_disparo(), {"mcb": 1.13, "mccb": 1.05})
+
+    def test_a_corrected_value_governs_without_restarting(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        from epc_aea90364 import aea_protection as P
+        data = json.loads(Path(T.RUTA_JSON).read_text(encoding="utf-8"))
+        data["constantes"]["proteccion_k2_convencional"]["mcb"] = 1.60
+        with tempfile.TemporaryDirectory() as tmp:
+            fixed = Path(tmp) / "aea_tables.json"
+            fixed.write_text(json.dumps(data), encoding="utf-8")
+            old, T.RUTA_JSON = T.RUTA_JSON, str(fixed)
+            try:
+                self.assertEqual(P.i2_convencional(10, "mcb"), 16.0)
+            finally:
+                T.RUTA_JSON = old
+        self.assertEqual(P.i2_convencional(10, "mcb"), 14.5)
+
+
 if __name__ == "__main__":
     unittest.main()

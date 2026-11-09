@@ -24,7 +24,7 @@ LIMITACIONES
 NORMA DE REFERENCIA
     AEA 90364-4-41 (§41.3), 90364-4-43, 90364-7-771.18 y IT 90909-1.  [VERIFICAR]
 """
-from epc_aea90364.policy import K2_CONVENCIONAL, K_MAX_I2_IZ
+from epc_aea90364 import policy
 
 __version__ = "0.1.0"
 
@@ -32,16 +32,17 @@ __version__ = "0.1.0"
 
 def i2_convencional(in_a, tipo="mcb"):
     """Corriente convencional de funcionamiento I2 = k2·In [A]."""
-    if tipo not in K2_CONVENCIONAL:
-        raise ValueError(f"tipo {tipo} desconocido: {sorted(K2_CONVENCIONAL)}")
+    k2 = policy.k2_convencional()
+    if tipo not in k2:
+        raise ValueError(f"tipo {tipo} desconocido: {sorted(k2)}")
     if in_a <= 0:
         raise ValueError("In debe ser positiva")
-    return K2_CONVENCIONAL[tipo] * in_a
+    return k2[tipo] * in_a
 
 
 def in_max_por_iz(iz_a, tipo="mcb"):
     """In máxima que cumple In ≤ Iz e I2 ≤ 1,45·Iz [A]."""
-    return min(iz_a, K_MAX_I2_IZ * iz_a / K2_CONVENCIONAL[tipo])
+    return min(iz_a, policy.k_max_i2_iz() * iz_a / policy.k2_convencional()[tipo])
 
 
 def verifica_tn(zs_ohm, ia_a, u0_v=230.0):
