@@ -55,7 +55,7 @@ Cada documento deja de ser `files` en `shared/schemas/document-catalog.json`. Se
   - F6: Ib contra el 66 % en la caída de iluminación del informe de alimentador.
   - F8: vocabularios de emisión distintos.
   - Comprobar si F7 (30 mA fijo en los dibujos) quedó resuelto con F3.
-- [ ] **E2-09** `K_MAX_I2_IZ`, `K2_CONVENCIONAL` y `K1_NO_DISPARO` pasan de `policy.py` a `aea_tables.json` (la función `constante()` de las tablas nunca se llama).
+- [x] **E2-09** (2026-11-09) Los factores de la protección de conductores (1,45·Iz, k2 convencional y k1 de no disparo) viven en la sección de constantes de `aea_tables.json` y `policy.py` los entrega con funciones: un valor corregido en la página de normas rige sin reiniciar y se aprueba por valor como las demás constantes.
 - [ ] **E2-10** Flujo de gestión:
   - las pruebas de `management/workflow` no corren en el gate (necesitan `90_MANAGEMENT/DELIVERABLES.md`);
   - un proyecto que termina en conceptual o en básica no tiene emisión de cierre al cliente.

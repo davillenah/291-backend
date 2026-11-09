@@ -32,7 +32,7 @@ NORMA DE REFERENCIA
 """
 import math
 from epc_aea90364._validate import num as _num
-from epc_aea90364.policy import K_MAX_I2_IZ
+from epc_aea90364 import policy
 
 __version__ = "0.1.0"
 
@@ -133,7 +133,7 @@ def verify_overload(i_b_a, i_n_a, i_z_a, i_2_a=None):
     r = {"ib_le_in": i_b_a <= i_n_a, "in_le_iz": i_n_a <= i_z_a}
     if i_2_a is not None:
         _num(i_2_a, "i_2_a", 0.0, True)
-        r["i2_le_1_45_iz"] = i_2_a <= K_MAX_I2_IZ * i_z_a
+        r["i2_le_1_45_iz"] = i_2_a <= policy.k_max_i2_iz() * i_z_a
     r["cumple"] = all(r.values())
     return r
 

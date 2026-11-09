@@ -2961,6 +2961,16 @@
     2,
     1.0
    ]
-  ]
+  ],
+  "proteccion_k_max_i2_iz": 1.45,
+  "proteccion_k2_convencional": {
+   "mcb": 1.45,
+   "mccb": 1.3,
+   "fusible_gg": 1.6
+  },
+  "proteccion_k1_no_disparo": {
+   "mcb": 1.13,
+   "mccb": 1.05
+  }
  }
 }

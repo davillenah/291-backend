@@ -83,7 +83,7 @@ def curve_band(in_a: float, letter: str) -> Dict[str, List[List[float]]]:
     kmin, kmax = K_MAG[letter]
     mccb = letter == "MCCB"
     family = "mccb" if mccb else "mcb"
-    f_no, f_si = policy.K1_NO_DISPARO[family], policy.K2_CONVENCIONAL[family]
+    f_no, f_si = policy.k1_no_disparo()[family], policy.k2_convencional()[family]
     t_conv = 3600 if in_a <= 63 else 7200
     t_255 = 60 if in_a <= 32 else 120
     mx = [[f_si * in_a, t_conv], [2.55 * in_a, t_255], [kmax * in_a, 0.1], [kmax * in_a, 0.01]]
@@ -121,10 +121,10 @@ def _circuit(tag: str, circ: Dict[str, dict], dat: dict, det: dict, board: dict,
     letter = curve_letter(kind, d["tipo"], d.get("topologia", "single"))
     kmin, kmax = K_MAG[letter]
     icc_min = d.get("icc_min_a")
-    k2 = PR.K2_CONVENCIONAL["mccb" if kind == "mccb" else "mcb"]
+    k2 = policy.k2_convencional()["mccb" if kind == "mccb" else "mcb"]
     i2 = k2 * in_a
     sobrecarga = bool(iz is not None and ib <= in_a <= iz)
-    coordinacion = bool(iz is not None and i2 <= policy.K_MAX_I2_IZ * iz)
+    coordinacion = bool(iz is not None and i2 <= policy.k_max_i2_iz() * iz)
     disparo = None if icc_min is None else icc_min >= kmax * in_a
     icu_ok = dat["icu"] * 1000 >= icc_a
     cable_ok = bool(d["cumple"])

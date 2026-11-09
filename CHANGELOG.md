@@ -5,6 +5,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 ## [Unreleased]
 
 ### Added
+- Factores de protección de conductores movidos a las constantes de la página de normas (E2-09).
 - Circuitos entre niveles: niveles sin hoja suman su altura y los conductos verticales (`enlace`) encadenan las hojas (E2-03).
 - Agrupamiento por circuito tomado del plano (campo «Agrupados» y conteo por tramo, E2-02).
 - Unifilar con todas las acometidas del tablero y reparto de corriente entre las que alimentan juntas (E2-01).
