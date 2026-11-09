@@ -369,6 +369,7 @@ class TestSld(unittest.TestCase):
         for name in ("ACOM-A", "ACOM-B", "ACOM-GE"):
             self.assertIn(name, svg)                                                                           # not just the first one
         self.assertIn("en paralelo", svg)
+        self.assertIn("ENCLAVAMIENTO RED / GRUPO", svg)                                                      # the generator feeder is drawn with its transfer interlock
 
     def test_the_acometidas_are_checked_when_the_board_is_saved(self):
         bad = {"name": "X", "phase": "9F", "length_m": -1, "load_a": 0, "method": "Z9"}

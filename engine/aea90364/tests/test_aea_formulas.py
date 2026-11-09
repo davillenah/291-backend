@@ -114,6 +114,9 @@ class TestEarthing(unittest.TestCase):
         self.assertEqual([E.seccion_pe_mm2(s) for s in (10, 25, 70)], [10, 16, 35])
         self.assertAlmostEqual(E.seccion_pe_mm2(25, 1.5, 1.0), 24.0)
 
+    def test_main_bonding_is_half_the_largest_pe_between_the_limits(self):
+        self.assertEqual([E.seccion_equipotencial_principal_mm2(s) for s in (6, 16, 35, 120)], [6, 8, 17.5, 25])
+
 
 class TestConductors(unittest.TestCase):
     def test_tables(self):

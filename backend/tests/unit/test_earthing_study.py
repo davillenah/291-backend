@@ -40,6 +40,7 @@ class TestEarthingStudy(unittest.TestCase):
         for row in ("| TGBT | C1 | 2.5 | 2.5 |", "| TGBT | C2 | 25 | 16 |", "| TGBT | C3 | 70 | 35 |"):
             self.assertIn(row, text)                                                  # S ≤ 16: S; 16 < S ≤ 35: 16; S > 35: S/2
         self.assertIn("PE más grande de la instalación (35 mm², tablero TGBT)", text)
+        self.assertIn("equipotencialidad principal: 17.5 mm² de cobre", text)
 
     def test_an_it_board_is_explained(self):
         text = earthing_text([_board(system="IT")], "es")

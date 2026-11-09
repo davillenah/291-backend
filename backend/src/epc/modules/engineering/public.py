@@ -122,6 +122,12 @@ def publish_electrical_report(project_dir: Path, text: str) -> bool:
     return sources.write_generated(project_dir, "electrical_report", text)
 
 
+def publish_power_study(project_dir: Path, text: str) -> bool:
+    """Write the motor power study (made from the motor circuits of the boards) and say it is ready; False when no requirement asked for it."""
+    from epc.modules.engineering import sources
+    return sources.write_generated(project_dir, "power_study", text)
+
+
 def publish_selectivity_study(project_dir: Path, text: str) -> bool:
     """Write the protection coordination study (made from the memos of the boards) and say it is ready; False when no requirement asked for it."""
     from epc.modules.engineering import sources

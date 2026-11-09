@@ -18,6 +18,16 @@ from epc_symbols import library_dir
 from epc_aea90364.aea_pipeline import TOPOLOGIAS_MOTOR         # which topologies are motors (the choice of symbols); the numbers come from the calculation
 
 X0, YBAR, GAP = 58.0, 85.0, 3.0
+
+
+def backup_kind(source):
+    """'gen' si la acometida viene de un grupo electrógeno, 'ups' si viene de una UPS, '' si no es de respaldo (por el texto de su fuente)."""
+    s = str(source or '').lower()
+    if re.search(r'(^|\W)ups(\W|$)', s):
+        return 'ups'
+    return 'gen' if any(k in s for k in ('grupo', 'generador', 'generator', 'genset')) else ''
+
+
 BLUE, RED, GREEN, BLACK = '#0000ff', '#ff0000', '#139b48', '#000000'
 FONT = "Arial, Helvetica, sans-serif"
 # Alturas de letra IRAM 4503 (h = altura de mayuscula Arial, 0,716 em):
@@ -421,8 +431,18 @@ class _Sheet:
             self.line(x, 75, x, YBAR)
             self.T(x + 6, 31.5, f"{f['name']} / {f['length_m']:g} m", size=FS_DES, bold=True)
             self.T(x + 6, 31.5 + 3.0*sp, 'Seccion y proteccion: Pendiente' if f['pending'] else f"{f['S_mm2']} mm² · XLPE/Cu IRAM 2178")
+            self.draw_transfer(x, f)
             self.T(x + 6, 31.5 + 6.0*sp, ((f['source'] + ' · ') if f.get('source') else '') + ('' if f['pending'] or f['In'] is None else f"In {f['In']:g} A") + ('' if f['pending'] or f['du_pct'] is None else f" · ΔU {f['du_pct']:.2f} %")
                    + (' · en paralelo' if f.get('together') else ''))
+
+    def draw_transfer(self, x, f):
+        """Lo que une una acometida de respaldo con la de la red: el enclavamiento del interruptor de transferencia (grupo electrógeno) o el by-pass de la UPS."""
+        kind = backup_kind(f.get('source'))
+        if kind == 'gen':
+            self.line(self.xa, 58, x, 58, RED, 0.35, dash='2 1.2')
+            self.T((self.xa + x) / 2, 56.4, 'ATS · ENCLAVAMIENTO RED / GRUPO', anchor='middle', bold=True)
+        elif kind == 'ups':
+            self.T(x + 6, 31.5 + 9.0*self.sp, 'UPS · BY-PASS MANUAL', bold=True)
 
     def first_feeder_name(self):
         """«ACOMETIDA», o el nombre de la primera cuando el tablero tiene varias."""

@@ -24,6 +24,11 @@ class TestSldPackage(unittest.TestCase):
         self.assertNotEqual(res.returncode, 0)
         self.assertIn("SLD_CALC_JSON", res.stdout + res.stderr)
 
+class TestBackupKind(unittest.TestCase):
+    def test_the_source_of_a_feeder_tells_a_generator_from_a_ups_from_the_utility(self):
+        from epc_sld.sld_generator import backup_kind
+        self.assertEqual([backup_kind(x) for x in ("Grupo electrógeno", "Generator set", "UPS 20 kVA", "Red", "", None, "groups")], ["gen", "gen", "ups", "", "", "", ""])
+
 
 if __name__ == "__main__":
     unittest.main()

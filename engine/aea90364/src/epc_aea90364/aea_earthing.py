@@ -120,6 +120,14 @@ def resistance_parallel(resistencias_ohm):
     return 1.0 / sum(1.0 / r for r in resistencias_ohm)
 
 
+def seccion_equipotencial_principal_mm2(pe_max_mm2):
+    """Conductor de equipotencialidad principal (cobre): la mitad del PE más grande, no menos del mínimo ni más del máximo de las constantes `equipotencialidad_principal`."""
+    from epc_aea90364 import aea_tables as T
+    _num(pe_max_mm2, "pe_max_mm2", 0.0, True)
+    c = T.constante("equipotencialidad_principal")
+    return min(max(pe_max_mm2 * float(c["factor_pe"]), float(c["minimo_mm2"])), float(c["maximo_mm2"]))
+
+
 def seccion_pe_mm2(s_fase_mm2, k_fase=1.0, k_pe=1.0):
     """Tabla 771-C.II; con material distinto multiplicar por k_fase/k_pe."""
     _num(s_fase_mm2, "s_fase_mm2", 0.0, True)

@@ -28,7 +28,7 @@ class TestLoadChain(unittest.TestCase):
         self.loads = self.base + "/inputs/loads"
         self.eng = "/api/projects/ACME/P-1/engineering"
         self.d = self.root / "ACME" / "P-1"
-        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables", "load_schedule", "short_circuit_study", "earthing_study", "reactive_study", "backup_study", "electrical_report"]})
+        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables", "load_schedule", "short_circuit_study", "earthing_study", "reactive_study", "backup_study", "electrical_report", "power_study", "hvac_power_study"]})
         self.rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
 
     def tearDown(self):
@@ -175,6 +175,16 @@ class TestLoadChain(unittest.TestCase):
         self.assertEqual(row["status"], "in_review")
         self.assertIn("# Informe técnico eléctrico", src["text"])
         self.assertIn("| TGBT |", src["text"])
+
+    def test_the_motor_and_hvac_studies_are_made_from_the_calculation(self):
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(**{"G-01": "Oficinas", "G-02": "Oficinas"}), "ready": True})
+        chain.run(self.d, wait=True)
+        rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
+        read = lambda doc: self.c.get(f"{self.eng}/documents/{rows[doc]['id']}/source").json()["text"]
+        self.assertEqual(rows["power_study"]["status"], "in_review")
+        self.assertIn("# Estudio de fuerza motriz", read("power_study"))
+        self.assertIn("# Análisis de climatización", read("hvac_power_study"))
 
     def test_the_cable_lists_have_a_row_per_cable_and_each_system_its_own(self):
         self.put_loads()
