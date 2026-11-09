@@ -2,6 +2,8 @@
 
 Un tablero puede alimentarse desde la red, desde otro tablero que no es parte del proyecto o desde varias fuentes a la vez (red y grupo electrógeno, por ejemplo). Cada acometida lleva sus datos
 (fase, largo, instalación, aislación, conductor) y su corriente; si no se da la corriente, es la suma de la de los circuitos de cabecera del tablero (los que no cuelgan de otro), la que debe llevar el cable.
+Las que alimentan juntas (`together`, por ejemplo dos cables en paralelo de la misma fuente) se reparten la corriente de la cabecera a partes iguales; las demás (la red y el grupo electrógeno,
+por ejemplo, que no trabajan a la vez) llevan cada una la corriente completa.
 Se calcula con el mismo `aea_pipeline` que los circuitos (Iz ≥ In y caída de tensión del seccional), de modo que una acometida se dimensiona igual que cualquier alimentador.
 
 NORMA DE REFERENCIA
@@ -37,11 +39,22 @@ def _one(tablero: dict, row: dict, criterios: Optional[dict]) -> dict:
             "metodo": d.get("metodo"), "aislacion": d.get("aislacion"), "material": d.get("material"), "avisos": list(avisos)}
 
 
+def _current(f: dict, head_a: float, share: int) -> float:
+    """The current an acometida carries: the one given, else what the head draws (split among those that feed together)."""
+    return float(f.get("load_a") or (head_a / share if f.get("together") else head_a))
+
+
+def _share(feeders: List[dict]) -> int:
+    """How many acometidas split the current of the head: those that feed together and were not given one."""
+    return max(1, sum(1 for f in feeders if f.get("together") and not f.get("load_a")))
+
+
 def calculate(tablero: dict, feeders: List[dict], head_a: float, criterios: Optional[dict] = None, board_name: str = "") -> List[dict]:
     """Una entrada por acometida: lo que se pidió (nombre, fuente, fase, largo, corriente) y lo que dio el cálculo (sección, In, caída, protección, si cumple)."""
     out = []
+    share = _share(feeders)
     for i, f in enumerate(feeders, 1):
-        ib_a = float(f.get("load_a") or head_a)
-        row = _row(f, i, ib_a, board_name)
-        out.append({"name": row["TAG"], "source": str(f.get("source") or "").strip(), "phase": row["FASE"], "length_m": row["LONGITUD_m"], "load_given": bool(f.get("load_a")), **_one(tablero, row, criterios)})
+        row = _row(f, i, _current(f, head_a, share), board_name)
+        out.append({"name": row["TAG"], "source": str(f.get("source") or "").strip(), "phase": row["FASE"], "length_m": row["LONGITUD_m"], "load_given": bool(f.get("load_a")),
+                    "together": bool(f.get("together")), **_one(tablero, row, criterios)})
     return out

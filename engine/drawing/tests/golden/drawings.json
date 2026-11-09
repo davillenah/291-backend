@@ -377,8 +377,8 @@
     "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
    },
    "T1_cifras.json": {
-    "lines": 63,
-    "sha256": "3b34e8f11e7449831992b37b5d55e73866b007ee394726280f5895fd349c336b"
+    "lines": 75,
+    "sha256": "b3f69f113d03b8e09df56afc2c1c17800214cd61299d54b93bc81a6a5e25a474"
    },
    "T1_criterios.json": {
     "lines": 13,
@@ -635,8 +635,8 @@
     "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
    },
    "T1_cifras.json": {
-    "lines": 63,
-    "sha256": "fcc6568f2a2418c435f93b90d8ba3ceca29bcab6e6a45fd1236fc6291b6b471e"
+    "lines": 75,
+    "sha256": "07ff3700061eccc0d3e1193902873518ee481e848befec9453c1ae07d1be9679"
    },
    "T1_criterios.json": {
     "lines": 16,
@@ -836,8 +836,8 @@
     "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570"
    },
    "T1_cifras.json": {
-    "lines": 61,
-    "sha256": "797b5b5e92ba6a37ed43825a238f4cdc20d75f6039727e57262420b91ca4e589"
+    "lines": 73,
+    "sha256": "200a966abc693c6164187a908b53f4f05a6b3b242fe3d874a3ef46a223b2aef9"
    },
    "T1_criterios.json": {
     "lines": 13,

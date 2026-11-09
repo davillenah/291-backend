@@ -27,6 +27,15 @@ class TestFeeders(unittest.TestCase):
         (a,) = F.calculate(TABLERO, [feeder(load_a=None, name="")], 57.0)
         self.assertEqual((a["name"], a["Ib"], a["load_given"]), ("ACOMETIDA-1", 57.0, False))
 
+    def test_acometidas_that_feed_together_split_the_head_current_and_the_others_carry_all_of_it(self):
+        a, b, grupo = F.calculate(TABLERO, [feeder(load_a=None, name="A", together=True), feeder(load_a=None, name="B", together=True), feeder(load_a=None, name="GE")], 100.0)
+        self.assertEqual((a["Ib"], b["Ib"], grupo["Ib"]), (50.0, 50.0, 100.0))
+        self.assertEqual((a["together"], grupo["together"]), (True, False))
+
+    def test_a_given_current_is_not_split(self):
+        a, b = F.calculate(TABLERO, [feeder(load_a=80, name="A", together=True), feeder(load_a=None, name="B", together=True)], 100.0)
+        self.assertEqual((a["Ib"], b["Ib"]), (80.0, 100.0))                                                  # the one without a current is the only one sharing: it carries all of it
+
     def test_a_single_phase_acometida_is_calculated_on_the_phase_voltage(self):
         (three,) = F.calculate(TABLERO, [feeder(load_a=30, length_m=60)], 0.0)
         (one,) = F.calculate(TABLERO, [feeder(load_a=30, length_m=60, phase="1F")], 0.0)
