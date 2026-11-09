@@ -28,7 +28,7 @@ class TestLoadChain(unittest.TestCase):
         self.loads = self.base + "/inputs/loads"
         self.eng = "/api/projects/ACME/P-1/engineering"
         self.d = self.root / "ACME" / "P-1"
-        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables", "load_schedule", "short_circuit_study", "earthing_study", "reactive_study", "backup_study", "electrical_report", "power_study", "hvac_power_study"]})
+        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables", "load_schedule", "short_circuit_study", "earthing_study", "reactive_study", "backup_study", "electrical_report", "power_study", "hvac_power_study", "lightning_study"]})
         self.rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
 
     def tearDown(self):

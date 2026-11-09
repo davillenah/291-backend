@@ -53,16 +53,22 @@ def _observations(boards: List[dict], w: Dict[str, str]) -> List[str]:
     return out
 
 
+def _table(boards: List[dict], w: Dict[str, str]) -> List[str]:
+    head = f"| {w['board']} | {w['equipment']} | {w['p']} | {w['ib']} | {w['in']} | {w['cable']} | {w['du']} | {w['ok']} | {w['iarr']} | {w['dustart']} |"
+    table = [head, "|---|---|---:|---:|---:|---|---:|---|---:|---:|"] + [_row(b, e, w) for b in boards for e in b["equipment"]]
+    return table if len(table) > 2 else table + [f"| {w['none']} | | | | | | | | | |"]
+
+
+def _summary(boards: List[dict], w: Dict[str, str]) -> List[str]:
+    return [f"| {w['board']} | {w['n']} | {w['p']} |", "|---|---:|---:|"] + [f"| {b['name']} | {len(b['equipment'])} | {_n(sum(e['kw'] for e in b['equipment']))} |" for b in boards]
+
+
 def hvac_text(boards: List[dict], lang: str) -> str:
     """The study as Markdown (`boards`: name, equipment (see `equipment`)): the table of equipment, the installed power and the observations."""
     w = TEXT["es" if str(lang).startswith("es") else "en"]
     if not boards:
         return f"# {w['title']}\n\n{w['missing']}\n"
-    head = f"| {w['board']} | {w['equipment']} | {w['p']} | {w['ib']} | {w['in']} | {w['cable']} | {w['du']} | {w['ok']} | {w['iarr']} | {w['dustart']} |"
-    table = [head, "|---|---|---:|---:|---:|---|---:|---|---:|---:|"] + [_row(b, e, w) for b in boards for e in b["equipment"]]
-    if len(table) == 2:
-        table.append(f"| {w['none']} | | | | | | | | | |")
-    summary = [f"| {w['board']} | {w['n']} | {w['p']} |", "|---|---:|---:|"] + [f"| {b['name']} | {len(b['equipment'])} | {_n(sum(e['kw'] for e in b['equipment']))} |" for b in boards]
+    table, summary = _table(boards, w), _summary(boards, w)
     total = sum(e["kw"] for b in boards for e in b["equipment"])
     obs = _observations(boards, w)
     return "\n".join([f"# {w['title']}", "", w["intro"], "", f"## {w['boards']}", ""] + summary + ["", f"**{w['total']}: {_n(total)} kW**", ""] + table + ["", f"## {w['obs']}", ""]
