@@ -28,7 +28,7 @@ class TestLoadChain(unittest.TestCase):
         self.loads = self.base + "/inputs/loads"
         self.eng = "/api/projects/ACME/P-1/engineering"
         self.d = self.root / "ACME" / "P-1"
-        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables", "load_schedule", "short_circuit_study"]})
+        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables", "load_schedule", "short_circuit_study", "earthing_study"]})
         self.rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
 
     def tearDown(self):
@@ -132,6 +132,18 @@ class TestLoadChain(unittest.TestCase):
         self.assertTrue(src["generated"] and src["kind"] == "markdown")
         self.assertIn("# Estudio de selectividad de protecciones", src["text"])
         self.assertIn("| TGBT |", src["text"])                                                         # the board is in the summary
+
+    def test_the_earthing_study_is_made_from_the_memos_of_the_boards(self):
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(**{"G-01": "Oficinas", "G-02": "Oficinas"}), "ready": True})
+        chain.run(self.d, wait=True)
+        row = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}["earthing_study"]
+        self.assertEqual(row["status"], "in_review")
+        src = self.c.get(f"{self.eng}/documents/{row['id']}/source").json()
+        self.assertTrue(src["generated"] and src["kind"] == "markdown")
+        self.assertIn("# Estudio de puesta a tierra", src["text"])
+        self.assertIn("| TGBT |", src["text"])                                                         # the board and the PE of its circuits
+        self.assertIn("| C01 |", src["text"])
 
     def test_the_cable_lists_have_a_row_per_cable_and_each_system_its_own(self):
         self.put_loads()

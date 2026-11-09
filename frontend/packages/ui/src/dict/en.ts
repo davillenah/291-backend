@@ -375,6 +375,8 @@ export const en = {
     "sld.netSk": "Short-circuit power of the network (MVA, empty = unknown)",
     "sld.trafoKva": "Feeding transformer (kVA, empty = none)",
     "sld.trafoUk": "Transformer short-circuit voltage uk (%)",
+    "sld.earthOhm": "Earth electrode resistance (Ω)",
+    "sld.soilRho": "Soil resistivity (Ω·m)",
     "sld.icc": "Icc (kA)",
     "sld.fp": "Power factor",
     "sld.freq": "Frequency (Hz)",

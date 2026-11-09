@@ -375,6 +375,8 @@ export const es = {
     "sld.netSk": "Potencia de cortocircuito de la red (MVA, vacío = no se conoce)",
     "sld.trafoKva": "Transformador que alimenta (kVA, vacío = ninguno)",
     "sld.trafoUk": "Tensión de cortocircuito del transformador uk (%)",
+    "sld.earthOhm": "Resistencia de la toma de tierra (Ω)",
+    "sld.soilRho": "Resistividad del suelo (Ω·m)",
     "sld.icc": "Icc (kA)",
     "sld.fp": "Factor de potencia",
     "sld.freq": "Frecuencia (Hz)",
