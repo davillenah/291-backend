@@ -377,6 +377,7 @@ export const es = {
     "sld.trafoUk": "Tensión de cortocircuito del transformador uk (%)",
     "sld.earthOhm": "Resistencia de la toma de tierra (Ω)",
     "sld.soilRho": "Resistividad del suelo (Ω·m)",
+    "sld.pfTarget": "Factor de potencia objetivo (0: el de las tablas)",
     "sld.icc": "Icc (kA)",
     "sld.fp": "Factor de potencia",
     "sld.freq": "Frecuencia (Hz)",

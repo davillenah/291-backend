@@ -377,6 +377,7 @@ export const en = {
     "sld.trafoUk": "Transformer short-circuit voltage uk (%)",
     "sld.earthOhm": "Earth electrode resistance (Ω)",
     "sld.soilRho": "Soil resistivity (Ω·m)",
+    "sld.pfTarget": "Target power factor (0: the one of the tables)",
     "sld.icc": "Icc (kA)",
     "sld.fp": "Power factor",
     "sld.freq": "Frequency (Hz)",

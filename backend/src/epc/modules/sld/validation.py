@@ -49,6 +49,7 @@ def _validate_board(b: dict, e: Dict[str, str]) -> None:
     _check_demand(b, e)
     _check_source(b, e)
     _check_earth(b, e)
+    _check_pf_target(b, e)
     if not 0.1 <= b["fp_default"] <= 1:
         e["board.fp_default"] = "between 0.1 and 1"
     if b["frequency_hz"] not in (50, 60):
@@ -64,6 +65,11 @@ def _check_source(b: dict, e: Dict[str, str]) -> None:
             e[f"board.{k}"] = "must be >= 0"
     if not 1 <= b.get("trafo_uk_pct", 6) <= 20:
         e["board.trafo_uk_pct"] = "between 1 and 20 %"
+
+
+def _check_pf_target(b: dict, e: Dict[str, str]) -> None:
+    if b.get("pf_target", 0) and not 0.8 <= b["pf_target"] <= 1:
+        e["board.pf_target"] = "between 0.8 and 1 (or 0: the one of the tables)"
 
 
 def _check_earth(b: dict, e: Dict[str, str]) -> None:

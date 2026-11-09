@@ -2971,6 +2971,18 @@
   "proteccion_k1_no_disparo": {
    "mcb": 1.13,
    "mccb": 1.05
+  },
+  "compensacion_reactiva": {
+   "pasos_kvar": [
+    5,
+    10,
+    12.5,
+    25,
+    50
+   ],
+   "factor_corriente_condensador": 1.43,
+   "fp_objetivo_defecto": 0.95,
+   "pasos_minimos": 4
   }
  }
 }
