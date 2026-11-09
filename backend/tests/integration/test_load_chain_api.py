@@ -28,7 +28,7 @@ class TestLoadChain(unittest.TestCase):
         self.loads = self.base + "/inputs/loads"
         self.eng = "/api/projects/ACME/P-1/engineering"
         self.d = self.root / "ACME" / "P-1"
-        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "short_circuit_study"]})
+        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study"]})
         self.rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
 
     def tearDown(self):
@@ -121,6 +121,17 @@ class TestLoadChain(unittest.TestCase):
         self.assertIn("TGBT", src["text"])                                                            # the board is in the summary...
         self.assertIn("| C01 |", src["text"])                                                          # ...and each circuit in the detail of its board
         self.assertEqual(self.c.put(f"{self.eng}/documents/{row['id']}/source", json={"text": "x"}).status_code, 409)
+
+    def test_the_selectivity_study_is_made_from_the_memos_of_the_boards(self):
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(**{"G-01": "Oficinas", "G-02": "Oficinas"}), "ready": True})
+        chain.run(self.d, wait=True)
+        row = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}["selectivity_study"]
+        self.assertEqual(row["status"], "in_review")
+        src = self.c.get(f"{self.eng}/documents/{row['id']}/source").json()
+        self.assertTrue(src["generated"] and src["kind"] == "markdown")
+        self.assertIn("# Estudio de selectividad de protecciones", src["text"])
+        self.assertIn("| TGBT |", src["text"])                                                         # the board is in the summary
 
     def test_the_circuit_list_is_made_by_the_platform(self):
         self.put_loads()

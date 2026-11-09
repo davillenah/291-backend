@@ -110,7 +110,15 @@ def publish_short_circuit(d: Path) -> bool:
     return engineering.publish_short_circuit_study(d, short_circuit_text(collect(d), lang))
 
 
+def publish_selectivity(d: Path) -> bool:
+    """Write the protection coordination study of the project from the memos of its boards; False when no requirement asked for it."""
+    from epc.modules.sld.selectivity import selectivity_text
+    lang = "es" if str(projects.read_meta(d).get("locale", "es")).startswith("es") else "en"
+    return engineering.publish_selectivity_study(d, selectivity_text(collect(d), lang))
+
+
 def refresh(d: Path, status: dict, diagrams: str) -> None:
     """Make the studies of the project again from the memos of its boards, when a run that makes memos has just finished well (a calculation alone does not)."""
     if status.get("state") == "done" and diagrams != "calc":
         publish_short_circuit(d)
+        publish_selectivity(d)
