@@ -5,7 +5,7 @@ from typing import Dict, List
 
 from epc.modules.engineering import public as engineering
 from epc.modules.projects import public as projects
-from epc.modules.sld import repository
+from epc.modules.sld import cablelist, repository
 from epc.modules.sld.results import memo
 
 TEXT: Dict[str, Dict[str, str]] = {
@@ -122,3 +122,4 @@ def refresh(d: Path, status: dict, diagrams: str) -> None:
     if status.get("state") == "done" and diagrams != "calc":
         publish_short_circuit(d)
         publish_selectivity(d)
+        cablelist.publish(d)

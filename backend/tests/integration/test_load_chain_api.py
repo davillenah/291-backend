@@ -28,7 +28,7 @@ class TestLoadChain(unittest.TestCase):
         self.loads = self.base + "/inputs/loads"
         self.eng = "/api/projects/ACME/P-1/engineering"
         self.d = self.root / "ACME" / "P-1"
-        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study"]})
+        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables"]})
         self.rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
 
     def tearDown(self):
@@ -132,6 +132,24 @@ class TestLoadChain(unittest.TestCase):
         self.assertTrue(src["generated"] and src["kind"] == "markdown")
         self.assertIn("# Estudio de selectividad de protecciones", src["text"])
         self.assertIn("| TGBT |", src["text"])                                                         # the board is in the summary
+
+    def test_the_cable_lists_have_a_row_per_cable_and_each_system_its_own(self):
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(**{"G-01": "Oficinas", "G-02": "Oficinas"}), "ready": True})
+        chain.run(self.d, wait=True)
+        rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
+        read = lambda doc: self.c.get(f"{self.eng}/documents/{rows[doc]['id']}/source").json()
+        self.assertEqual(rows["cable_list"]["status"], "in_review")
+        lines = read("cable_list")["text"].splitlines()
+        self.assertEqual(lines[0], "cable;board;from;to;system;cable_type;section_mm2;conductor;insulation;method;length_m;in_a;ib_a;du_pct;complies")
+        by = {l.split(";")[0]: l.split(";") for l in lines[1:]}
+        self.assertEqual(sorted(by), ["C01", "C02", "C03", "C04", "C04-01", "C04-02"])          # one row per circuit of the board
+        self.assertEqual((by["C01"][1], by["C01"][4], by["C01"][10]), ("TGBT", "power", "30"))          # its board, the kind of load and the length it uses
+        self.assertEqual((by["C04-01"][2], by["C04-01"][4]), ("C04", "receptacles"))                     # a circuit of a group hangs from its feeder
+        self.assertTrue(by["C01"][5].startswith("3x"), by["C01"])                                        # the cable the way the diagram writes it
+        light = read("lighting_cables")["text"].splitlines()
+        self.assertEqual([l.split(";")[0] for l in light[1:]], ["C02"])                                   # the list of a system has only its loads
+        self.assertTrue(read("cable_list")["generated"])
 
     def test_the_circuit_list_is_made_by_the_platform(self):
         self.put_loads()
