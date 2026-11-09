@@ -35,6 +35,22 @@ class TestAcrossLevels(unittest.TestCase):
         self.assertEqual(m["length_m"], 13.0 + (13.0 - 3.0) + (8.0 - 3.0))
         self.assertEqual(m["max_distance_m"], 25.0)                                      # the second sheet is entered at 13 m and left at 13 + 10; the last load is 5 - 3 m past that entry
 
+    def test_a_level_without_a_sheet_between_two_parts_adds_its_height(self):
+        top = upper_part("L2", loads=((8.0, None), (18.0, None)))                           # L1 has no sheet: the cable crosses it inside the shaft
+        m = combine([board_part(), top])
+        self.assertTrue(m["usable"])
+        self.assertEqual(m["length_m"], 28.0 + 3.0)                                       # the same as two levels, plus the 3 m of the level in between
+        self.assertEqual((m["max_distance_m"], m["moment_length_m"]), (31.0, 26.0))
+        m3 = combine([board_part(), upper_part("L4", loads=((8.0, None),), length=8.0)])   # L1, L2 and L3 without sheet
+        self.assertEqual(m3["length_m"], 13.0 + 8.0 - 3.0 + 9.0)
+
+    def test_a_vertical_conduit_link_chains_the_levels_and_adds_the_height_its_node_says(self):
+        conduit = Part("L1", upper_part().route, 0.0, 3.5)                                 # starts at a node with `enlace`, 3,5 m of conduit
+        m = combine([board_part(to_exit=10.0), conduit])
+        self.assertTrue(m["usable"])
+        self.assertEqual(m["length_m"], 10.0 + 18.0 + 3.5)
+        self.assertEqual((m["max_distance_m"], m["loads_n"]), (10.0 + 3.5 + 18.0 - 0.0, 2))
+
     def test_a_basement_and_an_upper_level_both_hang_from_the_board(self):
         down = upper_part("L-1", loads=((6.0, None),), length=6.0, rise=3.0)
         m = combine([board_part(), upper_part(), down])

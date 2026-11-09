@@ -66,6 +66,29 @@ class TestAcrossLevelsApi(unittest.TestCase):
         self.assertEqual(m["plan_m"], 23.0)                                    # the moment length of the two luminaires, 18 and 28 m from the board
         self.assertTrue(m["moments"])
 
+    def test_the_automatic_design_sizes_the_cable_of_a_circuit_from_any_of_its_sheets_with_the_length_of_all_of_them(self):
+        self.draw()
+        self.assertEqual(self.c.put(self.sld, json={"board": BOARD, "circuits": [{**c, "length_m": 25} for c in CIRCUITS], "titleblock": TB}).status_code, 200)
+        low = self.c.post(f"{self.layout}/L0@electrica_BT/design/sizing", json={}).json()
+        up = self.c.post(f"{self.layout}/L1@electrica_BT/design/sizing", json={}).json()
+        low_m, up_m = (next(c for c in r["circuits"] if c["tag"] == "M-01") for r in (low, up))
+        self.assertEqual((low_m["section_mm2"], low_m["in_a"]), (up_m["section_mm2"], up_m["in_a"]))             # the cable is one, whichever sheet asks
+        self.assertGreater(up_m["section_mm2"], 0)
+        self.assertNotEqual(low_m["length_m"], up_m["length_m"])                                               # each sheet reports its own stretch
+
+    def test_a_vertical_conduit_that_links_two_levels_chains_them_and_adds_its_height(self):
+        link = lambda here, other, x: {"id": "cv", "kind": "TG", "x": x, "y": 0, "attrs": {"enlace": f"{other}:cv", "altura_m": 3.5}}
+        self.put("L0", ARCH)
+        self.put("L1", ARCH)
+        circuit = {"tag": "M-01"}
+        self.put("L0@electrica_BT", sheet([{"id": "tb", "kind": "TB", "x": 0, "y": 0}, link("L0", "L1", 100)], [{"id": "bn", "kind": "BN", "points": [[0, 0], [100, 0]]}], [{**circuit, "from": "tb", "to": "cv"}]))
+        loads = [{"id": "l1", "kind": "LU", "x": 50, "y": 0, "circuit": "M-01"}, {"id": "l2", "kind": "LU", "x": 150, "y": 0, "circuit": "M-01"}]
+        self.put("L1@electrica_BT", sheet([link("L1", "L0", 0), *loads], [{"id": "bn", "kind": "BN", "points": [[0, 0], [150, 0]]}], [{**circuit, "from": "cv"}]))
+        m = self.lengths()
+        self.assertEqual((m["used"], m["levels"]), ("plan", ["L0@electrica_BT", "L1@electrica_BT"]))
+        self.assertEqual(m["plan_total_m"], 10.0 + 3.5 + 15.0)                  # 10 m on L0, the conduit and 15 m of stretch on L1
+        self.assertEqual(m["plan_max_m"], 28.5)
+
     def test_a_circuit_missing_its_upper_sheet_is_just_one_level_and_a_cut_one_falls_back_to_the_data(self):
         self.draw(with_upper=False)
         m = self.lengths()

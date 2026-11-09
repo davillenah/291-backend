@@ -12,10 +12,10 @@ Actualizado: 2026-11-08.
 
 ## Siguiente
 1. `E1-10` Factores de demanda por tipo de carga según la norma y fase guardada en el circuito.
-2. `E2-03` Circuitos entre niveles.
-3. `E2-04` DXF del unifilar al emitir.
-4. `E2-05` Constantes a verificar del motor AEA.
-5. `E2-06` Plantillas de circuitos por familia.
+2. `E2-04` DXF del unifilar al emitir.
+3. `E2-05` Constantes a verificar del motor AEA.
+4. `E2-06` Plantillas de circuitos por familia.
+5. `E2-07` Un plano por piso en bandejas, fuerza motriz y climatización.
 
 ## Disciplina eléctrica: hoja de ruta para terminarla
 
@@ -43,10 +43,7 @@ Cada documento deja de ser `files` en `shared/schemas/document-catalog.json`. Se
 ### E2 · Cerrar lo que quedó a medias
 - [x] **E2-01** (2026-11-09) El unifilar dibuja todas las acometidas del tablero (cada una con su cable de entrada, su Q-GRAL y su texto sobre la misma barra) y las que alimentan juntas (campo nuevo «Alimenta junto con las otras marcadas», cables en paralelo de la misma fuente) se reparten la corriente de la cabecera; las no marcadas (red y grupo) llevan cada una toda. Las acometidas se separan 105 mm: más de tres pueden salir del recuadro.
 - [x] **E2-02** (2026-11-09) El agrupamiento se toma del plano: cada circuito tiene un campo «Agrupados» (circuitos tendidos juntos, baja la corriente admisible) y, vacío, usa los que el plano cuenta en su tramo más cargado de bandeja o conduit (el máximo entre las hojas); con valor, manda el valor. Sin plano, ninguno. Se cuenta cada circuito de la canalización por igual: no distingue separación entre cables.
-- [ ] **E2-03** Circuitos entre niveles:
-  - que los niveles que el cable atraviesa sin hoja propia sumen su altura;
-  - que el diseño automático y el dimensionado de canalizaciones trabajen sobre varias hojas;
-  - medir un circuito que cruza niveles por plenos o por conductos verticales (`TRZ-11`, `TRZ-13`).
+- [x] **E2-03** (2026-11-09) Circuitos entre niveles: los niveles que el cable atraviesa sin hoja propia suman la altura del pleno (una por nivel); un nodo con `enlace` a otro nivel (conducto vertical) encadena las hojas y suma su `altura_m`; el dimensionado de canalizaciones da el mismo cable desde cualquier hoja del circuito (cada hoja muestra su tramo). El largo de cada nivel sin hoja usa la altura del pleno de entrada. Lo que no se hizo → `E2-12`.
 - [ ] **E2-04** Los DXF del unifilar y del multifilar se generan al emitir. Hoy se generan junto con el SVG y quedan guardados.
 - [ ] **E2-05** Constantes a verificar en la página de normas: las 73 marcas `[VERIFICAR]` del motor AEA. Por ejemplo, la reactancia de 0,08 Ω/km, las resistencias y la sección mínima del aluminio, las temperaturas del conductor, los k térmicos y los tiempos de `cable_thermal`. También los criterios de emergencia antipánico y el factor 0,9 del motor de iluminación, y poder **agregar** medidas a las listas comerciales (hoy solo se corrigen).
 - [ ] **E2-06** Plantillas de circuitos por familia (iluminación, tomas, climatización, motores) con cable y protección típicos, en el catálogo de la organización (junto a los circuitos típicos).
@@ -62,6 +59,7 @@ Cada documento deja de ser `files` en `shared/schemas/document-catalog.json`. Se
 - [ ] **E2-10** Flujo de gestión:
   - las pruebas de `management/workflow` no corren en el gate (necesitan `90_MANAGEMENT/DELIVERABLES.md`);
   - un proyecto que termina en conceptual o en básica no tiene emisión de cierre al cliente.
+- [ ] **E2-12** El diseño automático propone el tramo vertical de un circuito que cambia de nivel (hoy solo se dibuja a mano en cada hoja, con el pleno o el conducto vertical) y el dimensionado suma las canalizaciones de todas las hojas en una sola memoria por circuito.
 - [ ] **E2-11** Las pestañas de nivel del lienzo (L0, +L1…): decidir si se quitan porque un plano es un piso y los niveles salen del requisito. **(Dueño decide)**
 
 ### E3 · Sistemas que faltan
@@ -167,13 +165,13 @@ Van después de la disciplina eléctrica, salvo que una tarea eléctrica las nec
 - [~] **TRZ-10** Biblioteca de símbolos del catálogo, con rotación. — Hecho: giro del símbolo (también en el DXF). Falta: elegir el símbolo con una vista previa.
 
 *Varios niveles*
-- [~] **TRZ-11** Conectar nodos entre niveles (sube/baja) y ruta entre niveles por plenos. — Hecho: el enlace `nivel:nodo` de un conducto vertical y su comprobación (existe, cae en el mismo lugar, apunta de vuelta). Falta: medir un circuito que cruza niveles. → se hace en `E2-03`.
+- [x] **TRZ-11** Conectar nodos entre niveles (sube/baja) y ruta entre niveles por plenos. — Hecho: el enlace `nivel:nodo` de un conducto vertical y su comprobación (existe, cae en el mismo lugar, apunta de vuelta). Falta: medir un circuito que cruza niveles. → se hace en `E2-03`.
 
 *Aspecto de escritorio y táctil*
 - [~] **TRZ-12** Pellizco para zoom, dos dedos para panear, asas grandes de arrastre. — Hecho en el código; falta probarlo en una pantalla táctil real.
 
 *Para hacer luego (lo que quedó incompleto o sin verificar) › Lo que no está completo*
-- [ ] **TRZ-13** Ruta de un circuito entre niveles: hoy solo se comprueban los enlaces de los conductos verticales; no se mide un circuito que cruza niveles (por plenos o por conductos verticales). → se hace en `E2-03`.
+- [x] **TRZ-13** Ruta de un circuito entre niveles: hoy solo se comprueban los enlaces de los conductos verticales; no se mide un circuito que cruza niveles (por plenos o por conductos verticales). → se hace en `E2-03`.
 - [ ] **TRZ-14** Valores típicos, no de norma: tamaños de cada tipo, separaciones mínimas entre disciplinas y límites de ocupación son valores típicos; confirmarlos para cada proyecto contra su norma.
 - [ ] **TRZ-15** Alineación entre disciplinas: dos disciplinas de un mismo nivel deben compartir el punto 0,0; avisar o alinear automáticamente.
 - [ ] **TRZ-16** Vista de impresión: es una hoja simple; llevarla a la lámina IRAM con su rótulo. → se hace en `E4-04`.

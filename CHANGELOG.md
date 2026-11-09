@@ -5,6 +5,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 ## [Unreleased]
 
 ### Added
+- Circuitos entre niveles: niveles sin hoja suman su altura y los conductos verticales (`enlace`) encadenan las hojas (E2-03).
 - Agrupamiento por circuito tomado del plano (campo «Agrupados» y conteo por tramo, E2-02).
 - Unifilar con todas las acometidas del tablero y reparto de corriente entre las que alimentan juntas (E2-01).
 - Short-circuit from the network and the transformer: a head board takes the short-circuit power of the network and its transformer (kVA and uk) and the study gives, for every board, the maximum, the minimum (c_min, cable hot) and the peak current next to the declared one, following the boards below through their cables (new `short_circuit.ik_barras`).
