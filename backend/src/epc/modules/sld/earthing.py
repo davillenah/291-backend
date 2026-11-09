@@ -18,7 +18,7 @@ TEXT: Dict[str, Dict[str, str]] = {
            "electrode": "Toma de tierra", "earth": "Resistencia de la toma (Ω)", "rho": "Resistividad del suelo (Ω·m)", "result": "Resultado", "complies": "Cumple", "fails": "No cumple: baja la resistencia de la toma",
            "proposal": "Propuesta: {n} jabalinas de {l} m × Ø{d} mm en paralelo (una sola da {r} Ω)", "pending": "Sin dato: cargar en el tablero la resistencia de la toma o la resistividad del suelo",
            "not_tt": "En {s} la resistencia de la toma no fija la desconexión: se mide igual y debe ser baja", "pe": "Conductores de protección (PE)", "circuit": "Circuito", "phase": "Fase (mm²)", "pe_s": "PE (mm²)",
-           "equi": "Equipotencialidad", "equi_text": "El conductor de equipotencialidad principal se dimensiona con el PE más grande de la instalación ({pe} mm², tablero {board}) según el criterio de la norma: queda para la revisión.",
+           "equi": "Equipotencialidad", "equi_text": "El conductor de equipotencialidad principal se dimensiona con el PE más grande de la instalación ({pe} mm², tablero {board}) según la regla de la norma: la mitad del PE, no menos de {lo} mm² ni más de {hi} mm². Conductor de equipotencialidad principal: {eq} mm² de cobre (valores típicos, a confirmar en la página de normas).",
            "assume": "Supuestos", "a1": "El PE es del mismo material que la fase (cobre); con otro material se corrige con la relación de k.", "a2": "Las jabalinas propuestas están a más de dos veces su largo entre sí (sin interferencia).",
            "a3": "La resistencia de la toma tiene que medirse en obra: aquí se usa la que se carga en el tablero.", "missing": "Todavía no hay ningún tablero calculado."},
     "en": {"title": "Earthing study", "intro": "Earthing scheme of each board, maximum disconnection times, the earth electrode resistance the differential asks for and the protective conductors (PE) of the circuits.",
@@ -27,7 +27,7 @@ TEXT: Dict[str, Dict[str, str]] = {
            "electrode": "Earth electrode", "earth": "Electrode resistance (Ω)", "rho": "Soil resistivity (Ω·m)", "result": "Result", "complies": "Complies", "fails": "Does not comply: lower the electrode resistance",
            "proposal": "Proposal: {n} rods of {l} m × Ø{d} mm in parallel (one alone gives {r} Ω)", "pending": "No data: enter the electrode resistance or the soil resistivity on the board",
            "not_tt": "In {s} the electrode resistance does not set the disconnection: it is measured all the same and must be low", "pe": "Protective conductors (PE)", "circuit": "Circuit", "phase": "Phase (mm²)", "pe_s": "PE (mm²)",
-           "equi": "Equipotential bonding", "equi_text": "The main bonding conductor is sized from the largest PE of the installation ({pe} mm², board {board}) by the rule of the standard: left for review.",
+           "equi": "Equipotential bonding", "equi_text": "The main bonding conductor is sized from the largest PE of the installation ({pe} mm², board {board}) by the rule of the standard: half of the PE, not less than {lo} mm² nor more than {hi} mm². Main bonding conductor: {eq} mm² of copper (typical values, to confirm on the norms page).",
            "assume": "Assumptions", "a1": "The PE is of the same material as the phase (copper); another material is corrected with the k ratio.", "a2": "The proposed rods are more than twice their length apart (no interference).",
            "a3": "The electrode resistance has to be measured on site: the one entered on the board is used here.", "missing": "No board has been calculated yet."},
 }
@@ -114,6 +114,16 @@ def _largest_pe(boards: List[dict]) -> Optional[tuple]:
     return max(found, default=None)
 
 
+def _equi(w: Dict[str, str], big: Optional[tuple]) -> str:
+    """The main bonding conductor from the largest PE (engine's rule); the missing text while there is no PE."""
+    from epc_aea90364 import aea_earthing as E
+    from epc_aea90364 import aea_tables as T
+    if not big or not big[0]:
+        return w["missing"]
+    c = T.constante("equipotencialidad_principal")
+    return w["equi_text"].format(pe=_n(big[0]), board=big[1], lo=_n(c["minimo_mm2"]), hi=_n(c["maximo_mm2"]), eq=_n(E.seccion_equipotencial_principal_mm2(big[0])))
+
+
 def earthing_text(boards: List[dict], lang: str) -> str:
     """The study as Markdown (`boards`: name, memo (or None), earth_ohm, soil_rho): scheme and times, the electrode against the differential, the PE of every circuit and the bonding."""
     w = TEXT["es" if str(lang).startswith("es") else "en"]
@@ -125,7 +135,7 @@ def earthing_text(boards: List[dict], lang: str) -> str:
         parts += [w["it"], ""]
     parts += [f"## {w['electrode']}", ""] + _electrodes(done, w) + ["", f"## {w['pe']}", ""] + _pe_rows(done, w) + [""]
     big = _largest_pe(done)
-    parts += [f"## {w['equi']}", "", w["equi_text"].format(pe=_n(big[0]), board=big[1]) if big and big[0] else w["missing"], "", f"## {w['assume']}", "", f"- {w['a1']}", f"- {w['a2']}", f"- {w['a3']}", ""]
+    parts += [f"## {w['equi']}", "", _equi(w, big), "", f"## {w['assume']}", "", f"- {w['a1']}", f"- {w['a2']}", f"- {w['a3']}", ""]
     return "\n".join(parts)
 
 

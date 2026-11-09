@@ -2984,6 +2984,29 @@
    "fp_objetivo_defecto": 0.95,
    "pasos_minimos": 4
   },
+  "descargas_atmosfericas": {
+   "frecuencia_base": 0.0055,
+   "entorno_cd": {"rodeada_mas_alta": 0.25, "rodeada_igual": 0.5, "aislada": 1.0, "aislada_en_colina": 2.0},
+   "factor_c2_estructura": {"metal_techo_metal": 0.5, "metal_techo_comun": 1.0, "comun_techo_metal": 1.0, "comun_techo_comun": 2.0, "madera_techo_comun": 3.0, "madera_techo_inflamable": 5.0},
+   "factor_c3_contenido": {"sin_valor": 0.5, "valor_normal": 1.0, "valor_alto": 2.0, "valor_excepcional": 3.0, "inflamable_explosivo": 5.0},
+   "factor_c4_ocupacion": {"desocupada": 0.5, "normal": 1.0, "dificil_evacuacion": 3.0},
+   "factor_c5_consecuencias": {"sin_continuidad_de_servicio": 1.0, "con_continuidad_de_servicio": 5.0, "con_peligro_al_entorno": 10.0},
+   "niveles_eficiencia": [[0.98, "I+"], [0.95, "I"], [0.90, "II"], [0.80, "III"], [0.0, "IV"]],
+   "parametros_nivel": {
+    "I": {"esfera_m": 20, "malla_m": 5, "bajadas_m": 10},
+    "II": {"esfera_m": 30, "malla_m": 10, "bajadas_m": 10},
+    "III": {"esfera_m": 45, "malla_m": 15, "bajadas_m": 15},
+    "IV": {"esfera_m": 60, "malla_m": 20, "bajadas_m": 20}
+   }
+  },
+  "equipotencialidad_principal": {
+   "factor_pe": 0.5,
+   "minimo_mm2": 6,
+   "maximo_mm2": 25
+  },
+  "fuerza_motriz": {
+   "caida_arranque_max_pct": 15
+  },
   "respaldo_grupo_ups": {
    "arranque_multiplo_in": {
     "dol": 6.0,

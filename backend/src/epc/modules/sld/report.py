@@ -27,12 +27,15 @@ def _fmt(v) -> str:
     return "–" if v in (None, "", [], {}) else (", ".join(str(x) for x in v) if isinstance(v, (list, tuple)) else str(v))
 
 
+def _state(b: dict, rows: List[dict], w: Dict[str, str]) -> str:
+    return w["none"] if not rows else w["stale"] if b["stale"] else w["calc"]
+
+
 def _board_row(b: dict, rows: List[dict], w: Dict[str, str]) -> str:
-    state = w["none"] if not rows else w["stale"] if b["stale"] else w["calc"]
     kw = sum(float(r.get("p_kw") or 0) for r in rows if not r.get("padre"))
     smax = max((r.get("S") or 0 for r in rows), default=0)
     ok = sum(1 for r in rows if r.get("cumple") is not False)
-    return f"| {b['name']} | {len(rows)} | {_n(kw)} | {_n(smax) if smax else '–'} | {ok}/{len(rows)} | {state} |"
+    return f"| {b['name']} | {len(rows)} | {_n(kw)} | {_n(smax) if smax else '–'} | {ok}/{len(rows)} | {_state(b, rows, w)} |"
 
 
 def _observations(boards: List[dict], rows_of: Dict[str, List[dict]], w: Dict[str, str]) -> List[str]:

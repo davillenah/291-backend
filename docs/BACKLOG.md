@@ -59,22 +59,19 @@ Cada documento deja de ser `files` en `shared/schemas/document-catalog.json`. Se
 
 ### E3 · Sistemas que faltan
 Motores nuevos, o ampliaciones de `epc_aea90364`, con la skill `epc291-engine-builder`: la norma aporta los datos y el motor los algoritmos, cada documento entra al catálogo y cada estimación lleva su `reason` y su `confidence`.
-- [ ] **E3-01** Fuerza motriz (`power_*`):
-  - motores desde la lista de cargas, con su arranque (directo, estrella-triángulo, arrancador suave, variador);
-  - caída de tensión en el arranque y protección del motor;
-  - análisis, memoria y plano.
-- [ ] **E3-02** Climatización (`hvac_power_*`):
-  - potencia eléctrica de los equipos HVAC desde la lista de equipos (`hvac_airflow.py` existe sin uso);
-  - circuitos y protecciones;
-  - análisis, memoria y plano.
+- [x] **E3-01** (2026-11-09) Estudio de fuerza motriz generado (`power_study`, motor nuevo `aea_motor`): cada circuito con arrancador de motor (directo, estrella-triángulo, suave, variador) con su corriente de arranque y la caída de tensión de su cable durante el arranque contra el límite (constante nueva, 15 %), y los que no cumplen. Lo que falta → `E3-09`.
+- [ ] **E3-09** Fuerza motriz, lo que quedó: protección propia del motor (relé térmico y magnético), caída de tensión en el arranque sumando los alimentadores aguas arriba, y el plano de fuerza motriz.
+- [x] **E3-02** (2026-11-09) Análisis de climatización generado (`hvac_power_study`): circuitos de los equipos cargados como climatización, con potencia instalada por tablero, corriente, cable, caída y arranque de los que llevan arrancador. Lo que falta → `E3-10`.
+- [ ] **E3-10** Climatización, lo que quedó: la carga térmica y los caudales de aire (`hvac_airflow.py` sigue sin usarse) y el plano de climatización.
 - [x] **E3-03** (2026-11-09) Estudio de puesta a tierra generado (documento nuevo `earthing_study`): esquema, tensión a tierra, tiempos máximos de desconexión y de seccionales, Ra máximo que exige el diferencial en TT, la toma de tierra (la resistencia que se carga en el tablero contra el máximo, o jabalinas propuestas desde la resistividad del suelo) y el PE de cada circuito (`aea_earthing`). Campos nuevos en el tablero: resistencia de la toma y resistividad. Lo que falta → `E3-07`.
-- [ ] **E3-07** Puesta a tierra, lo que quedó: conductor de equipotencialidad principal con la regla de la norma, verificación de Zs de los circuitos TN con la impedancia real del lazo (hoy solo se dan los tiempos máximos) y electrodos distintos de la jabalina (conductor horizontal, placa, malla).
+- [x] **E3-07** (2026-11-09) Puesta a tierra: el conductor de equipotencialidad principal se dimensiona con la regla de la norma (la mitad del PE más grande, entre 6 y 25 mm², constantes nuevas a confirmar). Falta la verificación de Zs con la impedancia real del lazo y los electrodos que no son jabalinas → `E3-11`.
+- [ ] **E3-11** Puesta a tierra, lo que quedó: verificación de Zs de los circuitos TN con la impedancia real del lazo y electrodos distintos de la jabalina (conductor horizontal, placa, malla).
 - [x] **E3-04** (2026-11-09) Estudio de compensación de energía reactiva generado (documento nuevo `reactive_study`, motor nuevo `aea_reactive`): P, Q y fp de las cargas de cabecera de cada tablero, reactiva que falta para llegar al fp objetivo (campo nuevo del tablero; vacío, 0,95 de las tablas), banco en escalones comerciales con su corriente y el cable y la protección de la corriente de diseño (1,43·Ic). Los escalones y el 1,43 son constantes típicas a confirmar en la página de normas; sin armónicos, resonancia ni contactor.
 - [x] **E3-05** (2026-11-09) Estudio de grupo electrógeno y UPS generado (documento nuevo `backup_study`, motor nuevo `aea_backup`): cada circuito puede marcarse esencial («grupo» o «UPS», hereda el del grupo de arriba); el estudio da el grupo en kVA (marcha y arranque del motor más exigente según su arrancador), la UPS con su reserva, la batería para la autonomía del tablero (campo nuevo, 15 min) y el interruptor de transferencia. Valores típicos en las constantes de normas, a confirmar con el fabricante. Falta dibujar el interruptor de transferencia y la UPS en el unifilar → `E3-08`.
-- [ ] **E3-08** Grupo electrógeno y UPS en el unifilar: dibujar el interruptor de transferencia (con enclavamiento) entre la red y el grupo, y la UPS con su by-pass, en lugar de dos acometidas simples (hoy el grupo se dibuja como una acometida más, `E2-01`).
-- [ ] **E3-06** Protección contra descargas atmosféricas (documento nuevo):
-  - evaluación de riesgo y nivel de protección (IEC 62305 / IRAM 2184), captores, bajadas y puesta a tierra;
-  - es un paquete de norma nuevo: el PDF fuente no se versiona y las reglas pasan por la revisión del dueño.
+- [x] **E3-08** (2026-11-09) El unifilar dibuja el enclavamiento del interruptor de transferencia entre la red y la acometida del grupo electrógeno, y el by-pass manual de la UPS (se detectan por la fuente de la acometida: «grupo», «generador», «UPS»). Falta el símbolo propio del interruptor de transferencia y de la UPS → `E3-12`.
+- [ ] **E3-12** Unifilar con símbolos propios de interruptor de transferencia (ATS) y de UPS, en lugar de texto y línea de enclavamiento.
+- [x] **E3-06** (2026-11-09) Motor `aea_lightning` de protección contra descargas atmosféricas: superficie de captación, impactos anuales, frecuencia tolerable, eficiencia requerida, nivel de protección I a IV y sus parámetros (esfera, malla, bajadas). Los valores son típicos y sin revisar (constantes `descargas_atmosfericas`, a revisar por el dueño en `E5-04`). Falta el documento → `E3-13`.
+- [ ] **E3-13** Documento de protección contra descargas atmosféricas: datos de la estructura (dimensiones, entorno, densidad Ng, factores de riesgo) cargados en el proyecto y estudio en el catálogo con el nivel, los captores y las bajadas.
 
 ### E4 · Entregables finales
 - [x] **E4-01** (2026-11-09) Informe técnico eléctrico generado (`electrical_report`): alcance, criterios del cálculo, una fila por tablero (circuitos, potencia, sección máxima, cumplimiento y estado) y observaciones (circuitos que no cumplen, tableros sin calcular o desactualizados), con la lista de documentos de respaldo. No incluye texto de criterios de diseño redactado por el agente ni conclusiones → `E4-06`.
