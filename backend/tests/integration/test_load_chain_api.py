@@ -28,7 +28,7 @@ class TestLoadChain(unittest.TestCase):
         self.loads = self.base + "/inputs/loads"
         self.eng = "/api/projects/ACME/P-1/engineering"
         self.d = self.root / "ACME" / "P-1"
-        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld"]})
+        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "short_circuit_study"]})
         self.rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
 
     def tearDown(self):
@@ -108,6 +108,19 @@ class TestLoadChain(unittest.TestCase):
         self.assertEqual(boards[0], "board;status;voltage_v;system;icc_ka;supplied_from;circuits;circuit_tags")
         self.assertTrue(boards[1].startswith("TGBT;new;") and boards[1].endswith(";6;C01 C02 C03 C04 C04-01 C04-02"), boards[1])          # ...and the board names its circuits
         self.assertEqual(chain.run(self.d, wait=True)["boards"], res["boards"])                      # a second time keeps the same board
+
+    def test_the_short_circuit_study_is_made_from_the_memos_of_the_boards(self):
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(), "ready": True})
+        chain.run(self.d, wait=True)
+        row = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}["short_circuit_study"]
+        self.assertEqual(row["status"], "in_review")                                                  # made and ready to issue
+        src = self.c.get(f"{self.eng}/documents/{row['id']}/source").json()
+        self.assertTrue(src["generated"] and src["kind"] == "markdown")
+        self.assertIn("# Estudio de cortocircuito", src["text"])
+        self.assertIn("TGBT", src["text"])                                                            # the board is in the summary...
+        self.assertIn("| C01 |", src["text"])                                                          # ...and each circuit in the detail of its board
+        self.assertEqual(self.c.put(f"{self.eng}/documents/{row['id']}/source", json={"text": "x"}).status_code, 409)
 
     def test_the_circuit_list_is_made_by_the_platform(self):
         self.put_loads()

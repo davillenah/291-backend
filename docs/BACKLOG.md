@@ -11,11 +11,11 @@ Actualizado: 2026-11-08.
 - **(Dueño)** marca lo que el programa no puede hacer (aprobar normas, conseguir archivos reales, decidir): se recuerda al dueño, no se ejecuta.
 
 ## Siguiente
-1. `E1-01` Estudio de cortocircuito generado.
-2. `E1-02` Estudio de selectividad generado.
-3. `E1-03` Lista de cables general y por sistema.
-4. `E1-04` Planilla de cargas generada.
-5. `E1-05` Memoria de cables y canalizaciones del diseño automático.
+1. `E1-02` Estudio de selectividad generado.
+2. `E1-03` Lista de cables general y por sistema.
+3. `E1-04` Planilla de cargas generada.
+4. `E1-05` Memoria de cables y canalizaciones del diseño automático.
+5. `E1-06` Emitir ofrece generar lo que falte.
 
 ## Disciplina eléctrica: hoja de ruta para terminarla
 
@@ -29,11 +29,12 @@ Actualizado: 2026-11-08.
 
 ### E1 · Documentos que el motor ya sabe hacer
 Cada documento deja de ser `files` en `shared/schemas/document-catalog.json`. Se genera desde el modelo del proyecto, se lee en Markdown en Memorias o se ve como tabla, y se emite en PDF o XLSX desde Emitir.
-- [ ] **E1-01** Estudio de cortocircuito (`short_circuit_study`): Icc máxima y mínima por tablero y barra, decaimiento (`epc_aea90364.short_circuit`, `aea_icc_decay`) y poder de corte de cada protección. Hoy esos números están dentro de la memoria de cada tablero (`board_memo`); falta el estudio del proyecto completo, de la acometida a la última barra.
+- [x] **E1-01** (2026-11-08) Estudio de cortocircuito (`short_circuit_study`): documento del proyecto generado en Markdown a partir de las memorias de los tableros (resumen por tablero, hallazgos de poder de corte y de disparo magnético, detalle por circuito y supuestos). Se rehace solo cada vez que se genera una memoria; PDF al emitir. La Icc de barras es la declarada en cada tablero → `E1-07`.
 - [ ] **E1-02** Estudio de selectividad (`selectivity_study`): la tabla de pares arriba/abajo con selectividad térmica y magnética (total o parcial hasta Is) que hoy calcula `board_memo`, como documento propio y del proyecto completo.
 - [ ] **E1-03** Lista de cables (`cable_list` y los `*_cables` de cada sistema): TAG, origen, destino, sección, conductor, aislación, largo (del plano cuando lo hay), canalización y caída. Sale de `sld/cables.py` y de los largos de `sld/lengths.py`, en XLSX al emitir.
 - [ ] **E1-04** Planilla de cargas (`load_schedule`): generada desde el análisis (potencias instaladas, factores de demanda y simultaneidad, `aea_demand`) en XLSX. Hoy figura como memoria, pero no se genera.
 - [ ] **E1-05** Memoria de cables y canalizaciones del diseño automático como documento: hoy es un popup en Planos.
+- [ ] **E1-07** Icc de barras calculada desde la acometida (red, transformador y cables de cada alimentador, con decaimiento y valor de pico; `short_circuit`, `aea_icc_decay`) en lugar de la declarada, y el estudio con Icc máxima y mínima por barra.
 - [ ] **E1-06** Emitir ofrece generar lo que falte (memorias, estudios, listas) antes de armar el transmittal.
 
 ### E2 · Cerrar lo que quedó a medias

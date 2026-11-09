@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Badge, BoardRow, CatalogSystem, DeliverableItem, DocumentCatalog, CatalogDoc, EngFile, EngOverview, JSON_HEADERS, Key, State, api, docName, errorText, useApi, useI18n } from "@epc/ui";
+import { Badge, BoardRow, CatalogSystem, DeliverableItem, DocumentCatalog, CatalogDoc, EngFile, EngOverview, JSON_HEADERS, Key, Markdown, State, api, docName, errorText, useApi, useI18n } from "@epc/ui";
 import AnalysisEditor from "./AnalysisEditor";
 import CsvGrid from "./CsvGrid";
 import EngineeringFiles from "./EngineeringFiles";
@@ -201,6 +201,7 @@ function Editor({ client, code, item, tool, canWrite, onWork, onPanel, onOpenTea
       </div>
       {s.doc === "load_analysis" ? <AnalysisEditor client={client} code={code} canWrite={canWrite} onChanged={onChanged} />
       : s.doc === "circuit_list" || s.doc === "board_list" ? <><p className="muted small">{t("eng.documents.generated")}</p><SldInput part={s.doc === "board_list" ? "boards" : "circuits"} client={client} code={code} onOpenFiles={() => onPanel("files")} onOpenParties={onOpenTeam} onOpenMemos={() => onPanel("memos")} onOpenDoc={onOpenDoc} /></>
+      : s.generated && s.kind === "markdown" ? <><p className="muted small">{t("eng.documents.generated")}</p><Markdown text={s.text} /></>
       : s.generated ? <><p className="muted small">{t("eng.documents.generated")}</p><CsvGrid text={s.text} readOnly onChange={() => undefined} /></>
       : s.kind === "" ? (
         <div className="state">{t("eng.documents.drawing")} <button onClick={() => onWork(tool)}>{t("eng.documents.work")}</button></div>
