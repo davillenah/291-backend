@@ -148,6 +148,23 @@ class TestOpcionales(unittest.TestCase):
         # R/X = 0,1: i_p = 1,746002 · 1,414214 · 10 000 = 24 692,0 A
         self.assertAlmostEqual(S.corriente_pico(10000, 1.0, 10.0), 24692.0, delta=1.0)
 
+class TestAguasAbajo(unittest.TestCase):
+    def test_ik_en_barras_alimentadas_por_un_cable(self):
+        # Z_red = 1,05·400/(√3·10 000) = 0,024249 Ω (R = Z/√101, X = 10R); cable 50 mm² Cu, 100 m: R = 0,0387 Ω, X = 0,008 Ω
+        # |Z| = √(0,0411129² + 0,032129²) = 0,052178 Ω ; Ik = 420/(√3·0,052178) = 4 647 A
+        self.assertAlmostEqual(S.ik_aguas_abajo(400, 10000, 50, 100), 4647, delta=5)
+
+    def test_un_cable_mas_largo_o_mas_fino_baja_la_ik_y_sin_cable_casi_no_cambia(self):
+        base = S.ik_aguas_abajo(400, 10000, 50, 100)
+        self.assertLess(S.ik_aguas_abajo(400, 10000, 50, 200), base)
+        self.assertLess(S.ik_aguas_abajo(400, 10000, 25, 100), base)
+        self.assertAlmostEqual(S.ik_aguas_abajo(400, 10000, 50, 0), 10000, delta=1)
+        self.assertGreater(S.ik_aguas_abajo(400, 10000, 50, 100, n_paralelo=2), base)
+
+    def test_seccion_no_tabulada(self):
+        with self.assertRaises(ValueError):
+            S.ik_aguas_abajo(400, 10000, 7, 100)
+
 
 if __name__ == "__main__":
     unittest.main()

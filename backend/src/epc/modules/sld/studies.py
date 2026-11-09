@@ -1,11 +1,11 @@
 """The studies of the whole project made from the memos of its boards: the short-circuit study (what each board and each protection withstands, board by board). The numbers are the ones the memo of
 each board calculated (single source): this module only puts them together, in the language of the project."""
 from pathlib import Path
-from typing import Dict, List
+from typing import Dict, List, Optional
 
 from epc.modules.engineering import public as engineering
 from epc.modules.projects import public as projects
-from epc.modules.sld import cablelist, loadschedule, repository
+from epc.modules.sld import barsicc, cablelist, loadschedule, repository
 from epc.modules.sld.results import memo
 
 TEXT: Dict[str, Dict[str, str]] = {
@@ -14,7 +14,7 @@ TEXT: Dict[str, Dict[str, str]] = {
         "summary": "Resumen", "board": "Tablero", "system": "Esquema", "icc": "Icc barras (kA)", "circuits": "Circuitos", "icu_bad": "Poder de corte insuficiente", "trip_bad": "Disparo no garantizado", "state": "Estado",
         "ok": "Cumple", "fails": "Revisar", "stale": "Memoria desactualizada", "none": "Sin memoria", "findings": "Hallazgos", "no_findings": "Ninguna protección tiene un poder de corte menor que la Icc de sus barras y todas disparan con la Icc mínima.",
         "detail": "Detalle de", "tag": "TAG", "device": "Dispositivo", "curve": "Curva", "in": "In (A)", "icu": "Icu (kA)", "icc_min": "Icc mín (A)", "kin": "k·In (A)", "trip": "Disparo", "icu_ok": "Poder de corte",
-        "yes": "sí", "no": "NO", "unknown": "—", "assume": "Supuestos", "source": "La Icc de las barras de cada tablero es la que se declaró en sus datos; no se calcula todavía desde la acometida (pendiente: E1-07).",
+        "yes": "sí", "no": "NO", "unknown": "—", "assume": "Supuestos", "source": "La Icc de las barras de un tablero alimentado por otro se sigue desde las barras de arriba, restando el cable que los une (cobre a 20 °C, X = 0,08 Ω/km); el tablero de cabecera usa la que se declaró.", "chain": "Icc de las barras desde la alimentación", "declared": "Declarada (kA)", "calculated": "Calculada (kA)", "feeder": "Alimentado por", "cable": "Cable", "low_declared": "{board}: la Icc declarada ({declared} kA) es menor que la que llega por el cable ({calc} kA): las protecciones se verificaron contra una corriente menor.",
         "missing": "Todavía no hay ningún tablero calculado.", "fail_icu": "poder de corte {icu} kA menor que la Icc {icc} kA", "fail_trip": "Icc mínima {min} A menor que {k}·In = {need} A",
     },
     "en": {
@@ -22,7 +22,7 @@ TEXT: Dict[str, Dict[str, str]] = {
         "summary": "Summary", "board": "Board", "system": "System", "icc": "Icc bars (kA)", "circuits": "Circuits", "icu_bad": "Breaking capacity too low", "trip_bad": "Trip not guaranteed", "state": "State",
         "ok": "Complies", "fails": "Review", "stale": "Memo out of date", "none": "No memo", "findings": "Findings", "no_findings": "No protection has a breaking capacity below the Icc of its bars and all of them trip with the minimum Icc.",
         "detail": "Detail of", "tag": "TAG", "device": "Device", "curve": "Curve", "in": "In (A)", "icu": "Icu (kA)", "icc_min": "Icc min (A)", "kin": "k·In (A)", "trip": "Trip", "icu_ok": "Breaking capacity",
-        "yes": "yes", "no": "NO", "unknown": "—", "assume": "Assumptions", "source": "The Icc at the bars of each board is the one declared in its data; it is not calculated from the supply yet (pending: E1-07).",
+        "yes": "yes", "no": "NO", "unknown": "—", "assume": "Assumptions", "source": "The Icc at the bars of a board fed by another one is followed from the bars above, subtracting the cable between them (copper at 20 °C, X = 0.08 Ω/km); the head board uses the one declared.", "chain": "Icc at the bars from the supply", "declared": "Declared (kA)", "calculated": "Calculated (kA)", "feeder": "Fed from", "cable": "Cable", "low_declared": "{board}: the declared Icc ({declared} kA) is lower than the one that arrives through the cable ({calc} kA): the protections were checked against a smaller current.",
         "missing": "No board has been calculated yet.", "fail_icu": "breaking capacity {icu} kA below the Icc {icc} kA", "fail_trip": "minimum Icc {min} A below {k}·In = {need} A",
     },
 }
@@ -70,7 +70,7 @@ def _findings(boards: List[dict], w: Dict[str, str]) -> List[str]:
             if p["disparo_ok"] is False:
                 why.append(w["fail_trip"].format(min=_n(p["icc_min_a"]), k=_n(p["k_max"]), need=_n(p["k_max"] * p["In"])))
             out.append(f"- **{b['name']} · {c['tag']}**: " + "; ".join(why) + ".")
-    return out or [w["no_findings"]]
+    return out
 
 
 def _detail(b: dict, w: Dict[str, str]) -> List[str]:
@@ -81,13 +81,36 @@ def _detail(b: dict, w: Dict[str, str]) -> List[str]:
     return [f"## {w['detail']} {b['name']}", "", f"{w['icc']}: {_n(b['memo']['board']['icc_ka'])}", ""] + rows + [""]
 
 
-def short_circuit_text(boards: List[dict], lang: str) -> str:
-    """The study as Markdown: the summary by board, what fails, and the table of each board (`boards`: name, memo (or None), stale)."""
+def _chain_rows(boards: List[dict], chain: Dict[str, dict], w: Dict[str, str]) -> List[str]:
+    """The table of the boards fed by another one: the Icc declared, the one that arrives through the cable and the cable."""
+    fed = [(b, chain[b["id"]]) for b in boards if chain.get(b["id"], {}).get("calculated_ka")]
+    if not fed:
+        return []
+    rows = [f"| {w['board']} | {w['feeder']} | {w['cable']} | {w['declared']} | {w['calculated']} |", "|---|---|---|---:|---:|"]
+    for b, c in fed:
+        rows.append(f"| {b['name']} | {c['from']} | {_n(c['section_mm2'])} mm² × {_n(c['length_m'])} m | {_n(c['declared_ka'])} | {_n(c['calculated_ka'])} |")
+    return [f"## {w['chain']}", ""] + rows + [""]
+
+
+def _chain_findings(boards: List[dict], chain: Dict[str, dict], w: Dict[str, str]) -> List[str]:
+    """The boards whose declared Icc is lower than the one the supply gives them."""
+    out = []
+    for b in boards:
+        c = chain.get(b["id"], {})
+        if c.get("calculated_ka") and c.get("declared_ka") is not None and float(c["declared_ka"]) < float(c["calculated_ka"]):
+            out.append("- " + w["low_declared"].format(board=b["name"], declared=_n(c["declared_ka"]), calc=_n(c["calculated_ka"])))
+    return out
+
+
+def short_circuit_text(boards: List[dict], lang: str, chain: Optional[Dict[str, dict]] = None) -> str:
+    """The study as Markdown: the summary by board, the Icc followed from the supply, what fails, and the table of each board (`boards`: id, name, memo (or None), stale; `chain`: `barsicc.follow`)."""
     w = TEXT["es" if str(lang).startswith("es") else "en"]
     done = [b for b in boards if b["memo"]]
     if not done:
         return f"# {w['title']}\n\n{w['missing']}\n"
-    parts = [f"# {w['title']}", "", w["intro"], "", f"## {w['summary']}", ""] + _board_rows(boards, w) + ["", f"## {w['findings']}", ""] + _findings(done, w) + [""]
+    chain = chain or {}
+    found = _chain_findings(boards, chain, w)
+    parts = [f"# {w['title']}", "", w["intro"], "", f"## {w['summary']}", ""] + _board_rows(boards, w) + [""] + _chain_rows(boards, chain, w) + [f"## {w['findings']}", ""] + ((found + _findings(done, w)) or [w["no_findings"]]) + [""]
     for b in done:
         parts += _detail(b, w)
     parts += [f"## {w['assume']}", ""] + [f"- {s}" for s in [w["source"]] + list(done[0]["memo"].get("supuestos", []))]
@@ -107,7 +130,7 @@ def collect(d: Path) -> List[dict]:
 def publish_short_circuit(d: Path) -> bool:
     """Write the short-circuit study of the project from the memos of its boards; False when no requirement asked for it."""
     lang = "es" if str(projects.read_meta(d).get("locale", "es")).startswith("es") else "en"
-    return engineering.publish_short_circuit_study(d, short_circuit_text(collect(d), lang))
+    return engineering.publish_short_circuit_study(d, short_circuit_text(collect(d), lang, barsicc.follow(d)))
 
 
 def publish_selectivity(d: Path) -> bool:

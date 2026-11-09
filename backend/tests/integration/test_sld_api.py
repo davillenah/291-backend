@@ -408,6 +408,19 @@ class TestSld(unittest.TestCase):
         self.assertEqual((ac["desde"], ac["tag"], ac["dato_faltante"]), (BOARD["name"], "C-01", False))
         self.assertEqual(ac["length_m"], 30)
 
+    def test_the_icc_at_the_bars_is_followed_from_the_board_that_feeds_them(self):
+        from epc.modules.sld import barsicc
+        self.c.put(self.base, json={"board": BOARD, "circuits": CIRCUITS, "titleblock": TB})
+        self.gen({"diagrams": "none"})
+        self.wait()
+        bid = self.c.post(self.base + "/boards", json={"name": "TS-1", "supplied_from": "tgbt-01-tablero-de-prueba", "supply_tag": "C-01"}).json()["board_id"]
+        self.c.put(self.base, params={"board": bid}, json={"board": {**BOARD, "name": "TS-1", "icc_ka": 30, "supplied_from": "tgbt-01-tablero-de-prueba", "supply_tag": "C-01"}, "circuits": CIRCUITS[1:2], "titleblock": TB})
+        followed = barsicc.follow(self.root / "ACME" / "P-1")
+        head, fed = followed["tgbt-01-tablero-de-prueba"], followed[bid]
+        self.assertEqual((head["calculated_ka"], head["declared_ka"]), (None, 25))                          # the head keeps what it declared
+        self.assertEqual((fed["from"], fed["declared_ka"]), (BOARD["name"], 30))
+        self.assertTrue(0 < fed["calculated_ka"] < 25, fed)                                                 # the cable between them lowers the current of the bars above
+
     def test_users_cannot_use_it(self):
         settings.role = "auditor"            # reviews only: the engineering is for the engineering team and the organization that owns the project
         self.assertEqual(self.c.get(self.base).status_code, 403)
