@@ -5,6 +5,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 ## [Unreleased]
 
 ### Added
+- Short-circuit from the network and the transformer: a head board takes the short-circuit power of the network and its transformer (kVA and uk) and the study gives, for every board, the maximum, the minimum (c_min, cable hot) and the peak current next to the declared one, following the boards below through their cables (new `short_circuit.ik_barras`).
 - Load schedule with phase balance and simultaneity: single-phase circuits are proposed on the least loaded phase, the TOTAL of each board gives R/S/T and the unbalance against the 30 % limit, and a DEMAND row applies the new board field `demand_factor` (simultaneity).
 - Short-circuit study follows the current from the supply: a board fed by a circuit of another one gets the Icc of the bars above reduced by the cable between them (new `short_circuit.ik_aguas_abajo`), and the study shows declared and calculated and warns when the declared Icc is lower than the one that arrives.
 - Issuing offers to make what is missing: the screen names the documents the platform makes (studies, cable lists, load schedule, board and circuit lists) that are not made yet and a button calculates the boards with no memo or an old one and makes those documents before the transmittal is prepared.

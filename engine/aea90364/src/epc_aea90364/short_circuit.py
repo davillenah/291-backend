@@ -64,6 +64,10 @@ __version__ = "0.1.0"
 #: Factor de tensión c_max en BT según tolerancia de tensión. [VERIFICAR]
 C_MAX_BT_TOL_6 = 1.05   # [VERIFICAR]
 C_MAX_BT_TOL_10 = 1.10  # [VERIFICAR]
+#: Factor de tensión c_min para Ik mínima en BT. [VERIFICAR]
+C_MIN_BT = 0.95   # [VERIFICAR]
+#: Temperatura del conductor para la Ik mínima (R en caliente) [°C]. [VERIFICAR]
+TEMP_MIN_C = 70.0   # [VERIFICAR]
 #: Relación X/R por defecto de la red aguas arriba (R_Q = 0,1·X_Q). [VERIFICAR]
 XR_RED_DEFECTO = 10.0   # [VERIFICAR]
 #: Umbral de aporte de motores BT despreciable (fracción de Ik'' sin motores). [VERIFICAR]
@@ -194,12 +198,25 @@ def calcular_ik(un_v, c, red=None, trafo=None, cables=None, aplicar_kt=False):
             "c": c, "advertencias": adv}
 
 
-def ik_aguas_abajo(un_v, ik_arriba_a, seccion_mm2, longitud_m, n_paralelo=1, c=C_MAX_BT_TOL_6):
+def ik_barras(un_v, minima=False, red=None, trafo=None, cable=None):
+    """Ik'' [A] y corriente de pico i_p [A] en unas barras de BT, desde una red y/o un transformador y, si las barras cuelgan de otras, un cable de cobre.
+    red/trafo como en calcular_ik; cable: {"seccion_mm2", "longitud_m", ["n_paralelo"]} (sección tabulada, si no ValueError).
+    máxima: c_max (6 %) y R del cobre a 20 °C; mínima: c_min y R a TEMP_MIN_C. Devuelve {ik_a, ip_a, r_ohm, x_ohm, c}. [VERIFICAR]"""
+    from epc_aea90364.aea_conductors import X_CABLE_OHM_KM, resistencia_cu_ohm_km
+    c = C_MIN_BT if minima else C_MAX_BT_TOL_6
+    cables = []
+    if cable:
+        r_km = resistencia_cu_ohm_km(cable["seccion_mm2"], TEMP_MIN_C if minima else 20.0)
+        cables = [{"r_ohm_km": r_km, "x_ohm_km": X_CABLE_OHM_KM, "longitud_m": cable["longitud_m"], "n_paralelo": cable.get("n_paralelo", 1)}]
+    res = calcular_ik(un_v, c, red=red, trafo=trafo, cables=cables)
+    return {"ik_a": res["ik_a"], "ip_a": corriente_pico(res["ik_a"], res["r_ohm"], res["x_ohm"]), "r_ohm": res["r_ohm"], "x_ohm": res["x_ohm"], "c": c}
+
+
+def ik_aguas_abajo(un_v, ik_arriba_a, seccion_mm2, longitud_m, n_paralelo=1):
     """Ik'' máxima [A] en las barras de un tablero alimentado por un cable de cobre desde otras barras con Ik'' conocida (c·Un/(√3·|Z|), Z = red equivalente aguas arriba + cable).
     R del cobre a 20 °C (valor máximo de Ik) y X típica del cable; una sección que no esté tabulada da ValueError. El aluminio da una Ik menor: usar cobre es conservador. [VERIFICAR]"""
-    from epc_aea90364.aea_conductors import X_CABLE_OHM_KM, resistencia_cu_ohm_km
-    cable = {"r_ohm_km": resistencia_cu_ohm_km(seccion_mm2, 20.0), "x_ohm_km": X_CABLE_OHM_KM, "longitud_m": longitud_m, "n_paralelo": n_paralelo}
-    return calcular_ik(un_v, c, red={"ik_a": ik_arriba_a}, cables=[cable])["ik_a"]
+    cable = {"seccion_mm2": seccion_mm2, "longitud_m": longitud_m, "n_paralelo": n_paralelo}
+    return ik_barras(un_v, False, red={"ik_a": ik_arriba_a}, cable=cable)["ik_a"]
 
 
 def aporte_motor(sr_va, un_v, ilr_ir, c):

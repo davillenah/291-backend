@@ -166,5 +166,26 @@ class TestAguasAbajo(unittest.TestCase):
             S.ik_aguas_abajo(400, 10000, 7, 100)
 
 
+class TestBarras(unittest.TestCase):
+    def test_cabecera_con_trafo_y_red(self):
+        # trafo 1000 kVA, uk 6 %, 400 V: Z_T = 0,06·400²/1e6 = 9,6 mΩ ; red 500 MVA: Z_Q = 1,05·400²/500e6 = 0,336 mΩ (R = Z/√101, X = 10R)
+        # Z = R_Q + j(X_Q + 9,6 mΩ): R = 0,03344 mΩ, X = 9,9344 mΩ → |Z| = 9,9350 mΩ ; Ik = 420/(√3·9,935e-3) = 24 410 A
+        r = S.ik_barras(400, red={"sk_va": 500e6}, trafo={"sn_va": 1e6, "uk_pct": 6})
+        self.assertAlmostEqual(r["ik_a"], 24410, delta=30)
+        self.assertGreater(r["ip_a"], r["ik_a"] * math.sqrt(2.0))                  # κ > 1: el pico supera √2·Ik
+        self.assertLess(r["ip_a"], 2 * math.sqrt(2.0) * r["ik_a"])                 # y nunca llega a 2·√2·Ik
+
+    def test_la_minima_es_menor_que_la_maxima(self):
+        cable = {"seccion_mm2": 50, "longitud_m": 100}
+        mx = S.ik_barras(400, red={"ik_a": 10000}, cable=cable)
+        mn = S.ik_barras(400, minima=True, red={"ik_a": 10000}, cable=cable)
+        self.assertLess(mn["ik_a"], mx["ik_a"])                                    # c_min y R en caliente
+        self.assertEqual((mx["c"], mn["c"]), (1.05, 0.95))
+
+    def test_sin_origen_no_hay_impedancia(self):
+        with self.assertRaises(ValueError):
+            S.ik_barras(400)
+
+
 if __name__ == "__main__":
     unittest.main()
