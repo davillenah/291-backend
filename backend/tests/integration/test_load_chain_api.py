@@ -28,7 +28,7 @@ class TestLoadChain(unittest.TestCase):
         self.loads = self.base + "/inputs/loads"
         self.eng = "/api/projects/ACME/P-1/engineering"
         self.d = self.root / "ACME" / "P-1"
-        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables", "load_schedule", "short_circuit_study", "earthing_study", "reactive_study"]})
+        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables", "load_schedule", "short_circuit_study", "earthing_study", "reactive_study", "backup_study"]})
         self.rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
 
     def tearDown(self):
@@ -155,6 +155,16 @@ class TestLoadChain(unittest.TestCase):
         self.assertTrue(src["generated"] and src["kind"] == "markdown")
         self.assertIn("# Estudio de compensación de energía reactiva", src["text"])
         self.assertIn("| TGBT |", src["text"])
+
+    def test_the_generator_and_ups_study_is_made_from_the_essential_circuits(self):
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(**{"G-01": "Oficinas", "G-02": "Oficinas"}), "ready": True})
+        chain.run(self.d, wait=True)
+        row = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}["backup_study"]
+        src = self.c.get(f"{self.eng}/documents/{row['id']}/source").json()
+        self.assertEqual(row["status"], "in_review")
+        self.assertIn("# Estudio de grupo electrógeno y UPS", src["text"])
+        self.assertIn("Sin circuitos esenciales", src["text"])                                         # nothing is marked essential yet
 
     def test_the_cable_lists_have_a_row_per_cable_and_each_system_its_own(self):
         self.put_loads()

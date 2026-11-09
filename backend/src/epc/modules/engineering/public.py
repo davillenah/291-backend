@@ -110,6 +110,12 @@ def publish_reactive_study(project_dir: Path, text: str) -> bool:
     return sources.write_generated(project_dir, "reactive_study", text)
 
 
+def publish_backup_study(project_dir: Path, text: str) -> bool:
+    """Write the generator set and UPS study (made from the essential circuits of the boards) and say it is ready; False when no requirement asked for it."""
+    from epc.modules.engineering import sources
+    return sources.write_generated(project_dir, "backup_study", text)
+
+
 def publish_selectivity_study(project_dir: Path, text: str) -> bool:
     """Write the protection coordination study (made from the memos of the boards) and say it is ready; False when no requirement asked for it."""
     from epc.modules.engineering import sources

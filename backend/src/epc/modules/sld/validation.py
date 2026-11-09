@@ -35,6 +35,7 @@ def options() -> dict:
 
 MAX_CIRCUITS = 150
 MAX_GROUPED = 20
+BACKUPS = ("", "gen", "ups")
 
 
 def _validate_board(b: dict, e: Dict[str, str]) -> None:
@@ -50,6 +51,7 @@ def _validate_board(b: dict, e: Dict[str, str]) -> None:
     _check_source(b, e)
     _check_earth(b, e)
     _check_pf_target(b, e)
+    _check_ups(b, e)
     if not 0.1 <= b["fp_default"] <= 1:
         e["board.fp_default"] = "between 0.1 and 1"
     if b["frequency_hz"] not in (50, 60):
@@ -65,6 +67,11 @@ def _check_source(b: dict, e: Dict[str, str]) -> None:
             e[f"board.{k}"] = "must be >= 0"
     if not 1 <= b.get("trafo_uk_pct", 6) <= 20:
         e["board.trafo_uk_pct"] = "between 1 and 20 %"
+
+
+def _check_ups(b: dict, e: Dict[str, str]) -> None:
+    if not 0 <= b.get("ups_minutes", 15) <= 600:
+        e["board.ups_minutes"] = "between 0 and 600 minutes"
 
 
 def _check_pf_target(b: dict, e: Dict[str, str]) -> None:
@@ -92,6 +99,8 @@ def _validate_wiring(k: str, c: dict, e: Dict[str, str]) -> None:
 
 
 def _validate_grouped(k: str, c: dict, e: Dict[str, str]) -> None:
+    if c.get("backup", "") not in BACKUPS:
+        e[f"{k}.backup"] = "one of: " + ", ".join(b or "(none)" for b in BACKUPS)
     if c.get("grouped") is not None and not 1 <= c["grouped"] <= MAX_GROUPED:
         e[f"{k}.grouped"] = f"between 1 and {MAX_GROUPED} (or empty: what the plan counts)"
 
