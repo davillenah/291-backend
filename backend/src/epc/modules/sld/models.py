@@ -53,6 +53,7 @@ class Circuit(BaseModel):
     method: str = ""                        # method of installation of the tables (B1, B2, C, E, F, G, D1, D2); empty = the one of the criteria
     insulation: str = ""                    # pvc | xlpe; empty = the one of the design criteria
     material: str = ""                      # cu | al; empty = the one of the design criteria
+    grouped: Optional[int] = None           # circuits laid together with this one (lowers Iz); empty = the ones the plan counts on its busiest stretch, or alone when it has no plan
     route: List[Segment] = []               # real route of the outgoing cable; empty = installed as the circuit says; its total is the length
     symbols: Dict[str, str] = {}            # symbols of its chain the person changed by hand: "<place in the chain>:<symbol it had>" -> the symbol it has now
 

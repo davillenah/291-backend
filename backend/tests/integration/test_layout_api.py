@@ -281,6 +281,22 @@ class TestLayout(unittest.TestCase):
         circuits[0]["length_source"] = "other"
         self.assertEqual(self.c.put(sld, json={"board": BOARD, "circuits": circuits, "titleblock": TB}).status_code, 422)
 
+    def test_the_plan_counts_the_circuits_laid_together_and_the_board_derates_their_cables_with_it(self):
+        self.with_plan()
+        sld = "/api/projects/ACME/P-1/sld"
+        self.c.put("/api/data/organization", json={"legal_name": "Oficina SA"})
+        circuits = [dict(c) for c in CIRCUITS]
+        self.c.put(sld, json={"board": BOARD, "circuits": circuits, "titleblock": TB})
+        drawing = {**DRAWING, "circuits": [{"tag": "C-01", "from": "n1", "to": "n2", "ternas": 1}, {"tag": "M-01", "from": "n1", "to": "n2", "ternas": 1}]}
+        self.c.put(f"{self.base}/L0", json=drawing)
+        lengths = self.c.get(sld).json()["lengths"]
+        self.assertEqual((lengths["C-01"]["plan_grouped"], lengths["M-01"]["plan_grouped"]), (2, 2))          # both run over the same stretch
+        self.assertIsNone(lengths["G-01"]["plan_grouped"])                                                    # not routed: nothing to count
+        self.c.put(f"{self.base}/L0", json={**DRAWING, "circuits": [{"tag": "C-01", "from": "n1", "to": "n2", "ternas": 1}]})
+        self.assertEqual(self.c.get(sld).json()["lengths"]["C-01"]["plan_grouped"], 1)
+        circuits[0]["grouped"] = 0
+        self.assertEqual(self.c.put(sld, json={"board": BOARD, "circuits": circuits, "titleblock": TB}).status_code, 422)
+
     def test_generate_needs_a_drawing_and_a_scale(self):
         self.assertEqual(self.c.post(f"{self.base}/L0/generate").status_code, 404)
         self.c.put(f"{self.base}/L0", json={**DRAWING, "scale": None})

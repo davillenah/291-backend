@@ -84,6 +84,7 @@ function CircuitInputs({ c, set, parents, o, lengthCell, t, focus, defaults }: {
       <td>{pick(c.method ?? "", o.methods ?? [], (v) => set({ method: v }), (m) => `${m} · ${t(("sld.method." + m) as Key)}`, defaults?.method)}</td>
       <td>{pick(c.insulation ?? "", o.insulations ?? [], (v) => set({ insulation: v }), (m) => m.toUpperCase(), defaults?.insulation)}</td>
       <td>{pick(c.material ?? "", o.materials ?? [], (v) => set({ material: v }), (m) => t(("sld.material." + m) as Key), defaults?.material)}</td>
+      <td><input className="w-num" type="number" min={1} max={20} step={1} value={c.grouped ?? ""} onChange={(e) => set({ grouped: num(e.target.value) })} placeholder={t("sld.groupedAuto")} title={t("sld.groupedHint")} aria-label={t("sld.grouped")} /></td>
     </>
   );
 }
@@ -102,6 +103,7 @@ function LengthSource({ c, info, sources, onChange, t }: { c: SldCircuit; info?:
       {plan && <div>{t("sld.lenPlan")}: <b className="mono">{info!.plan_m}</b> m{info!.moments ? ` · ${t("sld.lenMoments")}, ${t("sld.lenMax")} ${info!.plan_max_m} m` : ""}</div>}
       {info?.fallback && <div style={{ color: "var(--bad)" }}>{t("sld.lenFallback")}</div>}
       {differs && <div style={{ color: "var(--warn, #b26a00)" }}>{t("sld.lenDiffers")}</div>}
+      {(info?.plan_grouped ?? 0) > 1 && <div>{t("sld.groupedPlan")}: <b className="mono">{info!.plan_grouped}</b></div>}
     </div>
   );
 }
@@ -411,7 +413,7 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
             <p className="small" style={{ margin: "0 0 4px" }}><b>{editing.index === null ? t("sld.newCircuit") : `${t("sld.editing")} ${data.circuits[editing.index]?.tag ?? ""}`}</b></p>
             <table className="sldtable">
               <thead>
-                <tr>{(["sld.tag", "sld.desc", "sld.load", "sld.unit", "sld.dest", "sld.parent", "sld.topology", "sld.phase", "sld.length", "sld.fp", "sld.eff", "sld.kind", "sld.cable", "sld.install", "sld.insulation", "sld.conductor"] as Key[]).map((h) => <th key={h}>{t(h)}</th>)}<th /></tr>
+                <tr>{(["sld.tag", "sld.desc", "sld.load", "sld.unit", "sld.dest", "sld.parent", "sld.topology", "sld.phase", "sld.length", "sld.fp", "sld.eff", "sld.kind", "sld.cable", "sld.install", "sld.insulation", "sld.conductor", "sld.grouped"] as Key[]).map((h) => <th key={h}>{t(h)}</th>)}<th /></tr>
               </thead>
               <tbody>
                 <tr className="draft" onKeyDown={(e) => { if (e.key === "Enter" && (e.target as HTMLElement).tagName !== "BUTTON") { e.preventDefault(); accept(); } else if (e.key === "Escape") closeForm(); }}>

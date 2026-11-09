@@ -171,9 +171,23 @@ def _parts_of(lv: str, saved: Optional[dict], res: dict) -> list:
     return [(tag, across.Part(lv, r, _entry_rise(saved, r, vertical))) for tag, r in (res.get("circuits") or {}).items()]
 
 
-def _circuits_by_level(d: Path) -> Dict[str, list]:
-    """Every circuit routed on any drawing: tag -> [the part of it each sheet measured]."""
+def _grouped_in(res: dict) -> Dict[str, int]:
+    """How many circuits share the busiest stretch each circuit runs over on a sheet (the stretches that carry circuits are the trays and conduits: `containers`)."""
+    out: Dict[str, int] = {}
+    for c in (res.get("schedule") or {}).get("containers", []):
+        for tag in c["circuits"]:
+            out[tag] = max(out.get(tag, 1), len(c["circuits"]))
+    return out
+
+
+def _merge_max(into: Dict[str, int], more: Dict[str, int]) -> None:
+    into.update({t: max(n, into.get(t, 1)) for t, n in more.items()})
+
+
+def _circuits_by_level(d: Path) -> tuple:
+    """Every circuit routed on any drawing: ({tag: [the part of it each sheet measured]}, {tag: the most circuits it is laid with on any sheet})."""
     seen: Dict[str, list] = {}
+    grouped: Dict[str, int] = {}
     for lv in repository.levels(d):
         saved = repository.load_drawing(d, lv)
         try:
@@ -182,7 +196,8 @@ def _circuits_by_level(d: Path) -> Dict[str, list]:
             continue
         for tag, part in _parts_of(lv, saved, res):
             seen.setdefault(tag, []).append(part)
-    return seen
+        _merge_max(grouped, _grouped_in(res))
+    return seen, grouped
 
 
 def _measure(found: list) -> dict:
@@ -197,7 +212,8 @@ def _measure(found: list) -> dict:
 def plan_lengths(d: Path) -> Dict[str, dict]:
     """What the drawings measured for each circuit, by tag, for the board to use as its length (see `sld.lengths`). A circuit is usable when it is routed completely and reaches at least one
     load or destination; one drawn over several levels is usable when its parts chain through the plenums (see `levels`)."""
-    return {tag: _measure(found) for tag, found in _circuits_by_level(d).items()}
+    seen, grouped = _circuits_by_level(d)
+    return {tag: {**_measure(found), "grouped": grouped.get(tag, 1)} for tag, found in seen.items()}
 
 
 sld.set_plan_lengths(plan_lengths)                              # the board reads its lengths through this (the dependency stays layout -> sld)

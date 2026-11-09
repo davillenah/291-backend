@@ -40,7 +40,7 @@ def choose(c: dict, plan: Optional[dict]) -> dict:
     want = c.get("length_source") or "auto"
     used, reason = _source(c, plan)
     plan = plan or {}
-    return {"setting": want, "used": used, "data_m": float(c.get("length_m") or 0), "plan_m": plan.get("moment_length_m"), "plan_max_m": plan.get("max_distance_m"),
+    return {"plan_grouped": plan.get("grouped"), "setting": want, "used": used, "data_m": float(c.get("length_m") or 0), "plan_m": plan.get("moment_length_m"), "plan_max_m": plan.get("max_distance_m"),
             "plan_total_m": plan.get("length_m"), "levels": plan.get("levels", []), "moments": used == "plan" and plan.get("loads_n", 0) >= 2, "reason": reason,
             "fallback": want == "plan" and used == "data" and reason != "route"}
 
@@ -48,6 +48,12 @@ def choose(c: dict, plan: Optional[dict]) -> dict:
 def info(d: Path, circuits: list) -> Dict[str, dict]:
     plan = plan_lengths(d)
     return {c["tag"]: choose(c, plan.get(c["tag"])) for c in circuits if c.get("tag")}
+
+
+def _plan_grouping(c: dict, i: Optional[dict]) -> None:
+    """What the plan counts on the busiest stretch of a circuit is its grouping, unless the person said otherwise."""
+    if i and c.get("grouped") is None and (i["plan_grouped"] or 0) > 1:
+        c["grouped"] = i["plan_grouped"]
 
 
 def apply(d: Path, data: dict) -> dict:
@@ -60,4 +66,5 @@ def apply(d: Path, data: dict) -> dict:
             c["length_m"] = round(i["plan_m"], 3)
             if i["moments"]:
                 c["moments"] = True
+        _plan_grouping(c, i)
     return out
