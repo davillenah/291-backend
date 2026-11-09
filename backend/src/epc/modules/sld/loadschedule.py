@@ -21,20 +21,20 @@ def apparent_kva(ib_a, voltage_v, phases: str):
     return (sqrt(3) * voltage_v * ib_a if phases == "3F" else voltage_v / sqrt(3) * ib_a) / 1000.0
 
 
+def _row(name: str, volts, r: dict, c: dict, feeder: bool) -> dict:
+    """One circuit: the calculation of it (`r`), its data with the length it uses (`c`) and whether it is the feeder of a group."""
+    kva = apparent_kva(r.get("Ib"), volts, c.get("phase", "3F"))
+    return {"board": name, "circuit": r["tag"], "parent": c.get("parent_tag") or "", "description": r.get("description") or r["tag"], "load": _g(c.get("load")), "unit": c.get("unit") or "",
+            "phases": c.get("phase") or "", "voltage_v": _g(volts), "ib_a": _g(r.get("Ib")), "in_a": _g(r.get("In")), "kva": "" if kva is None else f"{kva:.2f}", "_feeder": feeder, "_kva": kva or 0.0}
+
+
 def _board_rows(d: Path, bid: str) -> List[dict]:
     saved = repository.load_input(d, bid) or {}
     board = saved.get("board") or {}
     name, volts = board.get("name") or bid, board.get("voltage_v")
     used = {c["tag"]: c for c in lengths.apply(d, saved).get("circuits", [])}
-    calc = results.calculation(d, bid)["rows"]
     parents = {c.get("parent_tag") for c in used.values() if c.get("parent_tag")}
-    rows = []
-    for r in calc:
-        c = used.get(r["tag"], {})
-        kva = apparent_kva(r.get("Ib"), volts, c.get("phase", "3F"))
-        rows.append({"board": name, "circuit": r["tag"], "parent": c.get("parent_tag") or "", "description": r.get("description") or r["tag"], "load": _g(c.get("load")), "unit": c.get("unit") or "",
-                     "phases": c.get("phase") or "", "voltage_v": _g(volts), "ib_a": _g(r.get("Ib")), "in_a": _g(r.get("In")), "kva": "" if kva is None else f"{kva:.2f}", "_feeder": r["tag"] in parents, "_kva": kva or 0.0})
-    return rows
+    return [_row(name, volts, r, used.get(r["tag"], {}), r["tag"] in parents) for r in results.calculation(d, bid)["rows"]]
 
 
 def _with_totals(rows: List[dict]) -> List[dict]:
