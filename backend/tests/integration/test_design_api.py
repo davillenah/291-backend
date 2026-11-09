@@ -157,6 +157,21 @@ class TestDesign(unittest.TestCase):
             self.assertTrue({"diametro_mm"} <= set(box["size"]) or {"ancho_mm", "alto_mm"} <= set(box["size"]))
         self.assertEqual(out["warnings"], [])
 
+    def test_the_sizing_makes_the_memo_of_cables_and_raceways_of_the_project(self):
+        self.c.post("/api/app/projects/ACME/P-1/requirements", json={"statement": "Memoria", "type": "documental", "discipline": "electrical", "documents": ["raceway_memo"]})
+        row = {x["doc"]: x for x in self.c.get("/api/app/projects/ACME/P-1/deliverables").json()}["raceway_memo"]
+        url = f"/api/projects/ACME/P-1/engineering/documents/{row['id']}/source"
+        self.assertEqual(row["status"], "planned")
+        p = self.accepted()
+        out = self.c.post(f"{self.base}/{SHEET}/design/sizing", json={}).json()
+        src = self.c.get(url).json()
+        self.assertTrue(src["generated"] and src["kind"] == "markdown")
+        self.assertIn("# Memoria de cables y canalizaciones", src["text"])
+        self.assertIn(f"## Hoja {SHEET}", src["text"])
+        self.assertTrue(all(f"| {c['tag']} |" in src["text"] for c in p["circuits"]))                  # every circuit sized is in the memo
+        self.assertTrue(all(f"| {b['tag']} |" in src["text"] for b in out["containers"] if b.get("tag")))
+        self.assertEqual({x["doc"]: x for x in self.c.get("/api/app/projects/ACME/P-1/deliverables").json()}["raceway_memo"]["status"], "in_review")
+
     def test_sizing_asks_for_the_drawing_to_be_saved_and_for_a_scale(self):
         self.assertEqual(self.c.post(f"{self.base}/{SHEET}/design/sizing", json={}).status_code, 422)            # nothing saved
         self.c.put(f"{self.base}/{SHEET}", json={**DRAWING, "scale": None})

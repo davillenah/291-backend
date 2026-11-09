@@ -15,7 +15,7 @@ from epc.modules.catalogs import public as catalogs
 from epc.modules.engineering import public as engineering
 from epc.modules.identity import public as identity
 from epc.modules.masterdata import public as masterdata
-from epc.modules.layout import architecture_export, changes, levels as across, plenums as shafts, repository
+from epc.modules.layout import architecture_export, changes, levels as across, plenums as shafts, raceways, repository
 from epc.modules.layout.models import DrawingIn, PlenumIn
 from epc.modules.projects import public as projects
 from epc.modules.sheets import public as org_sheets
@@ -657,4 +657,6 @@ def design_sizing(d: Path, level: str, body) -> dict:
     ternas = {c["tag"]: int(c.get("ternas") or 1) for c in data["circuits"] if c.get("tag")}
     sections = {t: cables[t]["section_mm2"] for t in mine if t in cables}
     containers = sizing.size_containers(res["schedule"]["containers"], sections, ternas, kinds, core.PARAMS)
-    return {"containers": containers, "circuits": [{"tag": t, **cables.get(t, {}), **_route_facts(res, t)} for t in mine], "warnings": notes + _unsized_note(mine, cables)}
+    out = {"containers": containers, "circuits": [{"tag": t, **cables.get(t, {}), **_route_facts(res, t)} for t in mine], "warnings": notes + _unsized_note(mine, cables)}
+    raceways.store(d, level, out)                                  # the memo of cables and raceways of the project is made again with it
+    return out
