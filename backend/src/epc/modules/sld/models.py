@@ -12,6 +12,8 @@ class Board(BaseModel):
     net_sk_mva: float = 0                   # short-circuit power of the utility network feeding the head board (MVA; 0: not given)
     trafo_kva: float = 0                    # transformer feeding the head board (kVA; 0: none)
     trafo_uk_pct: float = 6                 # its short-circuit voltage (%)
+    earth_ohm: float = 0                    # resistance of the earth electrode (ohm; 0: not given): the earthing study checks it against what the differential asks for
+    soil_rho: float = 0                     # resistivity of the soil (ohm.m; 0: not given): without the resistance, the study proposes rods from it
     demand_factor: float = 1.0              # simultaneity of the loads of the board (maximum demand / installed power): the load schedule gives the demand with it
     frequency_hz: float = 50
     project: str = ""

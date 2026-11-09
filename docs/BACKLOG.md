@@ -72,7 +72,8 @@ Motores nuevos, o ampliaciones de `epc_aea90364`, con la skill `epc291-engine-bu
   - potencia eléctrica de los equipos HVAC desde la lista de equipos (`hvac_airflow.py` existe sin uso);
   - circuitos y protecciones;
   - análisis, memoria y plano.
-- [ ] **E3-03** Puesta a tierra y equipotencialidad: es un documento nuevo del catálogo. Lleva la memoria, el esquema de conexión a tierra, la resistencia de la toma (`aea_earthing`, hoy sin uso en la plataforma) y los conductores PE y de equipotencialidad.
+- [x] **E3-03** (2026-11-09) Estudio de puesta a tierra generado (documento nuevo `earthing_study`): esquema, tensión a tierra, tiempos máximos de desconexión y de seccionales, Ra máximo que exige el diferencial en TT, la toma de tierra (la resistencia que se carga en el tablero contra el máximo, o jabalinas propuestas desde la resistividad del suelo) y el PE de cada circuito (`aea_earthing`). Campos nuevos en el tablero: resistencia de la toma y resistividad. Lo que falta → `E3-07`.
+- [ ] **E3-07** Puesta a tierra, lo que quedó: conductor de equipotencialidad principal con la regla de la norma, verificación de Zs de los circuitos TN con la impedancia real del lazo (hoy solo se dan los tiempos máximos) y electrodos distintos de la jabalina (conductor horizontal, placa, malla).
 - [ ] **E3-04** Compensación de energía reactiva (documento nuevo): factor de potencia actual y objetivo, banco de capacitores (escalones) y su tablero y protección.
 - [ ] **E3-05** Grupo electrógeno y UPS (documento nuevo): cargas esenciales, potencia del grupo con el arranque de motores, autonomía de la UPS, transferencia automática y su lugar en el unifilar.
 - [ ] **E3-06** Protección contra descargas atmosféricas (documento nuevo):

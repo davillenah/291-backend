@@ -208,7 +208,7 @@ export interface SolutionsView {
 }
 
 /* ---- single-line diagram input ---- */
-export interface SldBoard { name: string; voltage_v: number; system: string; icc_ka: number; fp_default: number; demand_factor?: number; net_sk_mva?: number; trafo_kva?: number; trafo_uk_pct?: number; frequency_hz: number; project: string; feeder_length_m: number; supplied_from: string; supply_tag: string; supply_name?: string }
+export interface SldBoard { name: string; voltage_v: number; system: string; icc_ka: number; fp_default: number; demand_factor?: number; net_sk_mva?: number; trafo_kva?: number; trafo_uk_pct?: number; earth_ohm?: number; soil_rho?: number; frequency_hz: number; project: string; feeder_length_m: number; supplied_from: string; supply_tag: string; supply_name?: string }
 export interface SldSegment { kind: string; length_m: number; label: string; ambient_c: number | null; soil_c: number | null; rho_kmw: number | null; circuits: number; depth_m: number | null }
 export interface SldCircuit {
   tag: string; description: string; load: number | null; unit: string; destination: string; parent_tag: string; topology: string; phase: string;

@@ -319,6 +319,8 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
           {numeric("net_sk_mva", "sld.netSk")}
           {numeric("trafo_kva", "sld.trafoKva")}
           {numeric("trafo_uk_pct", "sld.trafoUk")}
+          {numeric("earth_ohm", "sld.earthOhm")}
+          {numeric("soil_rho", "sld.soilRho")}
           {field("sld.suppliedFrom", <select value={data.board.supplied_from} onChange={(e) => set("board", { supplied_from: e.target.value, supply_tag: e.target.value ? data.board.supply_tag : "" })}>
             <option value="">{t("sld.suppliedNone")}</option>{boards.filter((b) => b.id !== board).map((b) => <option key={b.id} value={b.id}>{b.name}</option>)}</select>)}
           {data.board.supplied_from && text("supply_tag", "board", "sld.supplyTag")}
