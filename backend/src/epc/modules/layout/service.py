@@ -149,15 +149,33 @@ def view(d: Path, level: str) -> dict:
             "files": (result or {}).get("files") if result else None, "generated_at": (result or {}).get("generated_at")}
 
 
-def _entry_rise(saved: dict, route: dict, vertical: set) -> Optional[float]:
-    """The height of the plenum a circuit starts at on a sheet (None when it starts anywhere else, such as the board)."""
-    node = next((n for n in saved.get("nodes", []) if n.get("id") == route.get("from")), None)
-    if not node or node.get("kind") not in vertical:
-        return None
+def _entry_node(saved: dict, route: dict) -> Optional[dict]:
+    return next((n for n in saved.get("nodes", []) if n.get("id") == route.get("from")), None)
+
+
+def _height(node: dict) -> float:
     try:
         return float((node.get("attrs") or {}).get("altura_m"))
     except (TypeError, ValueError):
         return 0.0
+
+
+def _is_link(node: dict) -> bool:
+    return isinstance(node.get("attrs", {}).get("enlace"), str) and bool(node["attrs"]["enlace"].strip())
+
+
+def _entry_rise(saved: dict, route: dict, vertical: set) -> Optional[float]:
+    """The height of the plenum a circuit starts at on a sheet; 0 at a link to another level that is not a plenum (a vertical conduit); None when it starts anywhere else, such as the board."""
+    node = _entry_node(saved, route)
+    if node and node.get("kind") in vertical:
+        return _height(node)
+    return 0.0 if node and _is_link(node) else None
+
+
+def _entry_climb(saved: dict, route: dict, vertical: set) -> float:
+    """The height a vertical conduit adds where the circuit starts at it (a plenum's height is its entry rise, counted by the engine)."""
+    node = _entry_node(saved, route)
+    return _height(node) if node and node.get("kind") not in vertical and _is_link(node) else 0.0
 
 
 def _vertical_kinds(discipline: str) -> set:
@@ -168,7 +186,7 @@ def _vertical_kinds(discipline: str) -> set:
 def _parts_of(lv: str, saved: Optional[dict], res: dict) -> list:
     """The parts of circuits a sheet measured: (tag, part), each with the plenum it starts at when it starts at one."""
     vertical = _vertical_kinds(saved["discipline"]) if saved else set()
-    return [(tag, across.Part(lv, r, _entry_rise(saved, r, vertical))) for tag, r in (res.get("circuits") or {}).items()]
+    return [(tag, across.Part(lv, r, _entry_rise(saved, r, vertical), _entry_climb(saved, r, vertical))) for tag, r in (res.get("circuits") or {}).items()]
 
 
 def _grouped_in(res: dict) -> Dict[str, int]:
@@ -203,7 +221,7 @@ def _circuits_by_level(d: Path) -> tuple:
 def _measure(found: list) -> dict:
     if len(found) > 1:
         return across.combine(found)                            # drawn over several levels: the parts are chained through the plenums
-    lv, r, _ = found[0]
+    lv, r = found[0].level, found[0].route
     complete = bool(r.get("found")) and not r.get("unreached") and r.get("moment_length_m", 0) > 0
     return {"levels": [lv], "usable": complete, "reason": "" if complete else "incomplete",
             "loads_n": len(r.get("loads_detail", [])), "moment_length_m": r.get("moment_length_m", 0.0), "max_distance_m": r.get("max_distance_m", 0.0), "length_m": r.get("length_m", 0.0)}
