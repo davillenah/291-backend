@@ -37,7 +37,7 @@
         {"key": "calc_memo", "system": "general", "type": "CAL", "es": "Memoria de cálculo", "en": "Calculation memo", "format": "pdf", "tool": "memos", "group": "calculation", "after": ["circuit_list"]},
         {"key": "sld", "system": "general", "type": "SLD", "es": "Diagrama unifilar", "en": "Single-line diagram", "format": "dxf", "tool": "sld", "group": "drawings", "after": ["calc_memo"]},
         {"key": "mld", "system": "general", "type": "MLD", "es": "Diagrama multifilar", "en": "Multi-line diagram", "format": "dxf", "tool": "sld", "group": "drawings", "after": ["sld"]},
-        {"key": "load_schedule", "system": "general", "type": "SCH", "es": "Planilla de cargas", "en": "Load schedule", "format": "xlsx", "tool": "memos", "group": "calculation", "after": ["calc_memo"]},
+        {"key": "load_schedule", "system": "general", "type": "SCH", "es": "Planilla de cargas", "en": "Load schedule", "format": "xlsx", "tool": "files", "group": "calculation", "after": ["calc_memo"], "source": "csv", "generated": true},
         {"key": "tray_plan", "system": "general", "type": "PLN", "es": "Plano troncal de bandejas y canalizaciones", "en": "Trunk cable tray and raceway plan", "format": "dxf", "tool": "layout", "group": "drawings", "after": ["calc_memo"]},
         {"key": "cable_list", "system": "general", "type": "LST", "es": "Lista de cables", "en": "Cable list", "format": "xlsx", "tool": "files", "group": "report", "after": ["calc_memo"], "source": "csv", "generated": true},
         {"key": "electrical_spec", "system": "general", "type": "SPC", "es": "Pliego técnico eléctrico", "en": "Electrical specification", "format": "pdf", "tool": "files", "group": "specification", "after": ["calc_memo"]},

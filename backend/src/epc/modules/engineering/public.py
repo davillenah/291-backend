@@ -115,6 +115,17 @@ def cable_list_text(rows: list) -> str:
     return tables.template("cable_list", [[r.get(k, "") for k in tables.CABLE_HEADER] for r in rows])
 
 
+def load_schedule_header() -> list:
+    from epc.modules.engineering import tables
+    return list(tables.LOAD_SCHEDULE_HEADER)
+
+
+def load_schedule_text(rows: list) -> str:
+    """The load schedule as the document is written: the header and a line per circuit (`rows`: dicts with the columns of the header)."""
+    from epc.modules.engineering import tables
+    return tables.template("load_schedule", [[r.get(k, "") for k in tables.LOAD_SCHEDULE_HEADER] for r in rows])
+
+
 def publish_generated(project_dir: Path, doc_key: str, text: str) -> bool:
     """Write a document the platform makes and say it is ready; False when no requirement asked for it."""
     from epc.modules.engineering import sources

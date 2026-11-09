@@ -19,17 +19,22 @@ def _systems(d: Path) -> Dict[tuple, str]:
     return {(c["board"], c["circuit"]): c["system"] for c in engineering.circuits(d)}
 
 
+def _verdict(complies) -> str:
+    return "" if complies is None else "yes" if complies else "NO"
+
+
+def _row(name: str, r: dict, c: dict, system: str) -> dict:
+    """One cable: the circuit of the calculation (`r`), the data of the circuit with the length it uses (`c`) and the kind of load it feeds."""
+    return {"cable": r["tag"], "board": name, "from": c.get("parent_tag") or name, "to": r.get("description") or r["tag"], "system": system, "cable_type": r.get("cable") or "",
+            "section_mm2": _num(r.get("S")), "conductor": r.get("material") or "", "insulation": r.get("aislacion") or "", "method": r.get("metodo") or "", "length_m": _num(c.get("length_m")),
+            "in_a": _num(r.get("In")), "ib_a": _num(r.get("Ib")), "du_pct": _num(r.get("dU")), "complies": _verdict(r.get("cumple"))}
+
+
 def _board_rows(d: Path, bid: str, systems: Dict[tuple, str]) -> List[dict]:
     saved = repository.load_input(d, bid) or {}
     name = (saved.get("board") or {}).get("name") or bid
     used = {c["tag"]: c for c in lengths.apply(d, saved).get("circuits", [])}
-    rows = []
-    for r in results.calculation(d, bid)["rows"]:
-        c = used.get(r["tag"], {})
-        rows.append({"cable": r["tag"], "board": name, "from": c.get("parent_tag") or name, "to": r.get("description") or r["tag"], "system": systems.get((name, r["tag"]), ""), "cable_type": r.get("cable") or "",
-                     "section_mm2": _num(r.get("S")), "conductor": r.get("material") or "", "insulation": r.get("aislacion") or "", "method": r.get("metodo") or "", "length_m": _num(c.get("length_m")),
-                     "in_a": _num(r.get("In")), "ib_a": _num(r.get("Ib")), "du_pct": _num(r.get("dU")), "complies": "" if r.get("cumple") is None else "yes" if r.get("cumple") else "NO"})
-    return rows
+    return [_row(name, r, used.get(r["tag"], {}), systems.get((name, r["tag"]), "")) for r in results.calculation(d, bid)["rows"]]
 
 
 def collect(d: Path) -> List[dict]:

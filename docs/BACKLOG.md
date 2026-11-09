@@ -11,10 +11,10 @@ Actualizado: 2026-11-08.
 - **(Dueño)** marca lo que el programa no puede hacer (aprobar normas, conseguir archivos reales, decidir): se recuerda al dueño, no se ejecuta.
 
 ## Siguiente
-1. `E1-04` Planilla de cargas generada.
-2. `E1-05` Memoria de cables y canalizaciones del diseño automático.
-3. `E1-06` Emitir ofrece generar lo que falte.
-4. `E1-07` Icc de barras desde la acometida.
+1. `E1-05` Memoria de cables y canalizaciones del diseño automático.
+2. `E1-06` Emitir ofrece generar lo que falte.
+3. `E1-07` Icc de barras desde la acometida.
+4. `E1-08` Planilla de cargas con reparto por fase y demanda.
 5. `E2-01` El unifilar dibuja todas las acometidas.
 
 ## Disciplina eléctrica: hoja de ruta para terminarla
@@ -32,9 +32,10 @@ Cada documento deja de ser `files` en `shared/schemas/document-catalog.json`. Se
 - [x] **E1-01** (2026-11-08) Estudio de cortocircuito (`short_circuit_study`): documento del proyecto generado en Markdown a partir de las memorias de los tableros (resumen por tablero, hallazgos de poder de corte y de disparo magnético, detalle por circuito y supuestos). Se rehace solo cada vez que se genera una memoria; PDF al emitir. La Icc de barras es la declarada en cada tablero → `E1-07`.
 - [x] **E1-02** (2026-11-08) Estudio de selectividad (`selectivity_study`): documento del proyecto generado en Markdown desde los pares de protecciones en serie de las memorias de los tableros (resumen por tablero, pares que no son totales con su nota, tabla de pares con relación térmica y corriente hasta la que son selectivos). Se rehace con cada memoria; PDF al emitir. Las curvas de los fabricantes siguen siendo bandas normativas.
 - [x] **E1-03** (2026-11-08) Lista de cables (`cable_list` y los `*_cables` de iluminación, tomacorrientes, climatización y fuerza motriz): una fila por cable (tablero, desde, hasta, sistema, cable como lo escribe el unifilar, sección, conductor, aislación, método, largo que usa —el del plano o el del tablero—, In, Ib, caída y si cumple), generada de las memorias de los tableros; XLSX al emitir. Falta la canalización de cada cable (viene del plano) → `E2-02`.
-- [ ] **E1-04** Planilla de cargas (`load_schedule`): generada desde el análisis (potencias instaladas, factores de demanda y simultaneidad, `aea_demand`) en XLSX. Hoy figura como memoria, pero no se genera.
+- [x] **E1-04** (2026-11-08) Planilla de cargas (`load_schedule`): una fila por circuito de cada tablero (carga, fases, tensión, Ib, In y potencia aparente) y un TOTAL por tablero que suma los circuitos con cargas (no el alimentador de un grupo); generada de las memorias de los tableros, XLSX al emitir. Falta el reparto por fase (R/S/T) y los factores de demanda → `E1-08`.
 - [ ] **E1-05** Memoria de cables y canalizaciones del diseño automático como documento: hoy es un popup en Planos.
 - [ ] **E1-07** Icc de barras calculada desde la acometida (red, transformador y cables de cada alimentador, con decaimiento y valor de pico; `short_circuit`, `aea_icc_decay`) en lugar de la declarada, y el estudio con Icc máxima y mínima por barra.
+- [ ] **E1-08** Planilla de cargas con reparto por fase (R/S/T, equilibrio) y factores de demanda y simultaneidad (`aea_demand`).
 - [ ] **E1-06** Emitir ofrece generar lo que falte (memorias, estudios, listas) antes de armar el transmittal.
 
 ### E2 · Cerrar lo que quedó a medias
