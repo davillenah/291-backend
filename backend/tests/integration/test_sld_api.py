@@ -355,6 +355,21 @@ class TestSld(unittest.TestCase):
         self.assertEqual(self.wait()["state"], "done")
         self.assertEqual(self.c.get(self.base + "/calculation").json()["feeders"], [])
 
+    def test_the_single_line_draws_every_acometida_and_the_ones_feeding_together_split_the_current(self):
+        par = {"phase": "3F", "length_m": 30, "source": "Red", "together": True, "method": "E", "insulation": "xlpe", "material": "cu"}
+        body = {"board": BOARD, "circuits": CIRCUITS, "titleblock": TB, "feeders": [{**par, "name": "ACOM-A"}, {**par, "name": "ACOM-B"}, {"name": "ACOM-GE", "phase": "3F", "length_m": 20, "source": "Grupo"}]}
+        self.assertEqual(self.c.put(self.base, json=body).status_code, 200)
+        self.gen()
+        st = self.wait()
+        self.assertEqual(st["state"], "done", st)
+        a, b, ge = self.c.get(self.base + "/calculation").json()["feeders"]
+        self.assertEqual(a["Ib"], b["Ib"])
+        self.assertAlmostEqual(ge["Ib"], a["Ib"] + b["Ib"], places=2)                                          # the generator alone carries what the two in parallel carry together
+        svg = (self.pkg / next(o for o in st["outputs"] if o.endswith(".svg") and "TABLA" not in o)).read_text(encoding="utf-8")
+        for name in ("ACOM-A", "ACOM-B", "ACOM-GE"):
+            self.assertIn(name, svg)                                                                           # not just the first one
+        self.assertIn("en paralelo", svg)
+
     def test_the_acometidas_are_checked_when_the_board_is_saved(self):
         bad = {"name": "X", "phase": "9F", "length_m": -1, "load_a": 0, "method": "Z9"}
         r = self.c.put(self.base, json={"board": BOARD, "circuits": CIRCUITS, "titleblock": TB, "feeders": [bad, {"name": "X"}]})

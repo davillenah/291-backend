@@ -85,6 +85,7 @@ class Feeder(BaseModel):
     phase: str = "3F"                       # 3F | 1F | 3F+N
     length_m: float = 0
     load_a: Optional[float] = None          # the current it carries; empty = what the circuits at the head of the board draw
+    together: bool = False                  # feeds together with the others marked so (cables in parallel): they split the current of the head; unmarked ones each carry all of it
     method: str = ""                        # method of installation; empty = the one of the design criteria
     insulation: str = ""                    # pvc | xlpe; empty = the design criteria
     material: str = ""                      # cu | al; empty = the design criteria

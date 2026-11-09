@@ -12,10 +12,10 @@ Actualizado: 2026-11-08.
 
 ## Siguiente
 1. `E1-10` Factores de demanda por tipo de carga según la norma y fase guardada en el circuito.
-2. `E2-01` El unifilar dibuja todas las acometidas.
-3. `E2-02` Agrupamiento tomado del plano.
-4. `E2-03` Circuitos entre niveles.
-5. `E2-04` DXF del unifilar al emitir.
+2. `E2-02` Agrupamiento tomado del plano.
+3. `E2-03` Circuitos entre niveles.
+4. `E2-04` DXF del unifilar al emitir.
+5. `E2-05` Constantes a verificar del motor AEA.
 
 ## Disciplina eléctrica: hoja de ruta para terminarla
 
@@ -41,7 +41,7 @@ Cada documento deja de ser `files` en `shared/schemas/document-catalog.json`. Se
 - [x] **E1-06** (2026-11-08) Emitir ofrece generar lo que falte: la pantalla avisa qué documentos de la plataforma (estudios, listas de cables, planilla de cargas, listados) están sin hacer y el botón «Generar lo que falta» calcula los tableros que no tienen memoria o están atrasados y rehace esos documentos antes de armar el transmittal (`POST /issuing/generate`). La memoria de cables y canalizaciones solo se hace desde el diseño automático del plano.
 
 ### E2 · Cerrar lo que quedó a medias
-- [ ] **E2-01** El unifilar dibuja todas las acometidas de un tablero (hoy solo la primera, en el rótulo) y reparte la corriente entre las que alimentan juntas.
+- [x] **E2-01** (2026-11-09) El unifilar dibuja todas las acometidas del tablero (cada una con su cable de entrada, su Q-GRAL y su texto sobre la misma barra) y las que alimentan juntas (campo nuevo «Alimenta junto con las otras marcadas», cables en paralelo de la misma fuente) se reparten la corriente de la cabecera; las no marcadas (red y grupo) llevan cada una toda. Las acometidas se separan 105 mm: más de tres pueden salir del recuadro.
 - [ ] **E2-02** Agrupamiento tomado del plano: el motor ya baja la Iz por agrupamiento, pero hoy se carga a mano. Faltan un campo de agrupamiento por circuito (no está en el formulario ni en `AGRUP_CIRCUITOS`) y que el plano lo cuente por tramo de bandeja o conduit (`carries`).
 - [ ] **E2-03** Circuitos entre niveles:
   - que los niveles que el cable atraviesa sin hoja propia sumen su altura;

@@ -27,6 +27,7 @@ FS_TIT = round(H_TIT/0.716, 2)               # font-size 4,19 para h 3 mm
 FS_DES = round(2.5/0.716, 2)                # designación del cable en negrita: h 2,5 mm = font 3,49
 LS = 3.4                                     # interlineado (mm), ~1,7 h
 BUS_END = 638.0   # barra principal y PE: hasta el limite del recuadro gris menos 5 mm
+FEEDER_DX = 105.0   # separación entre las acometidas de un tablero (mm): el ancho de su texto
 CABLE_H = 52.07   # símbolo lv_cable_run: origen arriba, flecha a 52,07 mm, tramo de salida hasta 60,07 mm
 GAP_PE = 5.0
 BOX_X0, BOX_Y0, BOX_X1 = 35.0, 20.0, 643.0   # 5 mm desde los limites internos de la hoja
@@ -216,6 +217,14 @@ class _Sheet:
         for r in self.roots:
             self.root_x[r] = x + self.gw(r) / 2; x += self.gw(r)
 
+    def extra_feeders(self):
+        """Las acometidas que se dibujan además de la primera (la que está sobre el primer circuito)."""
+        return (self.fig.get('feeders') or [])[1:]
+
+    def extra_feeder_x(self, k):
+        """El eje de la acometida k (1 es la segunda): una a continuación de la otra, a FEEDER_DX mm."""
+        return X0 + self.gw(self.roots[0]) / 2 + k * FEEDER_DX      # el eje de la primera es el del primer circuito (draw_service)
+
     def bar_start(self, xa):
         """Dónde empieza la barra: en la acometida o, si se movió un circuito más a la izquierda, en ese circuito."""
         return min([xa] + [self.root_x[t] + self.dx(t) for t in self.roots])
@@ -229,6 +238,7 @@ class _Sheet:
         self.shift = {t: _pair(v)[0] for t, v in (data.get('circuits') or {}).items() if t in self.root_x}
         xs = [self.root_x[t] + self.dx(t) for t in self.roots]
         self.bus_end = max(BUS_END, max(xs) + 5.0) if xs else BUS_END          # la barra llega hasta el último circuito
+        self.bus_end = max(self.bus_end, self.extra_feeder_x(len(self.extra_feeders())) + 5.0) if self.extra_feeders() else self.bus_end   # y hasta la última acometida
 
     def dx(self, t): return self.shift.get(self.root_of.get(t, t), 0.0)
 
@@ -400,10 +410,29 @@ class _Sheet:
         T(self.bus_end, YBAR - 6, f"BARRA PRINCIPAL {self.bdp} A · {self.v:.0f} V · {self.tb['SISTEMA']}", anchor='end')  # extremo derecho, sobre la barra
         T(self.bus_end, YBAR - 2, f"Icc {self.icc:g} kA · 3F+N", anchor='end')
 
+    def draw_extra_feeders(self):
+        """Las demás acometidas del tablero: cada una con su cable de entrada, su Q-GRAL y su texto, sobre la misma barra."""
+        sp = self.sp
+        for k, f in enumerate(self.extra_feeders(), 1):
+            x = self.extra_feeder_x(k)
+            self.place('lv_cable_arrow_in', {}, x, 30)
+            self.line(x, 35, x, 40, RED)
+            self.place('lv_mccb_basic', {'tag': f"Q-{f['name']}"[:14]}, x, 40)
+            self.line(x, 75, x, YBAR)
+            self.T(x + 6, 31.5, f"{f['name']} / {f['length_m']:g} m", size=FS_DES, bold=True)
+            self.T(x + 6, 31.5 + 3.0*sp, 'Seccion y proteccion: Pendiente' if f['pending'] else f"{f['S_mm2']} mm² · XLPE/Cu IRAM 2178")
+            self.T(x + 6, 31.5 + 6.0*sp, ((f['source'] + ' · ') if f.get('source') else '') + ('' if f['pending'] or f['In'] is None else f"In {f['In']:g} A") + ('' if f['pending'] or f['du_pct'] is None else f" · ΔU {f['du_pct']:.2f} %")
+                   + (' · en paralelo' if f.get('together') else ''))
+
+    def first_feeder_name(self):
+        """«ACOMETIDA», o el nombre de la primera cuando el tablero tiene varias."""
+        many = self.fig.get('feeders') or []
+        return many[0]['name'] if len(many) > 1 and many[0]['name'] else 'ACOMETIDA'
+
     def draw_feeder_text(self):
         """El texto de la acometida, junto al cable de entrada (horizontal, sobre el Q-GRAL): el cable y su protección vienen del tablero superior."""
         ac, xa, sp, v = self.fig['feeder'], self.xa, self.sp, self.v
-        self.T(xa + 6, 31.5, f"ACOMETIDA / {ac['length_m']:g} m", size=FS_DES, bold=True)
+        self.T(xa + 6, 31.5, f"{self.first_feeder_name()} / {ac['length_m']:g} m", size=FS_DES, bold=True)
         self.T(xa + 6, 31.5 + 3.0*sp, 'Seccion y proteccion: Pendiente (tablero superior)' if ac['pending'] else f"{ac['S_mm2']} mm² · XLPE/Cu IRAM 2178")
         self.T(xa + 6, 31.5 + 6.0*sp, f"Barra {v:.0f} V · In {self.bdp} A · Icc {self.icc:g} kA" + ('' if ac['pending'] or ac['du_pct'] is None else f" · ΔU {ac['du_pct']:.2f} %"))
 
@@ -645,7 +674,7 @@ class _Sheet:
 
     def build(self):
         self.read_board()
-        self.draw_header(); self.draw_service(); self.draw_feeder_text(); self.draw_boards()
+        self.draw_header(); self.draw_service(); self.draw_extra_feeders(); self.draw_feeder_text(); self.draw_boards()
         self.draw_outputs(); self.draw_earth_bar(); self.draw_box(); self.apply_layout()
         self.tree = []
         for t in self.roots: self.walk(t)

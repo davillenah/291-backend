@@ -222,9 +222,9 @@ export interface SldTitleblock {
 /** Where the length of a circuit comes from now: `used` is what the calculation takes (the plan's or the board's), the other value is shown beside it. */
 export interface LengthInfo { setting: string; used: "plan" | "data"; data_m: number; plan_m: number | null; plan_max_m: number | null; plan_total_m: number | null; levels: string[]; moments: boolean; reason: string; fallback: boolean }
 /** An acometida: a cable that feeds the board (empty method, insulation or material: the design criteria). */
-export interface SldFeeder { name: string; source: string; phase: string; length_m: number; load_a: number | null; method?: string; insulation?: string; material?: string }
+export interface SldFeeder { name: string; source: string; phase: string; length_m: number; load_a: number | null; together?: boolean; method?: string; insulation?: string; material?: string }
 /** What the calculation gave for an acometida. */
-export interface FeederRow { name: string; source: string; phase: string; length_m: number; load_given: boolean; S_mm2: number; In: number; Ib: number; du_pct: number; disp: string; iz_a?: number | null; limite_pct?: number | null; cumple?: boolean | null; metodo?: string; aislacion?: string; material?: string; avisos?: string[] }
+export interface FeederRow { name: string; source: string; phase: string; length_m: number; load_given: boolean; together?: boolean; S_mm2: number; In: number; Ib: number; du_pct: number; disp: string; iz_a?: number | null; limite_pct?: number | null; cumple?: boolean | null; metodo?: string; aislacion?: string; material?: string; avisos?: string[] }
 export interface SldData { board: SldBoard; circuits: SldCircuit[]; feeders?: SldFeeder[]; titleblock: SldTitleblock }
 export interface SldStatus { state: "idle" | "running" | "done" | "failed"; name?: string; outputs: string[]; log: string[]; error?: string; started?: string; finished?: string }
 export interface BoardRow {

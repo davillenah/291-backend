@@ -12,7 +12,7 @@ interface Props {
 }
 
 interface Editing { index: number | null; draft: SldFeeder }
-const blank = (): SldFeeder => ({ name: "", source: "", phase: "3F", length_m: 0, load_a: null, method: "", insulation: "", material: "" });
+const blank = (): SldFeeder => ({ name: "", source: "", phase: "3F", length_m: 0, load_a: null, together: false, method: "", insulation: "", material: "" });
 const num = (v: string): number | null => (v.trim() === "" ? null : Number(v.replace(",", ".")));
 
 /** The acometidas of a board: the cables that feed it (the utility, a generator...), each with its own phase, length, current and wiring, sized like any circuit. */
@@ -60,7 +60,7 @@ export default function FeedersCard({ feeders, rows, phases, methods, insulation
                 return (
                   <tr key={i} className={editing?.index === i ? "draft" : undefined}>
                     <td className="mono">{r?.name || f.name || `ACOMETIDA-${i + 1}`}</td><td>{f.source}</td><td>{f.phase}</td><td className="mono">{f.length_m}</td>
-                    <td className="mono">{f.load_a ?? tl("feeder.head")}</td><td style={{ whiteSpace: "nowrap" }}>{wiring(f, r)}</td>
+                    <td className="mono">{f.load_a ?? (f.together ? tl("feeder.headShared") : tl("feeder.head"))}</td><td style={{ whiteSpace: "nowrap" }}>{wiring(f, r)}</td>
                     <td className="mono">{r?.Ib}</td><td className="mono">{r?.In}</td><td className="mono">{r?.S_mm2}</td><td className="mono">{r?.du_pct}</td><td>{r?.disp}</td>
                     <td>{r?.cumple == null ? "" : r.cumple ? <Badge tone="ok">✓</Badge> : <Badge tone="bad">✗</Badge>}</td>
                     <td style={{ whiteSpace: "nowrap" }}>
@@ -83,6 +83,7 @@ export default function FeedersCard({ feeders, rows, phases, methods, insulation
             <label className="field"><span>{tl("sld.phase")}</span><select value={editing.draft.phase} onChange={(e) => set({ phase: e.target.value })}>{phases.map((p) => <option key={p}>{p}</option>)}</select></label>
             <label className="field"><span>{tl("sld.length")}</span><input type="number" step="any" min={0} value={editing.draft.length_m} onChange={(e) => set({ length_m: Number(e.target.value) })} /></label>
             <label className="field"><span>{tl("feeder.load")}</span><input type="number" step="any" min={0} value={editing.draft.load_a ?? ""} onChange={(e) => set({ load_a: num(e.target.value) })} placeholder={tl("feeder.loadHint")} /></label>
+            <label className="field"><span>{tl("feeder.together")}</span><input type="checkbox" checked={!!editing.draft.together} onChange={(e) => set({ together: e.target.checked })} title={tl("feeder.togetherHint")} /></label>
             <label className="field"><span>{tl("sld.install")}</span>{pick(editing.draft.method ?? "", methods, (v) => set({ method: v }), method, defaults?.method)}</label>
             <label className="field"><span>{tl("sld.insulation")}</span>{pick(editing.draft.insulation ?? "", insulations, (v) => set({ insulation: v }), (m) => m.toUpperCase(), defaults?.insulation)}</label>
             <label className="field"><span>{tl("sld.conductor")}</span>{pick(editing.draft.material ?? "", materials, (v) => set({ material: v }), (m) => tl("sld.material." + m), defaults?.material)}</label>

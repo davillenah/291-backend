@@ -41,6 +41,16 @@ def _feeder(acometida: dict, board: dict, bar_in: int, limit_pct: float) -> dict
             "ok": CHECK_PENDING if not known or du is None else du <= limit_pct + 1e-9, "limit_pct": limit_pct, "bar_in_a": bar_in}
 
 
+def _feeders(acometida: dict, feeder: dict) -> list:
+    """Every acometida the drawing shows: the ones the person defined here (the first is `feeder`) or, when the board hangs from another one, just the cable from that board."""
+    own = acometida.get("lista") if acometida.get("propia") else None
+    if not own:
+        return [{"name": acometida.get("tag") or "", "source": feeder["from"], "length_m": feeder["length_m"], "S_mm2": feeder["S_mm2"], "In": acometida.get("In"), "du_pct": feeder["du_pct"],
+                 "pending": feeder["pending"], "together": False}]
+    return [{"name": f["name"], "source": f.get("source", ""), "length_m": f["length_m"], "S_mm2": f["S_mm2"], "In": f["In"], "du_pct": f["du_pct"], "pending": False, "together": bool(f.get("together"))}
+            for f in own]
+
+
 def build(board: dict, datos: Dict[str, dict], detalle: Dict[str, dict], limites: dict, rcd_ma, acometida: dict) -> dict:
     """{"bar", "feeder", "checks": [{"text", "ok"}], "lines": [...], "note", "rcd_ma"}; `ok` is True, False or None (pending)."""
     icc, volt, fp = float(board.get("icc_ka") or 0), float(board.get("voltage_v") or 380), float(board.get("fp_default") or 0.85)
@@ -71,5 +81,5 @@ def build(board: dict, datos: Dict[str, dict], detalle: Dict[str, dict], limites
              f"S por Iz >= In (AEA 771.16, segun el metodo de cada circuito), ΔU <= {limites['terminal']:g} % ({limites['motor']:g} % motores)"]
     note = ("Notas: calculo referencial para revision del diagrama (no reemplaza la memoria de calculo). Ib segun CARGA/UNIDAD y FP; In comercial >= 1,25·Ib en motores y >= Ib en el resto; "
             f"Icu >= Icc; Iz segun AEA 90364-7-771; limite {limites['terminal']:g} % ({limites['motor']:g} % motores); PE segun AEA 90364 (S/2 si S>35 mm²).")
-    return {"bar": {"in_a": bar_in, "ib_total_a": ib_total, "p_total_kw": round(p_total, 3), "voltage_v": volt}, "feeder": feeder, "checks": checks, "differential_missing": pending,
+    return {"bar": {"in_a": bar_in, "ib_total_a": ib_total, "p_total_kw": round(p_total, 3), "voltage_v": volt}, "feeder": feeder, "feeders": _feeders(acometida, feeder), "checks": checks, "differential_missing": pending,
             "lines": lines, "note": note, "rcd_ma": float(rcd_ma)}
