@@ -5,6 +5,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 ## [Unreleased]
 
 ### Added
+- Load schedule of the project (electrical, `load_schedule`): a row per circuit of every board (load, phases, voltage, design current, rating and apparent power) and a total per board, made again whenever a board is calculated and issued as XLSX.
 - Cable lists of the project (electrical, `cable_list` and the lists of lighting, receptacles, HVAC and motor power): one row per cable with its board, from/to, kind of load, cable as the diagram writes it, section, conductor, insulation, method, the length it uses (plan or board), currents, voltage drop and whether it complies; made again whenever a board is calculated and issued as XLSX.
 - Protection coordination study of the project (electrical, `selectivity_study`): written in Markdown from the pairs of protections in series that the memo of each board checked (summary by board, pairs that are not total selective, table of pairs), made again whenever a board is calculated and issued as PDF.
 - Short-circuit study of the project (electrical, `short_circuit_study`): the platform writes it in Markdown from the memos of the boards (summary by board, protections whose breaking capacity or magnetic trip fail, detail by circuit) and makes it again whenever a board is calculated; it is issued as PDF. The Icc at the bars is still the one declared by each board (backlog E1-07).

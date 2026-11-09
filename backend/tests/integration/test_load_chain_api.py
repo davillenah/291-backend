@@ -28,7 +28,7 @@ class TestLoadChain(unittest.TestCase):
         self.loads = self.base + "/inputs/loads"
         self.eng = "/api/projects/ACME/P-1/engineering"
         self.d = self.root / "ACME" / "P-1"
-        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables"]})
+        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables", "load_schedule"]})
         self.rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
 
     def tearDown(self):
@@ -150,6 +150,20 @@ class TestLoadChain(unittest.TestCase):
         light = read("lighting_cables")["text"].splitlines()
         self.assertEqual([l.split(";")[0] for l in light[1:]], ["C02"])                                   # the list of a system has only its loads
         self.assertTrue(read("cable_list")["generated"])
+
+    def test_the_load_schedule_has_a_row_per_circuit_and_a_total_per_board(self):
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(**{"G-01": "Oficinas", "G-02": "Oficinas"}), "ready": True})
+        chain.run(self.d, wait=True)
+        row = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}["load_schedule"]
+        self.assertEqual(row["status"], "in_review")
+        lines = self.c.get(f"{self.eng}/documents/{row['id']}/source").json()["text"].splitlines()
+        self.assertEqual(lines[0], "board;circuit;parent;description;load;unit;phases;voltage_v;ib_a;in_a;kva")
+        by = {l.split(";")[1]: l.split(";") for l in lines[1:]}
+        self.assertEqual((by["C01"][3], by["C01"][4], by["C01"][5], by["C01"][6]), ("Extractor", "11", "kW", "3F"))
+        self.assertGreater(float(by["C01"][10]), 10)                                                    # 11 kW is more than 10 kVA of design current at 400 V... never less
+        leaves = sum(float(v[10]) for k, v in by.items() if k not in ("TOTAL", "C04"))                  # C04 is the feeder of a group: its loads are added, not it
+        self.assertAlmostEqual(float(by["TOTAL"][10]), leaves, delta=0.05 * len(by))
 
     def test_the_circuit_list_is_made_by_the_platform(self):
         self.put_loads()
