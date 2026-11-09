@@ -5,6 +5,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 ## [Unreleased]
 
 ### Added
+- Estudio de compensación de energía reactiva generado (E3-04).
 - Estudio de puesta a tierra generado (E3-03).
 - Factores de protección de conductores movidos a las constantes de la página de normas (E2-09).
 - Circuitos entre niveles: niveles sin hoja suman su altura y los conductos verticales (`enlace`) encadenan las hojas (E2-03).
