@@ -42,6 +42,17 @@ class TestFeeders(unittest.TestCase):
         self.assertGreater(one["du_pct"], three["du_pct"])                                                  # the same current and length drops more on one phase and neutral
 
 
+class TestGroupedCircuits(unittest.TestCase):
+    def test_circuits_laid_together_get_a_bigger_cable_because_their_ampacity_goes_down(self):
+        from epc_aea90364 import aea_pipeline as P
+        row = {"TAG": "C-01", "DESCRIPCION": "X", "CARGA": 60, "UNIDAD_CARGA": "A", "LONGITUD_m": 20, "FASE": "3F", "TOPOLOGY": "single", "KIND": "auto", "METODO": "B1", "AISLACION": "pvc", "MATERIAL": "cu"}
+        alone, _ = P.calculate(TABLERO, [row])
+        together, _ = P.calculate(TABLERO, [{**row, "AGRUP_CIRCUITOS": 3}])
+        self.assertGreater(together["C-01"]["S"], alone["C-01"]["S"])
+        empty, _ = P.calculate(TABLERO, [{**row, "AGRUP_CIRCUITOS": None}])
+        self.assertEqual(empty["C-01"]["S"], alone["C-01"]["S"])                                              # empty is alone, not an error
+
+
 class TestMemoWithFeeders(unittest.TestCase):
     def build(self, feeders, board=None, upstream=None):
         circuits = [{"tag": "C-01", "description": "ALIM", "load": 10, "unit": "A", "topology": "single", "phase": "3F", "length_m": 10, "kind": "auto", "parent_tag": ""}]

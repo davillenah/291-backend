@@ -34,6 +34,7 @@ def options() -> dict:
 
 
 MAX_CIRCUITS = 150
+MAX_GROUPED = 20
 
 
 def _validate_board(b: dict, e: Dict[str, str]) -> None:
@@ -77,6 +78,11 @@ def _validate_wiring(k: str, c: dict, e: Dict[str, str]) -> None:
             e[f"{k}.{field}"] = "empty or one of " + ", ".join(allowed)
 
 
+def _validate_grouped(k: str, c: dict, e: Dict[str, str]) -> None:
+    if c.get("grouped") is not None and not 1 <= c["grouped"] <= MAX_GROUPED:
+        e[f"{k}.grouped"] = f"between 1 and {MAX_GROUPED} (or empty: what the plan counts)"
+
+
 def _validate_circuit(i: int, c: dict, tags: list, parents: set, e: Dict[str, str]) -> None:
     t = c["tag"].strip()
     k = f"circuit:{t or i + 1}"
@@ -96,6 +102,7 @@ def _validate_circuit(i: int, c: dict, tags: list, parents: set, e: Dict[str, st
         e[f"{k}.load"] = "must be > 0"
     if c["length_m"] < 0:
         e[f"{k}.length_m"] = "must be >= 0"
+    _validate_grouped(k, c, e)
     for fld, msg in repository.route_errors(c.get("route") or []).items():
         e[f"{k}.route.{fld}"] = msg
     for fld in ("fp", "efficiency"):

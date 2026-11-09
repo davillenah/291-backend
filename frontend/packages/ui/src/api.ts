@@ -212,7 +212,7 @@ export interface SldBoard { name: string; voltage_v: number; system: string; icc
 export interface SldSegment { kind: string; length_m: number; label: string; ambient_c: number | null; soil_c: number | null; rho_kmw: number | null; circuits: number; depth_m: number | null }
 export interface SldCircuit {
   tag: string; description: string; load: number | null; unit: string; destination: string; parent_tag: string; topology: string; phase: string;
-  length_m: number; length_source?: string; fp: number | null; efficiency: number | null; kind: string; notes: string; cable_type: string; method?: string; insulation?: string; material?: string; route?: SldSegment[];
+  length_m: number; length_source?: string; fp: number | null; efficiency: number | null; kind: string; notes: string; cable_type: string; method?: string; insulation?: string; material?: string; grouped?: number | null; route?: SldSegment[];
 }
 export interface SldTitleblock {
   company: string; company_cuit: string; client: string; client_cuit: string; drawn_by: string; checked_by: string; approved_by: string;
@@ -220,7 +220,7 @@ export interface SldTitleblock {
   drawing_type: string; replaces: string; replaced_by: string; internal_code: string;
 }
 /** Where the length of a circuit comes from now: `used` is what the calculation takes (the plan's or the board's), the other value is shown beside it. */
-export interface LengthInfo { setting: string; used: "plan" | "data"; data_m: number; plan_m: number | null; plan_max_m: number | null; plan_total_m: number | null; levels: string[]; moments: boolean; reason: string; fallback: boolean }
+export interface LengthInfo { plan_grouped?: number | null; setting: string; used: "plan" | "data"; data_m: number; plan_m: number | null; plan_max_m: number | null; plan_total_m: number | null; levels: string[]; moments: boolean; reason: string; fallback: boolean }
 /** An acometida: a cable that feeds the board (empty method, insulation or material: the design criteria). */
 export interface SldFeeder { name: string; source: string; phase: string; length_m: number; load_a: number | null; together?: boolean; method?: string; insulation?: string; material?: string }
 /** What the calculation gave for an acometida. */

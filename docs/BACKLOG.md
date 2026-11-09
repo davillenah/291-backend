@@ -12,10 +12,10 @@ Actualizado: 2026-11-08.
 
 ## Siguiente
 1. `E1-10` Factores de demanda por tipo de carga según la norma y fase guardada en el circuito.
-2. `E2-02` Agrupamiento tomado del plano.
-3. `E2-03` Circuitos entre niveles.
-4. `E2-04` DXF del unifilar al emitir.
-5. `E2-05` Constantes a verificar del motor AEA.
+2. `E2-03` Circuitos entre niveles.
+3. `E2-04` DXF del unifilar al emitir.
+4. `E2-05` Constantes a verificar del motor AEA.
+5. `E2-06` Plantillas de circuitos por familia.
 
 ## Disciplina eléctrica: hoja de ruta para terminarla
 
@@ -42,7 +42,7 @@ Cada documento deja de ser `files` en `shared/schemas/document-catalog.json`. Se
 
 ### E2 · Cerrar lo que quedó a medias
 - [x] **E2-01** (2026-11-09) El unifilar dibuja todas las acometidas del tablero (cada una con su cable de entrada, su Q-GRAL y su texto sobre la misma barra) y las que alimentan juntas (campo nuevo «Alimenta junto con las otras marcadas», cables en paralelo de la misma fuente) se reparten la corriente de la cabecera; las no marcadas (red y grupo) llevan cada una toda. Las acometidas se separan 105 mm: más de tres pueden salir del recuadro.
-- [ ] **E2-02** Agrupamiento tomado del plano: el motor ya baja la Iz por agrupamiento, pero hoy se carga a mano. Faltan un campo de agrupamiento por circuito (no está en el formulario ni en `AGRUP_CIRCUITOS`) y que el plano lo cuente por tramo de bandeja o conduit (`carries`).
+- [x] **E2-02** (2026-11-09) El agrupamiento se toma del plano: cada circuito tiene un campo «Agrupados» (circuitos tendidos juntos, baja la corriente admisible) y, vacío, usa los que el plano cuenta en su tramo más cargado de bandeja o conduit (el máximo entre las hojas); con valor, manda el valor. Sin plano, ninguno. Se cuenta cada circuito de la canalización por igual: no distingue separación entre cables.
 - [ ] **E2-03** Circuitos entre niveles:
   - que los niveles que el cable atraviesa sin hoja propia sumen su altura;
   - que el diseño automático y el dimensionado de canalizaciones trabajen sobre varias hojas;
