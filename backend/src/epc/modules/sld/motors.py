@@ -24,18 +24,18 @@ TEXT: Dict[str, Dict[str, str]] = {
 }
 
 
+def _start(r: dict, top: str) -> dict:
+    """One motor circuit with its start from the engine."""
+    from epc_aea90364 import aea_motor as M
+    length = float(r.get("largo_m") or 0.0)
+    s = M.caida_arranque(float(r["Ib"]), top, length, float(r["S"]), str(r.get("material") or "cu"), int(r.get("fases") or 3))
+    return {"tag": r["tag"], "topology": top, "kw": float(r.get("p_kw") or 0.0), "in_a": float(r["Ib"]), "section": r["S"], "length": length, **s}
+
+
 def motors(saved: dict, rows: List[dict]) -> List[dict]:
     """The motor circuits of a board with their start: tag, starter, P, In, cable and the engine's start result."""
-    from epc_aea90364 import aea_motor as M
     kinds = {c["tag"]: c.get("topology", "single") for c in saved.get("circuits", [])}
-    out = []
-    for r in rows:
-        top = kinds.get(r["tag"], "single")
-        if top not in MOTOR_TOPOLOGIES or not r.get("S") or not r.get("Ib"):
-            continue
-        s = M.caida_arranque(float(r["Ib"]), top, float(r.get("largo_m") or 0.0), float(r["S"]), str(r.get("material") or "cu"), int(r.get("fases") or 3))
-        out.append({"tag": r["tag"], "topology": top, "kw": float(r.get("p_kw") or 0.0), "in_a": float(r["Ib"]), "section": r["S"], "length": float(r.get("largo_m") or 0.0), **s})
-    return out
+    return [_start(r, kinds[r["tag"]]) for r in rows if kinds.get(r["tag"]) in MOTOR_TOPOLOGIES and r.get("S") and r.get("Ib")]
 
 
 def _state(m: dict, w: Dict[str, str]) -> str:
@@ -46,17 +46,19 @@ def _rows(b: dict, w: Dict[str, str]) -> List[str]:
     return [f"| {b['name']} | {m['tag']} | {m['topology']} | {_n(m['kw'])} | {_n(m['in_a'])} | {_n(m['k_arr'])} | {_n(m['i_arranque_a'])} | {_n(m['section'])} | {_n(m['length'])} | {'–' if m['caida_pct'] is None else _n(m['caida_pct'])} | {_n(m['limite_pct'])} | {_state(m, w)} |" for m in b["motors"]]
 
 
+def _table(boards: List[dict], w: Dict[str, str]) -> List[str]:
+    head = f"| {w['board']} | {w['motor']} | {w['starter']} | {w['p']} | {w['in']} | {w['k']} | {w['iarr']} | {w['cable']} | {w['l']} | {w['du']} | {w['limit']} | {w['state']} |"
+    table = [head, "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"] + [r for b in boards for r in _rows(b, w)]
+    return table if len(table) > 2 else table + [f"| {w['none']} | | | | | | | | | | | |"]
+
+
 def motor_text(boards: List[dict], lang: str) -> str:
     """The study as Markdown (`boards`: name, motors (see `motors`)): the table of motors and the ones that fail."""
     w = TEXT["es" if str(lang).startswith("es") else "en"]
     if not boards:
         return f"# {w['title']}\n\n{w['missing']}\n"
-    head = f"| {w['board']} | {w['motor']} | {w['starter']} | {w['p']} | {w['in']} | {w['k']} | {w['iarr']} | {w['cable']} | {w['l']} | {w['du']} | {w['limit']} | {w['state']} |"
-    table = [head, "|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|"] + [r for b in boards for r in _rows(b, w)]
-    if len(table) == 2:
-        table.append(f"| {w['none']} | | | | | | | | | | | |")
     fails = [w["o_fail"].format(t=m["tag"], b=b["name"]) for b in boards for m in b["motors"] if m["cumple"] is False]
-    return "\n".join([f"# {w['title']}", "", w["intro"], ""] + table + ["", f"## {w['obs']}", ""] + [f"- {o}" for o in fails or [w["o_none"]]] + ["", f"## {w['assume']}", "", f"- {w['a1']}", f"- {w['a2']}", f"- {w['a3']}", ""])
+    return "\n".join([f"# {w['title']}", "", w["intro"], ""] + _table(boards, w) + ["", f"## {w['obs']}", ""] + [f"- {o}" for o in fails or [w["o_none"]]] + ["", f"## {w['assume']}", "", f"- {w['a1']}", f"- {w['a2']}", f"- {w['a3']}", ""])
 
 
 def collect(d: Path) -> List[dict]:

@@ -5,6 +5,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 ## [Unreleased]
 
 ### Added
+- Estudio de protección contra descargas atmosféricas generado (E3-13).
 - Fuerza motriz, climatización, equipotencialidad, transferencia en el unifilar y motor de descargas atmosféricas (E3-01, E3-02, E3-06, E3-07, E3-08).
 - Informe técnico eléctrico generado (E4-01).
 - Defectos F2, F4, F6 y F7 de `RESULTADOS.md` resueltos o comprobados (E2-08).

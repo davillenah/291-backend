@@ -50,6 +50,7 @@ def _validate_board(b: dict, e: Dict[str, str]) -> None:
     _check_demand(b, e)
     _check_source(b, e)
     _check_earth(b, e)
+    _check_lightning(b, e)
     _check_pf_target(b, e)
     _check_ups(b, e)
     if not 0.1 <= b["fp_default"] <= 1:
@@ -77,6 +78,12 @@ def _check_ups(b: dict, e: Dict[str, str]) -> None:
 def _check_pf_target(b: dict, e: Dict[str, str]) -> None:
     if b.get("pf_target", 0) and not 0.8 <= b["pf_target"] <= 1:
         e["board.pf_target"] = "between 0.8 and 1 (or 0: the one of the tables)"
+
+
+def _check_lightning(b: dict, e: Dict[str, str]) -> None:
+    for k in ("lightning_l_m", "lightning_w_m", "lightning_h_m", "lightning_ng"):
+        if b.get(k, 0) < 0:
+            e[f"board.{k}"] = "must be >= 0"
 
 
 def _check_earth(b: dict, e: Dict[str, str]) -> None:

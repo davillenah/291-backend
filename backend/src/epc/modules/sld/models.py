@@ -14,6 +14,15 @@ class Board(BaseModel):
     trafo_uk_pct: float = 6                 # its short-circuit voltage (%)
     earth_ohm: float = 0                    # resistance of the earth electrode (ohm; 0: not given): the earthing study checks it against what the differential asks for
     soil_rho: float = 0                     # resistivity of the soil (ohm.m; 0: not given): without the resistance, the study proposes rods from it
+    lightning_l_m: float = 0                # structure for the lightning study: length, width, height (m; 0: not given) and ground flash density Ng (1/km2.year)
+    lightning_w_m: float = 0
+    lightning_h_m: float = 0
+    lightning_ng: float = 0
+    lightning_env: str = ""                 # surroundings and risk factors by the keys of the norms page (empty: the typical ones)
+    lightning_structure: str = ""
+    lightning_content: str = ""
+    lightning_occupancy: str = ""
+    lightning_consequences: str = ""
     pf_target: float = 0                    # power factor the reactive compensation aims at (0: the one of the tables)
     ups_minutes: float = 15                 # autonomy of the UPS of the board (minutes)
     demand_factor: float = 1.0              # simultaneity of the loads of the board (maximum demand / installed power): the load schedule gives the demand with it
