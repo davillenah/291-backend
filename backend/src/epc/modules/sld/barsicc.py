@@ -9,12 +9,11 @@ from epc.modules.sld import boards, lengths, repository, results
 def _feeder(d: Path, up_id: str, tag: str) -> Optional[dict]:
     """The cable of the circuit of the upstream board that feeds the board: its section and the length it uses; None while that board has no calculation or the circuit is not in it."""
     saved = repository.load_input(d, up_id) or {}
-    rows = {r["tag"]: r for r in results.calculation(d, up_id)["rows"]}
-    circuit = next((c for c in lengths.apply(d, saved).get("circuits", []) if c.get("tag") == tag), None)
-    row = rows.get(tag)
-    if not circuit or not row or not row.get("S"):
+    section = next((r.get("S") for r in results.calculation(d, up_id)["rows"] if r["tag"] == tag), None)
+    length = next((c.get("length_m") for c in lengths.apply(d, saved).get("circuits", []) if c.get("tag") == tag), None)
+    if not (section and length is not None):
         return None
-    return {"section_mm2": float(row["S"]), "length_m": float(circuit.get("length_m") or 0), "board": (saved.get("board") or {}).get("name") or up_id}
+    return {"section_mm2": float(section), "length_m": float(length), "board": (saved.get("board") or {}).get("name") or up_id}
 
 
 def _ik_from(feeder: dict, volts: float, up_ik_a: float) -> Optional[float]:

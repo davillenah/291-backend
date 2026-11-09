@@ -9,6 +9,7 @@ class Board(BaseModel):
     system: str = "TN-S"                    # TN-S | TN-C-S | TT | IT
     icc_ka: float = 10
     fp_default: float = 0.85
+    demand_factor: float = 1.0              # simultaneity of the loads of the board (maximum demand / installed power): the load schedule gives the demand with it
     frequency_hz: float = 50
     project: str = ""
     feeder_length_m: float = 20             # supply cable length (acometida)

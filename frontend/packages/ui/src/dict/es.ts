@@ -371,6 +371,7 @@ export const es = {
     "sld.name": "Nombre del tablero",
     "sld.voltage": "Tensión (V)",
     "sld.system": "Sistema",
+    "sld.demand": "Factor de simultaneidad (demanda / instalada)",
     "sld.icc": "Icc (kA)",
     "sld.fp": "Factor de potencia",
     "sld.freq": "Frecuencia (Hz)",

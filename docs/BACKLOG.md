@@ -11,8 +11,8 @@ Actualizado: 2026-11-08.
 - **(Dueño)** marca lo que el programa no puede hacer (aprobar normas, conseguir archivos reales, decidir): se recuerda al dueño, no se ejecuta.
 
 ## Siguiente
-1. `E1-08` Planilla de cargas con reparto por fase y demanda.
-2. `E1-09` Cortocircuito desde la red y el transformador, Icc mínima por barra y valor de pico.
+1. `E1-09` Cortocircuito desde la red y el transformador, Icc mínima por barra y valor de pico.
+2. `E1-10` Factores de demanda por tipo de carga según la norma y fase guardada en el circuito.
 3. `E2-01` El unifilar dibuja todas las acometidas.
 4. `E2-02` Agrupamiento tomado del plano.
 5. `E2-03` Circuitos entre niveles.
@@ -35,7 +35,8 @@ Cada documento deja de ser `files` en `shared/schemas/document-catalog.json`. Se
 - [x] **E1-04** (2026-11-08) Planilla de cargas (`load_schedule`): una fila por circuito de cada tablero (carga, fases, tensión, Ib, In y potencia aparente) y un TOTAL por tablero que suma los circuitos con cargas (no el alimentador de un grupo); generada de las memorias de los tableros, XLSX al emitir. Falta el reparto por fase (R/S/T) y los factores de demanda → `E1-08`.
 - [x] **E1-05** (2026-11-08) Memoria de cables y canalizaciones (`raceway_memo`, documento nuevo del catálogo): cada vez que el diseño automático dimensiona una hoja se guarda su resultado y se rehace el documento del proyecto (por hoja: cable de cada circuito con el largo del plano y los plenos, y menor conduit o bandeja de cada tramo con su ocupación y los avisos); PDF al emitir.
 - [x] **E1-07** (2026-11-08) Icc de barras seguida desde la alimentación: un tablero alimentado por un circuito de otro recibe la Icc de las barras de arriba reducida por el cable que los une (`short_circuit.ik_aguas_abajo`, cobre a 20 °C y X = 0,08 Ω/km, conservador para el aluminio) y el estudio de cortocircuito muestra la tabla declarada/calculada y avisa cuando la Icc declarada es menor que la que llega. El tablero de cabecera usa la declarada. Falta: red y transformador como origen (hoy la cabecera es un dato), Icc mínima por barra, decaimiento y valor de pico → `E1-09`.
-- [ ] **E1-08** Planilla de cargas con reparto por fase (R/S/T, equilibrio) y factores de demanda y simultaneidad (`aea_demand`).
+- [x] **E1-08** (2026-11-08) Planilla de cargas con reparto por fase y simultaneidad: cada circuito monofásico se propone en la fase menos cargada (el mayor primero) y el trifásico se reparte en tercios; el TOTAL de cada tablero trae R/S/T y el desequilibrio contra el 30 % de la norma (`imbalance_phases`), y una fila DEMAND con el total por el factor de simultaneidad que el tablero declara (campo nuevo `demand_factor`, 1 por defecto, en el formulario del tablero). La fase propuesta no se guarda ni se dibuja en el unifilar; los factores por tipo de carga de la norma no se aplican → `E1-10`.
+- [ ] **E1-10** Factores de demanda por tipo de carga (iluminación general, TUG, TUE, motores) con los coeficientes de `aea_demand` y la fase de cada circuito guardada y dibujada en el unifilar.
 - [ ] **E1-09** Cortocircuito desde la red (Sk o Ik de la compañía) y el transformador (Sn, uk, Pcu) como origen de la cabecera, Icc mínima por barra (c_min, R caliente) y valor de pico con κ (`short_circuit`, `aea_icc_decay`).
 - [x] **E1-06** (2026-11-08) Emitir ofrece generar lo que falte: la pantalla avisa qué documentos de la plataforma (estudios, listas de cables, planilla de cargas, listados) están sin hacer y el botón «Generar lo que falta» calcula los tableros que no tienen memoria o están atrasados y rehace esos documentos antes de armar el transmittal (`POST /issuing/generate`). La memoria de cables y canalizaciones solo se hace desde el diseño automático del plano.
 

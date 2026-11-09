@@ -371,6 +371,7 @@ export const en = {
     "sld.name": "Board name",
     "sld.voltage": "Voltage (V)",
     "sld.system": "System",
+    "sld.demand": "Simultaneity factor (demand / installed)",
     "sld.icc": "Icc (kA)",
     "sld.fp": "Power factor",
     "sld.freq": "Frequency (Hz)",
