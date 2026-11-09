@@ -14,7 +14,7 @@ TEXT: Dict[str, Dict[str, str]] = {
         "summary": "Resumen", "board": "Tablero", "system": "Esquema", "icc": "Icc barras (kA)", "circuits": "Circuitos", "icu_bad": "Poder de corte insuficiente", "trip_bad": "Disparo no garantizado", "state": "Estado",
         "ok": "Cumple", "fails": "Revisar", "stale": "Memoria desactualizada", "none": "Sin memoria", "findings": "Hallazgos", "no_findings": "Ninguna protección tiene un poder de corte menor que la Icc de sus barras y todas disparan con la Icc mínima.",
         "detail": "Detalle de", "tag": "TAG", "device": "Dispositivo", "curve": "Curva", "in": "In (A)", "icu": "Icu (kA)", "icc_min": "Icc mín (A)", "kin": "k·In (A)", "trip": "Disparo", "icu_ok": "Poder de corte",
-        "yes": "sí", "no": "NO", "unknown": "—", "assume": "Supuestos", "source": "La Icc de las barras de un tablero alimentado por otro se sigue desde las barras de arriba, restando el cable que los une (cobre a 20 °C, X = 0,08 Ω/km); el tablero de cabecera usa la que se declaró.", "chain": "Icc de las barras desde la alimentación", "declared": "Declarada (kA)", "calculated": "Calculada (kA)", "feeder": "Alimentado por", "cable": "Cable", "low_declared": "{board}: la Icc declarada ({declared} kA) es menor que la que llega por el cable ({calc} kA): las protecciones se verificaron contra una corriente menor.",
+        "yes": "sí", "no": "NO", "unknown": "—", "assume": "Supuestos", "source": "La Icc de las barras de un tablero alimentado por otro se sigue desde las barras de arriba, restando el cable que los une (cobre, X = 0,08 Ω/km); el tablero de cabecera con red o transformador la calcula de ellos (Sk de la red, uk del transformador), y sin esos datos usa la declarada. Máxima: c = 1,05 y cobre a 20 °C; mínima: c = 0,95 y cobre a 70 °C; pico: κ·√2·Ik″. Los factores están por verificar contra la norma.", "chain": "Icc de las barras desde la alimentación", "declared": "Declarada (kA)", "calculated": "Máxima calculada (kA)", "minimum": "Mínima (kA)", "peak": "Pico ip (kA)", "network": "Red / transformador", "feeder": "Alimentado por", "cable": "Cable", "low_declared": "{board}: la Icc declarada ({declared} kA) es menor que la que llega por el cable ({calc} kA): las protecciones se verificaron contra una corriente menor.",
         "missing": "Todavía no hay ningún tablero calculado.", "fail_icu": "poder de corte {icu} kA menor que la Icc {icc} kA", "fail_trip": "Icc mínima {min} A menor que {k}·In = {need} A",
     },
     "en": {
@@ -22,7 +22,7 @@ TEXT: Dict[str, Dict[str, str]] = {
         "summary": "Summary", "board": "Board", "system": "System", "icc": "Icc bars (kA)", "circuits": "Circuits", "icu_bad": "Breaking capacity too low", "trip_bad": "Trip not guaranteed", "state": "State",
         "ok": "Complies", "fails": "Review", "stale": "Memo out of date", "none": "No memo", "findings": "Findings", "no_findings": "No protection has a breaking capacity below the Icc of its bars and all of them trip with the minimum Icc.",
         "detail": "Detail of", "tag": "TAG", "device": "Device", "curve": "Curve", "in": "In (A)", "icu": "Icu (kA)", "icc_min": "Icc min (A)", "kin": "k·In (A)", "trip": "Trip", "icu_ok": "Breaking capacity",
-        "yes": "yes", "no": "NO", "unknown": "—", "assume": "Assumptions", "source": "The Icc at the bars of a board fed by another one is followed from the bars above, subtracting the cable between them (copper at 20 °C, X = 0.08 Ω/km); the head board uses the one declared.", "chain": "Icc at the bars from the supply", "declared": "Declared (kA)", "calculated": "Calculated (kA)", "feeder": "Fed from", "cable": "Cable", "low_declared": "{board}: the declared Icc ({declared} kA) is lower than the one that arrives through the cable ({calc} kA): the protections were checked against a smaller current.",
+        "yes": "yes", "no": "NO", "unknown": "—", "assume": "Assumptions", "source": "The Icc at the bars of a board fed by another one is followed from the bars above, subtracting the cable between them (copper, X = 0.08 Ω/km); a head board with a network or a transformer gets it from them (network Sk, transformer uk), and without those data it uses the declared one. Maximum: c = 1.05 and copper at 20 °C; minimum: c = 0.95 and copper at 70 °C; peak: κ·√2·Ik″. The factors are still to be verified against the standard.", "chain": "Icc at the bars from the supply", "declared": "Declared (kA)", "calculated": "Maximum calculated (kA)", "minimum": "Minimum (kA)", "peak": "Peak ip (kA)", "network": "Network / transformer", "feeder": "Fed from", "cable": "Cable", "low_declared": "{board}: the declared Icc ({declared} kA) is lower than the one that arrives through the cable ({calc} kA): the protections were checked against a smaller current.",
         "missing": "No board has been calculated yet.", "fail_icu": "breaking capacity {icu} kA below the Icc {icc} kA", "fail_trip": "minimum Icc {min} A below {k}·In = {need} A",
     },
 }
@@ -86,9 +86,10 @@ def _chain_rows(boards: List[dict], chain: Dict[str, dict], w: Dict[str, str]) -
     fed = [(b, chain[b["id"]]) for b in boards if chain.get(b["id"], {}).get("calculated_ka")]
     if not fed:
         return []
-    rows = [f"| {w['board']} | {w['feeder']} | {w['cable']} | {w['declared']} | {w['calculated']} |", "|---|---|---|---:|---:|"]
+    rows = [f"| {w['board']} | {w['feeder']} | {w['cable']} | {w['declared']} | {w['calculated']} | {w['minimum']} | {w['peak']} |", "|---|---|---|---:|---:|---:|---:|"]
     for b, c in fed:
-        rows.append(f"| {b['name']} | {c['from']} | {_n(c['section_mm2'])} mm² × {_n(c['length_m'])} m | {_n(c['declared_ka'])} | {_n(c['calculated_ka'])} |")
+        cable = f"{_n(c['section_mm2'])} mm² × {_n(c['length_m'])} m" if c.get("section_mm2") else "—"
+        rows.append(f"| {b['name']} | {w['network'] if c['from'] == 'source' else c['from']} | {cable} | {_n(c['declared_ka'])} | {_n(c['calculated_ka'])} | {_n(c.get('min_ka'))} | {_n(c.get('peak_ka'))} |")
     return [f"## {w['chain']}", ""] + rows + [""]
 
 

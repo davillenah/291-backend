@@ -421,6 +421,22 @@ class TestSld(unittest.TestCase):
         self.assertEqual((fed["from"], fed["declared_ka"]), (BOARD["name"], 30))
         self.assertTrue(0 < fed["calculated_ka"] < 25, fed)                                                 # the cable between them lowers the current of the bars above
 
+    def test_a_head_board_with_a_transformer_gets_its_icc_from_the_source_and_the_boards_below_follow_it(self):
+        from epc.modules.sld import barsicc
+        source = {"net_sk_mva": 500, "trafo_kva": 1000, "trafo_uk_pct": 6, "voltage_v": 400}
+        self.c.put(self.base, json={"board": {**BOARD, **source}, "circuits": CIRCUITS, "titleblock": TB})
+        self.gen({"diagrams": "none"})
+        self.wait()
+        bid = self.c.post(self.base + "/boards", json={"name": "TS-1", "supplied_from": "tgbt-01-tablero-de-prueba", "supply_tag": "C-01"}).json()["board_id"]
+        self.c.put(self.base, params={"board": bid}, json={"board": {**BOARD, "name": "TS-1", "supplied_from": "tgbt-01-tablero-de-prueba", "supply_tag": "C-01"}, "circuits": CIRCUITS[1:2], "titleblock": TB})
+        followed = barsicc.follow(self.root / "ACME" / "P-1")
+        head, fed = followed["tgbt-01-tablero-de-prueba"], followed[bid]
+        self.assertAlmostEqual(head["calculated_ka"], 24.41, delta=0.05)                                    # 1000 kVA, uk 6 %, network 500 MVA, 400 V
+        self.assertEqual(head["from"], "source")
+        self.assertTrue(head["min_ka"] < head["calculated_ka"] < head["peak_ka"])                           # minimum below, peak above
+        self.assertTrue(fed["calculated_ka"] < head["calculated_ka"] and fed["min_ka"] < fed["calculated_ka"], fed)   # below the cable: less, and its minimum below its maximum
+        self.assertEqual(self.c.put(self.base, json={"board": {**BOARD, "trafo_uk_pct": 50}, "circuits": CIRCUITS, "titleblock": TB}).status_code, 422)
+
     def test_users_cannot_use_it(self):
         settings.role = "auditor"            # reviews only: the engineering is for the engineering team and the organization that owns the project
         self.assertEqual(self.c.get(self.base).status_code, 403)

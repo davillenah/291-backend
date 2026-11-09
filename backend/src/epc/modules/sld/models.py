@@ -9,6 +9,9 @@ class Board(BaseModel):
     system: str = "TN-S"                    # TN-S | TN-C-S | TT | IT
     icc_ka: float = 10
     fp_default: float = 0.85
+    net_sk_mva: float = 0                   # short-circuit power of the utility network feeding the head board (MVA; 0: not given)
+    trafo_kva: float = 0                    # transformer feeding the head board (kVA; 0: none)
+    trafo_uk_pct: float = 6                 # its short-circuit voltage (%)
     demand_factor: float = 1.0              # simultaneity of the loads of the board (maximum demand / installed power): the load schedule gives the demand with it
     frequency_hz: float = 50
     project: str = ""
