@@ -194,6 +194,14 @@ def calcular_ik(un_v, c, red=None, trafo=None, cables=None, aplicar_kt=False):
             "c": c, "advertencias": adv}
 
 
+def ik_aguas_abajo(un_v, ik_arriba_a, seccion_mm2, longitud_m, n_paralelo=1, c=C_MAX_BT_TOL_6):
+    """Ik'' máxima [A] en las barras de un tablero alimentado por un cable de cobre desde otras barras con Ik'' conocida (c·Un/(√3·|Z|), Z = red equivalente aguas arriba + cable).
+    R del cobre a 20 °C (valor máximo de Ik) y X típica del cable; una sección que no esté tabulada da ValueError. El aluminio da una Ik menor: usar cobre es conservador. [VERIFICAR]"""
+    from epc_aea90364.aea_conductors import X_CABLE_OHM_KM, resistencia_cu_ohm_km
+    cable = {"r_ohm_km": resistencia_cu_ohm_km(seccion_mm2, 20.0), "x_ohm_km": X_CABLE_OHM_KM, "longitud_m": longitud_m, "n_paralelo": n_paralelo}
+    return calcular_ik(un_v, c, red={"ik_a": ik_arriba_a}, cables=[cable])["ik_a"]
+
+
 def aporte_motor(sr_va, un_v, ilr_ir, c):
     """Aporte inicial [A] de un motor asíncrono: Ik''_M = c·(I_LR/I_rM)·I_rM. [VERIFICAR]
     Se suma ARITMÉTICAMENTE a Ik'' de la red (conservador)."""

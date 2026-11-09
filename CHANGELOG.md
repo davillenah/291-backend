@@ -5,6 +5,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 ## [Unreleased]
 
 ### Added
+- Short-circuit study follows the current from the supply: a board fed by a circuit of another one gets the Icc of the bars above reduced by the cable between them (new `short_circuit.ik_aguas_abajo`), and the study shows declared and calculated and warns when the declared Icc is lower than the one that arrives.
 - Issuing offers to make what is missing: the screen names the documents the platform makes (studies, cable lists, load schedule, board and circuit lists) that are not made yet and a button calculates the boards with no memo or an old one and makes those documents before the transmittal is prepared.
 - Cables and raceways memo of the project (electrical, new document `raceway_memo`): every time the automatic design sizes a sheet, what it sized is kept with the sheet and the memo is made again (cable of each circuit with the plan's length and plenums, conduit or tray of each stretch with its fill); issued as PDF.
 - Load schedule of the project (electrical, `load_schedule`): a row per circuit of every board (load, phases, voltage, design current, rating and apparent power) and a total per board, made again whenever a board is calculated and issued as XLSX.

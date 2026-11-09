@@ -30,6 +30,17 @@ class TestShortCircuitStudy(unittest.TestCase):
         self.assertIn("No protection has a breaking capacity below the Icc of its bars", text)
         self.assertIn("- Supuesto del motor.", text)
 
+    def test_the_icc_followed_from_the_supply_is_compared_with_the_declared_one(self):
+        fed = {**_board("TS1", [_circuit("C01")]), "id": "ts1"}
+        text = short_circuit_text([fed], "es", {"ts1": {"declared_ka": 10, "calculated_ka": 12.5, "from": "TGBT", "section_mm2": 95.0, "length_m": 40.0}})
+        self.assertIn("| TS1 | TGBT | 95 mm² × 40 m | 10 | 12.5 |", text)
+        self.assertIn("TS1: la Icc declarada (10 kA) es menor que la que llega por el cable (12.5 kA)", text)
+        self.assertNotIn("Ninguna protección tiene", text)                                            # there is a finding: it does not say there is none
+        ok = short_circuit_text([fed], "en", {"ts1": {"declared_ka": 10, "calculated_ka": 6.1, "from": "TGBT", "section_mm2": 95.0, "length_m": 40.0}})
+        self.assertIn("| 10 | 6.1 |", ok)
+        self.assertIn("No protection has a breaking capacity below", ok)                                 # a lower calculated Icc is no finding
+        self.assertNotIn("Icc at the bars from the supply", short_circuit_text([fed], "en", {"ts1": {"declared_ka": 10, "calculated_ka": None}}))
+
     def test_a_board_whose_memo_is_behind_the_data_is_marked(self):
         self.assertIn("Memoria desactualizada", short_circuit_text([_board("TS1", [_circuit("C01")], stale=True)], "es"))
 
