@@ -45,12 +45,18 @@ def _validate_board(b: dict, e: Dict[str, str]) -> None:
         e["board.system"] = "one of " + ", ".join(SYSTEMS)
     if not 0.1 <= b["icc_ka"] <= 100:
         e["board.icc_ka"] = "between 0.1 and 100 kA"
+    _check_demand(b, e)
     if not 0.1 <= b["fp_default"] <= 1:
         e["board.fp_default"] = "between 0.1 and 1"
     if b["frequency_hz"] not in (50, 60):
         e["board.frequency_hz"] = "50 or 60"
     if b["feeder_length_m"] < 0:
         e["board.feeder_length_m"] = "must be >= 0"
+
+
+def _check_demand(b: dict, e: Dict[str, str]) -> None:
+    if not 0.1 <= b.get("demand_factor", 1.0) <= 1:
+        e["board.demand_factor"] = "between 0.1 and 1"
 
 
 def _validate_wiring(k: str, c: dict, e: Dict[str, str]) -> None:

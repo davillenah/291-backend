@@ -158,12 +158,14 @@ class TestLoadChain(unittest.TestCase):
         row = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}["load_schedule"]
         self.assertEqual(row["status"], "in_review")
         lines = self.c.get(f"{self.eng}/documents/{row['id']}/source").json()["text"].splitlines()
-        self.assertEqual(lines[0], "board;circuit;parent;description;load;unit;phases;voltage_v;ib_a;in_a;kva")
+        self.assertEqual(lines[0], "board;circuit;parent;description;load;unit;phases;voltage_v;ib_a;in_a;kva;r_kva;s_kva;t_kva")
         by = {l.split(";")[1]: l.split(";") for l in lines[1:]}
         self.assertEqual((by["C01"][3], by["C01"][4], by["C01"][5], by["C01"][6]), ("Extractor", "11", "kW", "3F"))
         self.assertGreater(float(by["C01"][10]), 10)                                                    # 11 kW is more than 10 kVA of design current at 400 V... never less
-        leaves = sum(float(v[10]) for k, v in by.items() if k not in ("TOTAL", "C04"))                  # C04 is the feeder of a group: its loads are added, not it
+        leaves = sum(float(v[10]) for k, v in by.items() if k not in ("TOTAL", "DEMAND", "C04"))                  # C04 is the feeder of a group: its loads are added, not it
         self.assertAlmostEqual(float(by["TOTAL"][10]), leaves, delta=0.05 * len(by))
+        self.assertAlmostEqual(float(by["DEMAND"][10]), float(by["TOTAL"][10]), delta=0.01)                 # simultaneity 1 unless the board says otherwise
+        self.assertAlmostEqual(sum(float(by["TOTAL"][k]) for k in (11, 12, 13)), float(by["TOTAL"][10]), delta=0.05)          # the phases add up to the total
 
     def test_issuing_offers_to_make_what_is_missing_before_a_transmittal(self):
         self.put_loads()

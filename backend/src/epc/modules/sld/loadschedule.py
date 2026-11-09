@@ -37,17 +37,52 @@ def _board_rows(d: Path, bid: str) -> List[dict]:
     return [_row(name, volts, r, used.get(r["tag"], {}), r["tag"] in parents) for r in results.calculation(d, bid)["rows"]]
 
 
-def _with_totals(rows: List[dict]) -> List[dict]:
-    """The rows of a board followed by its total row: the apparent power of the circuits that are not feeders of a group."""
+PHASES = ("r_kva", "s_kva", "t_kva")
+
+
+def balance(rows: List[dict]) -> Dict[str, List[float]]:
+    """A phase for each single-phase circuit that carries load, proposed to even the three out (the biggest first, each on the least loaded phase); a three-phase one is a third on each. {circuit: [R, S, T] in kVA}."""
+    load = [0.0, 0.0, 0.0]
+    out: Dict[str, List[float]] = {}
+    for r in sorted((r for r in rows if not r["_feeder"]), key=lambda r: -r["_kva"]):
+        if r["phases"] == "3F":
+            share = [r["_kva"] / 3.0] * 3
+        else:
+            share = [0.0, 0.0, 0.0]
+            share[load.index(min(load))] = r["_kva"]
+        load = [a + b for a, b in zip(load, share)]
+        out[r["circuit"]] = share
+    return out
+
+
+def _unbalance(by_phase: List[float]) -> str:
+    """(Imax - Imin) / Imax in % of the three phases, said with its limit (AEA 90364-7-770 §8.3.4)."""
+    from epc_aea90364.aea_demand import DESEQUILIBRIO_MAX_PCT, imbalance_phases
+    r = imbalance_phases(by_phase)
+    return f"unbalance {r['desequilibrio_pct']:.1f} % (max {DESEQUILIBRIO_MAX_PCT:g} %)" + ("" if r["cumple"] else " REVIEW")
+
+
+def _with_totals(rows: List[dict], demand_factor: float = 1.0) -> List[dict]:
+    """The rows of a board with the phase each circuit loads, followed by TOTAL (apparent power per phase and the unbalance between them) and DEMAND (the total times the simultaneity of the board)."""
     if not rows:
         return rows
-    total = sum(r["_kva"] for r in rows if not r["_feeder"])
-    return rows + [{"board": rows[0]["board"], "circuit": "TOTAL", "description": "", "kva": f"{total:.2f}"}]
+    split = balance(rows)
+    for r in rows:
+        r.update(dict(zip(PHASES, [f"{x:.2f}" if x else "" for x in split.get(r["circuit"], [0, 0, 0])])))
+    sums = [sum(v[k] for v in split.values()) for k in range(3)]
+    total = sum(sums)
+    name = rows[0]["board"]
+    return rows + [{"board": name, "circuit": "TOTAL", "description": _unbalance(sums), "kva": f"{total:.2f}", **dict(zip(PHASES, [f"{x:.2f}" for x in sums]))},
+                   {"board": name, "circuit": "DEMAND", "description": f"simultaneity {demand_factor:g}", "kva": f"{total * demand_factor:.2f}"}]
+
+
+def _demand_factor(d: Path, bid: str) -> float:
+    return float(((repository.load_input(d, bid) or {}).get("board") or {}).get("demand_factor") or 1.0)
 
 
 def collect(d: Path) -> List[dict]:
     """Every circuit of the project with its load, board by board, each board closed with its total."""
-    return [row for bid in repository.board_ids(d) for row in _with_totals(_board_rows(d, bid))]
+    return [row for bid in repository.board_ids(d) for row in _with_totals(_board_rows(d, bid), _demand_factor(d, bid))]
 
 
 def publish(d: Path) -> bool:

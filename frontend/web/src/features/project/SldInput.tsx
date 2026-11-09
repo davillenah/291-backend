@@ -274,7 +274,7 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
     field(label, <input list={group === "titleblock" && ["drawn_by", "checked_by", "approved_by"].includes(k as string) ? "sld-people" : undefined}
       value={String((data[group] as unknown as Record<string, unknown>)[k] ?? "")} onChange={(e) => set(group, { [k]: e.target.value } as never)} />);
   const numeric = (k: keyof SldData["board"], label: Key, step = "any") =>
-    field(label, <input type="number" step={step} value={String(data.board[k])} onChange={(e) => set("board", { [k]: Number(e.target.value) } as never)} />);
+    field(label, <input type="number" step={step} value={String(data.board[k] ?? (k === "demand_factor" ? 1 : ""))} onChange={(e) => set("board", { [k]: Number(e.target.value) } as never)} />);
   const sel = (value: string, items: string[], on: (v: string) => void) => <select value={value} onChange={(e) => on(e.target.value)}>{items.map((x) => <option key={x}>{x}</option>)}</select>;
   const running = status?.state === "running";
   const memoReady = !!memo.data?.available && !memo.data.stale && !dirty;                // the diagram is drawn only from a memo calculated on the current data
@@ -310,6 +310,7 @@ function BoardEditor({ part, client, code, board, boards, onOpenFiles, onOpenPar
           {field("sld.system", sel(data.board.system, o.systems, (v) => set("board", { system: v })))}
           {numeric("icc_ka", "sld.icc")}
           {numeric("fp_default", "sld.fp", "0.01")}
+          {numeric("demand_factor", "sld.demand", "0.01")}
           {field("sld.freq", sel(String(data.board.frequency_hz), ["50", "60"], (v) => set("board", { frequency_hz: Number(v) })))}
           {text("project", "board", "sld.project")}
           {numeric("feeder_length_m", "sld.feeder")}
