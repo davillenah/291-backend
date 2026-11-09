@@ -48,18 +48,13 @@ Cada documento deja de ser `files` en `shared/schemas/document-catalog.json`. Se
 - [ ] **E2-05** Constantes a verificar en la página de normas: las 73 marcas `[VERIFICAR]` del motor AEA. Por ejemplo, la reactancia de 0,08 Ω/km, las resistencias y la sección mínima del aluminio, las temperaturas del conductor, los k térmicos y los tiempos de `cable_thermal`. También los criterios de emergencia antipánico y el factor 0,9 del motor de iluminación, y poder **agregar** medidas a las listas comerciales (hoy solo se corrigen).
 - [ ] **E2-06** Plantillas de circuitos por familia (iluminación, tomas, climatización, motores) con cable y protección típicos, en el catálogo de la organización (junto a los circuitos típicos).
 - [ ] **E2-07** Un plano por piso (`per_floor`) también para el troncal de bandejas, los planos de bandejas de cada sistema, fuerza motriz y climatización.
-- [ ] **E2-08** Defectos de comportamiento de `docs/refactor/RESULTADOS.md`:
-  - F2: el informe de alimentador no aplica «XLPE sin método = B2».
-  - F4: el analizador de IA fuerza `tool_choice`.
-  - F5: aislación por defecto PVC en el motor y XLPE en los criterios.
-  - F6: Ib contra el 66 % en la caída de iluminación del informe de alimentador.
-  - F8: vocabularios de emisión distintos.
-  - Comprobar si F7 (30 mA fijo en los dibujos) quedó resuelto con F3.
+- [x] **E2-08** (2026-11-09) Defectos de comportamiento de `docs/refactor/RESULTADOS.md`: F2 (el informe de alimentador aplica «XLPE sin método = B2»), F4 (el analizador de IA ya no fuerza una herramienta: `tool_choice` automático y reintento si no la llama), F6 (la iluminación cae con el 66 % de Ib en el informe, como en el cálculo) y F7 comprobado (los dibujos leen la sensibilidad del criterio; el 30 mA fijo solo queda en las planillas de ejemplo). Quedan F5 y F8 → `E2-13`.
 - [x] **E2-09** (2026-11-09) Los factores de la protección de conductores (1,45·Iz, k2 convencional y k1 de no disparo) viven en la sección de constantes de `aea_tables.json` y `policy.py` los entrega con funciones: un valor corregido en la página de normas rige sin reiniciar y se aprueba por valor como las demás constantes.
 - [ ] **E2-10** Flujo de gestión:
   - las pruebas de `management/workflow` no corren en el gate (necesitan `90_MANAGEMENT/DELIVERABLES.md`);
   - un proyecto que termina en conceptual o en básica no tiene emisión de cierre al cliente.
 - [ ] **E2-12** El diseño automático propone el tramo vertical de un circuito que cambia de nivel (hoy solo se dibuja a mano en cada hoja, con el pleno o el conducto vertical) y el dimensionado suma las canalizaciones de todas las hojas en una sola memoria por circuito.
+- [ ] **E2-13** F5: la aislación por defecto del motor (PVC) y la del catálogo de criterios (XLPE) deben ser una sola (decidir cuál y moverla a datos); F8: los vocabularios de emisión de `management/workflow` y del backend (`ifa`, `ifc`, `as-built`) son distintos y se unifican en una fuente.
 - [ ] **E2-11** Las pestañas de nivel del lienzo (L0, +L1…): decidir si se quitan porque un plano es un piso y los niveles salen del requisito. **(Dueño decide)**
 
 ### E3 · Sistemas que faltan

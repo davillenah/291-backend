@@ -25,7 +25,7 @@ class TestCoreCharacterization(unittest.TestCase):
         self.assertTrue(any("error" in str(v) for row in GOLDEN["ampacity"].values() for v in row["iz"].values()))     # combinations without a table are part of the behaviour
         self.assertTrue(any("NO CUMPLE" in f for r in GOLDEN["feeder_reports"].values() for f in r.get("files", {}).values()))
         self.assertTrue(any("CUMPLE" in f for r in GOLDEN["feeder_reports"].values() for f in r.get("files", {}).values()))
-        self.assertIn("error", GOLDEN["feeder_reports"]["al_xlpe"])                        # the report applies no XLPE -> B2 rule: pinned as a known divergence
+        self.assertNotIn("error", GOLDEN["feeder_reports"]["al_xlpe"])                # F2 fixed: the report applies the XLPE -> B2 rule like the pipeline
 
 
 if __name__ == "__main__":
