@@ -28,7 +28,7 @@ class TestLoadChain(unittest.TestCase):
         self.loads = self.base + "/inputs/loads"
         self.eng = "/api/projects/ACME/P-1/engineering"
         self.d = self.root / "ACME" / "P-1"
-        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables", "load_schedule"]})
+        self.c.post(self.base + "/requirements", json={"statement": "Unifilar", "type": "documental", "discipline": "electrical", "documents": ["sld", "selectivity_study", "cable_list", "lighting_cables", "load_schedule", "short_circuit_study"]})
         self.rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
 
     def tearDown(self):
@@ -164,6 +164,21 @@ class TestLoadChain(unittest.TestCase):
         self.assertGreater(float(by["C01"][10]), 10)                                                    # 11 kW is more than 10 kVA of design current at 400 V... never less
         leaves = sum(float(v[10]) for k, v in by.items() if k not in ("TOTAL", "C04"))                  # C04 is the feeder of a group: its loads are added, not it
         self.assertAlmostEqual(float(by["TOTAL"][10]), leaves, delta=0.05 * len(by))
+
+    def test_issuing_offers_to_make_what_is_missing_before_a_transmittal(self):
+        self.put_loads()
+        self.c.put(self.eng + "/analysis", json={"rows": self.rows_of(), "ready": True})
+        chain.prepare(self.d)                                                                            # the boards and their circuits exist, nothing is calculated yet
+        issuing = "/api/projects/ACME/P-1/issuing"
+        doc = lambda key: {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}[key]
+        self.assertEqual(doc("selectivity_study")["status"], "planned")
+        waiting = {x["id"] for x in self.c.get(issuing).json()["to_generate"]}
+        self.assertTrue({doc("selectivity_study")["id"], doc("cable_list")["id"], doc("load_schedule")["id"]} <= waiting)
+        made = self.c.post(issuing + "/generate")
+        self.assertEqual(made.status_code, 200, made.text)
+        self.assertTrue({"selectivity_study", "short_circuit_study", "cable_list", "load_schedule"} <= set(made.json()["documents"]), made.json())
+        self.assertEqual(made.json()["to_generate"], [])                                                 # nothing is left to make
+        self.assertEqual(doc("selectivity_study")["status"], "in_review")
 
     def test_the_circuit_list_is_made_by_the_platform(self):
         self.put_loads()

@@ -18,6 +18,7 @@ from epc.modules.issuing import repository, texts
 from epc.modules.masterdata import public as masterdata
 from epc.modules.issuing.models import IssueIn
 from epc.modules.projects import public as projects
+from epc.modules.sld import public as sld
 
 EMISSIONS = {"ifa": "IFA", "ifc": "IFC", "as-built": "AS-BUILT"}       # client-facing emissions (IFR is internal and never delivered)
 CLIENT_REV = re.compile(r"^\d{2}$")
@@ -42,8 +43,20 @@ def candidates(d: Path) -> dict:
             items.append({"id": c["id"], "name": c["name"], "discipline": c["discipline"], "package": c["package"], "kind": c["kind"],
                           "formats": formats, "pdf_will_be_rendered": c["kind"] == "drawing" and "pdf" not in c["files"], "last_issue": issued.get(c["id"]), **document_of(c["name"], c["discipline"])})
     trs = repository.list_transmittals(d)
-    return {"candidates": items, "emissions": projects.emissions_allowed(d), "end_phase": projects.end_phase(d), "next_transmittal": f"TR-{repository.next_transmittal_number(d):03d}",
+    return {"candidates": items, "to_generate": to_generate(d), "emissions": projects.emissions_allowed(d), "end_phase": projects.end_phase(d), "next_transmittal": f"TR-{repository.next_transmittal_number(d):03d}",
             "transmittals": [{k: t[k] for k in ("id", "emission", "client_rev", "internal_rev", "status", "created", "sent_on")} | {"items": len(t["items"])} for t in trs]}
+
+
+def to_generate(d: Path) -> List[dict]:
+    """The documents the platform makes (from the memos of the boards) that a requirement registered and nobody has made yet."""
+    made = {(disc, x["key"]) for disc, spec in deliverables.catalog().items() for x in spec.get("documents", []) if x.get("generated")}
+    return [{"id": x["id"], "name": x["name"]} for x in deliverables.list_items(d) if (x["discipline"], x.get("doc")) in made and x["status"] == "planned"]
+
+
+def generate(d: Path) -> dict:
+    """Make what is missing before a transmittal: the memos of the boards that have none or are behind, and the documents that come from them."""
+    written = sld.generate_missing(d)
+    return {"documents": written, "to_generate": to_generate(d)}
 
 
 def _made(src, work: Path, fmt: str) -> Path:

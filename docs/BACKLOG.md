@@ -11,11 +11,11 @@ Actualizado: 2026-11-08.
 - **(Dueño)** marca lo que el programa no puede hacer (aprobar normas, conseguir archivos reales, decidir): se recuerda al dueño, no se ejecuta.
 
 ## Siguiente
-1. `E1-06` Emitir ofrece generar lo que falte.
-2. `E1-07` Icc de barras desde la acometida.
-3. `E1-08` Planilla de cargas con reparto por fase y demanda.
-4. `E2-01` El unifilar dibuja todas las acometidas.
-5. `E2-02` Agrupamiento tomado del plano.
+1. `E1-07` Icc de barras desde la acometida.
+2. `E1-08` Planilla de cargas con reparto por fase y demanda.
+3. `E2-01` El unifilar dibuja todas las acometidas.
+4. `E2-02` Agrupamiento tomado del plano.
+5. `E2-03` Circuitos entre niveles.
 
 ## Disciplina eléctrica: hoja de ruta para terminarla
 
@@ -36,7 +36,7 @@ Cada documento deja de ser `files` en `shared/schemas/document-catalog.json`. Se
 - [x] **E1-05** (2026-11-08) Memoria de cables y canalizaciones (`raceway_memo`, documento nuevo del catálogo): cada vez que el diseño automático dimensiona una hoja se guarda su resultado y se rehace el documento del proyecto (por hoja: cable de cada circuito con el largo del plano y los plenos, y menor conduit o bandeja de cada tramo con su ocupación y los avisos); PDF al emitir.
 - [ ] **E1-07** Icc de barras calculada desde la acometida (red, transformador y cables de cada alimentador, con decaimiento y valor de pico; `short_circuit`, `aea_icc_decay`) en lugar de la declarada, y el estudio con Icc máxima y mínima por barra.
 - [ ] **E1-08** Planilla de cargas con reparto por fase (R/S/T, equilibrio) y factores de demanda y simultaneidad (`aea_demand`).
-- [ ] **E1-06** Emitir ofrece generar lo que falte (memorias, estudios, listas) antes de armar el transmittal.
+- [x] **E1-06** (2026-11-08) Emitir ofrece generar lo que falte: la pantalla avisa qué documentos de la plataforma (estudios, listas de cables, planilla de cargas, listados) están sin hacer y el botón «Generar lo que falta» calcula los tableros que no tienen memoria o están atrasados y rehace esos documentos antes de armar el transmittal (`POST /issuing/generate`). La memoria de cables y canalizaciones solo se hace desde el diseño automático del plano.
 
 ### E2 · Cerrar lo que quedó a medias
 - [ ] **E2-01** El unifilar dibuja todas las acometidas de un tablero (hoy solo la primera, en el rótulo) y reparte la corriente entre las que alimentan juntas.

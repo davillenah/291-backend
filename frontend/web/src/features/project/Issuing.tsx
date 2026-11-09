@@ -33,6 +33,10 @@ export default function Issuing({ client, code, onOpenDeliverables }: { client: 
       setErr(x instanceof ApiError ? x.fieldErrors : { error: String(x) });
     } finally { setBusy(false); }
   };
+  const makeMissing = async () => {
+    setBusy(true);
+    try { await api(`${base}/generate`, { method: "POST" }); setMsg(t("issue.generated")); setRev((n) => n + 1); } catch (x) { setMsg(`${t("issue.generateFailed")} (${x instanceof ApiError ? x.status : "error"})`); } finally { setBusy(false); }
+  };
   const showMail = async (id: string) => {
     if (mail?.id === id) { setMail(null); return; }
     try {
@@ -48,6 +52,12 @@ export default function Issuing({ client, code, onOpenDeliverables }: { client: 
   return (
     <div className="grid" style={{ gap: 14 }}>
       <p className="muted small" style={{ margin: 0 }}>{t("issue.help")}</p>
+      {(v.to_generate ?? []).length > 0 && (
+        <div className="alert warn small" role="status">
+          {t("issue.toGenerate")}: {v.to_generate!.map((x) => x.name).join(", ")}.
+          <div style={{ marginTop: 6 }}><button disabled={busy} onClick={makeMissing}>{t("issue.generate")}</button></div>
+        </div>
+      )}
       <div className="card">
         <h2>{t("issue.candidates")}</h2>
         {v.candidates.length === 0 ? <div className="state">{t("issue.none")}</div> : (
