@@ -1,0 +1,116 @@
+"""The studies of the whole project made from the memos of its boards: the short-circuit study (what each board and each protection withstands, board by board). The numbers are the ones the memo of
+each board calculated (single source): this module only puts them together, in the language of the project."""
+from pathlib import Path
+from typing import Dict, List
+
+from epc.modules.engineering import public as engineering
+from epc.modules.projects import public as projects
+from epc.modules.sld import repository
+from epc.modules.sld.results import memo
+
+TEXT: Dict[str, Dict[str, str]] = {
+    "es": {
+        "title": "Estudio de cortocircuito", "intro": "Resultado, por tablero, de verificar el poder de corte de cada protección frente a la corriente de cortocircuito de las barras y de garantizar el disparo magnético con la corriente mínima al final del circuito.",
+        "summary": "Resumen", "board": "Tablero", "system": "Esquema", "icc": "Icc barras (kA)", "circuits": "Circuitos", "icu_bad": "Poder de corte insuficiente", "trip_bad": "Disparo no garantizado", "state": "Estado",
+        "ok": "Cumple", "fails": "Revisar", "stale": "Memoria desactualizada", "none": "Sin memoria", "findings": "Hallazgos", "no_findings": "Ninguna protección tiene un poder de corte menor que la Icc de sus barras y todas disparan con la Icc mínima.",
+        "detail": "Detalle de", "tag": "TAG", "device": "Dispositivo", "curve": "Curva", "in": "In (A)", "icu": "Icu (kA)", "icc_min": "Icc mín (A)", "kin": "k·In (A)", "trip": "Disparo", "icu_ok": "Poder de corte",
+        "yes": "sí", "no": "NO", "unknown": "—", "assume": "Supuestos", "source": "La Icc de las barras de cada tablero es la que se declaró en sus datos; no se calcula todavía desde la acometida (pendiente: E1-07).",
+        "missing": "Todavía no hay ningún tablero calculado.", "fail_icu": "poder de corte {icu} kA menor que la Icc {icc} kA", "fail_trip": "Icc mínima {min} A menor que {k}·In = {need} A",
+    },
+    "en": {
+        "title": "Short-circuit study", "intro": "Result, board by board, of checking the breaking capacity of each protection against the short-circuit current at the bars and of guaranteeing the magnetic trip with the minimum current at the end of the circuit.",
+        "summary": "Summary", "board": "Board", "system": "System", "icc": "Icc bars (kA)", "circuits": "Circuits", "icu_bad": "Breaking capacity too low", "trip_bad": "Trip not guaranteed", "state": "State",
+        "ok": "Complies", "fails": "Review", "stale": "Memo out of date", "none": "No memo", "findings": "Findings", "no_findings": "No protection has a breaking capacity below the Icc of its bars and all of them trip with the minimum Icc.",
+        "detail": "Detail of", "tag": "TAG", "device": "Device", "curve": "Curve", "in": "In (A)", "icu": "Icu (kA)", "icc_min": "Icc min (A)", "kin": "k·In (A)", "trip": "Trip", "icu_ok": "Breaking capacity",
+        "yes": "yes", "no": "NO", "unknown": "—", "assume": "Assumptions", "source": "The Icc at the bars of each board is the one declared in its data; it is not calculated from the supply yet (pending: E1-07).",
+        "missing": "No board has been calculated yet.", "fail_icu": "breaking capacity {icu} kA below the Icc {icc} kA", "fail_trip": "minimum Icc {min} A below {k}·In = {need} A",
+    },
+}
+
+
+def _n(x) -> str:
+    """A number as the study writes it: no decimals for whole values, one comma-free decimal otherwise; a dash when unknown."""
+    if x is None:
+        return "—"
+    v = float(x)
+    return str(int(v)) if v == int(v) else f"{v:.1f}"
+
+
+def _yes(flag, w: Dict[str, str]) -> str:
+    return w["unknown"] if flag is None else w["yes"] if flag else w["no"]
+
+
+def _checks(circuits: List[dict]) -> List[tuple]:
+    """(circuit, protection) of the circuits that fail in breaking capacity or in magnetic trip."""
+    return [(c, c["proteccion"]) for c in circuits if not c["proteccion"]["icu_ok"] or c["proteccion"]["disparo_ok"] is False]
+
+
+def _board_rows(boards: List[dict], w: Dict[str, str]) -> List[str]:
+    rows = [f"| {w['board']} | {w['system']} | {w['icc']} | {w['circuits']} | {w['icu_bad']} | {w['trip_bad']} | {w['state']} |", "|---|---|---:|---:|---:|---:|---|"]
+    for b in boards:
+        m = b["memo"]
+        if not m:
+            rows.append(f"| {b['name']} | | | | | | {w['none']} |")
+            continue
+        bad = _checks(m["circuits"])
+        icu = sum(1 for _, p in bad if not p["icu_ok"])
+        trip = sum(1 for _, p in bad if p["disparo_ok"] is False)
+        state = w["stale"] if b["stale"] else w["ok"] if not bad else w["fails"]
+        rows.append(f"| {b['name']} | {m['board']['system']} | {_n(m['board']['icc_ka'])} | {len(m['circuits'])} | {icu} | {trip} | {state} |")
+    return rows
+
+
+def _findings(boards: List[dict], w: Dict[str, str]) -> List[str]:
+    out = []
+    for b in boards:
+        for c, p in _checks(b["memo"]["circuits"] if b["memo"] else []):
+            why = []
+            if not p["icu_ok"]:
+                why.append(w["fail_icu"].format(icu=_n(p["icu_ka"]), icc=_n(p["icc_a"] / 1000)))
+            if p["disparo_ok"] is False:
+                why.append(w["fail_trip"].format(min=_n(p["icc_min_a"]), k=_n(p["k_max"]), need=_n(p["k_max"] * p["In"])))
+            out.append(f"- **{b['name']} · {c['tag']}**: " + "; ".join(why) + ".")
+    return out or [w["no_findings"]]
+
+
+def _detail(b: dict, w: Dict[str, str]) -> List[str]:
+    rows = [f"| {w['tag']} | {w['device']} | {w['curve']} | {w['in']} | {w['icu']} | {w['icu_ok']} | {w['icc_min']} | {w['kin']} | {w['trip']} |", "|---|---|---|---:|---:|---|---:|---:|---|"]
+    for c in b["memo"]["circuits"]:
+        p = c["proteccion"]
+        rows.append(f"| {c['tag']} | {p['disp']} | {p['curva']} | {_n(p['In'])} | {_n(p['icu_ka'])} | {_yes(p['icu_ok'], w)} | {_n(p['icc_min_a'])} | {_n(p['k_max'] * p['In'])} | {_yes(p['disparo_ok'], w)} |")
+    return [f"## {w['detail']} {b['name']}", "", f"{w['icc']}: {_n(b['memo']['board']['icc_ka'])}", ""] + rows + [""]
+
+
+def short_circuit_text(boards: List[dict], lang: str) -> str:
+    """The study as Markdown: the summary by board, what fails, and the table of each board (`boards`: name, memo (or None), stale)."""
+    w = TEXT["es" if str(lang).startswith("es") else "en"]
+    done = [b for b in boards if b["memo"]]
+    if not done:
+        return f"# {w['title']}\n\n{w['missing']}\n"
+    parts = [f"# {w['title']}", "", w["intro"], "", f"## {w['summary']}", ""] + _board_rows(boards, w) + ["", f"## {w['findings']}", ""] + _findings(done, w) + [""]
+    for b in done:
+        parts += _detail(b, w)
+    parts += [f"## {w['assume']}", ""] + [f"- {s}" for s in [w["source"]] + list(done[0]["memo"].get("supuestos", []))]
+    return "\n".join(parts) + "\n"
+
+
+def collect(d: Path) -> List[dict]:
+    """The boards of the project with the memo each one has now."""
+    out = []
+    for bid in repository.board_ids(d):
+        m = memo(d, bid)
+        name = ((repository.load_input(d, bid) or {}).get("board") or {}).get("name") or bid
+        out.append({"id": bid, "name": name, "memo": m["memo"] if m["available"] else None, "stale": bool(m.get("stale"))})
+    return out
+
+
+def publish_short_circuit(d: Path) -> bool:
+    """Write the short-circuit study of the project from the memos of its boards; False when no requirement asked for it."""
+    lang = "es" if str(projects.read_meta(d).get("locale", "es")).startswith("es") else "en"
+    return engineering.publish_short_circuit_study(d, short_circuit_text(collect(d), lang))
+
+
+def refresh(d: Path, status: dict, diagrams: str) -> None:
+    """Make the studies of the project again from the memos of its boards, when a run that makes memos has just finished well (a calculation alone does not)."""
+    if status.get("state") == "done" and diagrams != "calc":
+        publish_short_circuit(d)

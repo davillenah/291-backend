@@ -12,6 +12,7 @@ from epc.modules.masterdata import public as masterdata
 from epc.modules.projects import public as projects
 from epc.modules.sld import lengths, repository
 from epc.modules.sld.boards import _resolve, status, titleblock
+from epc.modules.sld import studies
 from epc.modules.sld.results import _hash, _upstream, memo
 from epc.modules.sld.validation import _name, validate
 
@@ -56,6 +57,7 @@ def _job(d: Path, bid: str, data: dict, name: str, diagrams: str = "sld") -> Non
         st.update(state="failed", error=str(exc)[:600])
     st["finished"] = clock.now_local()
     repository.save_status(d, bid, st)
+    studies.refresh(d, st, diagrams)
 
 
 def _require_memo(d: Path, bid: str, diagrams: str, refresh: bool) -> None:

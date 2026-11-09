@@ -92,6 +92,12 @@ def publish_circuit_list(project_dir: Path) -> bool:
     return sources.write_generated(project_dir, "circuit_list", tables.template("circuit_list", analysis.circuit_list(project_dir)))
 
 
+def publish_short_circuit_study(project_dir: Path, text: str) -> bool:
+    """Write the short-circuit study (a document the platform makes from the memos of the boards) and say it is ready; False when no requirement asked for it."""
+    from epc.modules.engineering import sources
+    return sources.write_generated(project_dir, "short_circuit_study", text)
+
+
 def publish_board_list(project_dir: Path, rows: list) -> bool:
     """Write the board list (the boards with the circuits each one has) and say it is ready; False when no requirement asked for it."""
     from epc.modules.engineering import sources, tables
