@@ -117,10 +117,13 @@ def publish_selectivity(d: Path) -> bool:
     return engineering.publish_selectivity_study(d, selectivity_text(collect(d), lang))
 
 
+def publish_all(d: Path) -> List[str]:
+    """Make every document of the project that comes from the memos of the boards again; the documents written (the ones no requirement asked for are not)."""
+    made = [("short_circuit_study", publish_short_circuit(d)), ("selectivity_study", publish_selectivity(d)), ("load_schedule", loadschedule.publish(d))]
+    return [k for k, ok in made if ok] + cablelist.publish(d)
+
+
 def refresh(d: Path, status: dict, diagrams: str) -> None:
     """Make the studies of the project again from the memos of its boards, when a run that makes memos has just finished well (a calculation alone does not)."""
     if status.get("state") == "done" and diagrams != "calc":
-        publish_short_circuit(d)
-        publish_selectivity(d)
-        cablelist.publish(d)
-        loadschedule.publish(d)
+        publish_all(d)

@@ -4,7 +4,7 @@ from typing import List
 
 from epc.modules.sld import lengths, repository
 
-__all__ = ["circuits", "boards", "set_plan_lengths", "add_circuits", "size_cables"]
+__all__ = ["circuits", "boards", "set_plan_lengths", "add_circuits", "size_cables", "generate_missing"]
 
 
 def circuits(d: Path) -> List[dict]:
@@ -32,6 +32,22 @@ def add_circuits(d: Path, specs: List[dict], board_id: str = "") -> dict:
     """Add circuits to a board of the project (the first one when none is named); see `boards.add_circuits`."""
     from epc.modules.sld import boards
     return boards.add_circuits(d, specs, board_id)
+
+
+def generate_missing(d: Path) -> List[str]:
+    """Calculate the boards whose memo is missing or behind the data and make again the documents that come from the memos (studies, cable lists, load schedule): the documents written."""
+    from epc.core.errors import DomainError
+    from epc.modules.sld import jobs, studies
+    from epc.modules.sld.results import memo
+    for bid in repository.board_ids(d):
+        m = memo(d, bid)
+        if m["available"] and not m["stale"]:
+            continue
+        try:
+            jobs.generate(d, wait=True, diagrams="none", bid=bid)
+        except DomainError:
+            continue                                                 # a board whose data are not complete yet has nothing to make; the rest go on
+    return studies.publish_all(d)
 
 
 def size_cables(d: Path, board_id: str = ""):

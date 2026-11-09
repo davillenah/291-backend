@@ -43,9 +43,8 @@ def collect(d: Path) -> List[dict]:
     return [row for bid in repository.board_ids(d) for row in _board_rows(d, bid, systems)]
 
 
-def publish(d: Path) -> None:
-    """Write the general cable list and the one of each system that has cables (the ones no requirement asked for are not written)."""
+def publish(d: Path) -> List[str]:
+    """Write the general cable list and the one of each system that has cables (the ones no requirement asked for are not written): the documents written."""
     rows = collect(d)
-    engineering.publish_generated(d, "cable_list", engineering.cable_list_text(rows))
-    for system, doc in SYSTEM_LISTS.items():
-        engineering.publish_generated(d, doc, engineering.cable_list_text([r for r in rows if r["system"] == system]))
+    todo = [("cable_list", rows)] + [(doc, [r for r in rows if r["system"] == system]) for system, doc in SYSTEM_LISTS.items()]
+    return [doc for doc, mine in todo if engineering.publish_generated(d, doc, engineering.cable_list_text(mine))]

@@ -18,6 +18,12 @@ def candidates(client: str, code: str):
     return service.candidates(projects.get_project_dir(client, code))
 
 
+@router.post("/generate")
+def generate(client: str, code: str):
+    """Make the documents the platform makes (memos, studies, cable lists, load schedule) that are missing, before a transmittal."""
+    return service.generate(projects.get_project_dir(client, code))
+
+
 @router.post("", status_code=201)
 def issue(client: str, code: str, body: IssueIn):
     return service.issue(projects.get_project_dir(client, code), body)
