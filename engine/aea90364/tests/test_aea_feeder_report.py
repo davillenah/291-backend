@@ -26,6 +26,27 @@ def _datos():
     return tablero, circuitos, datos
 
 
+class TestMismasReglasQueElPipeline(unittest.TestCase):
+    def test_xlpe_sin_metodo_es_b2_tambien_en_el_informe(self):
+        tablero, circuitos, datos = _datos()
+        c = {**circuitos[0], "AISLACION": "xlpe", "MATERIAL": "al"}
+        v = AFR.verificaciones(tablero, c, {"S": 240, "In": 250, "icu": 36, "disp": "MCCB"})
+        self.assertEqual(v["par"]["metodo"], "B2")                                      # B1 has no table for XLPE: the pipeline puts B2
+
+    def test_un_metodo_dado_no_se_cambia(self):
+        tablero, circuitos, _ = _datos()
+        v = AFR.verificaciones(tablero, {**circuitos[0], "AISLACION": "xlpe", "METODO": "E"}, {"S": 95, "In": 250, "icu": 36, "disp": "MCCB"})
+        self.assertEqual(v["par"]["metodo"], "E")
+
+    def test_la_iluminacion_cae_con_el_66_por_ciento_de_ib(self):
+        tablero, circuitos, _ = _datos()
+        c = {**circuitos[0], "TAG": "L-01", "DESCRIPCION": "ILUMINACION PLANTA", "KIND": "mcb", "CARGA": 20}
+        reg = {"S": 4, "In": 20, "icu": 6, "disp": "MCB"}
+        luz = AFR.verificaciones(tablero, c, reg)["du"]
+        toma = AFR.verificaciones(tablero, {**c, "TAG": "T-01", "DESCRIPCION": "TOMAS"}, reg)["du"]
+        self.assertAlmostEqual(luz, toma * 0.66, places=6)
+
+
 class TestAlimentadorPrincipal(unittest.TestCase):
     def test_elige_primer_mccb_sin_padre(self):
         _, circuitos, _ = _datos()

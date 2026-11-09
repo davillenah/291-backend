@@ -5,6 +5,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 ## [Unreleased]
 
 ### Added
+- Defectos F2, F4, F6 y F7 de `RESULTADOS.md` resueltos o comprobados (E2-08).
 - Estudio de grupo electrógeno y UPS generado (E3-05).
 - Estudio de compensación de energía reactiva generado (E3-04).
 - Estudio de puesta a tierra generado (E3-03).

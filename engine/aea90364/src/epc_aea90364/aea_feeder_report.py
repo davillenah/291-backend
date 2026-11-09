@@ -44,6 +44,20 @@ def alimentador_principal(circuitos, tag=None):
     raise ValueError("no hay alimentador principal: se requiere un circuito sin PARENT_TAG y con KIND 'mccb'")
 
 
+def _with_default_method(c):
+    """The same rule as the pipeline: XLPE without a method of installation is B2 (B1 has a table only for PVC)."""
+    if c.get("METODO") or str(c.get("AISLACION") or "").strip().lower() != "xlpe":
+        return c
+    return {**c, "METODO": "B2"}
+
+
+def _i_du(c, ib):
+    """The current the voltage drop is checked with: a lighting circuit with 66 % of Ib at the far end (its loads are spread along it), as the pipeline does; the rest, all of Ib."""
+    if P.type_circuit(c, False) == "iluminacion" and not c.get("MOMENTOS"):
+        return VD.corriente_extremo(ib, "iluminacion")
+    return ib
+
+
 def verificaciones(tablero, c, reg, temp_c=70.0, k_magnetico=P.K_MAGNETICO_C):
     """Magnitudes intermedias del alimentador, con las mismas reglas que aea_pipeline."""
     u = float(tablero.get("TENSION_V", 380))
@@ -54,12 +68,12 @@ def verificaciones(tablero, c, reg, temp_c=70.0, k_magnetico=P.K_MAGNETICO_C):
     fp = P._num_opt(c.get("FP"), fp_def)
     largo = P._num_opt(c.get("LONGITUD_m"), 0.0)
     s = reg["S"]
-    par = AMP.parametros(c)
+    par = AMP.parametros(_with_default_method(c))
     t_cond = AMP.temp_conductor(par, temp_c)
     r = AMP.resistencia_ohm_km(s, par["material"], t_cond)
     x = CO.X_CABLE_OHM_KM
     un = u if fases == 3 else u / math.sqrt(3)
-    du = 0.0 if largo == 0 else VDG.caida_tension(fases, ib, largo, r, x, fp, un)["delta_u_pct"]
+    du = 0.0 if largo == 0 else VDG.caida_tension(fases, _i_du(c, ib), largo, r, x, fp, un)["delta_u_pct"]
     rc, xc = SC.impedance_cable(r, x, largo)
     return {
         "u": u, "icc": icc, "fases": fases, "fp": fp, "largo": largo, "ib": ib,

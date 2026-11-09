@@ -142,7 +142,7 @@ def analyze(d: Path, meta: dict) -> dict:
     attempts = 0
     for attempts in range(1, MAX_ATTEMPTS + 1):
         try:
-            resp = client.messages.create(model=model(), max_tokens=4096, system=SYSTEM, tools=[TOOL], tool_choice={"type": "tool", "name": "submit_analysis"}, messages=messages)
+            resp = client.messages.create(model=model(), max_tokens=4096, system=SYSTEM, tools=[TOOL], tool_choice={"type": "auto"}, messages=messages)
         except Exception as exc:                                              # noqa: BLE001 - API/network errors are reported, nothing is written
             raise Failure(f"the Claude API call failed: {type(exc).__name__}: {str(exc)[:200]}")
         u = getattr(resp, "usage", None)
