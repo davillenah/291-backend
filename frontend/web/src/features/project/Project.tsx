@@ -1,17 +1,17 @@
-import { useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { Badge, HealthBadge, Key, Me, PortfolioProject, Progress, State, phaseKey, useApi, useFmt, useI18n } from "@epc/ui";
-import AnalysisPanel from "./AnalysisPanel";
-import Coordination from "./Coordination";
-import Engineering from "./Engineering";
-import Inputs from "./Inputs";
 import Overview from "./Overview";
-import Management from "./Management";
-import Reporting from "./Reporting";
-import Reports from "./Reports";
-import Requirements from "./Requirements";
 import { ENGINEER_TABS, placeOf, Tab, TABS } from "./tabs";
+
+// Each tab is loaded when it is opened: the drawing editor and the registers do not weigh on the first view of a project.
+const Coordination = lazy(() => import("./Coordination"));
+const Engineering = lazy(() => import("./Engineering"));
+const Inputs = lazy(() => import("./Inputs"));
+const Management = lazy(() => import("./Management"));
+const Requirements = lazy(() => import("./Requirements"));
+const Reports = lazy(() => import("./Reports"));
 
 export default function Project() {
   const { client = "", code = "" } = useParams();
@@ -85,12 +85,14 @@ export default function Project() {
       </div>}
 
       {tab === "overview" && <Overview d={d} base={base} rev={rev} go={go} />}
+      <Suspense fallback={null}>
       {tab === "plan" && <Management base={base} client={client} code={code} engineer={engineer} sub={sub} onSub={goSub} />}
       {tab === "engineering" && <Engineering client={client} code={code} disciplines={d.disciplines} onOpenTeam={() => go("plan", { sub: "team" })} sub={sub} onSub={goSub} canWrite={can("workspace", "write")} />}
       {tab === "coordination" && <Coordination client={client} code={code} discipline="" canWrite={can("workspace", "write")} standalone />}
       {tab === "inputs" && <Inputs canWrite={canWrite} base={base} rev={rev} onSent={() => setRev((n) => n + 1)} initialKind={sp.get("kind") || "voice_of_customer"} engineer={engineer} client={client} code={code} onAnalyze={(id) => go("requirements", { from: id })} electrical={d.disciplines.includes("electrical")} />}
       {tab === "requirements" && <Requirements canWrite={canWrite} base={base} rev={rev} onChange={() => setRev((n) => n + 1)} disciplines={d.disciplines} startFrom={sp.get("from") || undefined} />}
       {tab === "reports" && <Reports base={base} go={go} engineer={engineer} client={client} code={code} sub={sub} onSub={goSub} can={can} />}
+      </Suspense>
       </div>
     </div>
   );

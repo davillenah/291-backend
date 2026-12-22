@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { render, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { en as enDict } from "./dict/en";
 import { es as esDict } from "./dict/es";
@@ -48,7 +48,8 @@ describe("I18nProvider", () => {
     expect(b.textContent).toBe(`es:${es.get("app.name")}:no.such.key`);
     expect(document.documentElement.lang).toBe("es");
     b.click();
-    return Promise.resolve().then(() => {
+    // English loads on demand: the screen waits for it, and the language is kept once it has arrived.
+    return waitFor(() => {
       expect(getByRole("button").textContent).toBe(`en:${en.get("app.name")}:no.such.key`);
       expect(localStorage.getItem("lang")).toBe("en");
     });

@@ -4,6 +4,9 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ## [Unreleased]
 
+### Changed
+- Frontend: each screen loads when it is opened (customer app, console and the project tabs), and English is loaded only when chosen. The first load of the customer app drops from about 896 kB to 312 kB of JavaScript; no screen or text changes.
+
 ### Added
 - Estudio de protección contra descargas atmosféricas generado (E3-13).
 - Fuerza motriz, climatización, equipotencialidad, transferencia en el unifilar y motor de descargas atmosféricas (E3-01, E3-02, E3-06, E3-07, E3-08).

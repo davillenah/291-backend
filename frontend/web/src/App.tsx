@@ -1,10 +1,13 @@
+import { lazy, Suspense } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { Me, NavItem, Norms, Shell, useApi } from "@epc/ui";
-import Dashboard from "./features/portfolio/Dashboard";
-import Project from "./features/project/Project";
-import NewProjectPage from "./features/new-project/NewProjectPage";
-import Data from "./features/data/Data";
-import Account from "./features/account/Account";
+
+// Each screen is its own chunk: the first load fetches only the screen the user opens.
+const Dashboard = lazy(() => import("./features/portfolio/Dashboard"));
+const Project = lazy(() => import("./features/project/Project"));
+const NewProjectPage = lazy(() => import("./features/new-project/NewProjectPage"));
+const Data = lazy(() => import("./features/data/Data"));
+const Account = lazy(() => import("./features/account/Account"));
 
 const NAV: NavItem[] = [
   { to: "/", key: "u.nav.projects", icon: "▦", end: true },
@@ -27,6 +30,7 @@ export default function App() {
   const nav = [...NAV.filter((n) => canWrite || n.to !== "/new"), ...(orgdata ? [{ to: "/data", key: "u.nav.data", icon: "▤" } as NavItem] : []), ...(staff ? [{ to: "/norms", key: "nav.norms", icon: "§" } as NavItem] : []), ...(accounts ? [{ to: "/account", key: "u.nav.account", icon: "☺" } as NavItem] : [])];
   return (
     <Shell nav={nav} me={me.data}>
+      <Suspense fallback={null}>
       <Routes>
         <Route path="/" element={<Dashboard />} />
         <Route path="/new" element={<NewProjectPage />} />
@@ -36,6 +40,7 @@ export default function App() {
         {staff && <Route path="/norms" element={<Norms />} />}
         <Route path="*" element={me.data || me.error ? <Navigate to="/" replace /> : null} />
       </Routes>
+      </Suspense>
     </Shell>
   );
 }
