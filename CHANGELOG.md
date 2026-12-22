@@ -5,6 +5,9 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 ## [Unreleased]
 
 ### Changed
+- The screens are a repository of their own, `291-frontend`; this one, `291-backend`, keeps the API, the database, the engines and the plugins. The history of both is kept.
+
+### Changed
 - Frontend: each screen loads when it is opened (customer app, console and the project tabs), and English is loaded only when chosen. The first load of the customer app drops from about 896 kB to 312 kB of JavaScript; no screen or text changes.
 
 ### Added

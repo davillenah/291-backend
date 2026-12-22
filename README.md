@@ -11,7 +11,7 @@ Calculations, drawings, documents and standards-based rules for engineering proj
 [![Gate](https://img.shields.io/badge/test%20battery-21%20checks-2ea44f?style=for-the-badge)](tools/ci/run_gate.py)
 [![Python](https://img.shields.io/badge/python-3.12-3776ab?style=for-the-badge)](backend/)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge)](backend/)
-[![React](https://img.shields.io/badge/web-React%20%2B%20TypeScript-0ea5e9?style=for-the-badge)](frontend/)
+[![React](https://img.shields.io/badge/web-React%20%2B%20TypeScript-0ea5e9?style=for-the-badge)](https://github.com/291-DAVH)
 [![PostgreSQL](https://img.shields.io/badge/database-PostgreSQL-336791?style=for-the-badge)](database/)
 [![Plugins](https://img.shields.io/badge/plugins-13-f0abfc?style=for-the-badge)](claude/plugins/registry.json)
 [![Argentina](https://img.shields.io/badge/jurisdiction-AR-64748b?style=for-the-badge)](engine/jurisdictions/)
@@ -42,7 +42,7 @@ The customer sees only projects, deliverables, input data, requirements, reports
 | Engineering engine | `engine/` | calc, rules, standards, drawing, documents + country packs | ✅ |
 | Claude layer | `claude/` | 13 plugins, 15 skills, agents, marketplace | ✅ |
 | Backend | `backend/` | 11 modules with enforced boundaries (import-linter) | ✅ |
-| Frontend | `frontend/` | `web` (customer), `console` (admin), `packages/ui` | ✅ |
+| Frontend | `291-frontend` (another repository) | `web` (customer), `console` (admin), `packages/ui` | ✅ |
 | Database | `database/` | Alembic baseline: organizations, users, projects, deliverables, ledger | ✅ |
 | Infrastructure | `infra/` | Docker, compose with PostgreSQL, CI workflow | ✅ |
 | Project management | `management/` | project skeleton, methodologies | ✅ |
@@ -78,7 +78,7 @@ Run the app with 20 simulated projects (two terminals):
 .venv\Scripts\python -m uvicorn epc.main:app --app-dir backend\src --port 8000 --env-file .env.demo
 
 # 2) web app (customers) on :5173, console (admin) on :5174
-cd frontend && npm install && npm run dev:web        # npm run dev:console for the console
+cd ../291-frontend && npm install && npm run dev:web        # npm run dev:console for the console
 ```
 
 In development the role is simulated: `EPC_ROLE=admin` unlocks the technical API and the console. With `EPC_AUTH=required` (the default in production and in the compose stack) there are real accounts: individual and corporate subscriptions, owners who manage their people, and the staff console; create the first staff account with `python -m epc.modules.identity.cli create-admin` (ADR-0009). Full stack with PostgreSQL: see [infra/README.md](infra/README.md).
@@ -91,7 +91,6 @@ EPC-291/
 ├─ engine/        calc/ rules/ standards/ drawing/ documents/ jurisdictions/   (pure Python)
 ├─ claude/        plugins/ skills/ agents/ marketplace/                        (Claude Code layer)
 ├─ backend/       src/epc/{core, modules/*}   tests/   .importlinter           (FastAPI)
-├─ frontend/      web/ console/ packages/ui                                    (React workspace)
 ├─ database/      migrations/ (Alembic)   tests/
 ├─ infra/         docker/ compose/        (+ .github/workflows/ci.yml)
 ├─ management/    templates/project-skeleton: workspace (editable) + deliverables (client-facing)

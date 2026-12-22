@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Quality gate: the test battery that must be green before a branch is merged into dev.
 
-  python tools/ci/run_gate.py [--fast] [--no-web]
+  python tools/ci/run_gate.py
 
 Checks
   registry          plugin registry (plugins, skills, agents, engine areas)
@@ -21,8 +21,6 @@ Checks
   engine-documents  document verifiers, CCPM, exporters (environment-dependent tests are skipped)
   intake            customer-input pipeline tests
   sld-smoke         single-line diagram generated from the example through the engine, no warnings
-  frontend-boundaries, web-types, web-build   frontend rules, TypeScript type-check of web+console (and build unless --fast)
-  web-tests         Vitest characterization tests of the shared UI and the screens
   marketplace       plugins assembled in Claude Code's layout, validated with `claude plugin validate --strict`
 The engine packages are put on PYTHONPATH, so no installation is needed. Exit code 0 only when every check passes.
 """
@@ -52,7 +50,6 @@ AREAS = ("aea90364", "rules", "standards", "dxf", "symbols", "titleblock", "plan
 BUILD = first(REPO / "tools" / "build" / "epc_build.py")
 CONFLICTS = first(REPO / "tools" / "ci" / "check_skill_conflicts.py")
 BOARD = first(REPO / "tools" / "planning" / "board.py")
-WEB = first(REPO / "frontend")
 RESULTS = []
 COV_DIR = REPO / ".cov"
 ENGINE_ENV = {"PYTHONPATH": os.pathsep.join([str(ENGINE / a / "src") for a in AREAS if (ENGINE / a / "src").is_dir()] + [os.environ.get("PYTHONPATH", "")])}
@@ -85,10 +82,7 @@ def run(name, cmd, cwd, must_not_contain=None, env=None):
 
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--fast", action="store_true", help="skip the web production build")
-    ap.add_argument("--no-web", action="store_true")
-    a = ap.parse_args()
+    argparse.ArgumentParser(description="The checks of the backend (the ones of the screens are in 291-frontend)").parse_args()
     py = str(PYTHON)
     shutil.rmtree(COV_DIR, ignore_errors=True)
     COV_DIR.mkdir(exist_ok=True)
@@ -126,14 +120,6 @@ def main():
         out = Path(tempfile.mkdtemp(prefix="gate_sld_"))
         run("sld-smoke", [py, "-m", "epc_drawing.board_design", "--xlsx", str(example / "input_for_sld_V1.xlsx"), "--out", str(out), "--name", "SLD_V1"],
             REPO, must_not_contain="AVISO", env=ENGINE_ENV)
-
-    if WEB and not a.no_web and (WEB / "node_modules").exists():
-        npm = "npm.cmd" if os.name == "nt" else "npm"
-        run("frontend-boundaries", [py, str(REPO / "tools" / "ci" / "check_frontend_boundaries.py")], REPO)
-        run("web-types", [npm, "run", "typecheck"], WEB)
-        run("web-tests", [npm, "run", "test"], WEB)
-        if not a.fast:
-            run("web-build", [npm, "run", "build"], WEB)
 
     claude = shutil.which("claude")
     if claude and BUILD:

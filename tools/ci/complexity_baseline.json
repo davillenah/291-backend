@@ -2968,8 +2968,6 @@
 "tools/ci/check_coverage.py::main": 9,
 "tools/ci/check_dev_credentials.py::git": 1,
 "tools/ci/check_dev_credentials.py::main": 12,
-"tools/ci/check_frontend_boundaries.py::imports": 1,
-"tools/ci/check_frontend_boundaries.py::main": 22,
 "tools/ci/check_ignored_sources.py::main": 12,
 "tools/ci/check_infra.py::dockerfile_copies": 4,
 "tools/ci/check_infra.py::err": 1,

@@ -11,7 +11,7 @@ Cálculos, planos, documentos y reglas basadas en normas para proyectos de ingen
 [![Batería](https://img.shields.io/badge/bater%C3%ADa%20de%20pruebas-21%20controles-2ea44f?style=for-the-badge)](tools/ci/run_gate.py)
 [![Python](https://img.shields.io/badge/python-3.12-3776ab?style=for-the-badge)](backend/)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge)](backend/)
-[![React](https://img.shields.io/badge/web-React%20%2B%20TypeScript-0ea5e9?style=for-the-badge)](frontend/)
+[![React](https://img.shields.io/badge/web-React%20%2B%20TypeScript-0ea5e9?style=for-the-badge)](https://github.com/291-DAVH)
 [![PostgreSQL](https://img.shields.io/badge/base%20de%20datos-PostgreSQL-336791?style=for-the-badge)](database/)
 [![Plugins](https://img.shields.io/badge/plugins-13-f0abfc?style=for-the-badge)](claude/plugins/registry.json)
 [![Argentina](https://img.shields.io/badge/jurisdicci%C3%B3n-AR-64748b?style=for-the-badge)](engine/jurisdictions/)
@@ -42,7 +42,7 @@ El cliente ve solo proyectos, entregables, datos de entrada, requisitos, informe
 | Motor de ingeniería | `engine/` | calc, rules, standards, drawing, documents + paquetes por país | ✅ |
 | Capa de Claude | `claude/` | 13 plugins, 15 skills, agentes, marketplace | ✅ |
 | Backend | `backend/` | 11 módulos con límites verificados (import-linter) | ✅ |
-| Frontend | `frontend/` | `web` (cliente), `console` (admin), `packages/ui` | ✅ |
+| Frontend | `291-frontend` (another repository) | `web` (cliente), `console` (admin), `packages/ui` | ✅ |
 | Base de datos | `database/` | Base de Alembic: organizaciones, usuarios, proyectos, entregables, registro | ✅ |
 | Infraestructura | `infra/` | Docker, compose con PostgreSQL, flujo de CI | ✅ |
 | Gestión de proyectos | `management/` | esqueleto de proyecto, metodologías | ✅ |
@@ -78,7 +78,7 @@ Correr la aplicación con 20 proyectos simulados (dos terminales):
 .venv\Scripts\python -m uvicorn epc.main:app --app-dir backend\src --port 8000 --env-file .env.demo
 
 # 2) aplicación web (clientes) en :5173, consola (admin) en :5174
-cd frontend && npm install && npm run dev:web        # npm run dev:console para la consola
+cd ../291-frontend && npm install && npm run dev:web        # npm run dev:console para la consola
 ```
 
 `EPC_ROLE=admin` habilita la API técnica y la consola. Stack completo con PostgreSQL: ver [infra/README.md](infra/README.md).
@@ -91,7 +91,6 @@ EPC-291/
 ├─ engine/        calc/ rules/ standards/ drawing/ documents/ jurisdictions/   (Python puro)
 ├─ claude/        plugins/ skills/ agents/ marketplace/                        (capa de Claude Code)
 ├─ backend/       src/epc/{core, modules/*}   tests/   .importlinter           (FastAPI)
-├─ frontend/      web/ console/ packages/ui                                    (workspace React)
 ├─ database/      migrations/ (Alembic)   tests/
 ├─ infra/         docker/ compose/        (+ .github/workflows/ci.yml)
 ├─ management/    templates/project-skeleton: workspace (editable) + deliverables (para el cliente)
