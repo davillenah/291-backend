@@ -54,9 +54,12 @@ def catalog(jurisdiction: str = "AR") -> List[dict]:
         if profile.get("nombre") and entry["name"]["es"] == d:
             entry["name"] = profile["nombre"]
         known = {s["id"] for s in entry["subdisciplines"]}
+        # the element types a profile declares by code: nodes and lines carry their name
+        labels = {x["id"]: x.get("etiqueta", {"es": x["id"], "en": x["id"]}) for x in profile.get("nodos", []) + profile.get("tramos", [])}
         for s in profile.get("subdisciplinas", []):
             if s["id"] not in known:
-                entry["subdisciplines"].append({"id": s["id"], "name": s["nombre"]})
+                types = [{"id": c, "name": labels.get(c, {"es": c, "en": c})} for c in s.get("tipos", [])]
+                entry["subdisciplines"].append({"id": s["id"], "name": s["nombre"], "types": types})
                 known.add(s["id"])
     return list(out.values())
 
@@ -67,10 +70,20 @@ def _scope_errors(p: NewProject, jur_catalog: List[dict]) -> Dict[str, str]:
         if d not in p.disciplines:
             errors["subdisciplines"] = f"{d}: the discipline is not in the project"
             continue
-        allowed = {s["id"] for entry in jur_catalog if entry["discipline"] == d for s in entry["subdisciplines"]}
-        bad = [s for s in subs if s not in allowed]
+        known = {s["id"]: s for entry in jur_catalog if entry["discipline"] == d for s in entry["subdisciplines"]}
+        bad = [s for s in subs if s not in known]
         if bad:
             errors["subdisciplines"] = f"{d}: unknown subdiscipline {', '.join(bad)}"
+    for d, by_sub in p.element_types.items():
+        known = {s["id"]: s for entry in jur_catalog if entry["discipline"] == d for s in entry["subdisciplines"]}
+        for sub, codes in by_sub.items():
+            if sub not in p.subdisciplines.get(d, []):
+                errors["element_types"] = f"{d}.{sub}: the subdiscipline is not chosen"
+                continue
+            allowed = {x["id"] for x in known.get(sub, {}).get("types", [])}
+            bad = [c for c in codes if c not in allowed]
+            if bad:
+                errors["element_types"] = f"{d}.{sub}: unknown element type {', '.join(bad)}"
     return errors
 
 
@@ -143,7 +156,7 @@ def create(p: NewProject) -> dict:
         created = clock.now_local()
         meta = {"schema_version": "1.0", "client": p.client_name.strip(), "client_code": p.client_code, "project_code": p.project_code,
                 "project_name": p.project_name.strip(), "jurisdiction": p.jurisdiction, "locale": p.locale or "es",
-                "methodology": p.methodology, "disciplines": p.disciplines, "subdisciplines": {d: sorted(set(v)) for d, v in p.subdisciplines.items() if d in p.disciplines}, "phase": p.phase, "end_phase": p.end_phase, "engine_min_version": "0.1.0", "created": created}
+                "methodology": p.methodology, "disciplines": p.disciplines, "subdisciplines": {d: sorted(set(v)) for d, v in p.subdisciplines.items() if d in p.disciplines}, "element_types": {d: {s: sorted(set(c)) for s, c in by.items() if c and s in p.subdisciplines.get(d, [])} for d, by in p.element_types.items() if d in p.disciplines}, "phase": p.phase, "end_phase": p.end_phase, "engine_min_version": "0.1.0", "created": created}
         if owner:
             meta["org"] = owner
         repository.write_meta(target, meta)

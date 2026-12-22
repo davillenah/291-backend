@@ -1,7 +1,7 @@
 import { lazy, Suspense, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link, useParams, useSearchParams } from "react-router-dom";
-import { Badge, HealthBadge, Key, Me, PortfolioProject, Progress, State, phaseKey, useApi, useFmt, useI18n } from "@epc/ui";
+import { Badge, DisciplineCatalog, HealthBadge, Key, Me, PortfolioProject, Progress, State, phaseKey, useApi, useFmt, useI18n } from "@epc/ui";
 import Overview from "./Overview";
 import { ENGINEER_TABS, placeOf, Tab, TABS } from "./tabs";
 
@@ -74,6 +74,7 @@ export default function Project() {
             <HealthBadge health={d.health} closed={closed} />
             <Badge>{t(phaseKey(d.phase))}</Badge>{d.end_phase && d.end_phase !== d.phase && <span className="muted small"> → {t("projects.phaseEnd")}: {t(("phase.full." + d.end_phase) as Key)}</span>}
             {d.disciplines.map((x) => <Badge key={x}>{t(("projects.disc." + x) as Key)}</Badge>)}
+            <ScopeLine d={d} />
           </div>
         </div>
         <div className="pmeta">
@@ -99,3 +100,24 @@ export default function Project() {
 }
 
 /* ---------------- overview ---------------- */
+
+/* ---------------- the scope chosen when the project was created ---------------- */
+
+/** The subdisciplines and element types the project was created with, named from the engine's catalog. */
+function ScopeLine({ d }: { d: PortfolioProject }) {
+  const { lang } = useI18n();
+  const catalog = useApi<DisciplineCatalog[]>("/projects/catalog");
+  const name = (n: { es: string; en: string }) => (lang === "en" ? n.en : n.es);
+  const subs = d.subdisciplines ?? {};
+  const parts = Object.entries(subs).flatMap(([disc, ids]) => {
+    const c = catalog.data?.find((x) => x.discipline === disc);
+    return ids.map((id) => {
+      const sub = c?.subdisciplines.find((s) => s.id === id);
+      if (!sub) return null;
+      const kinds = (d.element_types?.[disc]?.[id] ?? []).map((code) => sub.types.find((x) => x.id === code)).filter(Boolean).map((x) => name(x!.name));
+      return `${name(sub.name)}${kinds.length ? ` (${kinds.join(", ")})` : ""}`;
+    });
+  }).filter(Boolean) as string[];
+  if (parts.length === 0) return null;
+  return <small className="muted" style={{ display: "block", marginTop: 6 }}>{parts.join(" · ")}</small>;
+}

@@ -823,3 +823,4 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, trans
 .chips { flex-wrap: wrap; gap: 6px; }
 .chip.on { font-weight: 600; }
 details.form-section > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
+.kind-question { display: grid; gap: 4px; margin-left: 14px; padding-left: 10px; border-left: 2px solid var(--line, #d7dde8); }

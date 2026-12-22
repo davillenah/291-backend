@@ -16,9 +16,9 @@ const INCOMPLETE = { id: "DELTA", name: "Química Delta", tax_id: "", email: "",
 const CATALOG = [
   { discipline: "architecture", name: { es: "Arquitectura", en: "Architecture" }, subdisciplines: [] },
   { discipline: "electrical", name: { es: "Eléctrica", en: "Electrical" }, subdisciplines: [
-    { id: "iluminacion", name: { es: "Iluminación", en: "Lighting" } },
-    { id: "distribucion_bt", name: { es: "Distribución de baja tensión", en: "Low-voltage distribution" } },
-    { id: "distribucion_mt", name: { es: "Distribución de media tensión", en: "Medium-voltage distribution" } },
+    { id: "iluminacion", name: { es: "Iluminación", en: "Lighting" }, types: [{ id: "LU", name: { es: "Luminaria", en: "Luminaire" } }, { id: "LE", name: { es: "Luminaria de emergencia", en: "Emergency luminaire" } }] },
+    { id: "distribucion_bt", name: { es: "Distribución de baja tensión", en: "Low-voltage distribution" }, types: [] },
+    { id: "distribucion_mt", name: { es: "Distribución de media tensión", en: "Medium-voltage distribution" }, types: [] },
   ] },
   { discipline: "civil", name: { es: "Civil", en: "Civil" }, subdisciplines: [] },
 ];
@@ -72,6 +72,24 @@ describe("New project", () => {
     fireEvent.click(screen.getByLabelText("Distribución de media tensión"));
     expect((screen.getByLabelText("Distribución de media tensión") as HTMLInputElement).checked).toBe(true);
     expect(screen.getByText(/Se crea con: Eléctrica \(Distribución de media tensión\)/)).toBeTruthy();
+  });
+
+  it("opens the element types of a subdiscipline when it is chosen, and sends only the ones picked", async () => {
+    clients = [COMPLETE];
+    const created = vi.fn();
+    show(created);
+    const pick = (await screen.findByDisplayValue("(elegir un cliente)")) as HTMLSelectElement;
+    fireEvent.change(pick, { target: { value: "FORD" } });
+    fireEvent.change(screen.getAllByRole("textbox")[0], { target: { value: "P-1" } });
+    fireEvent.click(await screen.findByRole("button", { name: /Eléctrica/ }));
+    expect(screen.queryByText(/¿Qué elementos incluye Iluminación\?/)).toBeNull();
+    fireEvent.click(screen.getByLabelText("Iluminación"));
+    expect(screen.getByText("¿Qué elementos incluye Iluminación?")).toBeTruthy();
+    fireEvent.click(screen.getByLabelText("Luminaria de emergencia"));
+    fireEvent.click(screen.getByText("Crear proyecto"));
+    await waitFor(() => expect(created).toHaveBeenCalled());
+    const body = posted.find((p) => p.url.endsWith("/projects"))!.body;
+    expect(body).toMatchObject({ subdisciplines: { electrical: ["iluminacion"] }, element_types: { electrical: { iluminacion: ["LE"] } } });
   });
 
   it("closes the questions of a discipline that is taken back, and forgets its answers", async () => {

@@ -97,13 +97,14 @@ export interface NewProjectBody {
   client_name: string; client_code: string; project_code: string; project_name: string; jurisdiction: string;
   methodology: string; locale: string; disciplines: string[]; phase: string; end_phase?: string; issuer?: string;
   subdisciplines?: Record<string, string[]>;
+  element_types?: Record<string, Record<string, string[]>>;
 }
 
 /** A discipline of the jurisdiction and the subdisciplines the engine declares for it (read from the engine, never typed). */
 export interface DisciplineCatalog {
   discipline: string;
   name: { es: string; en: string };
-  subdisciplines: { id: string; name: { es: string; en: string } }[];
+  subdisciplines: { id: string; name: { es: string; en: string }; types: { id: string; name: { es: string; en: string } }[] }[];
 }
 
 export type AccountType = "staff" | "reviewer" | "inspector" | "auditor" | "individual" | "corporate_owner" | "corporate_admin" | "corporate_member" | "";
@@ -117,6 +118,7 @@ export interface Me {
 }
 export interface PortfolioProject {
   id: string; name: string; client: string; code: string; disciplines: string[]; state: string; phase: string; end_phase?: string | null; progress: number;
+  subdisciplines?: Record<string, string[]>; element_types?: Record<string, Record<string, string[]>>;
   health: "on_track" | "at_risk" | "delayed"; manager: string; location: string; start?: string; due?: string;
   next_milestone?: { name: string; date: string; done: boolean } | null; updated?: string;
   deliverables: { total: number; delivered: number; overdue: number }; inputs: { total: number; open: number };

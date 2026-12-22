@@ -2222,4 +2222,6 @@ export const es = {
     "np.scopeEmpty": "Todavía no hay disciplinas elegidas.",
     "np.advanced": "Opciones técnicas y fases",
     "np.questions": "preguntas",
+    "np.kindsQuestion": "¿Qué elementos incluye {subdiscipline}?",
+    "np.kindsAll": "Sin elegir: se incluyen todos los elementos.",
 } as const;

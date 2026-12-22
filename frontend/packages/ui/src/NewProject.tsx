@@ -24,6 +24,20 @@ export function scopeFor(disciplines: string[], scope: Record<string, string[]>,
   return out;
 }
 
+/** Keeps the element types only under the subdisciplines still chosen, and never an unknown type. */
+export function kindsFor(kinds: Record<string, Record<string, string[]>>, scope: Record<string, string[]>, catalog: DisciplineCatalog[]): Record<string, Record<string, string[]>> {
+  const out: Record<string, Record<string, string[]>> = {};
+  for (const [d, bySub] of Object.entries(kinds)) {
+    for (const [sub, codes] of Object.entries(bySub)) {
+      const known = new Set(catalog.find((c) => c.discipline === d)?.subdisciplines.find((s) => s.id === sub)?.types.map((x) => x.id) ?? []);
+      const kept = codes.filter((c) => known.has(c));
+      if (!(scope[d] ?? []).includes(sub) || kept.length === 0) continue;
+      out[d] = { ...(out[d] ?? {}), [sub]: kept };
+    }
+  }
+  return out;
+}
+
 export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Project & { plugins_locked?: number }) => void; onCancel: () => void }) {
   const { t, lang } = useI18n();
   const opts = useApi<ProjectOptions>("/projects/options");
@@ -34,6 +48,7 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
     locale: "es", disciplines: [], phase: "IC", end_phase: "ASB",
   });
   const [scope, setScope] = useState<Record<string, string[]>>({});
+  const [kinds, setKinds] = useState<Record<string, Record<string, string[]>>>({});
   const [naming, setNaming] = useState<Record<string, string>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [general, setGeneral] = useState<string | null>(null);
@@ -47,6 +62,7 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
     if (!catalog.data) return;
     setF((x) => ({ ...x, disciplines: x.disciplines.filter((d) => catalog.data!.some((c) => c.discipline === d)) }));
     setScope((s) => scopeFor(Object.keys(s), s, catalog.data!));
+    setKinds((k) => kindsFor(k, scopeFor(Object.keys(k), {}, catalog.data!), catalog.data!));
   }, [catalog.data]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = (patch: Partial<NewProjectBody>) => setF((x) => ({ ...x, ...patch }));
@@ -55,11 +71,26 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
   const toggle = (d: string) => {
     const on = f.disciplines.includes(d);
     set({ disciplines: on ? f.disciplines.filter((x) => x !== d) : [...f.disciplines, d] });
-    if (on) setScope((s) => { const { [d]: _gone, ...rest } = s; return rest; });
+    if (on) {
+      setScope((s) => { const { [d]: _gone, ...rest } = s; return rest; });
+      setKinds((k) => { const { [d]: _gone, ...rest } = k; return rest; });
+    }
   };
-  const toggleSub = (d: string, id: string) => setScope((s) => {
-    const cur = s[d] ?? [];
-    return { ...s, [d]: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] };
+  const toggleSub = (d: string, id: string) => {
+    if ((scope[d] ?? []).includes(id)) dropSubKinds(d, id);
+    setScope((s) => {
+      const cur = s[d] ?? [];
+      return { ...s, [d]: cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id] };
+    });
+  };
+  const toggleKind = (d: string, sub: string, code: string) => setKinds((k) => {
+    const cur = k[d]?.[sub] ?? [];
+    return { ...k, [d]: { ...(k[d] ?? {}), [sub]: cur.includes(code) ? cur.filter((x) => x !== code) : [...cur, code] } };
+  });
+  const dropSubKinds = (d: string, sub: string) => setKinds((k) => {
+    if (!k[d]?.[sub]) return k;
+    const { [sub]: _gone, ...rest } = k[d];
+    return { ...k, [d]: rest };
   });
 
   const labelOf = (c: DisciplineCatalog) => {
@@ -91,7 +122,8 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
     setBusy(true);
     try {
       const { issuer, ...rest } = f;
-      const body = { ...rest, subdisciplines: scopeFor(f.disciplines, scope, catalog.data ?? []) };
+      const chosen = scopeFor(f.disciplines, scope, catalog.data ?? []);
+      const body = { ...rest, subdisciplines: chosen, element_types: kindsFor(kinds, chosen, catalog.data ?? []) };
       const created = await api<Project>("/projects", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (namingFieldsOf(client).length) {                                // what the client's naming asks of the project, to name its documents
         try { await api(`/projects/${f.client_code}/${f.project_code}/naming`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ values: naming }) }); } catch { /* it can be entered later in the team s
@@ -186,6 +218,24 @@ export default function NewProject({ onCreated, onCancel }: { onCreated: (p: Pro
                     </div>
                   )}
                   {errors.subdisciplines && <small className="err">{errors.subdisciplines}</small>}
+                  {c.subdisciplines.filter((s) => picked.includes(s.id) && s.types.length > 0).map((s) => {
+                    const chosenKinds = kinds[d]?.[s.id] ?? [];
+                    return (
+                      <div key={s.id} className="kind-question">
+                        <span>{fill(t("np.kindsQuestion"), { subdiscipline: subLabel(s) })}</span>
+                        <div className="row chips" role="group" aria-label={fill(t("np.kindsQuestion"), { subdiscipline: subLabel(s) })}>
+                          {s.types.map((x) => (
+                            <label key={x.id} className={"row chip" + (chosenKinds.includes(x.id) ? " on" : "")}>
+                              <input type="checkbox" checked={chosenKinds.includes(x.id)} onChange={() => toggleKind(d, s.id, x.id)} />
+                              {x.name[lang === "en" ? "en" : "es"]}
+                            </label>
+                          ))}
+                        </div>
+                        {chosenKinds.length === 0 && <small className="muted">{t("np.kindsAll")}</small>}
+                      </div>
+                    );
+                  })}
+                  {errors.element_types && <small className="err">{errors.element_types}</small>}
                 </div>
               );
             })}
