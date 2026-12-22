@@ -112,28 +112,31 @@ def _floors(cur: dict, errors: Dict[str, str]) -> int:
     return raw if ok else 1
 
 
-def _clean(d: Path, data: dict, base: Optional[dict] = None) -> dict:
-    """The fields of a requirement from what the person sent (over `base`, the requirement as it is when it is edited), or the errors."""
-    errors: Dict[str, str] = {}
-    cur = {**(base or {}), **{k: v for k, v in data.items() if v is not None}}
+def _statement(cur: dict, errors: Dict[str, str]) -> str:
     statement = str(cur.get("statement", "")).strip()
     if not statement:
         errors["statement"] = "required"
     elif len(statement) > MAX_STATEMENT:
         errors["statement"] = f"at most {MAX_STATEMENT} characters"
-    kind = cur.get("type") or "funcional"
-    if kind not in TYPES:
-        errors["type"] = "invalid"
-    priority = cur.get("priority") or "media"
-    if priority not in PRIORITIES:
-        errors["priority"] = "invalid"
-    chosen = projects.read_meta(d).get("disciplines", [])
-    discipline = cur.get("discipline") or "general"
-    if discipline != "general" and discipline not in chosen:
-        errors["discipline"] = "not a discipline of the project"
-    deliverable = (cur.get("deliverable") or "") if kind == "documental" else ""
-    if deliverable and deliverable not in DELIVERABLES:
-        errors["deliverable"] = "invalid"
+    return statement
+
+
+def _one_of(cur: dict, field: str, allowed, default: str, errors: Dict[str, str], message: str = "invalid") -> str:
+    value = cur.get(field) or default
+    if value != default and value not in allowed:
+        errors[field] = message
+    return value
+
+
+def _clean(d: Path, data: dict, base: Optional[dict] = None) -> dict:
+    """The fields of a requirement from what the person sent (over `base`, the requirement as it is when it is edited), or the errors."""
+    errors: Dict[str, str] = {}
+    cur = {**(base or {}), **{k: v for k, v in data.items() if v is not None}}
+    statement = _statement(cur, errors)
+    kind = _one_of(cur, "type", TYPES, "funcional", errors)
+    priority = _one_of(cur, "priority", PRIORITIES, "media", errors)
+    discipline = _one_of(cur, "discipline", projects.read_meta(d).get("disciplines", []), "general", errors, "not a discipline of the project")
+    deliverable = _one_of(cur, "deliverable", DELIVERABLES, "", errors) if kind == "documental" else ""
     documents = _documents(cur, kind, discipline, errors)
     floors = _floors(cur, errors)
     description = str(cur.get("description", "")).strip()

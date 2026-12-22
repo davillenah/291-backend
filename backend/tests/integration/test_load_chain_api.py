@@ -32,6 +32,8 @@ class TestLoadChain(unittest.TestCase):
         self.rows = {x["doc"]: x for x in self.c.get(self.base + "/deliverables").json()}
 
     def tearDown(self):
+        from epc.modules.sld import auto
+        self.assertTrue(self.wait_for(lambda: not auto.busy(self.d)))                 # what is made in the background ends before its folder is removed
         settings.projects_dir, settings.role, settings.data_dir = self._old
         self.tmp.cleanup()
 

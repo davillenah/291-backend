@@ -48,12 +48,16 @@ def _discipline(d: Path, name: str, folder: Path) -> dict:
             "missing": sum(missing.values()), "last_run": (read_json(folders.home(d) / LAST_RUN, {}) or {}).get(name)}
 
 
+def _hidden(rel: Path) -> bool:
+    return any(x.startswith(".") for x in rel.parts)
+
+
 def _in_view(d: Path) -> List[dict]:
     if not folders.is_single(d):
         return []
     out = []
-    for item in sorted(p for p in d.iterdir() if p.is_dir() and not p.name.startswith(".")):
-        files = [p for p in sorted(item.rglob("*")) if p.is_file() and not any(x.startswith(".") for x in p.relative_to(d).parts)]
+    for item in sorted(p for p in d.iterdir() if p.is_dir() and not _hidden(p.relative_to(d))):
+        files = [p for p in sorted(item.rglob("*")) if p.is_file() and not _hidden(p.relative_to(d))]
         out.append({"name": item.name, "total": len(files), "files": [{"path": folders.inside(d, p), "bytes": p.stat().st_size} for p in files[:MOST_FILES]]})
     return out
 
@@ -133,7 +137,7 @@ def missing(d: Path, discipline: str) -> dict:
 def file_in_view(d: Path, rel: str) -> Path:
     """A file of the folders in view: never the hidden ones."""
     require(d)
-    if any(part.startswith(".") for part in Path(rel).parts) or not folders.is_single(d):
+    if _hidden(Path(rel)) or not folders.is_single(d):
         raise NotFound("file not found")
     return safe_file(d, rel)
 
@@ -194,6 +198,16 @@ def _place(path: str, default: Path) -> Tuple[Path, str]:
     return here, COMPUTER if here.parent == here else str(here.parent)
 
 
+def _subfolders(here: Path) -> List[dict]:
+    if not here.is_dir():                                                    # the projects folder is made with the first project
+        return []
+    try:
+        names = sorted((p.name for p in here.iterdir() if not p.name.startswith((".", "$")) and p.is_dir()), key=str.lower)
+    except OSError:
+        raise Invalid({"path": "that folder cannot be opened"})
+    return [{"name": n, "path": str(here / n)} for n in names]
+
+
 def computer_folders(path: str = "") -> dict:
     if not harness.enabled():
         return {"enabled": False, "browse": False, "default": "", "path": "", "parent": None, "folders": []}
@@ -207,8 +221,4 @@ def computer_folders(path: str = "") -> dict:
     here, parent = _place(path, default)
     if not here.is_dir() and here != default.resolve():
         raise NotFound("that folder does not exist")
-    try:
-        names = sorted((p.name for p in here.iterdir() if not p.name.startswith((".", "$")) and p.is_dir()), key=str.lower) if here.is_dir() else []
-    except OSError:
-        raise Invalid({"path": "that folder cannot be opened"})
-    return {**answer, "path": str(here), "parent": parent, "folders": [{"name": n, "path": str(here / n)} for n in names]}
+    return {**answer, "path": str(here), "parent": parent, "folders": _subfolders(here)}

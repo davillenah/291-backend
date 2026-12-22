@@ -63,8 +63,7 @@ git config core.hooksPath tools/hooks
 
 # Python environment (from the repository root)
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements-dev.txt -r database/requirements.txt import-linter
-.venv\Scripts\python -m pip install -e engine/aea90364 -e engine/rules -e engine/standards -e engine/drawing -e engine/arch -e engine/documents -e "backend[dev]"
+.venv\Scripts\python tools\dev\setup_env.py
 
 # Test battery (21 checks, run before merging anything)
 .venv\Scripts\python tools\ci\run_gate.py
@@ -77,7 +76,7 @@ Run the app with 20 simulated projects (two terminals):
 .venv\Scripts\python tools\dev\seed_demo.py          # first time; later runs need --reset (keeps a backup of your manual changes)
 .venv\Scripts\python -m uvicorn epc.main:app --app-dir backend\src --port 8000 --env-file .env.demo
 
-# 2) web app (customers) on :5173, console (admin) on :5174
+# 2) web app (customers) on :5202, console (admin) on :5203
 cd ../291-frontend && npm install && npm run dev:web        # npm run dev:console for the console
 ```
 

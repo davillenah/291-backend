@@ -104,8 +104,16 @@ def methodologies() -> List[dict]:
 def copy_template(target: Path) -> None:
     if folders.is_harness(target):
         return _copy_template_in_harness(target)
-    target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(settings.template_dir, target, ignore=shutil.ignore_patterns("plugins.lock", "project.json"))
+    shutil.copytree(settings.template_dir, target, ignore=shutil.ignore_patterns("plugins.lock", "project.json"), dirs_exist_ok=True)
+
+
+def reserve(target: Path) -> bool:
+    """Make the folder of a new project; False when it is already there. Only who made it may remove it (`remove_created`)."""
+    try:
+        target.mkdir(parents=True)
+    except FileExistsError:
+        return False
+    return True
 
 
 def _copy_template_in_harness(d: Path) -> None:
@@ -133,13 +141,10 @@ def _load_build_tool():
 
 
 def refresh_lock(target: Path) -> int:
-    """Refresh the plugin registry and write <project>/.epc/plugins.lock. Returns the number of locked plugins."""
+    """Write <project>/.epc/plugins.lock from the plugins as they are now. Returns the number of locked plugins.
+    The versioned registry.json is never written here: two projects created at once would read it half written."""
     build = _load_build_tool()
-    try:
-        build.cmd_registry()
-    except OSError:                          # read-only installation (container): the committed registry.json is used as is
-        pass
-    build.cmd_lock(str(folders.home(target)))
+    build.cmd_lock(str(folders.home(target)), build.current_registry())
     return len(read_json(folders.epc(target) / "plugins.lock", {}).get("plugins", {}))
 
 

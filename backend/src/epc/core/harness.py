@@ -123,14 +123,20 @@ def client_code(name: str) -> str:
     return re.sub(r"[^A-Za-z0-9_]+", "-", name).strip("-")[:48] or UNASSIGNED
 
 
+def _in_base(base: Path) -> List[Path]:
+    """The projects of the root and those in the folder of a client."""
+    found = []
+    for p in _children(base):
+        found += [p] if folders.is_harness(p) else [x for x in _children(p) if folders.is_harness(x)]
+    return found
+
+
 def projects() -> Dict[str, Path]:
     """{<client>/<project>: folder} of the harness projects: in the root, in the folder of a client, or in another base folder."""
     if not enabled():
         return {}
     base = root()
-    found = []
-    for p in _children(base):
-        found += [p] if folders.is_harness(p) else [x for x in _children(p) if folders.is_harness(x)]
+    found = _in_base(base)
     found += [p for p in map(Path, read_json(base / INDEX, []) or []) if folders.is_harness(p) and p not in found]
     return {f"{client_code(_client(base, p))}/{p.name}": p for p in found}
 

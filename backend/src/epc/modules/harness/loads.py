@@ -59,14 +59,18 @@ def _keep(items: List[dict], key: str, mine: set, now: set) -> List[dict]:
     return [x for x in items if x.get(key) and x[key] not in mine and x[key] not in now]
 
 
+def _named(items: Optional[List[dict]], key: str) -> Dict[str, dict]:
+    """The rows that have a name, by it (the harness leaves empty rows to be filled in)."""
+    return {x[key]: x for x in items or [] if x.get(key)}
+
+
 def _boards(schedule: dict, boards: List[dict], rows: List[dict], state: dict) -> List[dict]:
-    blank = state["blank"]["board"]
-    old = {b["id"]: b for b in schedule.get("boards", []) if b.get("id")}
-    circuits = {c["id"]: c for b in old.values() for c in b.get("circuits", []) if c.get("id")}
+    old = _named(schedule.get("boards"), "id")
+    circuits = _named([c for b in old.values() for c in b.get("circuits", [])], "id")
     tags = {r["tag"] for r in rows}
     out = []
     for b in boards:
-        was = old.get(b["name"]) or {**copy.deepcopy(blank), "circuits": []}
+        was = old.get(b["name"]) or {**copy.deepcopy(state["blank"]["board"]), "circuits": []}
         mine = [_circuit(r, circuits.get(r["tag"]), state["blank"]["circuit"]) for r in rows if r["board"] == b["name"]]
         out.append({**was, "id": b["name"], "name": was.get("name") or b["name"], "circuits": mine + _keep(was["circuits"], "id", set(state["loads"]), tags)})
     return out + _keep(list(old.values()), "id", set(state["boards"]), {b["name"] for b in boards})
@@ -74,7 +78,7 @@ def _boards(schedule: dict, boards: List[dict], rows: List[dict], state: dict) -
 
 def _incomers(data: dict, boards: List[dict], state: dict) -> List[dict]:
     names = {b["name"] for b in boards}
-    old = {x["circuit"]: x for x in data.get("incomers", []) if x.get("circuit")}
+    old = _named(data.get("incomers"), "circuit")
     out = []
     for b in boards:
         x = {**copy.deepcopy(old.get(b["name"]) or state["blank"]["incomer"]), "circuit": b["name"]}
@@ -85,7 +89,7 @@ def _incomers(data: dict, boards: List[dict], state: dict) -> List[dict]:
 
 
 def _feeders(data: dict, rows: List[dict], state: dict) -> List[dict]:
-    old = {x["circuit"]: x for x in data.get("feeders", []) if x.get("circuit")}
+    old = _named(data.get("feeders"), "circuit")
     out = []
     for r in rows:
         length = _number(r.get("length"))
@@ -111,27 +115,50 @@ def _state(d: Path, data: Dict[str, dict]) -> dict:
                                                  "incomer": _empty(_first(data["incomers"].get("incomers"))), "feeder": _empty(_first(data["feeders"].get("feeders")))}}
 
 
+def _in_the_schedule(boards: List[dict], rows: List[dict]) -> List[dict]:
+    """The boards the harness calculates: an existing board that only feeds the others is their source."""
+    used = {r["board"] for r in rows}
+    return [b for b in boards if b["status"] == "new" or b["name"] in used]
+
+
+def _without_power(schedule: dict) -> List[str]:
+    return [c["id"] for b in schedule["boards"] for c in b["circuits"] if c.get("power_w") is None]
+
+
 def write(d: Path, folder: Path, boards: List[dict], rows: List[dict]) -> dict:
     """Put the list in the inputs of the harness. Returns the loads that still need their active power."""
     data = {k: read_json(_file(folder, k), {}) or {} for k in FILES}
     state = _state(d, data)
-    used = {r["board"] for r in rows}
-    boards = [b for b in boards if b["status"] == "new" or b["name"] in used]           # an existing board that only feeds the others is their source
+    boards = _in_the_schedule(boards, rows)
     data["schedule"]["boards"] = _boards(data["schedule"], boards, rows, state)
     data["incomers"]["incomers"] = _incomers(data["incomers"], boards, state)
     data["feeders"]["feeders"] = _feeders(data["feeders"], rows, state)
     for k, content in data.items():
         write_json(_file(folder, k), content)
     write_json(folders.home(d) / STATE, {**state, "boards": [b["name"] for b in boards], "loads": [r["tag"] for r in rows]})
-    return {"without_power": [c["id"] for b in data["schedule"]["boards"] for c in b["circuits"] if c.get("power_w") is None]}
+    return {"without_power": _without_power(data["schedule"])}
+
+
+def _power_text(watts: Optional[float]) -> str:
+    if watts is None:
+        return ""
+    return f"{watts:g}" if watts < 1e6 else str(watts)
+
+
+def _row(c: dict, board: str, lengths: Dict[str, dict]) -> dict:
+    return {"tag": c["id"], "description": c.get("description") or "", "load": _power_text(c.get("power_w")), "unit": "W", "system": SYSTEM.get(c.get("kind"), "general"),
+            "length": str(lengths.get(c["id"], {}).get("length_m") or 0), "board": board}
+
+
+def _board_of(bid: str, incomers: Dict[str, dict]) -> dict:
+    source = incomers.get(bid, {}).get("fed_from")
+    return {"name": bid, "status": "new", **({"fed_from": source} if source else {})}
 
 
 def read(folder: Path) -> dict:
     """{boards, rows}: what the harness already has, as a load list of the platform."""
-    schedule = read_json(_file(folder, "schedule"), {}) or {}
-    source = {x.get("circuit"): x.get("fed_from") for x in (read_json(_file(folder, "incomers"), {}) or {}).get("incomers", [])}
-    length = {x.get("circuit"): x.get("length_m") for x in (read_json(_file(folder, "feeders"), {}) or {}).get("feeders", [])}
-    boards = [b for b in schedule.get("boards", []) if b.get("id")]
-    rows = [{"tag": c["id"], "description": c.get("description") or "", "load": "" if c.get("power_w") is None else f"{c['power_w']:g}" if c["power_w"] < 1e6 else str(c["power_w"]), "unit": "W",
-             "system": SYSTEM.get(c.get("kind"), "general"), "length": str(length.get(c["id"]) or 0), "board": b["id"]} for b in boards for c in b.get("circuits", []) if c.get("id")]
-    return {"boards": [{"name": b["id"], "status": "new", **({"fed_from": source[b["id"]]} if source.get(b["id"]) else {})} for b in boards], "rows": rows}
+    data = {k: read_json(_file(folder, k), {}) or {} for k in FILES}
+    boards = _named(data["schedule"].get("boards"), "id")
+    incomers, feeders = _named(data["incomers"].get("incomers"), "circuit"), _named(data["feeders"].get("feeders"), "circuit")
+    rows = [_row(c, bid, feeders) for bid, b in boards.items() for c in b.get("circuits", []) if c.get("id")]
+    return {"boards": [_board_of(bid, incomers) for bid in boards], "rows": rows}

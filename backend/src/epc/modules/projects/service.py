@@ -53,69 +53,81 @@ def catalog(jurisdiction: str = "AR") -> List[dict]:
     out = {d: {"discipline": d, "name": {"es": d, "en": d}, "subdisciplines": []} for d in jur["disciplines"]}
     for pid in plan_core.profiles():
         profile = plan_core.load_profile(pid)
-        d = profile.get("disciplina_proyecto") or ""
-        if d not in out:
-            continue
-        entry = out[d]
-        if profile.get("nombre") and entry["name"]["es"] == d:
-            entry["name"] = profile["nombre"]
-        known = {s["id"] for s in entry["subdisciplines"]}
-        # the element types a profile declares by code: nodes and lines carry their name
-        labels = {x["id"]: x.get("etiqueta", {"es": x["id"], "en": x["id"]}) for x in profile.get("nodos", []) + profile.get("tramos", [])}
-        for s in profile.get("subdisciplinas", []):
-            if s["id"] not in known:
-                types = [{"id": c, "name": labels.get(c, {"es": c, "en": c})} for c in s.get("tipos", [])]
-                entry["subdisciplines"].append({"id": s["id"], "name": s["nombre"], "types": types})
-                known.add(s["id"])
+        entry = out.get(profile.get("disciplina_proyecto") or "")
+        if entry:
+            _add_profile(entry, profile)
     return list(out.values())
 
 
-def _scope_errors(p: NewProject, jur_catalog: List[dict]) -> Dict[str, str]:
-    errors: Dict[str, str] = {}
+def _add_profile(entry: dict, profile: dict) -> None:
+    """The name and the subdisciplines a profile of the engine adds to its discipline (the first profile that names something wins)."""
+    if profile.get("nombre") and entry["name"]["es"] == entry["discipline"]:
+        entry["name"] = profile["nombre"]
+    known = {s["id"] for s in entry["subdisciplines"]}
+    # the element types a profile declares by code: nodes and lines carry their name
+    labels = {x["id"]: x.get("etiqueta", {"es": x["id"], "en": x["id"]}) for x in profile.get("nodos", []) + profile.get("tramos", [])}
+    for s in profile.get("subdisciplinas", []):
+        if s["id"] not in known:
+            types = [{"id": c, "name": labels.get(c, {"es": c, "en": c})} for c in s.get("tipos", [])]
+            entry["subdisciplines"].append({"id": s["id"], "name": s["nombre"], "types": types})
+            known.add(s["id"])
+
+
+def _subdiscipline_error(p: NewProject, known: Dict[str, dict]) -> str:
+    said = ""
     for d, subs in p.subdisciplines.items():
+        bad = [s for s in subs if s not in known.get(d, {})]
         if d not in p.disciplines:
-            errors["subdisciplines"] = f"{d}: the discipline is not in the project"
-            continue
-        known = {s["id"]: s for entry in jur_catalog if entry["discipline"] == d for s in entry["subdisciplines"]}
-        bad = [s for s in subs if s not in known]
-        if bad:
-            errors["subdisciplines"] = f"{d}: unknown subdiscipline {', '.join(bad)}"
-    for d, by_sub in p.element_types.items():
-        known = {s["id"]: s for entry in jur_catalog if entry["discipline"] == d for s in entry["subdisciplines"]}
-        for sub, codes in by_sub.items():
-            if sub not in p.subdisciplines.get(d, []):
-                errors["element_types"] = f"{d}.{sub}: the subdiscipline is not chosen"
-                continue
-            allowed = {x["id"] for x in known.get(sub, {}).get("types", [])}
-            bad = [c for c in codes if c not in allowed]
-            if bad:
-                errors["element_types"] = f"{d}.{sub}: unknown element type {', '.join(bad)}"
+            said = f"{d}: the discipline is not in the project"
+        elif bad:
+            said = f"{d}: unknown subdiscipline {', '.join(bad)}"
+    return said
+
+
+def _element_type_error(p: NewProject, known: Dict[str, dict]) -> str:
+    said = ""
+    for d, sub, codes in ((d, sub, codes) for d, by_sub in p.element_types.items() for sub, codes in by_sub.items()):
+        allowed = known.get(d, {}).get(sub, set())
+        bad = [c for c in codes if c not in allowed]
+        if sub not in p.subdisciplines.get(d, []):
+            said = f"{d}.{sub}: the subdiscipline is not chosen"
+        elif bad:
+            said = f"{d}.{sub}: unknown element type {', '.join(bad)}"
+    return said
+
+
+def _scope_errors(p: NewProject, jur_catalog: List[dict]) -> Dict[str, str]:
+    known = {e["discipline"]: {s["id"]: {x["id"] for x in s["types"]} for s in e["subdisciplines"]} for e in jur_catalog}
+    said = {"subdisciplines": _subdiscipline_error(p, known), "element_types": _element_type_error(p, known)}
+    return {k: v for k, v in said.items() if v}
+
+
+def _name_errors(p: NewProject) -> Dict[str, str]:
+    msg = "letters, digits, '-' or '_' (max 48), must start with a letter or digit"
+    errors = {k: msg for k in ("client_code", "project_code") if not SLUG.match(getattr(p, k))}
+    if not p.client_name.strip():
+        errors["client_name"] = "required"
+    if p.client_code.startswith("_") or p.project_code.startswith("_"):
+        errors.setdefault("client_code", "names starting with '_' are reserved")
     return errors
 
 
-def _validate(p: NewProject, opts: dict) -> dict:
-    errors: Dict[str, str] = {}
-    if not p.client_name.strip():
-        errors["client_name"] = "required"
-    msg = "letters, digits, '-' or '_' (max 48), must start with a letter or digit"
-    if not SLUG.match(p.client_code):
-        errors["client_code"] = msg
-    if not SLUG.match(p.project_code):
-        errors["project_code"] = msg
-    if p.client_code.startswith("_") or p.project_code.startswith("_"):
-        errors["client_code"] = errors.get("client_code", "names starting with '_' are reserved")
+def _discipline_errors(p: NewProject, opts: dict) -> Dict[str, str]:
     jur = next((j for j in opts["jurisdictions"] if j["id"] == p.jurisdiction), None)
     if not jur:
-        errors["jurisdiction"] = "unknown jurisdiction"
+        return {"jurisdiction": "unknown jurisdiction"}
+    if not p.disciplines or any(d not in jur["disciplines"] for d in p.disciplines):
+        return {"disciplines": "choose at least one discipline of the jurisdiction"}
+    return _scope_errors(p, catalog(p.jurisdiction))
+
+
+def _validate(p: NewProject, opts: dict) -> dict:
+    errors = {**_name_errors(p), **_discipline_errors(p, opts)}
     meth = next((m for m in opts["methodologies"] if m["id"] == p.methodology), None)
     if not meth:
         errors["methodology"] = "unknown methodology"
     elif not meth["available"]:
         errors["methodology"] = "not available yet"
-    if jur and (not p.disciplines or any(d not in jur["disciplines"] for d in p.disciplines)):
-        errors["disciplines"] = "choose at least one discipline of the jurisdiction"
-    if jur and not errors.get("disciplines"):
-        errors.update(_scope_errors(p, catalog(p.jurisdiction)))
     if p.phase not in PHASES:
         errors["phase"] = "unknown phase"
     errors.update(_end_phase_errors(p))
@@ -153,7 +165,11 @@ def _new_folder(p: NewProject) -> Path:
         raise Conflict({"project_code": "a project with this client and code already exists"})
     if p.base_folder and not (harness.enabled() and settings.folder_browser):
         raise Invalid({"base_folder": "this server does not let the folder be chosen"})
-    return _by_the_coordinator(p) if harness.enabled() else target
+    if harness.enabled():
+        return _by_the_coordinator(p)
+    if not repository.reserve(target):                       # another request made it a moment ago: it is theirs
+        raise Conflict({"project_code": "a project with this client and code already exists"})
+    return target
 
 
 def _by_the_coordinator(p: NewProject) -> Path:
@@ -185,12 +201,18 @@ def start_discipline(d: Path, discipline: str) -> dict:
     return {"discipline": discipline, "started": True, "detail": ""}
 
 
+def _scope(p: NewProject) -> dict:
+    """What was chosen of each discipline of the project, without repetitions and in order."""
+    subs = {d: sorted(set(v)) for d, v in p.subdisciplines.items() if d in p.disciplines}
+    types = {d: {s: sorted(set(c)) for s, c in by.items() if c and s in p.subdisciplines.get(d, [])} for d, by in p.element_types.items() if d in p.disciplines}
+    return {"subdisciplines": subs, "element_types": types}
+
+
 def create(p: NewProject) -> dict:
     opts = options()
     errors = _validate(p, opts)
     if errors:
         raise Invalid(errors)
-    jur = next(j for j in opts["jurisdictions"] if j["id"] == p.jurisdiction)
     if not settings.template_dir.is_dir():
         raise Failure("project skeleton not found (management/templates/project-skeleton)")
     owner = identity.org_for_new_project(p.org)
@@ -200,7 +222,7 @@ def create(p: NewProject) -> dict:
         created = clock.now_local()
         meta = {"schema_version": "1.0", "client": p.client_name.strip(), "client_code": p.client_code, "project_code": p.project_code,
                 "project_name": p.project_name.strip(), "jurisdiction": p.jurisdiction, "locale": p.locale or "es",
-                "methodology": p.methodology, "disciplines": p.disciplines, "subdisciplines": {d: sorted(set(v)) for d, v in p.subdisciplines.items() if d in p.disciplines}, "element_types": {d: {s: sorted(set(c)) for s, c in by.items() if c and s in p.subdisciplines.get(d, [])} for d, by in p.element_types.items() if d in p.disciplines}, "phase": p.phase, "end_phase": p.end_phase, "engine_min_version": "0.1.0", "created": created}
+                "methodology": p.methodology, "disciplines": p.disciplines, **_scope(p), "phase": p.phase, "end_phase": p.end_phase, "engine_min_version": "0.1.0", "created": created}
         if owner:
             meta["org"] = owner
         repository.write_meta(target, meta)

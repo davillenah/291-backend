@@ -17,7 +17,7 @@ docker compose -f infra/compose/compose.yml --env-file infra/compose/.env run --
 ```
 
 ## Notes
-- Project folders go to the `projects` volume; PostgreSQL holds the accounts (users, organizations, sessions, invitations; see `database/README.md` and ADR-0009). Back up both.
+- Project folders go to the `projects` volume; the company profile, clients, people, logos and catalogs go to `platform`; PostgreSQL holds the accounts (users, organizations, sessions, invitations; see `database/README.md` and ADR-0009). Back up the three.
 - Images never contain `local/` (see `.dockerignore`): no study material, no client data.
 - Not yet: Kubernetes/Helm, on-premise packaging, secrets management.
 - The images could not be built in the development machine of this phase (no Docker there); CI builds them on every push, and `tools/ci/check_infra.py` validates the files statically.

@@ -70,19 +70,15 @@ def _size(folder: Path) -> int:
     return total
 
 
+def _stage(sd: Path) -> dict:
+    subs = sorted((x for x in sd.iterdir() if x.is_dir() and x.name not in SKIP_DIRS), key=lambda p: p.name.lower())
+    return {"name": sd.name, "files": _count(sd), "bytes": _size(sd), "folders": [{"name": x.name, "files": _count(x)} for x in subs],
+            "loose_files": sum(1 for x in sd.iterdir() if x.is_file())}
+
+
 def overview(name: str) -> dict:
     d = project(name)
-    stages = []
-    for s in STAGES:
-        sd = d / s
-        if not sd.is_dir():
-            continue
-        subs = sorted((x for x in sd.iterdir() if x.is_dir() and x.name not in SKIP_DIRS), key=lambda p: p.name.lower())
-        stages.append({
-            "name": s, "files": _count(sd), "bytes": _size(sd),
-            "folders": [{"name": x.name, "files": _count(x)} for x in subs],
-            "loose_files": sum(1 for x in sd.iterdir() if x.is_file()),
-        })
+    stages = [_stage(d / s) for s in STAGES if (d / s).is_dir()]
     logs = []
     for rel in LOGS:
         p = d / "EDITABLE" / rel

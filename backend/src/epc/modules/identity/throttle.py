@@ -19,7 +19,10 @@ def _throttle(key: str, limit: int, add: bool = False) -> None:
         hits = [t for t in _fails.get(key, []) if now - t < 900]
         if add:
             hits.append(now)
-        _fails[key] = hits
+        if hits:
+            _fails[key] = hits
+        else:
+            _fails.pop(key, None)                    # nothing recent: the key is not kept for ever
         if len(hits) >= limit and not add:
             raise TooManyRequests({"errors": {"login": "too many attempts, try again in a few minutes"}})
 

@@ -32,6 +32,19 @@ def _first(*paths: Path) -> Path:
     return paths[0]
 
 
+PROVIDERS = ("google", "github", "facebook", "linkedin")
+
+
+def _coordinator() -> Optional[Path]:
+    return Path(os.environ["EPC_COORDINATOR"]) if os.environ.get("EPC_COORDINATOR") else None
+
+
+def _oauth() -> dict:
+    """The sign-in providers that have both of their values."""
+    found = {p: {k: os.environ.get(f"EPC_OAUTH_{p.upper()}_{k.upper()}", "") for k in ("client_id", "client_secret")} for p in PROVIDERS}
+    return {p: v for p, v in found.items() if all(v.values())}
+
+
 @dataclass
 class Settings:
     repo: Path
@@ -58,12 +71,18 @@ class Settings:
     signup: str = "closed"      # "open": anyone may create an individual or company account; "closed": accounts by staff or invitation
     session_hours: int = 12
     cookie_secure: bool = False
-    public_url: str = "http://localhost:5173"      # address of the customer app, used in invitation links (EPC_PUBLIC_URL)
+    public_url: str = "http://localhost:5202"      # address of the customer app, used in invitation links (EPC_PUBLIC_URL)
     dev_master_user: str = "master"        # the development-only MASTER account (EPC_DEV_MASTER_USER / EPC_DEV_MASTER_PASSWORD); inert in production
     dev_master_password: str = ""
-    console_url: str = "http://localhost:5174"     # address of the technical console, offered to the engineering team as a link (EPC_CONSOLE_URL)
+    console_url: str = "http://localhost:5203"     # address of the technical console, offered to the engineering team as a link (EPC_CONSOLE_URL)
     secret_key: str = ""        # signs the short-lived cookies of the sign-in with providers (EPC_SECRET_KEY); random per process when not set
     oauth: dict = field(default_factory=dict)      # provider -> {client_id, client_secret}, only the configured ones (EPC_OAUTH_<PROVIDER>_CLIENT_ID / _CLIENT_SECRET)
+
+    @property
+    def screens(self) -> list:
+        """The addresses the screens of `291-frontend` are served from (a browser may call the API from them)."""
+        own = [self.public_url, self.console_url]
+        return own + [x.replace("//localhost", "//127.0.0.1") for x in own if "//localhost" in x]
 
     @property
     def layers_file(self) -> Path:
@@ -93,7 +112,7 @@ class Settings:
             projects_dir=Path(os.environ.get("EPC_PROJECTS", local / "projects")),
             dev_knowledge=Path(os.environ.get("EPC_DEV_KNOWLEDGE", local / "dev-knowledge")),
             data_dir=Path(os.environ.get("EPC_DATA", local / "data")),
-            coordinator_dir=Path(os.environ["EPC_COORDINATOR"]) if os.environ.get("EPC_COORDINATOR") else None,
+            coordinator_dir=_coordinator(),
             harness_python=os.environ.get("EPC_HARNESS_PYTHON", "python"),
             folder_browser=(os.environ.get("EPC_FOLDER_BROWSER") or ("off" if env == "production" else "on")).lower() == "on",
             database_url=os.environ.get("EPC_DATABASE_URL", ""),
@@ -105,13 +124,12 @@ class Settings:
             signup=os.environ.get("EPC_SIGNUP", "closed"),
             session_hours=int(os.environ.get("EPC_SESSION_HOURS", "12")),
             cookie_secure=os.environ.get("EPC_COOKIE_SECURE", "") == "1",
-            public_url=os.environ.get("EPC_PUBLIC_URL", "http://localhost:5173").rstrip("/"),
-            console_url=os.environ.get("EPC_CONSOLE_URL", "http://localhost:5174").rstrip("/"),
+            public_url=os.environ.get("EPC_PUBLIC_URL", "http://localhost:5202").rstrip("/"),
+            console_url=os.environ.get("EPC_CONSOLE_URL", "http://localhost:5203").rstrip("/"),
             dev_master_user=os.environ.get("EPC_DEV_MASTER_USER", "master").strip().lower() or "master",
             dev_master_password=os.environ.get("EPC_DEV_MASTER_PASSWORD", ""),
             secret_key=os.environ.get("EPC_SECRET_KEY") or secrets.token_urlsafe(32),
-            oauth={p: {"client_id": os.environ[f"EPC_OAUTH_{p.upper()}_CLIENT_ID"], "client_secret": os.environ[f"EPC_OAUTH_{p.upper()}_CLIENT_SECRET"]}
-                   for p in ("google", "github", "facebook", "linkedin") if os.environ.get(f"EPC_OAUTH_{p.upper()}_CLIENT_ID") and os.environ.get(f"EPC_OAUTH_{p.upper()}_CLIENT_SECRET")},
+            oauth=_oauth(),
         )
 
 

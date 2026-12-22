@@ -17,9 +17,7 @@ jobs:
           python-version: "3.12"
           cache: pip
       - name: Install
-        run: |
-          pip install -r requirements-dev.txt -r database/requirements.txt import-linter
-          pip install -e engine/aea90364 -e engine/rules -e engine/standards -e engine/dxf -e engine/symbols -e engine/titleblock -e engine/plan -e engine/sld -e engine/mld -e engine/drawing -e engine/documents -e backend
+        run: python tools/dev/setup_env.py
       - name: Gate (the same battery as on a developer machine)
         run: python tools/ci/run_gate.py
 
@@ -43,8 +41,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -r requirements-dev.txt -r database/requirements.txt
-      - run: pip install -e engine/aea90364 -e engine/rules -e engine/standards -e engine/dxf -e engine/symbols -e engine/titleblock -e engine/plan -e engine/sld -e engine/mld -e engine/drawing -e engine/documents -e backend
+      - run: python tools/dev/setup_env.py
       - name: upgrade, downgrade, upgrade
         run: |
           alembic -c database/alembic.ini upgrade head

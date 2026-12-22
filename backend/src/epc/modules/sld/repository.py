@@ -1,7 +1,7 @@
 """Files of the SLD feature inside workspace/02-engineering/electrical/<package>/ (src = input, build = scratch, drawings/calc = outputs)."""
 import shutil
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set
 
 from epc.core import engine, folders
 from epc.core.config import settings
@@ -112,8 +112,27 @@ def save_input(d: Path, bid: str, data: dict) -> None:
     write_json(input_file(d, bid), {"schema_version": "1.0", **data})
 
 
+_RUNNING: Set[str] = set()                    # the boards this process is generating
+INTERRUPTED = "the generation was interrupted (the server restarted): generate it again"
+
+
+def generating(d: Path, bid: str, on: bool) -> None:
+    """Say that this process starts (or ends) generating a board."""
+    (_RUNNING.add if on else _RUNNING.discard)(f"{d.resolve()}::{bid}")
+
+
+def seen_status(d: Path, bid: str) -> dict:
+    """The status as people see it: a board is being generated until everything that comes from it (the studies too) is made, so "done" means it can be generated again."""
+    st = load_status(d, bid)
+    return {**st, "state": "running"} if f"{d.resolve()}::{bid}" in _RUNNING else st
+
+
 def load_status(d: Path, bid: str) -> dict:
-    return read_json(work_dir(d, bid) / "status.json", {"state": "idle", "outputs": [], "log": []})
+    """How the generation of a board is going. One written as running that nobody here is running was cut by a restart: it is said to have failed, so it can be made again."""
+    st = read_json(work_dir(d, bid) / "status.json", {"state": "idle", "outputs": [], "log": []})
+    if st.get("state") == "running" and f"{d.resolve()}::{bid}" not in _RUNNING:
+        return {**st, "state": "failed", "error": INTERRUPTED}
+    return st
 
 
 def save_status(d: Path, bid: str, status: dict) -> None:
