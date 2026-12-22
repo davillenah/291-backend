@@ -8,6 +8,8 @@ const Project = lazy(() => import("./features/project/Project"));
 const NewProjectPage = lazy(() => import("./features/new-project/NewProjectPage"));
 const Data = lazy(() => import("./features/data/Data"));
 const Account = lazy(() => import("./features/account/Account"));
+const LegacyProjects = lazy(() => import("./features/legacy/LegacyProjects"));
+const LegacyProject = lazy(() => import("./features/legacy/LegacyProject"));
 
 const NAV: NavItem[] = [
   { to: "/", key: "u.nav.projects", icon: "▦", end: true },
@@ -38,6 +40,8 @@ export default function App() {
         {accounts && <Route path="/account" element={<Account />} />}
         {orgdata && <Route path="/data" element={<Data />} />}
         {staff && <Route path="/norms" element={<Norms />} />}
+        {staff && <Route path="/legacy" element={<LegacyProjects />} />}
+        {staff && <Route path="/legacy/:name" element={<LegacyProject />} />}
         <Route path="*" element={me.data || me.error ? <Navigate to="/" replace /> : null} />
       </Routes>
       </Suspense>

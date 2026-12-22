@@ -8,6 +8,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 - Frontend: each screen loads when it is opened (customer app, console and the project tabs), and English is loaded only when chosen. The first load of the customer app drops from about 896 kB to 312 kB of JavaScript; no screen or text changes.
 
 ### Added
+- Read-only view of projects in the old folder layout (EDITABLE / ENTREGABLE / SUPERADO), for platform staff: the project summary, its status logs, and a file browser with preview of text files and download of documents. Enabled with `EPC_LEGACY_PROJECTS`; nothing is written to those folders.
 - New project form, third level: each chosen subdiscipline opens its element types (e.g. luminaires, emergency luminaires), read from the engine and stored as `element_types`. The project header shows the scope it was created with.
 - New project form: the scope is chosen by discipline. Each chosen discipline opens its questions (its subdisciplines, read from the engine: e.g. electrical lighting, sockets, power, low- and medium-voltage distribution), and the scope is saved with the project in `.epc/project.json` (`subdisciplines`, optional). Nothing is chosen by default.
 - Estudio de protección contra descargas atmosféricas generado (E3-13).

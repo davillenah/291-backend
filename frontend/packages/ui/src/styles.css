@@ -824,3 +824,16 @@ tbody tr:hover td { background: color-mix(in srgb, var(--accent-soft) 45%, trans
 .chip.on { font-weight: 600; }
 details.form-section > summary { cursor: pointer; font-weight: 600; min-height: 44px; display: flex; align-items: center; }
 .kind-question { display: grid; gap: 4px; margin-left: 14px; padding-left: 10px; border-left: 2px solid var(--line, #d7dde8); }
+
+/* legacy projects (read-only view of the previous folder layout) */
+.legacy-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+.legacy-card { display: grid; gap: 6px; padding: 14px; border: 1px solid var(--ink); border-radius: 10px; background: var(--panel); color: inherit; text-decoration: none; }
+.legacy-stages { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.legacy-folders { margin: 0; padding: 0; list-style: none; display: grid; gap: 4px; }
+.legacy-folders li { display: flex; justify-content: space-between; gap: 8px; }
+.legacy-table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+.legacy-table th, .legacy-table td { padding: 6px 8px; border-bottom: 1px solid var(--line, #d7dde8); text-align: left; vertical-align: top; }
+.legacy-table code { word-break: break-all; }
+.legacy-actions { white-space: nowrap; display: flex; gap: 6px; }
+.legacy-text { max-height: 420px; overflow: auto; padding: 10px; border-radius: 8px; background: var(--panel); white-space: pre-wrap; word-break: break-word; font-size: 13px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
