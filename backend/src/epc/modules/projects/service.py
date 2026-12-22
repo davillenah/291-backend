@@ -9,6 +9,7 @@ from epc.core.fsutil import SLUG, count_files, today
 from epc.modules.identity import public as identity
 from epc.modules.projects import repository
 from epc.modules.projects.models import NewProject
+from epc_plan import core as plan_core
 
 PHASES = ["IC", "IB", "ID", "IE", "ASB"]          # conceptual, basic, detail, execution engineering and as-built, in the order they are worked
 LOCALES = ["es", "en"]
@@ -37,6 +38,42 @@ def options() -> dict:
     return {"jurisdictions": repository.jurisdictions(), "methodologies": repository.methodologies(), "locales": LOCALES, "phases": PHASES}
 
 
+def catalog(jurisdiction: str = "AR") -> List[dict]:
+    """The disciplines a project can take, each with the subdisciplines the engine declares for it (e.g. electrical:
+    lighting, sockets, power, low-voltage and medium-voltage distribution). Read from the engine profiles, never typed here."""
+    jur = next((j for j in repository.jurisdictions() if j["id"] == jurisdiction), None)
+    if not jur:
+        raise NotFound("unknown jurisdiction")
+    out = {d: {"discipline": d, "name": {"es": d, "en": d}, "subdisciplines": []} for d in jur["disciplines"]}
+    for pid in plan_core.profiles():
+        profile = plan_core.load_profile(pid)
+        d = profile.get("disciplina_proyecto") or ""
+        if d not in out:
+            continue
+        entry = out[d]
+        if profile.get("nombre") and entry["name"]["es"] == d:
+            entry["name"] = profile["nombre"]
+        known = {s["id"] for s in entry["subdisciplines"]}
+        for s in profile.get("subdisciplinas", []):
+            if s["id"] not in known:
+                entry["subdisciplines"].append({"id": s["id"], "name": s["nombre"]})
+                known.add(s["id"])
+    return list(out.values())
+
+
+def _scope_errors(p: NewProject, jur_catalog: List[dict]) -> Dict[str, str]:
+    errors: Dict[str, str] = {}
+    for d, subs in p.subdisciplines.items():
+        if d not in p.disciplines:
+            errors["subdisciplines"] = f"{d}: the discipline is not in the project"
+            continue
+        allowed = {s["id"] for entry in jur_catalog if entry["discipline"] == d for s in entry["subdisciplines"]}
+        bad = [s for s in subs if s not in allowed]
+        if bad:
+            errors["subdisciplines"] = f"{d}: unknown subdiscipline {', '.join(bad)}"
+    return errors
+
+
 def _validate(p: NewProject, opts: dict) -> dict:
     errors: Dict[str, str] = {}
     if not p.client_name.strip():
@@ -58,6 +95,8 @@ def _validate(p: NewProject, opts: dict) -> dict:
         errors["methodology"] = "not available yet"
     if jur and (not p.disciplines or any(d not in jur["disciplines"] for d in p.disciplines)):
         errors["disciplines"] = "choose at least one discipline of the jurisdiction"
+    if jur and not errors.get("disciplines"):
+        errors.update(_scope_errors(p, catalog(p.jurisdiction)))
     if p.phase not in PHASES:
         errors["phase"] = "unknown phase"
     errors.update(_end_phase_errors(p))
@@ -104,7 +143,7 @@ def create(p: NewProject) -> dict:
         created = clock.now_local()
         meta = {"schema_version": "1.0", "client": p.client_name.strip(), "client_code": p.client_code, "project_code": p.project_code,
                 "project_name": p.project_name.strip(), "jurisdiction": p.jurisdiction, "locale": p.locale or "es",
-                "methodology": p.methodology, "disciplines": p.disciplines, "phase": p.phase, "end_phase": p.end_phase, "engine_min_version": "0.1.0", "created": created}
+                "methodology": p.methodology, "disciplines": p.disciplines, "subdisciplines": {d: sorted(set(v)) for d, v in p.subdisciplines.items() if d in p.disciplines}, "phase": p.phase, "end_phase": p.end_phase, "engine_min_version": "0.1.0", "created": created}
         if owner:
             meta["org"] = owner
         repository.write_meta(target, meta)

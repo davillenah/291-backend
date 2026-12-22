@@ -2214,4 +2214,12 @@ export const es = {
     "design.apply": "Aplicar al plano",
     "design.discard": "Descartar",
     "design.already": "circuitos ya ruteados en este plano",
+    "np.scopeTitle": "Alcance del proyecto",
+    "np.scopeHelp": "Elige las disciplinas. Al elegir una, aparecen sus preguntas.",
+    "np.scopeQuestion": "¿Qué incluye {discipline}?",
+    "np.scopeAll": "Sin preguntas: se crea con toda la disciplina.",
+    "np.scopeSummary": "Se crea con: {summary}",
+    "np.scopeEmpty": "Todavía no hay disciplinas elegidas.",
+    "np.advanced": "Opciones técnicas y fases",
+    "np.questions": "preguntas",
 } as const;

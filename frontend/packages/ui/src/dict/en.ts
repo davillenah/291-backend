@@ -2214,4 +2214,12 @@ export const en = {
     "design.apply": "Apply to the plan",
     "design.discard": "Discard",
     "design.already": "circuits already routed on this plan",
+    "np.scopeTitle": "Project scope",
+    "np.scopeHelp": "Choose the disciplines. Choosing one opens its questions.",
+    "np.scopeQuestion": "What does {discipline} include?",
+    "np.scopeAll": "No questions: it is created with the whole discipline.",
+    "np.scopeSummary": "It is created with: {summary}",
+    "np.scopeEmpty": "No discipline chosen yet.",
+    "np.advanced": "Technical options and phases",
+    "np.questions": "questions",
 } as const;

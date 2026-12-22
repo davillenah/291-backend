@@ -12,6 +12,17 @@ const COMPLETE = { id: "FORD", name: "Ford Argentina S.A.C.", tax_id: "30-678519
 const WITH_NAMING = { ...COMPLETE, id: "GM", name: "General Motors", naming_custom: true, naming: { template: "{task}-{area}-{so}-{disc}-{type}-{number}_{description}", disciplines: {}, types: {}, number_digits: 3 } };
 const INCOMPLETE = { id: "DELTA", name: "Química Delta", tax_id: "", email: "", website: "", address: "", has_logo: false };
 
+// the disciplines and their questions, as the engine declares them
+const CATALOG = [
+  { discipline: "architecture", name: { es: "Arquitectura", en: "Architecture" }, subdisciplines: [] },
+  { discipline: "electrical", name: { es: "Eléctrica", en: "Electrical" }, subdisciplines: [
+    { id: "iluminacion", name: { es: "Iluminación", en: "Lighting" } },
+    { id: "distribucion_bt", name: { es: "Distribución de baja tensión", en: "Low-voltage distribution" } },
+    { id: "distribucion_mt", name: { es: "Distribución de media tensión", en: "Medium-voltage distribution" } },
+  ] },
+  { discipline: "civil", name: { es: "Civil", en: "Civil" }, subdisciplines: [] },
+];
+
 let clients: unknown[] = [];
 let posted: { url: string; body: Record<string, unknown> }[] = [];
 
@@ -27,6 +38,7 @@ beforeEach(() => {
       return reply({ id: "FORD/P-1", client: "FORD", code: "P-1" }, 201);
     }
     if (url.includes("/projects/options")) return reply(OPTIONS);
+    if (url.includes("/projects/catalog")) return reply(CATALOG);
     if (url.includes("/data/clients")) return reply(clients);
     if (url.includes("/data/issuers")) return reply([]);
     return reply({});
@@ -37,15 +49,41 @@ afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
 const show = (onCreated = vi.fn()) => render(<I18nProvider><NewProject onCreated={onCreated} onCancel={() => undefined} /></I18nProvider>);
 
 describe("New project", () => {
-  it("offers Architecture, checked by default, and the languages by their whole name", async () => {
+  it("offers the disciplines as cards, none chosen by default, and the languages by their whole name", async () => {
     clients = [COMPLETE];
     show();
-    const arch = (await screen.findByLabelText("Arquitectura")) as HTMLInputElement;
-    expect(arch.checked).toBe(true);
-    expect((screen.getByLabelText("Eléctrica") as HTMLInputElement).checked).toBe(false);
+    const arch = await screen.findByRole("button", { name: "Arquitectura" });
+    expect(arch.getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByRole("button", { name: /Eléctrica/ }).getAttribute("aria-pressed")).toBe("false");
+    expect(screen.getByText("Todavía no hay disciplinas elegidas.")).toBeTruthy();
     expect(screen.getByText("Español")).toBeTruthy();
     expect(screen.getByText("Inglés")).toBeTruthy();
     expect(screen.queryByText("es-AR")).toBeNull();
+  });
+
+  it("opens the questions of a discipline when it is chosen, and only then", async () => {
+    clients = [COMPLETE];
+    show();
+    fireEvent.click(await screen.findByRole("button", { name: /Eléctrica/ }));
+    expect(screen.getByText("¿Qué incluye Eléctrica?")).toBeTruthy();
+    expect(screen.getByLabelText("Distribución de baja tensión")).toBeTruthy();
+    expect(screen.getByLabelText("Distribución de media tensión")).toBeTruthy();
+    expect(screen.queryByText("¿Qué incluye Civil?")).toBeNull();
+    fireEvent.click(screen.getByLabelText("Distribución de media tensión"));
+    expect((screen.getByLabelText("Distribución de media tensión") as HTMLInputElement).checked).toBe(true);
+    expect(screen.getByText(/Se crea con: Eléctrica \(Distribución de media tensión\)/)).toBeTruthy();
+  });
+
+  it("closes the questions of a discipline that is taken back, and forgets its answers", async () => {
+    clients = [COMPLETE];
+    show();
+    const card = await screen.findByRole("button", { name: /Eléctrica/ });
+    fireEvent.click(card);
+    fireEvent.click(screen.getByLabelText("Iluminación"));
+    fireEvent.click(card);
+    expect(screen.queryByText("¿Qué incluye Eléctrica?")).toBeNull();
+    fireEvent.click(card);
+    expect((screen.getByLabelText("Iluminación") as HTMLInputElement).checked).toBe(false);
   });
 
   it("has no free text for the client: it is chosen among the registered ones", async () => {
@@ -82,10 +120,11 @@ describe("New project", () => {
     const pick = (await screen.findByDisplayValue("(elegir un cliente)")) as HTMLSelectElement;
     fireEvent.change(pick, { target: { value: "FORD" } });
     fireEvent.change(screen.getAllByRole("textbox")[0], { target: { value: "P-1" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Arquitectura" }));
     fireEvent.click(screen.getByText("Crear proyecto"));
     await waitFor(() => expect(created).toHaveBeenCalled());
     const body = posted.find((p) => p.url.endsWith("/projects"))!.body;
-    expect(body).toMatchObject({ client_code: "FORD", client_name: "Ford Argentina S.A.C.", project_code: "P-1", locale: "es", disciplines: ["architecture"] });
+    expect(body).toMatchObject({ client_code: "FORD", client_name: "Ford Argentina S.A.C.", project_code: "P-1", locale: "es", disciplines: ["architecture"], subdisciplines: {} });
     expect(posted.some((p) => p.url.includes("/data/clients"))).toBe(false);          // the client was registered before: nothing is registered from here
   });
 
@@ -95,6 +134,7 @@ describe("New project", () => {
     const pick = (await screen.findByDisplayValue("(elegir un cliente)")) as HTMLSelectElement;
     fireEvent.change(pick, { target: { value: "GM" } });
     fireEvent.change(screen.getByLabelText(/^Código del proyecto/), { target: { value: "P-1" } });
+    fireEvent.click(await screen.findByRole("button", { name: "Arquitectura" }));
     fireEvent.click(screen.getByText("Crear proyecto"));
     expect((await screen.findAllByText("Obligatorio")).length).toBeGreaterThan(0);                  // the three fields are asked for
     expect(posted).toEqual([]);
