@@ -31,6 +31,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -51,17 +52,24 @@ BUILD = first(REPO / "tools" / "build" / "epc_build.py")
 CONFLICTS = first(REPO / "tools" / "ci" / "check_skill_conflicts.py")
 BOARD = first(REPO / "tools" / "planning" / "board.py")
 RESULTS = []
+HEAVY = ("arch", "drawing")                      # the engine suites worth splitting among processes
+WORKERS = max(2, min(10, (os.cpu_count() or 2) - 2))        # two processors are left for the person at the computer
 COV_DIR = REPO / ".cov"
 ENGINE_ENV = {"PYTHONPATH": os.pathsep.join([str(ENGINE / a / "src") for a in AREAS if (ENGINE / a / "src").is_dir()] + [os.environ.get("PYTHONPATH", "")])}
 
 
-def covered(py, source):
-    """Prefix that runs a Python module under coverage (data pieces go to .cov/ and are combined by check_coverage.py)."""
-    return [py, "-m", "coverage", "run", "--parallel-mode", f"--source={source}", "-m"]
+def suite(name, py, source, cwd, env, workers=1):
+    """A test suite, among `workers` processes, under coverage (its data go to .cov/ and are combined by check_coverage.py)."""
+    split = ["-n", str(workers), "--dist", "worksteal"] if workers > 1 else []
+    return run(name, [py, "-m", "pytest", "tests", "-q", *split, f"--cov={source}", "--cov-report="], cwd, env=dict(env, COVERAGE_FILE=str(COV_DIR / f".coverage.{name}")))
 
 
-def cov_env(env=None):
-    return dict(env or {}, COVERAGE_FILE=str(COV_DIR / ".coverage"))
+def engine_suites(py):
+    """The suites of the engines do not depend on each other: the heavy ones are split and the rest run side by side."""
+    areas = [a for a in AREAS if (ENGINE / a / "tests").is_dir()]
+    with ThreadPoolExecutor(3) as pool:
+        for a in sorted(areas, key=lambda a: a not in HEAVY):
+            pool.submit(suite, f"engine-{a}", py, ENGINE / a / "src", ENGINE / a, ENGINE_ENV, max(2, WORKERS // 2 - 1) if a in HEAVY else 1)
 
 
 def keep_failure(name, ok, out):
@@ -73,12 +81,20 @@ def keep_failure(name, ok, out):
 
 def run(name, cmd, cwd, must_not_contain=None, env=None):
     t0 = time.time()
-    p = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, env=dict(os.environ, **(env or {})))
+    p = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, encoding="utf-8", errors="replace", env=dict(os.environ, **(env or {})))
     out = (p.stdout or "") + (p.stderr or "")
     ok = p.returncode == 0 and not (must_not_contain and must_not_contain in out)
     RESULTS.append((name, ok, round(time.time() - t0, 1), out.strip().splitlines()[-3:] if not ok else []))
     keep_failure(name, ok, out)
     return ok
+
+
+def refused(claude, target):
+    """What Claude Code says is wrong with an assembled plugin (empty when it accepts it)."""
+    p = subprocess.run([claude, "plugin", "validate", "--strict", str(target)], capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if p.returncode == 0 and "Validation passed" in p.stdout:
+        return ""
+    return target.name + ": " + ((p.stdout + p.stderr).strip().splitlines() or ["no message"])[-1][:120]
 
 
 def main():
@@ -99,14 +115,11 @@ def main():
     run("complexity", [py, str(REPO / "tools" / "ci" / "check_complexity.py")], REPO)
     run("importlinter-config", [py, str(REPO / "tools" / "ci" / "gen_importlinter.py"), "--check"], REPO)
     run("backend-contracts", [py, "-c", "from importlinter.cli import lint_imports_command as m; m()", "--config", str(backend / ".importlinter")], backend, env=benv)
-    run("backend", covered(py, str(backend / "src" / "epc")) + ["unittest", "discover", "-s", "tests", "-t", "."], backend, env=cov_env(benv))
+    suite("backend", py, backend / "src" / "epc", backend, benv, WORKERS)
     if (REPO / "database" / "alembic.ini").exists():
         run("database", [py, "-m", "unittest", "discover", "-s", "tests", "-t", "."], REPO / "database")
     run("infra", [py, str(REPO / "tools" / "ci" / "check_infra.py")], REPO)
-    for area in AREAS:
-        d = ENGINE / area
-        if (d / "tests").is_dir():
-            run(f"engine-{area}", covered(py, str(d / "src")) + ["unittest", "discover", "-s", "tests"], d, env=cov_env(ENGINE_ENV))
+    engine_suites(py)
     run("coverage", [py, str(REPO / "tools" / "ci" / "check_coverage.py")], REPO)
     intake = PLUGINS / "intake-analysis" / "scripts"
     if intake.is_dir():
@@ -126,11 +139,9 @@ def main():
         market = REPO / "dist" / "marketplace"
         if run("marketplace-build", [py, str(BUILD), "marketplace"], REPO) and market.exists():
             targets = [market] + sorted(p for p in (market / "plugins").iterdir() if p.is_dir())
-            bad, t0 = [], time.time()
-            for tgt in targets:
-                p = subprocess.run([claude, "plugin", "validate", "--strict", str(tgt)], capture_output=True, text=True)
-                if p.returncode != 0 or "Validation passed" not in (p.stdout or ""):
-                    bad.append(tgt.name + ": " + ((p.stdout or "") + (p.stderr or "")).strip().splitlines()[-1][:120])
+            t0 = time.time()
+            with ThreadPoolExecutor(4) as pool:
+                bad = [x for x in pool.map(lambda tgt: refused(claude, tgt), targets) if x]
             RESULTS.append(("claude-validate", not bad, round(time.time() - t0, 1), bad[:3]))
     else:
         print("note: claude CLI not found, skipping official plugin validation")

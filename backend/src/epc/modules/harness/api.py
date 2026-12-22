@@ -18,6 +18,11 @@ class RunIn(BaseModel):
     offline: bool = True            # without it, a harness may ask outside services for data (climate, for instance)
 
 
+class InputsIn(BaseModel):
+    version: str                    # the one that was read: what changed since is not overwritten
+    data: dict
+
+
 @computer.get("/api/folders")
 def computer_folders(path: str = ""):
     """The folders of this computer, to choose where a project is created."""
@@ -53,6 +58,16 @@ def publish_discipline(client: str, code: str, discipline: str):
 @router.get("/{discipline}/missing")
 def missing_values(client: str, code: str, discipline: str):
     return service.missing(projects.get_project_dir(client, code), discipline)
+
+
+@router.get("/{discipline}/inputs/{module}")
+def module_inputs(client: str, code: str, discipline: str, module: str):
+    return service.module_inputs(projects.get_project_dir(client, code), discipline, module)
+
+
+@router.put("/{discipline}/inputs/{module}")
+def save_module_inputs(client: str, code: str, discipline: str, module: str, body: InputsIn):
+    return service.save_module_inputs(projects.get_project_dir(client, code), discipline, module, body.version, body.data)
 
 
 @router.get("/{discipline}/results")

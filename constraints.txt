@@ -13,6 +13,7 @@ coverage==7.18.0
 cycler==0.12.1
 docstring-parser==0.18.0
 et-xmlfile==2.0.0
+execnet==2.1.2
 ezdxf==1.4.5
 fastapi==0.168.4
 fonttools==4.69.1
@@ -52,6 +53,7 @@ pypdf==7.4.2
 pypdfium2==5.16.0
 pytest==9.2.0
 pytest-cov==7.1.0
+pytest-xdist==3.9.0
 python-dateutil==4.0.0
 python-dotenv==1.2.4
 python-multipart==0.0.37

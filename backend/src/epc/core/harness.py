@@ -32,21 +32,35 @@ def enabled() -> bool:
     return bool(settings.coordinator_dir) and (settings.coordinator_dir / "harness.py").is_file()
 
 
+_read: Dict[Path, tuple] = {}
+
+
 def _registry() -> dict:
-    return read_json(settings.coordinator_dir / "harnesses.json", {}) or {}
+    """The registry of the coordinator, read again only when its file changes (a list of projects asks for it once for each). Nobody writes in what it returns."""
+    file = settings.coordinator_dir / "harnesses.json"
+    try:
+        st = file.stat()
+    except OSError:
+        return {}
+    stamp = (st.st_mtime_ns, st.st_size)
+    if _read.get(file, (None,))[0] != stamp:
+        _read[file] = (stamp, read_json(file, {}) or {})
+    return _read[file][1]
+
+
+def _registered() -> Dict[str, dict]:
+    """{discipline: {id, folder (of the project), path and entry (of the harness, from the workspace of the coordinator)}}"""
+    if not enabled():
+        return {}
+    return {h["discipline"]: {"id": hid, "folder": h.get("folder") or h["discipline"], "path": h["path"], "entry": h.get("entry", "harness.py")}
+            for hid, h in _registry().get("harnesses", {}).items()}
 
 
 def harnesses() -> Dict[str, dict]:
     """{discipline: {id, folder (of the project), path (of the harness), exists}} as the registry of the coordinator says."""
-    if not enabled():
-        return {}
-    data = _registry()
-    base = (settings.coordinator_dir / data.get("workspace", "..")).resolve()
-    out = {}
-    for hid, h in data.get("harnesses", {}).items():
-        path = base / h["path"]
-        out[h["discipline"]] = {"id": hid, "folder": h.get("folder") or h["discipline"], "path": path, "exists": (path / h.get("entry", "harness.py")).is_file()}
-    return out
+    registered = _registered()
+    base = (settings.coordinator_dir / _registry().get("workspace", "..")).resolve() if registered else Path()
+    return {name: {"id": h["id"], "folder": h["folder"], "path": base / h["path"], "exists": (base / h["path"] / h["entry"]).is_file()} for name, h in registered.items()}
 
 
 # ---- processes
@@ -157,9 +171,10 @@ def data_folder(folder: Path) -> Optional[Path]:
 def disciplines(d: Path) -> Dict[str, List[dict]]:
     """{discipline: [{language, folder}]} of the disciplines that have started in the project."""
     out: Dict[str, List[dict]] = {}
-    for name, h in harnesses().items():
-        for lang in folders.languages(d) or [""]:
-            f = folders.workshop(d) / lang / h["folder"]
+    places = [(lang, folders.workshop(d) / lang) for lang in folders.languages(d) or [""]]
+    for name, h in _registered().items():
+        for lang, place in places:
+            f = place / h["folder"]
             if data_folder(f):
                 out.setdefault(name, []).append({"language": lang, "folder": f})
     return out

@@ -4,6 +4,18 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ## [Unreleased]
 
+### Fixed
+- Two projects created at once no longer fail, and a request refused never removes the folder another one has just made.
+- A generation of a board cut by a restart is said to have failed (it stayed "running" for ever), and a board is "done" only when its studies are made too.
+- The image and CI install every engine package, with fixed versions (`constraints.txt`), by the same tool as a developer machine (`tools/dev/setup_env.py`).
+- In the compose stack the company data and logos are kept in a volume, and the limit of sign-in attempts applies to each address instead of to everyone.
+
+### Added
+- The inputs of each module of a discipline harness are read and completed through the API (HAR-05).
+
+### Changed
+- The gate runs its suites among several processes.
+
 ### Changed
 - The screens are a repository of their own, `291-frontend`; this one, `291-backend`, keeps the API, the database, the engines and the plugins. The history of both is kept.
 

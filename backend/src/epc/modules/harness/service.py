@@ -8,7 +8,7 @@ from epc.core import clock, folders, harness
 from epc.core.errors import Conflict, Invalid, NotFound
 from epc.core.fsutil import is_inside, read_json, safe_file, write_json
 from epc.modules.engineering import public as engineering
-from epc.modules.harness import repository
+from epc.modules.harness import inputs, repository
 from epc.modules.identity import public as identity
 from epc.modules.projects import public as projects
 
@@ -132,6 +132,16 @@ def document(d: Path, discipline: str, name: str) -> dict:
 def missing(d: Path, discipline: str) -> dict:
     counts = repository.missing(folder_of(d, discipline))
     return {"discipline": discipline, "total": sum(counts.values()), "modules": counts}
+
+
+def module_inputs(d: Path, discipline: str, module: str) -> dict:
+    return inputs.view(folder_of(d, discipline), discipline, module)
+
+
+def save_module_inputs(d: Path, discipline: str, module: str, version: str, data: dict) -> dict:
+    saved = inputs.save(folder_of(d, discipline), discipline, module, version, data)
+    identity.audit_event("harness_inputs_saved", target=f"{projects.project_id(d)}:{discipline}/{module}", org_slug=projects.read_meta(d).get("org", ""), detail={"missing": len(saved["missing"])})
+    return saved
 
 
 def file_in_view(d: Path, rel: str) -> Path:

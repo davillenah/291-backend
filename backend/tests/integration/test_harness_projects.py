@@ -159,6 +159,41 @@ class TestCreate(HarnessCase):
         self.assertEqual(self.c.get("/api/folders", params={"path": str(self.root)}).json()["folders"], [])
 
 
+class TestInputs(HarnessCase):
+    URL = "/api/projects/FORD/HVAC-1/harness/low-voltage/inputs/load-schedule"
+
+    def setUp(self):
+        super().setUp()
+        self.create()
+        schemas = self.root / "lv" / "schemas" / "inputs"
+        schemas.mkdir(parents=True)
+        (schemas / "load-schedule.schema.json").write_text(json.dumps({"type": "object", "additionalProperties": False, "properties": {
+            "boards": {"type": "array", "items": {"type": "object"}}, "main_simultaneity": {"type": "number"}}}))
+
+    def test_what_is_missing_is_named_and_completed(self):
+        seen = self.c.get(self.URL).json()
+        self.assertIn("main_simultaneity", seen["missing"])
+        self.assertIn("boards[0].circuits[0].power_w", seen["missing"])
+        r = self.c.put(self.URL, json={"version": seen["version"], "data": {**seen["data"], "main_simultaneity": 0.8}})          # the values left empty are not an error
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertNotIn("main_simultaneity", r.json()["missing"])
+        self.assertEqual(self.inputs("load-schedule")["main_simultaneity"], 0.8)
+        self.assertTrue(self.c.post("/api/projects/FORD/HVAC-1/harness/low-voltage/run").json()["ok"])
+
+    def test_what_changed_since_is_not_overwritten(self):
+        seen = self.c.get(self.URL).json()
+        body = {"version": seen["version"], "data": {**seen["data"], "main_simultaneity": 0.8}}
+        self.assertEqual([self.c.put(self.URL, json=body).status_code for _ in range(2)], [200, 409])
+
+    def test_what_does_not_fit_is_said_by_its_path_and_not_saved(self):
+        seen = self.c.get(self.URL).json()
+        r = self.c.put(self.URL, json={"version": seen["version"], "data": {**seen["data"], "main_simultaneity": "a lot"}})
+        self.assertEqual((r.status_code, list(r.json()["detail"]["errors"])), (422, ["main_simultaneity"]))
+        self.assertIsNone(self.inputs("load-schedule")["main_simultaneity"])
+        for other in ("nothing", "..%2Fproject", "project"):
+            self.assertEqual(self.c.get(self.URL.replace("load-schedule", other)).status_code, 404)
+
+
 class TestLoads(HarnessCase):
     def setUp(self):
         super().setUp()

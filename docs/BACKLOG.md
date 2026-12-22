@@ -256,9 +256,9 @@ Van después de la disciplina eléctrica, salvo que una tarea eléctrica las nec
 - [x] (2026-12-22) **HAR-01** Backend: proyectos en carpeta única por cliente, disciplinas, cargas hacia `low-voltage`, cálculo, resultados y publicación.
 - [ ] **HAR-02** Unifilar, iluminación, tomacorrientes y planos calculados por los harness (`low-voltage`, `lighting`, `drawing`) en lugar de los motores de la plataforma.
 - [ ] **HAR-03** Frontend: directorio y disciplinas en «Nuevo proyecto», alimentación de cada tablero y pestaña con cálculo, faltantes y resultados del harness.
-- [ ] **HAR-04** Publicar las demás disciplinas desde la plataforma (hoy solo `low-voltage`).
-- [ ] **HAR-05** Completar desde la plataforma los datos que faltan en los `inputs` de cada harness.
-- [ ] **HAR-06** Complejidad de `projects/service.py` (`catalog`, `_scope_errors`, `_validate`, `create`) y regenerar el plugin `plan-drawing`: el gate ya fallaba antes de HAR-01.
+- [ ] **HAR-04** Publicar las demás disciplinas desde la plataforma (hoy solo `low-voltage`). Depende de los harness: solo `291-lv-module` tiene la orden `export`; las demás dejan sus memorias en Markdown.
+- [x] (2026-12-22) **HAR-05** Completar desde la plataforma los datos que faltan en los `inputs` de cada harness: `GET` y `PUT` de `/harness/{discipline}/inputs/{module}` (qué falta y dónde, el esquema del harness, y nunca pisa lo que cambió otro). La pantalla va en `HAR-03`.
+- [x] (2026-12-22) **HAR-06** Complejidad de `projects/service.py` (`catalog`, `_scope_errors`, `_validate`, `create`) y regenerar el plugin `plan-drawing`: el gate ya fallaba antes de HAR-01.
 
 ## En espera / más adelante
 Nada de esto se hace hasta que el dueño lo pida.
