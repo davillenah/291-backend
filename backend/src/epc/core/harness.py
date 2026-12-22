@@ -143,13 +143,18 @@ def _client(base: Path, d: Path) -> str:
     return folders.harness_meta(d).get("client") or (d.parent.name if d.parent.parent == base else "")
 
 
+def data_folder(folder: Path) -> Optional[Path]:
+    """Where a discipline keeps its `project.json` and its inputs: its folder, or the hidden one inside it (as photovoltaic does). None when it has not started."""
+    return next((p.parent for p in [folder / folders.PROJECT_FILE, *sorted(folder.glob(f".*/{folders.PROJECT_FILE}"))] if p.is_file()), None)
+
+
 def disciplines(d: Path) -> Dict[str, List[dict]]:
     """{discipline: [{language, folder}]} of the disciplines that have started in the project."""
     out: Dict[str, List[dict]] = {}
     for name, h in harnesses().items():
         for lang in folders.languages(d) or [""]:
             f = folders.workshop(d) / lang / h["folder"]
-            if (f / folders.PROJECT_FILE).is_file():
+            if data_folder(f):
                 out.setdefault(name, []).append({"language": lang, "folder": f})
     return out
 

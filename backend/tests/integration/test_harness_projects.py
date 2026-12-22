@@ -133,6 +133,16 @@ class TestCreate(HarnessCase):
         self.assertEqual(self.c.get("/api/app/projects/SIN-CLIENTE/old.one").json()["disciplines"], ["electrical"])
         self.assertEqual(sorted(d.rglob("*")), before)
 
+    def test_a_discipline_that_hides_its_data(self):
+        self.create()
+        lv = self.d / ".harness" / "es" / "low-voltage"
+        (lv / ".x").mkdir()
+        for name in ("project.json", "inputs"):
+            (lv / name).rename(lv / ".x" / name)
+        shown = self.c.get("/api/projects/FORD/HVAC-1/harness").json()["disciplines"][0]
+        self.assertEqual((shown["discipline"], shown["modules"]), ("low-voltage", 1))
+        self.assertGreater(shown["missing"], 0)
+
     def test_without_a_coordinator_projects_are_the_native_ones(self):
         settings.coordinator_dir = None
         self.assertEqual(self.create().json()["harness"], [])

@@ -3,7 +3,7 @@ import shutil
 from pathlib import Path
 from typing import List, Optional
 
-from epc.core import folders
+from epc.core import folders, harness
 from epc.core.fsutil import read_json, write_json
 from epc.core.hashing import sha256_file
 
@@ -17,8 +17,12 @@ def build(folder: Path) -> Optional[Path]:
     return next((p for p in sorted(folder.glob(".*/build")) if p.is_dir()), None)
 
 
+def _data(folder: Path) -> Path:
+    return harness.data_folder(folder) or folder
+
+
 def modules(folder: Path) -> List[str]:
-    return (read_json(folder / folders.PROJECT_FILE, {}) or {}).get("modules") or []
+    return (read_json(_data(folder) / folders.PROJECT_FILE, {}) or {}).get("modules") or []
 
 
 def empty_values(value) -> int:
@@ -31,7 +35,7 @@ def empty_values(value) -> int:
 
 
 def missing(folder: Path) -> dict:
-    counts = {f.stem: empty_values(read_json(f, {})) for f in sorted((folder / "inputs").glob("*.json"))}
+    counts = {f.stem: empty_values(read_json(f, {})) for f in sorted((_data(folder) / "inputs").glob("*.json"))}
     return {k: n for k, n in counts.items() if n}
 
 
