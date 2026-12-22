@@ -2,6 +2,7 @@
 from pathlib import Path
 from typing import Any, Optional
 
+from epc.core import folders
 from epc.modules.engineering import repository, service
 
 
@@ -76,7 +77,7 @@ def change_files(project_dir: Path) -> list:
     """The files (paths of the project) a change of the loads touches: what a snapshot keeps to undo it."""
     from epc.modules.engineering import extra_loads, sources
     analysis = sources.path_of(project_dir, "load_analysis")
-    rels = [extra_loads.file_of(project_dir), project_dir / "workspace" / "01-input" / "boards.csv"] + ([analysis] if analysis else [])
+    rels = [extra_loads.file_of(project_dir), folders.workspace(project_dir) / "01-input" / "boards.csv"] + ([analysis] if analysis else [])
     return [p.relative_to(project_dir).as_posix() for p in rels]
 
 

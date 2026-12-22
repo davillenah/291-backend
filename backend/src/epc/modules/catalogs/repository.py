@@ -8,6 +8,7 @@ Each file holds only what its level changes with respect to the levels above it;
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from epc.core import folders
 from epc.core.config import settings
 from epc.core.fsutil import read_json, write_json
 
@@ -23,7 +24,7 @@ def company_file(kind: str, slug: str) -> Path:
 
 
 def project_file(kind: str, project_dir: Path) -> Path:
-    return project_dir / "workspace" / "00-setup" / FILES[kind]
+    return folders.workspace(project_dir) / "00-setup" / FILES[kind]
 
 
 def chain(kind: str, org_slug: str = "", project_dir: Optional[Path] = None) -> List[Path]:

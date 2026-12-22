@@ -2,7 +2,7 @@
 from pathlib import Path
 from typing import Dict, List
 
-from epc.core import clock
+from epc.core import clock, folders, harness
 from epc.core.config import settings
 from epc.core.errors import Conflict, Failure, Invalid, NotFound
 from epc.core.fsutil import SLUG, count_files, today
@@ -15,8 +15,14 @@ PHASES = ["IC", "IB", "ID", "IE", "ASB"]          # conceptual, basic, detail, e
 LOCALES = ["es", "en"]
 
 
+def _well_named(client: str, code: str) -> bool:
+    """A name the platform gives, or one the coordinator gave to a folder of its own."""
+    ours = SLUG.match(client) and SLUG.match(code) and not client.startswith("_")
+    return bool(ours) or f"{client}/{code}" in harness.projects()
+
+
 def get_dir(client: str, code: str) -> Path:
-    if not (SLUG.match(client) and SLUG.match(code)) or client.startswith("_"):
+    if not _well_named(client, code):
         raise NotFound("project not found")
     d = repository.find(client, code)
     if d is None:
@@ -26,7 +32,7 @@ def get_dir(client: str, code: str) -> Path:
 
 def admin_view(d: Path) -> dict:
     return {"id": repository.project_id(d), "name": d.name, **repository.read_meta(d),
-            "workspace_files": count_files(d / "workspace"), "deliverable_files": count_files(d / "deliverables"),
+            "workspace_files": count_files(folders.workspace(d)), "deliverable_files": count_files(folders.deliverables(d)),
             "is_template": d.name == "_template"}
 
 
@@ -139,6 +145,46 @@ def _end_phase_errors(p: NewProject) -> dict:
     return {}
 
 
+def _new_folder(p: NewProject) -> Path:
+    """Where the project goes. With the harnesses, their coordinator creates it: `<base folder>/<client>/<code>`, one folder with the internal data hidden."""
+    target = settings.projects_dir / p.client_code / p.project_code
+    taken = {k.split("/")[1].lower() for k in harness.projects()}
+    if target.exists() or p.project_code.lower() in taken:
+        raise Conflict({"project_code": "a project with this client and code already exists"})
+    if p.base_folder and not (harness.enabled() and settings.folder_browser):
+        raise Invalid({"base_folder": "this server does not let the folder be chosen"})
+    return _by_the_coordinator(p) if harness.enabled() else target
+
+
+def _by_the_coordinator(p: NewProject) -> Path:
+    language = "en" if (p.locale or "es").startswith("en") else "es"
+    try:
+        return harness.create_project(p.project_code, p.client_code, language, p.base_folder)
+    except Failure as exc:
+        raise Invalid({"project_code": str(exc.detail)})
+
+
+def _start_disciplines(d: Path, p: NewProject) -> List[dict]:
+    """Start in the project the harness of each discipline chosen. One that cannot start does not undo the project: the answer says it, and it can be started later."""
+    if not folders.is_harness(d):
+        return []
+    return [start_discipline(d, repository.STARTS_WITH[x]) for x in p.disciplines if x in repository.STARTS_WITH]
+
+
+def start_discipline(d: Path, discipline: str) -> dict:
+    """The empty project of a discipline, with every value to be filled in, in the folder of each language."""
+    h = harness.harnesses().get(discipline)
+    if not h or not h["exists"]:
+        return {"discipline": discipline, "started": False, "detail": "there is no harness for it on this computer"}
+    if discipline in harness.disciplines(d):
+        return {"discipline": discipline, "started": True, "detail": "it had already started"}
+    for lang in folders.languages(d) or [""]:
+        res = harness.call(discipline, "new", folders.workshop(d) / lang / h["folder"], timeout=60)
+        if res.returncode != 0:
+            return {"discipline": discipline, "started": False, "detail": harness.message(res)}
+    return {"discipline": discipline, "started": True, "detail": ""}
+
+
 def create(p: NewProject) -> dict:
     opts = options()
     errors = _validate(p, opts)
@@ -148,9 +194,7 @@ def create(p: NewProject) -> dict:
     if not settings.template_dir.is_dir():
         raise Failure("project skeleton not found (management/templates/project-skeleton)")
     owner = identity.org_for_new_project(p.org)
-    target = settings.projects_dir / p.client_code / p.project_code
-    if target.exists():
-        raise Conflict({"project_code": "a project with this client and code already exists"})
+    target = _new_folder(p)
     try:
         repository.copy_template(target)
         created = clock.now_local()
@@ -166,7 +210,7 @@ def create(p: NewProject) -> dict:
     except Exception as e:
         repository.remove_created(target)
         raise Failure(f"could not create project: {e}")
-    return {**admin_view(target), "plugins_locked": locked}
+    return {**admin_view(target), "plugins_locked": locked, "harness": _start_disciplines(target, p)}
 
 
 def set_org(client: str, code: str, org: str) -> dict:
@@ -184,15 +228,13 @@ def set_org(client: str, code: str, org: str) -> dict:
 
 
 def tree(project_id: str, area: str, depth: int, formats: dict) -> dict:
-    root = (settings.projects_dir / project_id).resolve()
-    base_dir = settings.projects_dir.resolve()
-    if base_dir not in root.parents and root != base_dir:
-        raise NotFound("bad path")
     parts = Path(project_id).parts
-    if len(parts) != 2 or repository.find(parts[0], parts[1]) is None:                # only a project the caller may see
-        raise NotFound("project not found")
-    base = root / area
-    if area not in ("workspace", "deliverables") or not base.exists():
+    if len(parts) != 2:
+        raise NotFound("bad path")
+    root = get_dir(*parts)                                                            # only a project the caller may see
+    areas = {"workspace": folders.workspace(root), "deliverables": folders.deliverables(root)}
+    base = areas.get(area)
+    if base is None or not base.exists():
         raise NotFound("area not found")
 
     def walk(d: Path, level: int):

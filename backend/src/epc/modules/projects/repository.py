@@ -1,22 +1,36 @@
-"""File-system access for projects: <projects_dir>/<client>/<code>/{.epc, workspace, deliverables}."""
+"""File-system access for projects: the native ones, in <projects_dir>/<client>/<code>, and those of the discipline harnesses (`epc.core.folders` knows where each keeps its files)."""
 import importlib.util
 import re
 import shutil
 from pathlib import Path
 from typing import List, Optional
 
+from epc.core import folders, harness
 from epc.core.config import settings
 from epc.core.fsutil import read_json, write_json
 from epc.modules.identity import public as identity
 
 
+# the discipline of the platform each harness works for (the others, like drawing, serve them all)
+PLATFORM_DISCIPLINE = {"low-voltage": "electrical", "medium-voltage": "electrical", "lighting": "electrical", "earthing-lightning": "electrical", "photovoltaic": "electrical",
+                       "hvac": "hvac", "civil-structural": "civil", "fire-protection": "fire", "telecommunications": "telecom", "instrumentation-control": "instrumentation",
+                       "mechanical": "mechanical"}
+# and the harness a project starts with for each discipline of the platform
+STARTS_WITH = {"electrical": "low-voltage", "hvac": "hvac", "civil": "civil-structural", "fire": "fire-protection", "telecom": "telecommunications", "instrumentation": "instrumentation-control",
+               "mechanical": "mechanical"}
+
+
 def _visible(d: Path) -> bool:
     """Tenant isolation: a customer sees only the projects of their organization; staff and simulated mode see all."""
     orgs = identity.visible_orgs()
-    return orgs is None or read_json(d / ".epc" / "project.json", {}).get("org") in orgs
+    return orgs is None or read_meta(d).get("org") in orgs
 
 
 def project_dirs() -> List[Path]:
+    return _native_dirs() + [d for d in harness.projects().values() if _visible(d)]
+
+
+def _native_dirs() -> List[Path]:
     root = settings.projects_dir
     if not root.exists():
         return []
@@ -24,20 +38,31 @@ def project_dirs() -> List[Path]:
 
 
 def project_id(d: Path) -> str:
-    return f"{d.parent.name}/{d.name}"
+    return harness.key(d) if folders.is_harness(d) else f"{d.parent.name}/{d.name}"
 
 
 def find(client: str, code: str) -> Optional[Path]:
     d = settings.projects_dir / client / code
-    return d if (d / ".epc" / "project.json").exists() and _visible(d) else None
+    if not folders.meta_file(d).exists():
+        d = harness.projects().get(f"{client}/{code}")
+    return d if d and _visible(d) else None
 
 
 def read_meta(d: Path) -> dict:
-    return read_json(d / ".epc" / "project.json", {})
+    stored = read_json(folders.meta_file(d), {}) or {}
+    return {**_harness_meta(d), **stored} if folders.is_harness(d) else stored
+
+
+def _harness_meta(d: Path) -> dict:
+    """What a project made by the harnesses says of itself, in the terms of the platform (it is read, never written, until something is changed)."""
+    client = harness.key(d).split("/")[0]
+    named = folders.harness_meta(d).get("client") or client
+    return {"schema_version": "1.0", "client": named, "client_code": client, "project_code": d.name, "project_name": "", "jurisdiction": "AR", "methodology": "pm2",
+            "locale": (folders.languages(d) or ["es"])[0], "phase": "IC", "disciplines": sorted({PLATFORM_DISCIPLINE[x] for x in harness.disciplines(d) if x in PLATFORM_DISCIPLINE})}
 
 
 def status_file(d: Path) -> Path:
-    return d / "workspace" / "05-management" / "project-status.json"
+    return folders.workspace(d) / "05-management" / "project-status.json"
 
 
 def read_status(d: Path) -> dict:
@@ -77,12 +102,19 @@ def methodologies() -> List[dict]:
 
 
 def copy_template(target: Path) -> None:
+    if folders.is_harness(target):
+        return _copy_template_in_harness(target)
     target.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(settings.template_dir, target, ignore=shutil.ignore_patterns("plugins.lock", "project.json"))
 
 
+def _copy_template_in_harness(d: Path) -> None:
+    """The working folders of the platform in the hidden part of a harness project: what is delivered goes in the folder in view."""
+    shutil.copytree(settings.template_dir, folders.home(d), ignore=shutil.ignore_patterns("plugins.lock", "project.json", "deliverables", "README.md", ".gitignore"))
+
+
 def write_meta(target: Path, meta: dict) -> None:
-    write_json(target / ".epc" / "project.json", meta)
+    write_json(folders.meta_file(target), meta)
 
 
 def stamp_status(target: Path, phase: str, today_iso: str) -> None:
@@ -107,15 +139,15 @@ def refresh_lock(target: Path) -> int:
         build.cmd_registry()
     except OSError:                          # read-only installation (container): the committed registry.json is used as is
         pass
-    build.cmd_lock(str(target))
-    return len(read_json(target / ".epc" / "plugins.lock", {}).get("plugins", {}))
+    build.cmd_lock(str(folders.home(target)))
+    return len(read_json(folders.epc(target) / "plugins.lock", {}).get("plugins", {}))
 
 
 def write_created_event(target: Path, at: str, plugins: int) -> None:
-    write_json(target / ".epc" / "ledger" / "0001_created.json", {"event": "project_created", "at": at, "plugins": plugins})
+    write_json(folders.epc(target) / "ledger" / "0001_created.json", {"event": "project_created", "at": at, "plugins": plugins})
 
 
 def remove_created(target: Path) -> None:
-    """Remove only a folder created by the current request (must be inside the projects directory)."""
-    if target.exists() and settings.projects_dir.resolve() in target.resolve().parents:
+    """Remove only a folder created by the current request (must be inside the projects directory, or a project the coordinator has just created)."""
+    if target.exists() and (settings.projects_dir.resolve() in target.resolve().parents or folders.is_harness(target)):
         shutil.rmtree(target, ignore_errors=True)

@@ -5,6 +5,7 @@
 """
 from pathlib import Path
 
+from epc.core import folders
 from epc.core.config import settings
 from epc.core.fsutil import read_json, write_json
 
@@ -16,7 +17,7 @@ def company_file(slug: str) -> Path:
 
 
 def project_file(project_dir: Path) -> Path:
-    return project_dir / "workspace" / "00-setup" / FILE
+    return folders.workspace(project_dir) / "00-setup" / FILE
 
 
 def read(path: Path) -> dict:

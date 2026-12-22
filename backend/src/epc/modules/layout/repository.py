@@ -5,15 +5,15 @@ import subprocess
 from pathlib import Path
 from typing import List, Optional
 
-from epc.core import engine
+from epc.core import engine, folders
 from epc.core.fsutil import read_json, write_json
 
-ROOT = ("workspace", "02-engineering", "layout")
+ROOT = ("02-engineering", "layout")
 UNDERLAY_EXT = (".png", ".jpg", ".jpeg", ".svg")
 
 
 def base(d: Path) -> Path:
-    return d.joinpath(*ROOT)
+    return folders.workspace(d).joinpath(*ROOT)
 
 
 def level_dir(d: Path, level: str) -> Path:

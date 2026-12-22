@@ -65,7 +65,7 @@ def subject_of(path: str, method: str, app_paths: Set[str], app_post_paths: Set[
         return "console"
     if path.startswith("/api/data/") or path == "/api/data":
         return "orgdata"
-    if path == "/api/projects" or path.startswith("/api/projects/"):
+    if path == "/api/folders" or path == "/api/projects" or path.startswith("/api/projects/"):
         return "workspace"
     return "console"
 

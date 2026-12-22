@@ -2,11 +2,11 @@
 from pathlib import Path
 from typing import List, Optional
 
-from epc.core import engine
+from epc.core import engine, folders
 from epc.core.config import settings
 from epc.core.fsutil import read_json, write_json
 
-MGMT = Path("workspace") / "05-management"
+MGMT = Path("05-management")
 
 
 def catalog(methodology: str) -> Optional[dict]:
@@ -14,7 +14,7 @@ def catalog(methodology: str) -> Optional[dict]:
 
 
 def mgmt(d: Path) -> Path:
-    return d / MGMT
+    return folders.workspace(d) / MGMT
 
 
 # ---- generated reports

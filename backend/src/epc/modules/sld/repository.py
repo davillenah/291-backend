@@ -3,7 +3,7 @@ import shutil
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from epc.core import engine
+from epc.core import engine, folders
 from epc.core.config import settings
 from epc.core.fsutil import read_json, write_json
 from epc.core.text import slugify
@@ -20,7 +20,7 @@ DISCIPLINE = "electrical"
 
 
 def pkg(d: Path) -> Path:
-    return d / "workspace" / "02-engineering" / DISCIPLINE / PACKAGE
+    return folders.workspace(d) / "02-engineering" / DISCIPLINE / PACKAGE
 
 
 def solutions_digest(d: Path) -> str:

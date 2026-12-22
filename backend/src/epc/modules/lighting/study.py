@@ -9,7 +9,7 @@ from typing import Optional
 
 from pydantic import ValidationError
 
-from epc.core import clock, engine
+from epc.core import clock, engine, folders
 from epc.core.errors import Conflict, Failure, Invalid, NotFound
 from epc.core.fsutil import read_json, write_json
 from epc.modules.engineering import public as engineering
@@ -22,7 +22,7 @@ from epc.modules.masterdata import public as masterdata
 from epc.modules.projects import public as projects
 
 FILE = "lighting.json"
-DOCS = Path("workspace") / "02-engineering" / "electrical" / "PQ-01" / "docs"          # where the issuing flow looks for the documents of the engineering workspace
+DOCS = Path("02-engineering") / "electrical" / "PQ-01" / "docs"          # where the issuing flow looks for the documents of the engineering workspace
 KEPT = ("saved_at", "saved_by", "fingerprint", "result", "placements", "rooms", "areas", "skipped", "warnings")
 UNSAFE = re.compile(r"[^A-Za-z0-9_.-]+")
 
@@ -37,7 +37,7 @@ def _who() -> str:
 
 
 def report_path(d: Path, sheet: str) -> Path:
-    return d / DOCS / f"LIGHTING_{UNSAFE.sub('_', sheet)}.md"
+    return folders.workspace(d) / DOCS / f"LIGHTING_{UNSAFE.sub('_', sheet)}.md"
 
 
 def save(d: Path, sheet: str, body: CalcIn) -> dict:

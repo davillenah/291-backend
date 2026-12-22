@@ -7,6 +7,7 @@ A typical: {"name": {es, en}, "count": how many circuits it makes, "max": the mo
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from epc.core import folders
 from epc.core.config import settings
 from epc.core.errors import Invalid
 from epc.modules.catalogs import repository
@@ -40,7 +41,7 @@ def company_file(slug: str) -> Path:
 
 
 def project_file(project_dir: Path) -> Path:
-    return project_dir / "workspace" / "00-setup" / FILE
+    return folders.workspace(project_dir) / "00-setup" / FILE
 
 
 def _org(level: str, project_dir: Optional[Path]) -> str:

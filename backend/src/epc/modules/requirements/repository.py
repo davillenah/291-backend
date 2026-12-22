@@ -1,11 +1,12 @@
 from pathlib import Path
 from typing import List
 
+from epc.core import folders
 from epc.core.fsutil import read_json, write_json
 
 
 def _file(d: Path) -> Path:
-    return d / "workspace" / "00-setup" / "requirements.json"
+    return folders.workspace(d) / "00-setup" / "requirements.json"
 
 
 def read_all(d: Path) -> List[dict]:

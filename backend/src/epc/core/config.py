@@ -2,6 +2,8 @@
 
 Environment: EPC_ROLE (user|admin), EPC_ENV (dev|production), EPC_PROJECTS, EPC_DEV_KNOWLEDGE,
 EPC_DATA, EPC_USER, EPC_ORG, EPC_REPO (repository root when the package is not run from a checkout),
+EPC_COORDINATOR (folder of coordinator-harness: projects are created and calculated by the discipline harnesses; empty = off), EPC_HARNESS_PYTHON (the Python they run with),
+EPC_FOLDER_BROWSER (on|off: choosing the folder of a project among those of this computer; off in production unless said),
 EPC_DATABASE_URL, EPC_AUTH (simulated|required; production defaults to required), EPC_SIGNUP (closed|open),
 EPC_SESSION_HOURS, EPC_COOKIE_SECURE (1 behind HTTPS), EPC_PUBLIC_URL (customer app address, for invitation links and provider redirects),
 EPC_SECRET_KEY (signs the sign-in-with-provider cookies), EPC_OAUTH_<GOOGLE|GITHUB|FACEBOOK|LINKEDIN>_CLIENT_ID / _CLIENT_SECRET.
@@ -44,6 +46,9 @@ class Settings:
     projects_dir: Path
     dev_knowledge: Path
     data_dir: Path              # master data: company profile, clients, people, logos (EPC_DATA)
+    coordinator_dir: Optional[Path] = None      # the coordinator of the discipline harnesses (EPC_COORDINATOR); None = the platform works alone
+    harness_python: str = "python"
+    folder_browser: bool = True
     database_url: str = ""      # identity and platform state (EPC_DATABASE_URL); empty = SQLite file in local/
     env: str = "dev"
     role: str = "user"          # "admin" unlocks the technical console; end users never see internals
@@ -88,6 +93,9 @@ class Settings:
             projects_dir=Path(os.environ.get("EPC_PROJECTS", local / "projects")),
             dev_knowledge=Path(os.environ.get("EPC_DEV_KNOWLEDGE", local / "dev-knowledge")),
             data_dir=Path(os.environ.get("EPC_DATA", local / "data")),
+            coordinator_dir=Path(os.environ["EPC_COORDINATOR"]) if os.environ.get("EPC_COORDINATOR") else None,
+            harness_python=os.environ.get("EPC_HARNESS_PYTHON", "python"),
+            folder_browser=(os.environ.get("EPC_FOLDER_BROWSER") or ("off" if env == "production" else "on")).lower() == "on",
             database_url=os.environ.get("EPC_DATABASE_URL", ""),
             env=env,
             role=os.environ.get("EPC_ROLE", "user"),

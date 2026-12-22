@@ -1,0 +1,70 @@
+from fastapi import APIRouter
+from fastapi.responses import FileResponse
+from pydantic import BaseModel
+
+from epc.modules.harness import service
+from epc.modules.projects import public as projects
+
+# The disciplines of a project calculated by their harnesses (engineering roles, like the rest of /api/projects).
+router = APIRouter(prefix="/api/projects/{client}/{code}/harness")
+computer = APIRouter()
+
+
+class StartIn(BaseModel):
+    discipline: str
+
+
+class RunIn(BaseModel):
+    offline: bool = True            # without it, a harness may ask outside services for data (climate, for instance)
+
+
+@computer.get("/api/folders")
+def computer_folders(path: str = ""):
+    """The folders of this computer, to choose where a project is created."""
+    return service.computer_folders(path)
+
+
+@router.get("")
+def harness_overview(client: str, code: str):
+    return service.overview(projects.get_project_dir(client, code))
+
+
+@router.get("/file")
+def file_in_view(client: str, code: str, path: str):
+    p = service.file_in_view(projects.get_project_dir(client, code), path)
+    return FileResponse(p, filename=p.name, headers={"X-Content-Type-Options": "nosniff"})
+
+
+@router.post("/disciplines", status_code=201)
+def start_discipline(client: str, code: str, body: StartIn):
+    return service.start(projects.get_project_dir(client, code), body.discipline)
+
+
+@router.post("/{discipline}/run")
+def run_discipline(client: str, code: str, discipline: str, body: RunIn = RunIn()):
+    return service.run(projects.get_project_dir(client, code), discipline, body.offline)
+
+
+@router.post("/{discipline}/publish")
+def publish_discipline(client: str, code: str, discipline: str):
+    return service.publish(projects.get_project_dir(client, code), discipline)
+
+
+@router.get("/{discipline}/missing")
+def missing_values(client: str, code: str, discipline: str):
+    return service.missing(projects.get_project_dir(client, code), discipline)
+
+
+@router.get("/{discipline}/results")
+def discipline_results(client: str, code: str, discipline: str):
+    return service.results(projects.get_project_dir(client, code), discipline)
+
+
+@router.get("/{discipline}/results/{module}")
+def module_result(client: str, code: str, discipline: str, module: str):
+    return service.module_result(projects.get_project_dir(client, code), discipline, module)
+
+
+@router.get("/{discipline}/documents/{name}")
+def harness_document(client: str, code: str, discipline: str, name: str):
+    return service.document(projects.get_project_dir(client, code), discipline, name)

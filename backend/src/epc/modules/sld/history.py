@@ -7,7 +7,7 @@ import subprocess
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence
 
-from epc.core import clock
+from epc.core import clock, folders
 from epc.core.errors import Invalid, NotFound
 from epc.modules.sld import repository
 from epc.modules.sld.boards import _resolve
@@ -109,7 +109,7 @@ def _commit(d: Path, message: str) -> str:
     """Commit what the engineering of the project has (nothing is pushed); the short id of the commit, or empty when git had nothing to commit or failed."""
     def git(*args: str) -> subprocess.CompletedProcess:
         return subprocess.run(["git", "-C", str(d), *args], capture_output=True, text=True, timeout=60)
-    git("add", "-A", "workspace")
+    git("add", "-A", folders.inside(d, folders.workspace(d)))
     done = git("commit", "-m", message)
     return git("rev-parse", "--short", "HEAD").stdout.strip() if done.returncode == 0 else ""
 

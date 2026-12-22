@@ -2,6 +2,7 @@
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from epc.core import folders
 from epc.core.errors import Invalid
 from epc.core.fsutil import read_json, write_json
 from epc.modules.masterdata import naming, repository, service
@@ -11,7 +12,7 @@ MAX_VALUE = 40
 
 
 def _file(d: Path) -> Path:
-    return d / "workspace" / "00-setup" / "naming.json"
+    return folders.workspace(d) / "00-setup" / "naming.json"
 
 
 def values(d: Path) -> Dict[str, str]:

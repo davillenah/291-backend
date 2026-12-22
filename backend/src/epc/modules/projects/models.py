@@ -16,4 +16,5 @@ class NewProject(BaseModel):
     subdisciplines: Dict[str, List[str]] = {}   # optional scope: discipline -> the subdisciplines chosen in its catalog (empty = all of the discipline)
     phase: str = "IC"
     end_phase: str = "ASB"           # the last phase this project goes through (it may end at basic, detail or execution engineering, with no as-built)
+    base_folder: str = ""            # harness projects: another base folder of this computer (empty = the projects folder)
     org: str = ""                    # staff only: organization (slug) that owns the project; customers always create in their own

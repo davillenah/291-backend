@@ -44,6 +44,16 @@ def read_status(d: Path) -> dict:
     return repository.read_status(d)
 
 
+def start_discipline(d: Path, discipline: str) -> dict:
+    """Start the project of a discipline harness inside a project."""
+    return service.start_discipline(d, discipline)
+
+
+def platform_discipline(harness_discipline: str) -> str:
+    """The discipline of the platform a harness works for (electrical for those that serve them all, like drawing)."""
+    return repository.PLATFORM_DISCIPLINE.get(harness_discipline, "electrical")
+
+
 def project_count() -> int:
     return len(repository.project_dirs())
 
@@ -53,4 +63,4 @@ def project_tree(project_id: str, area: str, depth: int, formats: dict) -> dict:
 
 
 __all__ = ["PUBLIC_PATHS", "PUBLIC_POST_PATHS", "get_project_dir", "list_project_dirs", "project_id", "read_meta", "read_status",
-           "project_count", "project_tree", "emissions_allowed", "end_phase"]
+           "project_count", "project_tree", "emissions_allowed", "end_phase", "start_discipline", "platform_discipline"]

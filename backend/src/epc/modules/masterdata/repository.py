@@ -5,6 +5,7 @@ import contextvars
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from epc.core import folders
 from epc.core.config import settings
 from epc.core.fsutil import read_json, write_json
 
@@ -97,7 +98,7 @@ def move_logo(old: str, new: str) -> None:
 
 # ---- project parties: who issues (issuer) and who designs, checks and approves each discipline ----
 def parties_file(d: Path) -> Path:
-    return d / "workspace" / "00-setup" / "parties.json"
+    return folders.workspace(d) / "00-setup" / "parties.json"
 
 
 def load_parties(d: Path) -> Dict:

@@ -3,14 +3,15 @@
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from epc.core import csvtable
+from epc.core import csvtable, folders
 from epc.core.errors import Invalid
+from epc.modules.harness import public as harness
 
 UNITS = ("A", "W", "kW", "MW", "VA", "kVA", "MVA", "HP")
 SYSTEMS = ("lighting", "receptacles", "hvac_power", "power", "instrumentation", "general")          # lighting, sockets, HVAC, motors, sensors and the rest
 TAG_PREFIX = {"lighting": "L", "receptacles": "G", "hvac_power": "H", "power": "M", "instrumentation": "S", "general": "O"}          # circuits are the C ones: a load never takes that letter
 HEADER = ["tag", "description", "load", "unit", "system", "length", "board"]          # length: the distance in metres from the board to the load; board: the name of the board it hangs from
-BOARD_HEADER = ["name", "status"]
+BOARD_HEADER = ["name", "status"]          # and `fed_from`, when a board says where it is fed from: another board of the list, or a source outside it
 BOARD_STATUS = ("new", "existing")                      # a board the project makes or one that is already there
 DEFAULT_BOARD = "TGBT"          # the board of a load list that never said any
 MAX_BOARDS, MAX_BOARD_NAME = 40, 60
@@ -18,17 +19,33 @@ MAX_ROWS, MAX_DESCRIPTION = 500, 120
 
 
 def _file(d: Path) -> Path:
-    return d / "workspace" / "01-input" / "loads.csv"
+    return folders.workspace(d) / "01-input" / "loads.csv"
 
 
 def _boards_file(d: Path) -> Path:
-    return d / "workspace" / "01-input" / "boards.csv"
+    return folders.workspace(d) / "01-input" / "boards.csv"
 
 
 def boards(d: Path) -> List[Dict[str, str]]:
     """The boards the project declared when the load list was written: [{name, status}] (status: new or existing); none when it never said."""
     f = _boards_file(d)
-    return [{"name": x["name"], "status": x.get("status") or "new"} for x in csvtable.parse(f.read_text(encoding="utf-8")) if x.get("name")] if f.is_file() else []
+    if not f.is_file():
+        return _in_harness(d)["boards"]
+    return [{"name": x["name"], "status": x.get("status") or "new", **({"fed_from": x["fed_from"]} if x.get("fed_from") else {})} for x in csvtable.parse(f.read_text(encoding="utf-8")) if x.get("name")]
+
+
+def _in_harness(d: Path) -> dict:
+    """What the low-voltage harness already has, for a project whose list was never written here."""
+    folder = None if _file(d).is_file() else harness.low_voltage_folder(d)
+    return harness.read_loads(folder) if folder else {"boards": [], "rows": []}
+
+
+def feed_harness(d: Path, folder: Path) -> Optional[dict]:
+    """The list in the inputs of the low-voltage harness (nothing when the project has no list: what is there was written there)."""
+    return harness.write_loads(d, folder, declared_boards(d), read(d)) if _file(d).is_file() else None
+
+
+harness.register_feed("low-voltage", feed_harness)
 
 
 def declare_board(d: Path, name: str, status: str = "new") -> None:
@@ -46,8 +63,10 @@ def declared_boards(d: Path) -> List[Dict[str, str]]:
 def read(d: Path) -> List[Dict[str, str]]:
     """The loads as they were saved: [{tag, description, load, unit, system, length, board}]; a load that names no board hangs from the first one."""
     f = _file(d)
+    if not f.is_file():
+        return _in_harness(d)["rows"]
     first = declared_boards(d)[0]["name"]
-    return [{"length": "0", **x, "board": x.get("board") or first} for x in csvtable.parse(f.read_text(encoding="utf-8"))] if f.is_file() else []
+    return [{"length": "0", **x, "board": x.get("board") or first} for x in csvtable.parse(f.read_text(encoding="utf-8"))]
 
 
 def _number(text) -> float:
@@ -91,6 +110,22 @@ def _tagged(rows: List[dict]) -> List[dict]:
     return [{**x, "tag": str(x.get("tag", "")).strip() or _next_tag(TAG_PREFIX[x["system"]], used, count)} for x in rows]
 
 
+def _supply_errors(rows: List[dict], names: List[str]) -> Dict[str, str]:
+    """A board cannot be fed, directly or through others, from itself."""
+    source = {n: str(b.get("fed_from") or "").strip() for n, b in zip(names, rows)}
+    errors = {}
+    for i, n in enumerate(names):
+        seen, at = set(), n
+        while at in source and at not in seen:
+            seen.add(at)
+            at = source[at]
+        if at in seen:
+            errors[f"board:{i + 1}.fed_from"] = "it ends up fed from itself"
+        elif len(source[n]) > MAX_BOARD_NAME:
+            errors[f"board:{i + 1}.fed_from"] = f"up to {MAX_BOARD_NAME} characters"
+    return errors
+
+
 def _board_errors(rows: List[dict]) -> Dict[str, str]:
     errors: Dict[str, str] = {}
     names = [str(b.get("name", "")).strip() for b in rows]
@@ -99,6 +134,7 @@ def _board_errors(rows: List[dict]) -> Dict[str, str]:
             errors[f"board:{i + 1}.name"] = f"required, up to {MAX_BOARD_NAME} characters"
         if b.get("status") not in BOARD_STATUS:
             errors[f"board:{i + 1}.status"] = "one of " + ", ".join(BOARD_STATUS)
+    errors.update(_supply_errors(rows, names))
     if len({n.lower() for n in names}) != len(names):
         errors["boards"] = "a board name is repeated"
     if len(rows) > MAX_BOARDS:
@@ -109,7 +145,9 @@ def _board_errors(rows: List[dict]) -> Dict[str, str]:
 def _write_boards(d: Path, rows: List[dict]) -> None:
     f = _boards_file(d)
     f.parent.mkdir(parents=True, exist_ok=True)
-    f.write_text(csvtable.dump(BOARD_HEADER, [[str(b["name"]).strip(), b["status"]] for b in rows]), encoding="utf-8", newline="\n")
+    fed = any(b.get("fed_from") for b in rows)
+    lines = [[str(b["name"]).strip(), b["status"]] + ([str(b.get("fed_from") or "").strip()] if fed else []) for b in rows]
+    f.write_text(csvtable.dump(BOARD_HEADER + ["fed_from"] * fed, lines), encoding="utf-8", newline="\n")
 
 
 def _with_boards(rows: List[dict], names: List[str], errors: Dict[str, str]) -> List[dict]:
@@ -165,4 +203,7 @@ def save(d: Path, rows: List[dict], declared: Optional[List[dict]] = None) -> Li
     f = _file(d)
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(csvtable.dump(HEADER, [_line(x) for x in tagged]), encoding="utf-8", newline="\n")
+    folder = harness.low_voltage_folder(d)
+    if folder:
+        feed_harness(d, folder)
     return read(d)
