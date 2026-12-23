@@ -7,11 +7,11 @@
 **Ingeniería EPC automatizada, armada con plugins.**
 Cálculos, planos, documentos y reglas basadas en normas para proyectos de ingeniería, con una aplicación web para clientes y una consola técnica para ingenieros.
 
-[![Versión](https://img.shields.io/badge/versi%C3%B3n-0.3.0-1f6feb?style=for-the-badge)](CHANGELOG.md)
+[![Versión](https://img.shields.io/badge/versi%C3%B3n-0.4.0-1f6feb?style=for-the-badge)](CHANGELOG.md)
 [![Batería](https://img.shields.io/badge/bater%C3%ADa%20de%20pruebas-21%20controles-2ea44f?style=for-the-badge)](tools/ci/run_gate.py)
 [![Python](https://img.shields.io/badge/python-3.12-3776ab?style=for-the-badge)](backend/)
 [![FastAPI](https://img.shields.io/badge/API-FastAPI-009688?style=for-the-badge)](backend/)
-[![React](https://img.shields.io/badge/web-React%20%2B%20TypeScript-0ea5e9?style=for-the-badge)](frontend/)
+[![React](https://img.shields.io/badge/web-React%20%2B%20TypeScript-0ea5e9?style=for-the-badge)](https://github.com/291-DAVH)
 [![PostgreSQL](https://img.shields.io/badge/base%20de%20datos-PostgreSQL-336791?style=for-the-badge)](database/)
 [![Plugins](https://img.shields.io/badge/plugins-13-f0abfc?style=for-the-badge)](claude/plugins/registry.json)
 [![Argentina](https://img.shields.io/badge/jurisdicci%C3%B3n-AR-64748b?style=for-the-badge)](engine/jurisdictions/)
@@ -42,7 +42,7 @@ El cliente ve solo proyectos, entregables, datos de entrada, requisitos, informe
 | Motor de ingeniería | `engine/` | calc, rules, standards, drawing, documents + paquetes por país | ✅ |
 | Capa de Claude | `claude/` | 13 plugins, 15 skills, agentes, marketplace | ✅ |
 | Backend | `backend/` | 11 módulos con límites verificados (import-linter) | ✅ |
-| Frontend | `frontend/` | `web` (cliente), `console` (admin), `packages/ui` | ✅ |
+| Frontend | `291-frontend` (another repository) | `web` (cliente), `console` (admin), `packages/ui` | ✅ |
 | Base de datos | `database/` | Base de Alembic: organizaciones, usuarios, proyectos, entregables, registro | ✅ |
 | Infraestructura | `infra/` | Docker, compose con PostgreSQL, flujo de CI | ✅ |
 | Gestión de proyectos | `management/` | esqueleto de proyecto, metodologías | ✅ |
@@ -57,14 +57,13 @@ Argentina es la primera jurisdicción (AEA 90364, IRAM); otros países se suman 
 
 ```bash
 # Clonar y activar el hook de seguridad
-git clone https://github.com/291-DAVH/EPC-291.git
-cd EPC-291
+git clone https://github.com/davillenah/291-backend.git
+cd 291-backend
 git config core.hooksPath tools/hooks
 
 # Python environment (desde la raíz del repositorio)
 python -m venv .venv
-.venv\Scripts\python -m pip install -r requirements-dev.txt -r database/requirements.txt import-linter
-.venv\Scripts\python -m pip install -e engine/calc -e engine/rules -e engine/standards -e engine/drawing -e engine/documents -e "backend[dev]"
+.venv\Scripts\python tools\dev\setup_env.py
 
 # Batería de pruebas (21 controles, antes de integrar cualquier cambio)
 .venv\Scripts\python tools\ci\run_gate.py
@@ -77,8 +76,8 @@ Correr la aplicación con 20 proyectos simulados (dos terminales):
 .venv\Scripts\python tools\dev\seed_demo.py          # primera vez; después hace falta --reset (guarda una copia de tus cambios manuales)
 .venv\Scripts\python -m uvicorn epc.main:app --app-dir backend\src --port 8000 --env-file .env.demo
 
-# 2) aplicación web (clientes) en :5173, consola (admin) en :5174
-cd frontend && npm install && npm run dev:web        # npm run dev:console para la consola
+# 2) aplicación web (clientes) en :5202, consola (admin) en :5203
+cd ../291-frontend && npm install && npm run dev:web        # npm run dev:console para la consola
 ```
 
 `EPC_ROLE=admin` habilita la API técnica y la consola. Stack completo con PostgreSQL: ver [infra/README.md](infra/README.md).
@@ -91,7 +90,6 @@ EPC-291/
 ├─ engine/        calc/ rules/ standards/ drawing/ documents/ jurisdictions/   (Python puro)
 ├─ claude/        plugins/ skills/ agents/ marketplace/                        (capa de Claude Code)
 ├─ backend/       src/epc/{core, modules/*}   tests/   .importlinter           (FastAPI)
-├─ frontend/      web/ console/ packages/ui                                    (workspace React)
 ├─ database/      migrations/ (Alembic)   tests/
 ├─ infra/         docker/ compose/        (+ .github/workflows/ci.yml)
 ├─ management/    templates/project-skeleton: workspace (editable) + deliverables (para el cliente)
@@ -107,12 +105,12 @@ EPC-291/
 
 | Plugin | Versión | Tipo | Requiere |
 |---|---|---|---|
-| `aea-calc` | 1.6.1 | cálculo | — |
-| `iec-symbols` | 0.4.17 | conocimiento | — |
-| `iram-titleblock` | 0.5.2 | generador | — |
-| `sld` | 0.1.2 | generador | aea-calc, iec-symbols, iram-titleblock |
-| `mld` | 0.2.0 | generador | aea-calc, sld, iram-titleblock, iec-symbols |
-| `board-design` | 0.1.0 | flujo | aea-calc, sld, mld, iec-symbols, iram-titleblock |
+| `aea-calc` | 1.8.0 | cálculo | — |
+| `iec-symbols` | 0.4.19 | conocimiento | — |
+| `iram-titleblock` | 0.5.4 | generador | — |
+| `sld` | 0.1.4 | generador | aea-calc, iec-symbols, iram-titleblock |
+| `mld` | 0.2.2 | generador | aea-calc, sld, iram-titleblock, iec-symbols |
+| `board-design` | 0.2.1 | flujo | aea-calc, sld, mld, iec-symbols, iram-titleblock |
 | `standard-ingest` | 0.1.0 | flujo | — |
 | `intake-analysis` | 0.1.0 | flujo | — |
 | `pm2-docs` | 0.1.0 | flujo | doc-quality |
@@ -149,7 +147,7 @@ Lee [CONTRIBUTING.md](CONTRIBUTING.md), abre una rama desde `dev`, corre la bate
 
 ## 📜 Estado y licencia
 
-Versión 0.3.0. Las tablas de cálculo y las reglas de normas están pendientes de validación contra los documentos oficiales (`engine/calc/docs/11-pendientes.md`). Todavía no se eligió una licencia: todos los derechos reservados hasta que el titular decida.
+Versión 0.4.0. Las tablas de cálculo y las reglas de normas están pendientes de validación contra los documentos oficiales (`engine/aea90364/docs/11-pendientes.md`). Todavía no se eligió una licencia: todos los derechos reservados hasta que el titular decida.
 
 <div align="center">
 

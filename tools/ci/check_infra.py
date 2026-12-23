@@ -25,6 +25,14 @@ def dockerfile_copies(path: Path):
             yield from parts[:-1]
 
 
+def check_installs() -> None:
+    """The image and CI install the packages with the one tool that lists them: a list written by hand forgets the new ones."""
+    for f in [*(REPO / "infra" / "docker").glob("*.Dockerfile"), REPO / ".github" / "workflows" / "ci.yml"]:
+        text = f.read_text(encoding="utf-8")
+        if re.search(r"-e\s+\"?(engine|backend|shared)\b", text) or "tools/dev/setup_env.py" not in text:
+            err(f"{f.name}: install the packages with tools/dev/setup_env.py, never listed by hand")
+
+
 def main() -> int:
     for f in (REPO / "infra" / "compose" / "compose.yml", REPO / ".github" / "workflows" / "ci.yml"):
         try:
@@ -56,6 +64,8 @@ def main() -> int:
         for src in dockerfile_copies(df):
             if not any(REPO.glob(src.rstrip("/"))):
                 err(f"{df.name}: COPY source {src} does not exist")
+
+    check_installs()
 
     ignore = (REPO / ".dockerignore").read_text(encoding="utf-8").split()
     if "local" not in ignore:

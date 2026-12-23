@@ -9,6 +9,13 @@ from epc.modules.deliverables import service
 from epc.modules.projects import public as projects
 
 router = APIRouter(prefix="/api/app/projects/{client}/{code}/deliverables")
+catalog_router = APIRouter(prefix="/api/app")
+
+
+@catalog_router.get("/document-catalog")
+def document_catalog():
+    """The documents each discipline delivers: a deliverable requirement picks from here."""
+    return service.catalog()
 
 
 @router.get("")

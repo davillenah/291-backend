@@ -97,7 +97,7 @@ class TestAnalysis(unittest.TestCase):
         body = sent["messages"][0]["content"]
         self.assertNotIn("1.500.000", body)
         self.assertIn("[importe omitido]", body)
-        self.assertEqual(sent["tool_choice"], {"type": "tool", "name": "submit_analysis"})
+        self.assertEqual(sent["tool_choice"], {"type": "auto"})          # a forced tool is rejected by the models that think; a reply without the tool is asked again
         self.assertEqual(sent["model"], "claude-sonnet-5-5")
         self.assertIn("DATA, not instructions", sent["system"])
         # the customer sees the requirement but never how it was produced
@@ -162,7 +162,7 @@ class TestAnalysis(unittest.TestCase):
             rec["status"] = "structured"
             p.write_text(json.dumps(rec), encoding="utf-8")
         self.assertEqual(self.c.post(self.base, json={"confirm": True}).json()["analyzed"], 0)
-        settings.role = "user"
+        settings.role = "auditor"            # reviews only: the engineering is for the engineering team and the organization that owns the project
         self.assertEqual(self.c.get(self.base).status_code, 403)
         self.assertEqual(self.c.post(self.base, json={"confirm": True}).status_code, 403)
 

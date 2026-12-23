@@ -4,14 +4,16 @@ To change a template edit the strings here; both languages follow the project lo
 """
 from typing import Dict, List
 
+from epc.core import lang as lang_mod
+
 EMISSION_NAMES = {
     "es": {"IFA": "Emitido para Aprobación", "IFC": "Emitido para Construcción", "AS-BUILT": "Conforme a Obra"},
     "en": {"IFA": "Issued for Approval", "IFC": "Issued for Construction", "AS-BUILT": "As-Built"},
 }
 DISCIPLINES = {
-    "es": {"electrical": "Eléctrica", "civil": "Civil", "hvac": "HVAC", "fire": "Contra incendio", "mechanical": "Mecánica", "instrumentation": "Instrumentación",
+    "es": {"architecture": "Arquitectura", "electrical": "Eléctrica", "civil": "Civil", "hvac": "HVAC", "fire": "Contra incendio", "mechanical": "Mecánica", "instrumentation": "Instrumentación",
            "telecom": "Telecomunicaciones", "general": "General"},
-    "en": {"electrical": "Electrical", "civil": "Civil", "hvac": "HVAC", "fire": "Fire protection", "mechanical": "Mechanical", "instrumentation": "Instrumentation",
+    "en": {"architecture": "Architecture", "electrical": "Electrical", "civil": "Civil", "hvac": "HVAC", "fire": "Fire protection", "mechanical": "Mechanical", "instrumentation": "Instrumentation",
            "telecom": "Telecommunications", "general": "General"},
 }
 
@@ -58,7 +60,7 @@ T: Dict[str, Dict[str, str]] = {
 
 
 def lang_of(locale: str) -> str:
-    return "es" if (locale or "es").lower().startswith("es") else "en"
+    return lang_mod.from_locale(locale)
 
 
 def _disc(it: dict) -> str:

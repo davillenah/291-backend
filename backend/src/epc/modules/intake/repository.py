@@ -2,11 +2,12 @@ import re
 from pathlib import Path
 from typing import List
 
+from epc.core import folders
 from epc.core.fsutil import read_json, write_json
 
 
 def intake_dir(d: Path) -> Path:
-    return d / "workspace" / "01-input" / "intake"
+    return folders.workspace(d) / "01-input" / "intake"
 
 
 def read_all(d: Path) -> List[dict]:

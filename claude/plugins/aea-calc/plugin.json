@@ -1,6 +1,6 @@
 {
   "id": "aea-calc",
-  "version": "1.6.1",
+  "version": "1.8.0",
   "kind": "calc",
   "description": "Low-voltage installation sizing (AEA 90364 / IEC 60364): design current, protection, cable section, voltage drop, short-circuit. Outputs a calculation JSON plus Calculation Memo and Project Synthesis.",
   "discipline": [
@@ -41,33 +41,19 @@
   "entitlement": "feature.calc.electrical",
   "python": {
     "requires": [
-      "openpyxl>=3.1"
+      "openpyxl"
     ]
   },
-  "skills": [
-    {
-      "id": "size-feeder",
-      "role": "owner"
-    },
-    {
-      "id": "dimension-installation",
-      "role": "owner"
-    },
-    {
-      "id": "write-calculation-memo",
-      "role": "owner"
-    },
-    {
-      "id": "write-memo-summary",
-      "role": "owner"
-    }
-  ],
+  "skills": [],
   "legacy": {
     "name": "aea90364-standard",
     "source": "elec-calc-generator",
     "status": "draft: norm tables pending validation (see docs/11-pendientes.md)"
   },
   "engine": [
-    "calc"
+    "aea90364"
+  ],
+  "owns": [
+    "aea90364"
   ]
 }

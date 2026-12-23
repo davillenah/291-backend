@@ -1,0 +1,632 @@
+{
+  "schema_version": "1.0",
+  "note": "Unit symbols: coordinates in [-0.5, 0.5], scaled by the symbol size at insertion. Each has an insertion point (0,0) and a connection point (0,0).",
+  "symbols": {
+    "camara": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            -0.5
+          ],
+          "b": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            0.5
+          ],
+          "b": [
+            0.5,
+            -0.5
+          ]
+        }
+      ]
+    },
+    "caja_pase": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": "circle",
+          "r": 0.25
+        }
+      ]
+    },
+    "tablero": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 0.6
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            0.0
+          ],
+          "b": [
+            0.5,
+            0.0
+          ]
+        }
+      ]
+    },
+    "boca_registro": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "circle",
+          "r": 0.5
+        },
+        {
+          "t": "circle",
+          "r": 0.2
+        }
+      ]
+    },
+    "linea_simple": {
+      "disciplina": "*",
+      "prims": []
+    },
+    "luminaria": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "circle",
+          "r": 0.5
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.35,
+            -0.35
+          ],
+          "b": [
+            0.35,
+            0.35
+          ]
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.35,
+            0.35
+          ],
+          "b": [
+            0.35,
+            -0.35
+          ]
+        }
+      ]
+    },
+    "tomacorriente": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "circle",
+          "r": 0.5
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            0.0
+          ],
+          "b": [
+            0.5,
+            0.0
+          ]
+        },
+        {
+          "t": "line",
+          "a": [
+            0.0,
+            0.0
+          ],
+          "b": [
+            0.0,
+            0.5
+          ]
+        }
+      ]
+    },
+    "tomacorriente_especial": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "circle",
+          "r": 0.5
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            0.0
+          ],
+          "b": [
+            0.5,
+            0.0
+          ]
+        },
+        {
+          "t": "line",
+          "a": [
+            0.0,
+            0.0
+          ],
+          "b": [
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "t": "circle",
+          "r": 0.2
+        }
+      ]
+    },
+    "hvac": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": "circle",
+          "r": 0.3
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            -0.5
+          ],
+          "b": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    "pleno": {
+      "disciplina": "*",
+      "svg": "symbols/pleno.svg"
+    },
+    "rociador": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "circle",
+          "r": 0.5
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            0.0
+          ],
+          "b": [
+            0.5,
+            0.0
+          ]
+        },
+        {
+          "t": "line",
+          "a": [
+            0.0,
+            -0.5
+          ],
+          "b": [
+            0.0,
+            0.5
+          ]
+        }
+      ]
+    },
+    "detector": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "circle",
+          "r": 0.5
+        },
+        {
+          "t": "circle",
+          "r": 0.2
+        }
+      ]
+    },
+    "extintor": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 0.6,
+          "h": 1
+        },
+        {
+          "t": "circle",
+          "r": 0.2
+        }
+      ]
+    },
+    "rack": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            -0.17
+          ],
+          "b": [
+            0.5,
+            -0.17
+          ]
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            0.17
+          ],
+          "b": [
+            0.5,
+            0.17
+          ]
+        }
+      ]
+    },
+    "boca_datos": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            0.5
+          ],
+          "b": [
+            0.0,
+            -0.5
+          ]
+        },
+        {
+          "t": "line",
+          "a": [
+            0.5,
+            0.5
+          ],
+          "b": [
+            0.0,
+            -0.5
+          ]
+        }
+      ]
+    },
+    "columna": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            -0.5
+          ],
+          "b": [
+            0.5,
+            0.5
+          ]
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            0.5
+          ],
+          "b": [
+            0.5,
+            -0.5
+          ]
+        },
+        {
+          "t": "circle",
+          "r": 0.25
+        }
+      ]
+    },
+    "zapata": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": "rect",
+          "w": 0.5,
+          "h": 0.5
+        }
+      ]
+    },
+    "equipo_mec": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": "circle",
+          "r": 0.35
+        }
+      ]
+    },
+    "instrumento": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "circle",
+          "r": 0.5
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            0.0
+          ],
+          "b": [
+            0.5,
+            0.0
+          ]
+        }
+      ]
+    },
+    "puerta": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 0.15
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            0.0
+          ],
+          "b": [
+            0.5,
+            0.9
+          ]
+        }
+      ]
+    },
+    "ventana": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 0.2
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            0.0
+          ],
+          "b": [
+            0.5,
+            0.0
+          ]
+        }
+      ]
+    },
+    "interruptor": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "circle",
+          "r": 0.35
+        },
+        {
+          "t": "line",
+          "a": [
+            0.2,
+            -0.2
+          ],
+          "b": [
+            0.5,
+            -0.5
+          ]
+        }
+      ]
+    },
+    "transformador": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": "circle",
+          "r": 0.3
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            -0.5
+          ],
+          "b": [
+            0.5,
+            0.5
+          ]
+        }
+      ]
+    },
+    "celda": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 0.7
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            -0.35
+          ],
+          "b": [
+            0.5,
+            0.35
+          ]
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.5,
+            0.35
+          ],
+          "b": [
+            0.5,
+            -0.35
+          ]
+        }
+      ]
+    },
+    "pulsador": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": "circle",
+          "r": 0.3
+        }
+      ]
+    },
+    "sirena": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "circle",
+          "r": 0.5
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.35,
+            -0.35
+          ],
+          "b": [
+            0.35,
+            0.35
+          ]
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.35,
+            0.35
+          ],
+          "b": [
+            0.35,
+            -0.35
+          ]
+        }
+      ]
+    },
+    "cctv": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "rect",
+          "w": 1,
+          "h": 0.6
+        },
+        {
+          "t": "circle",
+          "r": 0.2
+        }
+      ]
+    },
+    "antena": {
+      "disciplina": "*",
+      "prims": [
+        {
+          "t": "circle",
+          "r": 0.2
+        },
+        {
+          "t": "line",
+          "a": [
+            0.0,
+            0.2
+          ],
+          "b": [
+            0.0,
+            0.5
+          ]
+        },
+        {
+          "t": "line",
+          "a": [
+            -0.3,
+            -0.3
+          ],
+          "b": [
+            0.3,
+            -0.3
+          ]
+        }
+      ]
+    }
+  }
+}

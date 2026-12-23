@@ -1,8 +1,8 @@
 {
   "id": "sld",
-  "version": "0.1.2",
+  "version": "0.1.4",
   "kind": "generator",
-  "description": "Single-line diagram (SLD) of a board on IRAM sheets from a circuit Excel: SVG and DXF per sheet plus a circuit calculation table sheet. Draws the calculation of epc_calc (with the project's design criteria) when it is provided.",
+  "description": "Single-line diagram (SLD) of a board on IRAM sheets from a circuit Excel: SVG and DXF per sheet plus a circuit calculation table sheet. Draws the calculation of epc_aea90364 (with the project's design criteria) when it is provided.",
   "discipline": [
     "electrical"
   ],
@@ -10,9 +10,10 @@
     "AR"
   ],
   "requires": {
-    "aea-calc": "^1.6.0",
-    "iec-symbols": "^0.4.14",
-    "iram-titleblock": "^0.5.1"
+    "aea-calc": "^1.8.0",
+    "dxf-output": "^0.1.0",
+    "iec-symbols": "^0.4.19",
+    "iram-titleblock": "^0.5.4"
   },
   "consumes": [
     "Board",
@@ -39,22 +40,18 @@
   "entitlement": "feature.drawing.sld",
   "python": {
     "requires": [
-      "openpyxl>=3.1",
-      "lxml",
       "ezdxf",
+      "lxml",
+      "openpyxl",
+      "shapely",
       "svgelements",
-      "shapely"
+      "vtracer"
     ],
     "optional": [
       "cairosvg"
     ]
   },
-  "skills": [
-    {
-      "id": "generate-sld",
-      "role": "owner"
-    }
-  ],
+  "skills": [],
   "legacy": {
     "name": "sld-generator",
     "source": "sld-generator",
@@ -66,7 +63,13 @@
     ]
   },
   "engine": [
-    "calc",
-    "drawing"
+    "aea90364",
+    "dxf",
+    "sld",
+    "symbols",
+    "titleblock"
+  ],
+  "owns": [
+    "sld"
   ]
 }

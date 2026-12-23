@@ -1,8 +1,8 @@
 {
   "id": "board-design",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "kind": "workflow",
-  "description": "Designs a low-voltage board end to end: the project's design criteria govern the circuit calculation (epc_calc) and that calculation feeds the single-line (SLD) and multi-line (MLD) diagrams on IRAM sheets (SVG, DXF, PDF).",
+  "description": "Designs a low-voltage board end to end: the project's design criteria govern the circuit calculation (epc_aea90364) and that calculation feeds the single-line (SLD) and multi-line (MLD) diagrams on IRAM sheets (SVG, DXF, PDF).",
   "discipline": [
     "electrical"
   ],
@@ -10,11 +10,11 @@
     "AR"
   ],
   "requires": {
-    "aea-calc": "^1.6.0",
-    "sld": "^0.1.2",
-    "mld": "^0.2.0",
-    "iec-symbols": "^0.4.14",
-    "iram-titleblock": "^0.5.1"
+    "aea-calc": "^1.8.0",
+    "dxf-output": "^0.1.0",
+    "iram-titleblock": "^0.5.4",
+    "mld": "^0.2.2",
+    "sld": "^0.1.4"
   },
   "consumes": [
     "DesignCriteria",
@@ -47,25 +47,26 @@
   "entitlement": "feature.design.board",
   "python": {
     "requires": [
-      "openpyxl>=3.1",
-      "lxml",
       "ezdxf",
-      "svgelements",
+      "lxml",
+      "matplotlib",
+      "openpyxl",
       "shapely",
-      "matplotlib"
+      "svgelements",
+      "vtracer"
     ]
   },
-  "skills": [
-    {
-      "id": "design-board",
-      "role": "owner"
-    }
-  ],
+  "skills": [],
   "engine": [
-    "calc",
-    "drawing"
+    "aea90364",
+    "drawing",
+    "dxf",
+    "mld",
+    "sld",
+    "symbols",
+    "titleblock"
   ],
-  "engine_data": [
-    "jurisdictions/AR/electrical/design-criteria.json"
+  "owns": [
+    "drawing"
   ]
 }

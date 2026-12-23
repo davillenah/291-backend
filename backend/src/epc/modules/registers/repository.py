@@ -2,6 +2,7 @@
 from pathlib import Path
 from typing import List, Optional
 
+from epc.core import folders
 from epc.core.config import settings
 from epc.core.fsutil import read_json, write_json
 
@@ -11,7 +12,7 @@ def definitions(methodology: str) -> Optional[dict]:
 
 
 def _file(d: Path, kind: str) -> Path:
-    return d / "workspace" / "05-management" / "registers" / f"{kind}.json"
+    return folders.workspace(d) / "05-management" / "registers" / f"{kind}.json"
 
 
 def load(d: Path, kind: str) -> List[dict]:

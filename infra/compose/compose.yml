@@ -1,4 +1,5 @@
 # Local stack:  docker compose -f infra/compose/compose.yml --env-file infra/compose/.env up --build
+# The screens are another repository, 291-frontend: its docker/compose.yml joins the network of this stack (epc-291_default).
 name: epc-291
 
 services:
@@ -38,6 +39,15 @@ services:
       EPC_AUTH: ${EPC_AUTH:-required}
       EPC_SIGNUP: ${EPC_SIGNUP:-closed}
       EPC_PUBLIC_URL: ${EPC_PUBLIC_URL:-http://localhost:8080}
+      EPC_CONSOLE_URL: ${EPC_CONSOLE_URL:-http://localhost:8081}
+      # The API publishes no port: only the nginx of 291-frontend reaches it, and it says the address of the caller (limits of sign-in, audit).
+      FORWARDED_ALLOW_IPS: "*"
+      EPC_SMTP_HOST: ${EPC_SMTP_HOST:-}
+      EPC_SMTP_PORT: ${EPC_SMTP_PORT:-587}
+      EPC_SMTP_USER: ${EPC_SMTP_USER:-}
+      EPC_SMTP_PASSWORD: ${EPC_SMTP_PASSWORD:-}
+      EPC_SMTP_FROM: ${EPC_SMTP_FROM:-}
+      EPC_SMTP_TLS: ${EPC_SMTP_TLS:-starttls}
       EPC_COOKIE_SECURE: ${EPC_COOKIE_SECURE:-}
       EPC_SECRET_KEY: ${EPC_SECRET_KEY:-}
       EPC_OAUTH_GOOGLE_CLIENT_ID: ${EPC_OAUTH_GOOGLE_CLIENT_ID:-}
@@ -52,20 +62,12 @@ services:
       EPC_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-epc}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-epc}
     volumes:
       - projects:/data/projects
+      - platform:/data/platform      # company profile, clients, people, logos and catalogs
     depends_on:
       migrate:
         condition: service_completed_successfully
 
-  frontend:
-    build:
-      context: ../..
-      dockerfile: infra/docker/frontend.Dockerfile
-    ports:
-      - "8080:8080"     # customer app
-      - "127.0.0.1:8081:8081"     # console (local only)
-    depends_on:
-      - backend
-
 volumes:
   db-data:
   projects:
+  platform:

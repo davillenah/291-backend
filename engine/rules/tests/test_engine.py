@@ -32,7 +32,10 @@ STD_B_DRAFT = {
 
 
 def make_root(tmp):
-    d = Path(tmp) / "jurisdictions" / "ZZ" / "electrical"
+    """A jurisdiction ZZ whose electrical norms live in the norm engine `zznorm`."""
+    (Path(tmp) / "jurisdictions" / "ZZ").mkdir(parents=True)
+    (Path(tmp) / "jurisdictions" / "ZZ" / "jurisdiction.json").write_text(json.dumps({"id": "ZZ", "packs": {"electrical": "zznorm"}}), encoding="utf-8")
+    d = Path(tmp) / "zznorm" / "src" / "epc_zznorm" / "standards"
     (d / "TEST-1").mkdir(parents=True)
     (d / "TEST-2").mkdir(parents=True)
     (d / "TEST-1" / "rules.json").write_text(json.dumps(STD_A), encoding="utf-8")
@@ -87,11 +90,27 @@ class TestRuleSet(unittest.TestCase):
         self.assertTrue(all(f.passed is None for f in rep3.findings))        # missing fields are reported, not guessed
         self.assertEqual(rep.summary()["failed"], 1)
 
+    def test_the_command_line_lists_queries_and_checks(self):
+        import contextlib
+        import io
+        from unittest import mock
+        from epc_rules.__main__ import main
+
+        def said(*args):
+            out = io.StringIO()
+            with mock.patch("epc_rules.__main__.RuleSet.load", return_value=RuleSet([STD_A], env="production")), contextlib.redirect_stdout(out):
+                self.assertEqual(main(list(args)), 0)
+            return out.getvalue()
+        self.assertIn("total: 3 rules, 1 tables", said("list"))
+        self.assertEqual([x.split()[0] for x in said("query", "--topic", "trays").splitlines()], ["tray.reserve"])
+        checked = said("check", "--context", '{"reserve_pct": 15}', "--installation", "dwellings")
+        self.assertIn("[FAIL] tray.reserve cl.1.2 (expected 20, got 15)", checked)
+
     def test_overrides(self):
         extra = dict(STD_B_DRAFT, source_status="verified")
         extra["rules"] = [{"id": "tray.reserve.v2", "overrides": "tray.reserve", "clause": "9", "topic": "trays", "type": "mandatory",
                            "summary": {"es": "x"}, "check": {"field": "reserve_pct", "op": ">=", "value": 25}}]
-        p = self.root / "jurisdictions" / "ZZ" / "electrical" / "TEST-2" / "rules.json"
+        p = self.root / "zznorm" / "src" / "epc_zznorm" / "standards" / "TEST-2" / "rules.json"
         p.write_text(json.dumps(extra), encoding="utf-8")
         rs = RuleSet.load("ZZ", root=self.root, env="production")
         self.assertIsNone(rs.get("tray.reserve"))

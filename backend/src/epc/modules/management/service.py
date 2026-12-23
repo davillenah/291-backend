@@ -7,6 +7,7 @@ import datetime as dt
 from pathlib import Path
 from typing import Tuple
 
+from epc.core import folders, ids
 from epc.core.fsutil import is_inside, safe_file, today
 from epc.core.errors import NotFound
 from epc.modules.deliverables import public as deliverables
@@ -22,8 +23,9 @@ def summary(d: Path) -> dict:
     meta, st = projects.read_meta(d), projects.read_status(d)
     return {
         "id": projects.project_id(d), "name": meta.get("project_name") or meta.get("project_code") or d.name,
-        "client": meta.get("client", d.parent.name), "code": meta.get("project_code", d.name), "disciplines": meta.get("disciplines", []),
-        "methodology": meta.get("methodology"), "state": st.get("state", "active"), "phase": st.get("phase") or meta.get("phase"),
+        "client": meta.get("client", projects.project_id(d).split("/")[0]), "code": meta.get("project_code", d.name), "disciplines": meta.get("disciplines", []),
+        "subdisciplines": meta.get("subdisciplines", {}), "element_types": meta.get("element_types", {}),
+        "methodology": meta.get("methodology"), "state": st.get("state", "active"), "phase": st.get("phase") or meta.get("phase"), "end_phase": meta.get("end_phase"),
         "progress": st.get("progress_pct", 0), "health": st.get("health", "on_track"), "manager": st.get("manager", ""),
         "location": st.get("location", ""), "start": st.get("start"), "due": st.get("due"), "next_milestone": st.get("next_milestone"),
         "updated": st.get("updated"), "created": meta.get("created"),
@@ -57,7 +59,7 @@ def detail(d: Path) -> dict:
 
 
 def reports(d: Path) -> list:
-    base = d / "deliverables"
+    base = folders.deliverables(d)
     items = [{**x, "downloadable": bool(x.get("file") and is_inside(base, x["file"]))} for x in repository.reports_index(d)]
     return sorted(items, key=lambda x: x.get("date", ""), reverse=True)
 
@@ -66,16 +68,16 @@ def report_file(d: Path, report_id: str) -> Tuple[Path, str]:
     item = next((x for x in repository.reports_index(d) if x.get("id") == report_id), None)
     if not item or not item.get("file"):
         raise NotFound("file not found")
-    return safe_file(d / "deliverables", item["file"]), f"{report_id}.pdf"
+    return safe_file(folders.deliverables(d), item["file"]), f"{report_id}.pdf"
 
 
 def publish_report(d: Path, source_pdf: Path, title: str, kind: str, date_iso: str, summary: str) -> dict:
     """Make a generated report visible to the client: copy the PDF under deliverables/informes and add it to the reports index (id INF-nnn)."""
     import shutil
     items = repository.reports_index(d)
-    n = max((int(x["id"].split("-")[1]) for x in items if str(x.get("id", "")).startswith("INF-")), default=0) + 1
+    n = ids.max_seq(items, "INF-") + 1
     rid = f"INF-{n:03d}"
-    dst = d / "deliverables" / "informes" / f"{rid}.pdf"
+    dst = folders.deliverables(d) / "informes" / f"{rid}.pdf"
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(source_pdf, dst)
     item = {"id": rid, "title": title, "type": kind, "date": date_iso, "file": f"informes/{rid}.pdf", "summary": summary}

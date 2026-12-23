@@ -18,6 +18,12 @@ def project_options():
     return service.options()
 
 
+@router.get("/api/projects/catalog")
+def project_catalog(jurisdiction: str = "AR"):
+    """The disciplines and their subdisciplines for the new-project form (read from the engine)."""
+    return service.catalog(jurisdiction)
+
+
 @router.post("/api/projects", status_code=201)
 def create_project(p: NewProject):
     return service.create(p)

@@ -4,8 +4,7 @@ import unittest
 from pathlib import Path
 
 from epc_drawing import board_design as B
-from epc_drawing.mld import mld_generator as M
-from epc_drawing.sld import deps
+from epc_mld import mld_generator as M
 
 
 def board(n_extra=0):
@@ -30,24 +29,22 @@ class TestPoles(unittest.TestCase):
 
     def test_poles_and_chains(self):
         self.assertEqual((M.poles_of({"phase": "3F"}, False), M.poles_of({"phase": "1F"}, False), M.poles_of({"phase": "3F"}, True), M.poles_of({"phase": "3F+N"}, False)), (3, 2, 4, 4))
-        chain = M.device_chain({"topology": "dol_ol"}, 16, 25, 3, False, "M-01")
-        self.assertEqual([b for b, _, _ in chain], ["lv_mcb", "lv_contactor", "lv_thermal_overload"])
-        self.assertEqual([b for b, _, _ in M.device_chain({"topology": "single", "kind": "auto"}, 100, 25, 3, False, "C")], ["lv_mccb_basic"])
+        from epc_aea90364 import solutions as S
+
+        def chain(topology, kind, in_a, phase="3F"):
+            f = S.facts("C", "", "", topology, kind, phase, "seccional", in_a, in_a * 0.8, 25, 30, False, topology != "single")
+            return M.chain_of(S.resolve(f)["chain"], M.poles_of({"phase": phase}, False))
+        self.assertEqual([b for b, _, _ in chain("dol_ol", "auto", 16)], ["lv_mcb", "lv_contactor", "lv_thermal_overload"])
+        self.assertEqual([b for b, _, _ in chain("single", "auto", 100)], ["lv_mccb_basic"])
+        self.assertEqual([(b, n) for b, _, n in chain("single", "rcbo", 16, "1F")], [("lv_rcbo", 2)])             # the poles come from the solution, by phase
 
 
 class TestGenerate(unittest.TestCase):
     def run_mld(self, data):
         with tempfile.TemporaryDirectory() as tmp:
             tmp = Path(tmp)
-            tb = tmp / "titleblock"
-            B.prepare_titleblock(tb, data["titleblock"])
-            old = deps.ROTULO_DIR
-            deps.ROTULO_DIR = str(tb)                                              # never touch the example workbook
-            try:
-                made = M.generate(data, B.calculate(data, B.catalog_defaults()), tmp / "out", "MLD_TGBT-01")
-                return made, [Path(m["svg"]).read_text(encoding="utf-8") for m in made], [Path(m["dxf"]).exists() if m["dxf"] else False for m in made]
-            finally:
-                deps.ROTULO_DIR = old
+            made = M.generate(data, B.calculate(data, B.catalog_defaults()), tmp / "out", "MLD_TGBT-01")          # the title block comes from the input's own data
+            return made, [Path(m["svg"]).read_text(encoding="utf-8") for m in made], [Path(m["dxf"]).exists() if m["dxf"] else False for m in made]
 
     def test_one_sheet_with_symbols_per_pole_and_conductors(self):
         made, svgs, dxfs = self.run_mld(board())

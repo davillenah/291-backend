@@ -1,17 +1,16 @@
 """Files of the issuing step: deliverables/transmittals/TR-nnn.json and the stamped copies, plus helpers that run the engine exporters."""
-import hashlib
 import json
 import re
-import subprocess
-import sys
 from pathlib import Path
 from typing import Dict, List, Optional
 
+from epc.core import engine, folders
 from epc.core.fsutil import read_json, write_json
+from epc.core.hashing import sha256_file as sha256
 
 
 def transmittals_dir(d: Path) -> Path:
-    return d / "deliverables" / "transmittals"
+    return folders.transmittals(d)
 
 
 def list_transmittals(d: Path) -> List[dict]:
@@ -37,22 +36,14 @@ def next_transmittal_number(d: Path) -> int:
 
 
 def write_ledger(d: Path, event: dict) -> None:
-    folder = d / ".epc" / "ledger"
+    folder = folders.epc(d) / "ledger"
     folder.mkdir(parents=True, exist_ok=True)
     n = len(list(folder.glob("*.json"))) + 1
     write_json(folder / f"{n:04d}_{event['event']}.json", event)
 
 
-def sha256(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as fh:
-        for chunk in iter(lambda: fh.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
 def plugins_locked(d: Path) -> Dict[str, str]:
-    lock = read_json(d / ".epc" / "plugins.lock", {}) or {}
+    lock = read_json(folders.epc(d) / "plugins.lock", {}) or {}
     return {k: v.get("version", "") for k, v in lock.get("plugins", {}).items()}
 
 
@@ -66,10 +57,9 @@ def engine_version() -> str:
 
 def stamp_dxf(src: Path, dst: Path, props: Dict[str, str]) -> None:
     """Delivered DXF = copy of the master with the issue data written in its header (master untouched), via the engine exporter."""
-    res = subprocess.run([sys.executable, "-m", "epc_drawing.export.stamp", str(src), str(dst)] + [f"{k}={v}" for k, v in props.items()],
-                         capture_output=True, text=True, timeout=300)
+    res = engine.run_module("epc_drawing.export.stamp", [src, dst] + [f"{k}={v}" for k, v in props.items()], timeout=300)
     if res.returncode != 0:
-        raise RuntimeError(f"could not stamp {src.name}: {(res.stderr or res.stdout).strip()[-300:]}")
+        raise RuntimeError(f"could not stamp {src.name}: {engine.tail(res, 300)}")
 
 
 def render_transmittal_pdf(data: dict, dst: Path) -> None:
@@ -78,12 +68,12 @@ def render_transmittal_pdf(data: dict, dst: Path) -> None:
     with tempfile.TemporaryDirectory() as tmp:
         src = Path(tmp) / "transmittal.json"
         src.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
-        res = subprocess.run([sys.executable, "-m", "epc_drawing.export.transmittal_pdf", str(src), str(dst)], capture_output=True, text=True, timeout=120)
+        res = engine.run_module("epc_drawing.export.transmittal_pdf", [src, dst], timeout=120)
     if res.returncode != 0:
-        raise RuntimeError(f"could not render the transmittal document: {(res.stderr or res.stdout).strip()[-300:]}")
+        raise RuntimeError(f"could not render the transmittal document: {engine.tail(res, 300)}")
 
 
 def render_pdf(dxf: Path, dst: Path) -> None:
-    res = subprocess.run([sys.executable, "-m", "epc_drawing.export.pdf", str(dxf), str(dst)], capture_output=True, text=True, timeout=300)
+    res = engine.run_module("epc_drawing.export.pdf", [dxf, dst], timeout=300)
     if res.returncode != 0:
-        raise RuntimeError(f"could not render the PDF of {dxf.name}: {(res.stderr or res.stdout).strip()[-300:]}")
+        raise RuntimeError(f"could not render the PDF of {dxf.name}: {engine.tail(res, 300)}")

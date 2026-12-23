@@ -1,6 +1,6 @@
 {
   "id": "iram-titleblock",
-  "version": "0.5.2",
+  "version": "0.5.4",
   "kind": "generator",
   "description": "IRAM A0-A4 drawing sheets (frame, coordinates, IRAM 4504/4508 title block) with custom company/client blocks and logos.",
   "discipline": [
@@ -13,7 +13,9 @@
     "IRAM 4504",
     "IRAM 4508"
   ],
-  "requires": {},
+  "requires": {
+    "dxf-output": "^0.1.0"
+  },
   "consumes": [
     "TitleBlock"
   ],
@@ -33,26 +35,23 @@
   "entitlement": "feature.drawing.sheets",
   "python": {
     "requires": [
-      "openpyxl>=3.1",
       "ezdxf",
-      "lxml"
+      "lxml",
+      "shapely",
+      "svgelements",
+      "vtracer"
     ]
   },
-  "skills": [
-    {
-      "id": "generate-titleblock-sheet",
-      "role": "owner"
-    },
-    {
-      "id": "generate-iram-sheet",
-      "role": "owner"
-    }
-  ],
+  "skills": [],
   "legacy": {
     "name": "iram-titleblock-plugin",
     "source": "291_G_IRAM_Custom_TitleBlocks_Generator"
   },
   "engine": [
-    "drawing"
+    "dxf",
+    "titleblock"
+  ],
+  "owns": [
+    "titleblock"
   ]
 }

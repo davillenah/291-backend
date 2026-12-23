@@ -5,7 +5,7 @@ The platform lets a person sign in or sign up with an external account. A provid
 ## What you set on the server
 | Variable | Meaning |
 |---|---|
-| `EPC_PUBLIC_URL` | public address of the customer app, e.g. `https://app.example.com` (in development `http://localhost:5173`). The provider sends the person back to it. |
+| `EPC_PUBLIC_URL` | public address of the customer app, e.g. `https://app.example.com` (in development `http://localhost:5202`). The provider sends the person back to it. |
 | `EPC_SECRET_KEY` | long random text that signs the short cookies of the flow. Set it in production (otherwise it is random per process and a flow can fail if the API runs several processes). |
 | `EPC_OAUTH_GOOGLE_CLIENT_ID` / `_CLIENT_SECRET` | Google |
 | `EPC_OAUTH_GITHUB_CLIENT_ID` / `_CLIENT_SECRET` | GitHub |

@@ -1,6 +1,6 @@
-"""Board design: design criteria -> circuit calculation (epc_calc) -> single-line diagram (SLD) of a board.
+"""Board design: design criteria -> circuit calculation (epc_aea90364) -> single-line diagram (SLD) of a board.
 
-The calculation is the single source of truth: the project's design criteria govern `epc_calc.aea_pipeline`, and its result
+The calculation is the single source of truth: the project's design criteria govern `epc_aea90364.aea_pipeline`, and its result
 (In, Ib, Icu, section, accumulated voltage drop, device) is what the SLD generator draws, with the same limits in its notes.
 
   python -m epc_drawing.board_design --input board.json --out DIR --name TGBT-01 [--criteria criteria.json] [--diagrams sld,mld]
@@ -30,20 +30,15 @@ BOARD_ROWS = [("NOMBRE", "name"), ("TENSION_V", "voltage_v"), ("SISTEMA", "syste
               ("FRECUENCIA_HZ", "frequency_hz"), ("PROYECTO", "project"), ("LONG_ACOMETIDA_m", "feeder_length_m")]
 CIRCUIT_COLS = [("TAG", "tag"), ("DESCRIPCION", "description"), ("CARGA", "load"), ("UNIDAD_CARGA", "unit"), ("DESTINO", "destination"), ("PARENT_TAG", "parent_tag"),
                 ("TOPOLOGY", "topology"), ("FASE", "phase"), ("LONGITUD_m", "length_m"), ("FP", "fp"), ("RENDIMIENTO", "efficiency"), ("KIND", "kind"),
-                ("NOTAS", "notes"), ("CABLE_TIPO", "cable_type")]
-TITLEBLOCK_COLS = {"company": "Empresa: razón social", "company_cuit": "Empresa: CUIT", "client": "Cliente: razón social", "client_cuit": "Cliente: CUIT",
-                   "drawn_by": "Proyectado por", "checked_by": "Verificado por", "approved_by": "Validado por", "description": "Descripción",
-                   "location": "Ubicación", "scale": "Escala", "revision": "Revisión", "status": "Estado"}
+                ("NOTAS", "notes"), ("CABLE_TIPO", "cable_type"), ("METODO", "method"), ("AISLACION", "insulation"), ("MATERIAL", "material"), ("AGRUP_CIRCUITOS", "grouped")]
+
 
 
 def catalog_file(discipline: str = "electrical") -> Optional[Path]:
-    """The design-criteria catalog: the only place where the base values live (the norms reviewer corrects them there). In the repository it is
-    engine/jurisdictions/AR/<discipline>/; a built plugin carries a copy generated from it under lib/ (see `engine_data` in the plugin manifest)."""
-    for base in Path(__file__).resolve().parents[:5]:
-        f = base / "jurisdictions" / "AR" / discipline / "design-criteria.json"
-        if f.is_file():
-            return f
-    return None
+    """The design-criteria catalog: the only place where the base values live (the norms reviewer corrects them there). It is data of the norm
+    (`epc_aea90364.norm_data`), so it travels with the engine, in the repository and in a built plugin alike."""
+    from epc_aea90364 import norm_data
+    return norm_data.criteria_file(discipline)
 
 
 def catalog_defaults(discipline: str = "electrical") -> dict:
@@ -65,13 +60,54 @@ def resolve_criteria(project_dir: Optional[Path] = None, discipline: str = "elec
     return crit
 
 
+def _flags(c: dict) -> dict:
+    """Marks the pipeline reads that are not Excel columns: a length measured on the plan by the moment method (see aea_pipeline)."""
+    return {"MOMENTOS": True} if c.get("moments") else {}
+
+
+def _swaps(c: dict) -> dict:
+    """The symbols of the chain the person changed by hand (see aea_pipeline): not an Excel column either."""
+    return {"SIMBOLOS": c["symbols"]} if c.get("symbols") else {}
+
+
+def _board_from_sheet(ws) -> dict:
+    values = {row[0]: row[1] for row in ws.iter_rows(values_only=True) if row and row[0]}
+    return {key: values[col] for col, key in BOARD_ROWS if values.get(col) is not None}
+
+
+def _is_circuit_row(r) -> bool:
+    return bool(r) and r[0] is not None and not str(r[0]).lower().startswith(("campo", "fila"))
+
+
+def _circuit_fields(row: dict) -> dict:
+    return {key: row[col] for col, key in CIRCUIT_COLS if row.get(col) is not None}
+
+
+def _circuits_from_sheet(ws) -> List[dict]:
+    rows = list(ws.iter_rows(values_only=True))
+    head = next(i for i, r in enumerate(rows) if r and r[0] == "TAG")
+    hdr = [str(h).strip() if h else "" for h in rows[head]]
+    named = [dict(zip(hdr, r)) for r in rows[head + 1:] if _is_circuit_row(r)]
+    return [_circuit_fields(row) for row in named]
+
+
+def read_excel(path) -> dict:
+    """The workbook of the plugin's example (sheets TABLERO and CIRCUITOS) as input data, the inverse of `write_excel`."""
+    import openpyxl
+    wb = openpyxl.load_workbook(path, data_only=True)
+    return {"board": _board_from_sheet(wb["TABLERO"]), "circuits": _circuits_from_sheet(wb["CIRCUITOS"])}
+
+
 def excel_rows(data: dict):
     """(tablero, circuitos) with the Excel column names that the plugin and aea_pipeline read."""
     tablero = {col: data["board"].get(key) for col, key in BOARD_ROWS}
     circuitos = []
     for c in data["circuits"]:
         row = {col: (None if c.get(key) in (None, "") else c.get(key)) for col, key in CIRCUIT_COLS}
-        circuitos.append(row)
+        if c.get("route"):                                           # real route: its total is the length of the cable (single source)
+            row["RUTA"] = c["route"]
+            row["LONGITUD_m"] = round(sum(float(s["length_m"]) for s in c["route"]), 3)
+        circuitos.append({**row, **_flags(c), **_swaps(c)})
     return tablero, circuitos
 
 
@@ -94,40 +130,25 @@ def write_excel(path: Path, tablero: dict, circuitos: List[dict]) -> None:
     wb.save(path)
 
 
-def prepare_titleblock(folder: Path, tb: dict, logos: Optional[Dict[str, Path]] = None) -> Path:
-    """Titleblock workbook (from the packaged template, example data cleared) with the common data of the first A1 row, and the logos
-    (`logos` = {"provider": file, "client": file}) as <provider|client>-logo-<NAME>.<svg|png> next to it."""
-    import openpyxl
-    from epc_drawing.sld import deps
-    folder = Path(folder)
-    folder.mkdir(parents=True, exist_ok=True)
-    target = folder / "input-titleblocks.xlsx"
-    deps._crear_excel(str(target), {})
-    wb = openpyxl.load_workbook(target)
-    ws = wb["Láminas"]
-    hdr = {c.value: c.column for c in ws[1]}
-    row = next(r for r in range(2, ws.max_row + 1) if ws.cell(r, hdr["Formato (HOJA)"]).value == "A1")
-    today = dt.date.today()
-    for key, col in TITLEBLOCK_COLS.items():
-        ws.cell(row, hdr[col]).value = tb.get(key) or None
-    for col in ("Proyectado: fecha", "Verificado: fecha", "Validado: fecha"):
-        ws.cell(row, hdr[col]).value = dt.datetime(today.year, today.month, today.day)
-    wb.save(target)
-    for old in folder.glob("*-logo-*"):
-        old.unlink()
-    for prefix, src in (logos or {}).items():
-        shutil.copy(src, folder / f"{prefix}-logo-{prefix.upper()}{Path(src).suffix.lower()}")
-    return target
+def _acometidas(data: dict, tablero: dict, res: dict, criteria: Optional[dict]) -> list:
+    """The acometidas of the board (the cables that feed it), sized from what the circuits of its head draw; none when the person defined none."""
+    from epc_aea90364 import board_feeders
+    feeders = data.get("feeders") or []
+    head = board_feeders.head_current(res["datos"], res["detalle"]) if feeders else 0.0
+    return board_feeders.calculate(tablero, feeders, head, criteria, str(data["board"].get("name") or "")) if feeders else []
 
 
 def calculate(data: dict, criteria: Optional[dict] = None) -> dict:
     """aea_pipeline with the design criteria: {"datos": contract JSON, "avisos": [...], "detalle": {...}, "limites": {...}}."""
-    from epc_calc import aea_pipeline as P
+    from epc_aea90364 import aea_pipeline as P
     tablero, circuitos = excel_rows(data)
     detalle: Dict[str, dict] = {}
     datos, avisos = P.calculate(tablero, circuitos, criterios=criteria, detalle=detalle)
+    for c in data.get("circuits", []):                                # the description travels with the calculation, so any view of it reads without the input
+        if c.get("tag") in detalle:
+            detalle[c["tag"]]["descripcion"] = str(c.get("description", ""))
     limites, _, material, aislacion, sens = P.resolver_criterios(criteria)
-    return {"datos": datos, "avisos": avisos, "detalle": detalle,
+    return {"datos": datos, "avisos": avisos, "detalle": detalle, "acometidas": _acometidas(data, tablero, {"datos": datos, "detalle": detalle}, criteria),
             "limites": {"seccional": limites["seccional"], "terminal": limites["iluminacion"], "motor": limites["motor"]},
             "conductor": {"material": material, "aislacion": aislacion}, "rcd_ma": sens}
 
@@ -135,8 +156,60 @@ def calculate(data: dict, criteria: Optional[dict] = None) -> dict:
 def calc_note(res: dict) -> str:
     lim, cond = res["limites"], res["conductor"]
     mat = {"cu": "cobre", "al": "aluminio"}[cond["material"]]
-    return (f"Cálculo con los criterios de diseño del proyecto (epc_calc): ΔU seccionales {lim['seccional']:g} %, terminales {lim['terminal']:g} %, "
+    return (f"Cálculo con los criterios de diseño del proyecto (AEA 90364): ΔU seccionales {lim['seccional']:g} %, terminales {lim['terminal']:g} %, "
             f"motores {lim['motor']:g} %; {mat}, aislación {cond['aislacion'].upper()}.")
+
+
+def groups_in(data: dict, criteria: Optional[dict] = None) -> dict:
+    """The board data with the differential groups the rules of the standard solutions ask for (epc_aea90364.grouping); the same data when no rule applies."""
+    from epc_aea90364 import grouping
+    tablero, rows = excel_rows(data)
+    groups = grouping.plan(tablero, rows, criteria)
+    if not groups:
+        return data
+    out = json.loads(json.dumps(data))
+    parent = {m: g["tag"] for g in groups for m in g["members"]}
+    first = {min(g["members"], key=[c["tag"] for c in data["circuits"]].index): g for g in groups}
+    circuits = []
+    for c in out["circuits"]:
+        if c["tag"] in first:
+            g = first[c["tag"]]
+            circuits.append({"tag": g["tag"], "description": g["description"], "load": None, "unit": "A", "destination": "", "parent_tag": "", "topology": "single", "phase": g["phase"],
+                             "length_m": 0, "fp": None, "efficiency": None, "kind": "rccb", "notes": "", "cable_type": "tetra_sep", "group_of": g["members"]})
+        circuits.append({**c, "parent_tag": parent[c["tag"]]} if c["tag"] in parent else c)
+    out["circuits"] = circuits
+    return out
+
+
+def _groups_of(data: dict) -> dict:
+    """The differential groups the standard solutions added to the board: tag -> the circuits behind it."""
+    return {c["tag"]: c["group_of"] for c in data["circuits"] if c.get("group_of")}
+
+
+def _package_index(out: Path, name: str, error) -> None:
+    """The index of the delivery package: every sheet of the single-line and the multi-line with its DXF and the layers it uses (epc_dxf)."""
+    from epc_dxf import package
+    svgs = sorted(out.glob(f"SLD_{name}*.svg")) + sorted(out.glob(f"MLD_{name}*.svg"))
+    if svgs and error is None:
+        package.describe(svgs, out, name)
+
+
+def _finish(out: Path, summary: dict) -> dict:
+    (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    return summary
+
+
+def _summary(name: str, avisos: list, log: list, res: dict, data: dict, diagrams, memo: Optional[dict], error: Optional[str]) -> dict:
+    return {"name": name, "ok": error is None, "avisos": avisos, "log": log, "limites_pct": res["limites"], "conductor": res["conductor"], "circuits": len(res["datos"]), "groups": _groups_of(data),
+            "non_compliant": [t for t, d in res["detalle"].items() if not d["cumple"]], "diagrams": list(diagrams), "memo": memo["resumen"] if memo else None, "error": error}
+
+
+def _layout_env(data: dict, out_dir: Path, env: dict) -> None:
+    """The positions the person moved by hand: the single-line generator puts the circuits and the set where they were left."""
+    if data.get("layout"):
+        layout_json = out_dir / "layout.json"
+        layout_json.write_text(json.dumps(data["layout"], ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+        env["SLD_LAYOUT_JSON"] = str(layout_json)
 
 
 def design(data: dict, out_dir: Path, name: str, criteria: Optional[dict] = None, logos: Optional[Dict[str, Path]] = None, maxl: int = 18,
@@ -146,64 +219,88 @@ def design(data: dict, out_dir: Path, name: str, criteria: Optional[dict] = None
     if out.exists():
         shutil.rmtree(out)
     out.mkdir(parents=True)
+    data = groups_in(data, criteria)                          # circuits without a differential are put behind one where the standard solutions ask for it
     res = calculate(data, criteria)
     tablero, circuitos = excel_rows(data)
     xlsx = out_dir / "input_for_sld.xlsx"
     write_excel(xlsx, tablero, circuitos)
     (out_dir / "input_design.json").write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    tb_dir = out_dir / "titleblock"
-    prepare_titleblock(tb_dir, data.get("titleblock", {}), logos)
+    from epc_titleblock import service as titleblock
+    request_json = out_dir / "titleblock-request.json"                  # what the diagrams ask the title block service for: the project's data and logos
+    request_json.write_text(json.dumps(titleblock.project_request(data.get("titleblock", {}), logos), ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
 
     calc_json = out / f"{name}_dimensionado.json"
     detail_json = out / f"{name}_dimensionado_detalle.json"
     crit_json = out / f"{name}_criterios.json"
-    from epc_calc import aea_export as EX
+    from epc_aea90364 import aea_export as EX
     avisos = list(res["avisos"]) + list(EX.export_calculation(res["datos"], str(calc_json)))
     detail_json.write_text(json.dumps(res["detalle"], ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
     crit_json.write_text(json.dumps({"criterios": criteria or {}, "limites_pct": res["limites"], "conductor": res["conductor"], "rcd_ma": res["rcd_ma"]},
                                     ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    (out / f"{name}_acometidas.json").write_text(json.dumps(res["acometidas"], ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")      # always written: a run without them replaces an earlier one
 
-    env = dict(os.environ, SLD_ROTULO_DIR=str(tb_dir), SLD_CALC_JSON=str(calc_json), SLD_CALC_DETAIL=str(detail_json), SLD_CALC_NOTE=calc_note(res),
-               SLD_LIM_ACOMETIDA_PCT=str(res["limites"]["seccional"]), SLD_LIM_TERMINAL_PCT=str(res["limites"]["terminal"]), SLD_LIM_MOTOR_PCT=str(res["limites"]["motor"]))
+    if "calc" in diagrams:                                    # the calculation alone (sections, protections, drops): no memo, no figures, no diagrams
+        return _finish(out, _summary(name, avisos, [], res, data, diagrams, None, None))
+    from epc_aea90364 import board_memo as BM                 # memoria de cálculo y síntesis del tablero: mismos números que el unifilar (fuente única)
+    memo = BM.build(data["board"], data["circuits"], res["datos"], res["detalle"], res["limites"], res["conductor"], res["rcd_ma"],
+                    upstream=data.get("upstream"), validated=bool(data.get("validated", True)), feeders=res["acometidas"])
+    (out / f"{name}_memoria.json").write_text(json.dumps(memo, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    (out / f"{name}_MC.md").write_text(BM.memoria_md(memo), encoding="utf-8", newline="\n")
+    (out / f"{name}_SP.md").write_text(BM.sintesis_md(memo), encoding="utf-8", newline="\n")
+
+    from epc_aea90364 import board_figures as BF               # what the drawings show beyond each circuit: bar, feeder, checks and notes (the drawings only draw)
+    figures = BF.build(data["board"], res["datos"], res["detalle"], res["limites"], res["rcd_ma"], memo["acometida"])
+    figures["note"] += " " + calc_note(res)
+    figures_json = out / f"{name}_cifras.json"
+    figures_json.write_text(json.dumps(figures, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    env = dict(os.environ, EPC_TITLEBLOCK_JSON=str(request_json), SLD_CALC_JSON=str(calc_json), SLD_CALC_DETAIL=str(detail_json), SLD_FIGURES_JSON=str(figures_json))
+    _layout_env(data, out_dir, env)
     log, error = [], None
     if "sld" in diagrams:
-        run = subprocess.run([sys.executable, "-m", "epc_drawing.sld.sld_paginate", "default", str(xlsx), str(out), f"SLD_{name}", "default", "default", str(maxl)],
+        run = subprocess.run([sys.executable, "-m", "epc_sld.sld_paginate", "default", str(xlsx), str(out), f"SLD_{name}", "default", "default", str(maxl)],
                              env=env, capture_output=True, text=True)
         log += [ln for ln in (run.stdout.splitlines() + run.stderr.splitlines()) if ln.startswith(("OK", "AVISO"))]
         if run.returncode != 0:
             error = (run.stderr or run.stdout).strip()[-600:]
     if "mld" in diagrams and error is None:
-        run = subprocess.run([sys.executable, "-m", "epc_drawing.mld.mld_generator", "--input", str(out_dir / "input_design.json"), "--calc", str(calc_json),
+        run = subprocess.run([sys.executable, "-m", "epc_mld.mld_generator", "--input", str(out_dir / "input_design.json"), "--calc", str(calc_json),
                               "--detail", str(detail_json), "--out", str(out), "--name", f"MLD_{name}"], env=env, capture_output=True, text=True)
         log += [ln for ln in (run.stdout.splitlines() + run.stderr.splitlines()) if ln.startswith(("OK", "AVISO"))]
         if run.returncode != 0:
             error = (run.stderr or run.stdout).strip()[-600:]
-    summary = {"name": name, "ok": error is None, "avisos": avisos, "log": log, "limites_pct": res["limites"], "conductor": res["conductor"],
-               "circuits": len(res["datos"]), "non_compliant": [t for t, d in res["detalle"].items() if not d["cumple"]], "diagrams": list(diagrams), "error": error}
-    (out / "summary.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
-    return summary
+    _package_index(out, name, error)
+    return _finish(out, _summary(name, avisos, log, res, data, diagrams, memo, error))
+
+
+def _load_input(a, ap):
+    """The board data and the design criteria the command line asks for: a project, a JSON file or the example workbook."""
+    if a.project:
+        pkg = Path(a.project) / "workspace" / "02-engineering" / "electrical" / "PQ-01"
+        data = json.loads((pkg / "src" / "sld-input.json").read_text(encoding="utf-8"))
+        criteria = resolve_criteria(Path(a.project))
+    elif a.xlsx:
+        data, criteria = read_excel(a.xlsx), None
+    elif a.input:
+        data = json.loads(Path(a.input).read_text(encoding="utf-8"))
+        criteria = json.loads(Path(a.criteria).read_text(encoding="utf-8")) if a.criteria else None
+    else:
+        ap.error("give --project, --input or --xlsx")
+    return data, criteria
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="Criteria-driven calculation and single-line diagram of a board")
     ap.add_argument("--project", help="project folder: input from its saved SLD data and criteria from its design criteria (instead of --input/--criteria)")
     ap.add_argument("--input")
+    ap.add_argument("--xlsx", help="the plugin's example workbook as input (instead of --input)")
     ap.add_argument("--out", required=True)
     ap.add_argument("--name", required=True)
     ap.add_argument("--criteria")
     ap.add_argument("--logo", action="append", default=[], help="provider=FILE or client=FILE")
     ap.add_argument("--maxl", type=int, default=18)
-    ap.add_argument("--diagrams", default="sld", help="comma list: sld,mld")
+    ap.add_argument("--diagrams", default="sld", help="comma list: sld,mld (or none: calculation, memo and summary only; or calc: the calculation alone, no memo)")
     a = ap.parse_args(argv)
-    if a.project:
-        pkg = Path(a.project) / "workspace" / "02-engineering" / "electrical" / "PQ-01"
-        data = json.loads((pkg / "src" / "sld-input.json").read_text(encoding="utf-8"))
-        criteria = resolve_criteria(Path(a.project))
-    elif a.input:
-        data = json.loads(Path(a.input).read_text(encoding="utf-8"))
-        criteria = json.loads(Path(a.criteria).read_text(encoding="utf-8")) if a.criteria else None
-    else:
-        ap.error("give --project or --input")
+    data, criteria = _load_input(a, ap)
     logos = {k: Path(v) for k, v in (x.split("=", 1) for x in a.logo)}
     s = design(data, Path(a.out), a.name, criteria, logos, a.maxl, tuple(x for x in a.diagrams.split(",") if x))
     for ln in s["log"] + s["avisos"]:

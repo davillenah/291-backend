@@ -2,6 +2,7 @@
 import json
 import tempfile
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
@@ -26,6 +27,13 @@ class TestCreateProject(unittest.TestCase):
     body = {"client_name": "Ford Argentina", "client_code": "FORD", "project_code": "PRJ-001", "project_name": "Planta",
             "jurisdiction": "AR", "methodology": "pm2", "disciplines": ["electrical", "hvac"]}
 
+    def test_the_jurisdiction_names_the_norm_engine_of_each_domain(self):
+        from epc.modules.projects import public as projects
+        self.assertEqual(projects.norm_engine("AR", "electrical"), "aea90364")
+        self.assertIsNone(projects.norm_engine("AR", "hvac"))                       # no norm engine for it yet
+        self.assertIsNone(projects.norm_engine("ZZ", "electrical"))                 # no such jurisdiction
+        self.assertIsNone(projects.norm_engine("../x", "electrical"))               # never a path
+
     def test_options(self):
         o = self.c.get("/api/projects/options").json()
         self.assertEqual(o["jurisdictions"][0]["id"], "AR")
@@ -40,7 +48,7 @@ class TestCreateProject(unittest.TestCase):
         d = self.root / "FORD" / "PRJ-001"
         meta = json.loads((d / ".epc" / "project.json").read_text(encoding="utf-8"))
         self.assertEqual((meta["client"], meta["client_code"], meta["project_code"]), ("Ford Argentina", "FORD", "PRJ-001"))
-        self.assertEqual(meta["locale"], "es-AR")           # default from the jurisdiction
+        self.assertEqual(meta["locale"], "es")              # Spanish by default: the language of the documents does not depend on the country
         self.assertEqual(meta["disciplines"], ["electrical", "hvac"])
         lock = json.loads((d / ".epc" / "plugins.lock").read_text(encoding="utf-8"))
         self.assertIn("aea-calc", lock["plugins"])
@@ -67,19 +75,24 @@ class TestCreateProject(unittest.TestCase):
             self.assertIn(field, r.json()["detail"]["errors"])
         self.assertFalse((self.root / "evil").exists())
 
-    def test_read_only_installation_uses_the_committed_registry(self):
-        import importlib.util
-        spec = importlib.util.spec_from_file_location("epc_build_ro", settings.build_tool)
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
-
-        def read_only():
-            raise PermissionError(13, "Permission denied", "registry.json")
-        mod.cmd_registry = read_only
-        with mock.patch("epc.modules.projects.repository._load_build_tool", return_value=mod):
-            r = self.c.post("/api/projects", json=self.body)
+    def test_creating_a_project_never_writes_the_versioned_registry(self):
+        registry = settings.plugins_dir / "registry.json"
+        before = registry.stat().st_mtime_ns
+        r = self.c.post("/api/projects", json=self.body)
         self.assertEqual(r.status_code, 201, r.text)
         self.assertGreater(r.json()["plugins_locked"], 0)
+        self.assertEqual(registry.stat().st_mtime_ns, before)
+
+    def test_projects_created_at_once_are_all_created(self):
+        with ThreadPoolExecutor(8) as pool:
+            codes = list(pool.map(lambda i: self.c.post("/api/projects", json={**self.body, "project_code": f"PRJ-{i:03d}"}).status_code, range(24)))
+        self.assertEqual(codes, [201] * 24)
+
+    def test_the_same_project_asked_for_twice_at_once_is_made_once_and_kept(self):
+        with ThreadPoolExecutor(6) as pool:
+            codes = sorted(pool.map(lambda _: self.c.post("/api/projects", json=self.body).status_code, range(6)))
+        self.assertEqual(codes, [201] + [409] * 5)
+        self.assertTrue((self.root / "FORD" / "PRJ-001" / ".epc" / "project.json").is_file())          # the ones refused never remove it
 
     def test_nothing_left_behind_on_failure(self):
         with mock.patch("epc.modules.projects.repository._load_build_tool", side_effect=RuntimeError("boom")):

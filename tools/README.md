@@ -4,7 +4,7 @@ Repository tooling (no product code).
 
 | Folder | Content |
 |---|---|
-| `ci/` | `run_gate.py` (the test battery), skill-conflict check, import-linter config generator, frontend and infra checks |
+| `ci/` | `run_gate.py` (the test battery), skill-conflict check, import-linter config generator, infra checks |
 | `build/` | `epc_build.py`: plugin registry, packaging, marketplace, project `plugins.lock` |
 | `planning/` | `board.py`: generates `planning/BOARD.md` |
 | `dev/` | `seed_demo.py` (20 simulated projects), preview and skill helpers |

@@ -2,40 +2,38 @@
   "schema_version": "1.0",
   "plugins": {
     "aea-calc": {
-      "version": "1.6.1",
+      "version": "1.8.0",
       "kind": "calc",
       "status": "active",
       "requires": {},
-      "skills": [
-        "size-feeder",
-        "dimension-installation",
-        "write-calculation-memo",
-        "write-memo-summary"
-      ],
+      "skills": [],
       "engine": [
-        "calc"
+        "aea90364"
       ],
-      "hash": "3d3c4a9dda00cd31"
+      "hash": "f191c9384c9e51f4"
     },
     "board-design": {
-      "version": "0.1.0",
+      "version": "0.2.1",
       "kind": "workflow",
       "status": "active",
       "requires": {
-        "aea-calc": "^1.6.0",
-        "sld": "^0.1.2",
-        "mld": "^0.2.0",
-        "iec-symbols": "^0.4.14",
-        "iram-titleblock": "^0.5.1"
+        "aea-calc": "^1.8.0",
+        "dxf-output": "^0.1.0",
+        "iram-titleblock": "^0.5.4",
+        "mld": "^0.2.2",
+        "sld": "^0.1.4"
       },
-      "skills": [
-        "design-board"
-      ],
+      "skills": [],
       "engine": [
-        "calc",
-        "drawing"
+        "aea90364",
+        "drawing",
+        "dxf",
+        "mld",
+        "sld",
+        "symbols",
+        "titleblock"
       ],
-      "hash": "515cdfa554444aa7"
+      "hash": "5c31cbed6dc6527a"
     },
     "doc-quality": {
       "version": "0.1.0",
@@ -46,7 +44,18 @@
       "engine": [
         "documents"
       ],
-      "hash": "24797cae4e129a25"
+      "hash": "730910f6302a5c1d"
+    },
+    "dxf-output": {
+      "version": "0.1.0",
+      "kind": "generator",
+      "status": "active",
+      "requires": {},
+      "skills": [],
+      "engine": [
+        "dxf"
+      ],
+      "hash": "97888123a622b161"
     },
     "equipment-catalog": {
       "version": "0.1.0",
@@ -55,20 +64,18 @@
       "requires": {},
       "skills": [],
       "engine": [],
-      "hash": "04503c87e8f48536"
+      "hash": "ec41cd8f2448e2d9"
     },
     "iec-symbols": {
-      "version": "0.4.17",
+      "version": "0.4.19",
       "kind": "knowledge",
       "status": "active",
       "requires": {},
-      "skills": [
-        "generate-electrical-symbol"
-      ],
+      "skills": [],
       "engine": [
-        "drawing"
+        "symbols"
       ],
-      "hash": "066147caa6443af3"
+      "hash": "6aa6439cc6f62000"
     },
     "intake-analysis": {
       "version": "0.1.0",
@@ -79,40 +86,55 @@
         "structure-customer-input"
       ],
       "engine": [],
-      "hash": "2546ba51bd50723e"
+      "hash": "a7bef06ab6d4bcbb"
     },
     "iram-titleblock": {
-      "version": "0.5.2",
-      "kind": "generator",
-      "status": "active",
-      "requires": {},
-      "skills": [
-        "generate-titleblock-sheet",
-        "generate-iram-sheet"
-      ],
-      "engine": [
-        "drawing"
-      ],
-      "hash": "e48128c077575f39"
-    },
-    "mld": {
-      "version": "0.2.0",
+      "version": "0.5.4",
       "kind": "generator",
       "status": "active",
       "requires": {
-        "aea-calc": "^1.6.0",
-        "sld": "^0.1.2",
-        "iram-titleblock": "^0.5.1",
-        "iec-symbols": "^0.4.14"
+        "dxf-output": "^0.1.0"
       },
-      "skills": [
-        "convert-sld-to-mld"
-      ],
+      "skills": [],
       "engine": [
-        "calc",
-        "drawing"
+        "dxf",
+        "titleblock"
       ],
-      "hash": "363169fbad79dc5c"
+      "hash": "265d75c12ebdccee"
+    },
+    "mld": {
+      "version": "0.2.2",
+      "kind": "generator",
+      "status": "active",
+      "requires": {
+        "aea-calc": "^1.8.0",
+        "dxf-output": "^0.1.0",
+        "iec-symbols": "^0.4.19",
+        "iram-titleblock": "^0.5.4"
+      },
+      "skills": [],
+      "engine": [
+        "aea90364",
+        "dxf",
+        "mld",
+        "symbols",
+        "titleblock"
+      ],
+      "hash": "0ea54f00237473d6"
+    },
+    "plan-drawing": {
+      "version": "0.1.0",
+      "kind": "generator",
+      "status": "active",
+      "requires": {
+        "dxf-output": "^0.1.0"
+      },
+      "skills": [],
+      "engine": [
+        "dxf",
+        "plan"
+      ],
+      "hash": "e50f9621fdd5b9d4"
     },
     "pm2-docs": {
       "version": "0.1.0",
@@ -127,7 +149,7 @@
       "engine": [
         "documents"
       ],
-      "hash": "5fd0e319ba6c32f4"
+      "hash": "ee8a931166661c77"
     },
     "procurement": {
       "version": "0.1.0",
@@ -140,25 +162,27 @@
         "request-quotation"
       ],
       "engine": [],
-      "hash": "4deddfcbcd7e2001"
+      "hash": "09d841653e9b444f"
     },
     "sld": {
-      "version": "0.1.2",
+      "version": "0.1.4",
       "kind": "generator",
       "status": "active",
       "requires": {
-        "aea-calc": "^1.6.0",
-        "iec-symbols": "^0.4.14",
-        "iram-titleblock": "^0.5.1"
+        "aea-calc": "^1.8.0",
+        "dxf-output": "^0.1.0",
+        "iec-symbols": "^0.4.19",
+        "iram-titleblock": "^0.5.4"
       },
-      "skills": [
-        "generate-sld"
-      ],
+      "skills": [],
       "engine": [
-        "calc",
-        "drawing"
+        "aea90364",
+        "dxf",
+        "sld",
+        "symbols",
+        "titleblock"
       ],
-      "hash": "fd8630ceb35988b6"
+      "hash": "5110574de8a547f4"
     },
     "spec-writer": {
       "version": "0.1.0",
@@ -173,68 +197,41 @@
       "engine": [
         "documents"
       ],
-      "hash": "670c21c316a859df"
+      "hash": "a6129895faed5ebe"
     },
     "standard-ingest": {
       "version": "0.1.0",
       "kind": "workflow",
       "status": "active",
-      "requires": {},
+      "requires": {
+        "aea-calc": "^1.8.0"
+      },
       "skills": [
         "analyze-standard"
       ],
       "engine": [
-        "standards",
-        "rules"
+        "aea90364",
+        "rules",
+        "standards"
       ],
-      "hash": "f86194b0332aeb16"
+      "hash": "884045da9b2aaa14"
     }
   },
   "skills": {
     "analyze-standard": {
       "owner": "standard-ingest"
     },
-    "convert-sld-to-mld": {
-      "owner": "mld"
-    },
     "create-management-document": {
       "owner": "pm2-docs"
-    },
-    "design-board": {
-      "owner": "board-design"
-    },
-    "dimension-installation": {
-      "owner": "aea-calc"
-    },
-    "generate-electrical-symbol": {
-      "owner": "iec-symbols"
-    },
-    "generate-iram-sheet": {
-      "owner": "iram-titleblock"
-    },
-    "generate-sld": {
-      "owner": "sld"
     },
     "generate-specification": {
       "owner": "spec-writer"
     },
-    "generate-titleblock-sheet": {
-      "owner": "iram-titleblock"
-    },
     "request-quotation": {
       "owner": "procurement"
     },
-    "size-feeder": {
-      "owner": "aea-calc"
-    },
     "structure-customer-input": {
       "owner": "intake-analysis"
-    },
-    "write-calculation-memo": {
-      "owner": "aea-calc"
-    },
-    "write-memo-summary": {
-      "owner": "aea-calc"
     }
   }
 }

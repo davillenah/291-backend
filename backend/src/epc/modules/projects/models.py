@@ -1,4 +1,4 @@
-from typing import List, Optional
+from typing import Dict, List, Optional
 
 from pydantic import BaseModel
 
@@ -12,5 +12,9 @@ class NewProject(BaseModel):
     methodology: str = "pm2"
     locale: Optional[str] = None
     disciplines: List[str] = ["electrical"]
+    element_types: Dict[str, Dict[str, List[str]]] = {}   # optional third level: discipline -> subdiscipline -> the element types chosen (empty = all)
+    subdisciplines: Dict[str, List[str]] = {}   # optional scope: discipline -> the subdisciplines chosen in its catalog (empty = all of the discipline)
     phase: str = "IC"
+    end_phase: str = "ASB"           # the last phase this project goes through (it may end at basic, detail or execution engineering, with no as-built)
+    base_folder: str = ""            # harness projects: another base folder of this computer (empty = the projects folder)
     org: str = ""                    # staff only: organization (slug) that owns the project; customers always create in their own

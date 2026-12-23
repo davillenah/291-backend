@@ -1,16 +1,16 @@
 {
   "id": "mld",
-  "version": "0.2.0",
+  "version": "0.2.2",
   "kind": "generator",
   "description": "Multi-line diagram (MLD) of a board from the same data and calculation as the single-line: each line is expanded into its conductors (L1 L2 L3 N) with the MLD_LV symbols, on IRAM sheets (SVG and DXF; the PDF is rendered by the exporter).",
   "discipline": [
     "electrical"
   ],
   "requires": {
-    "aea-calc": "^1.6.0",
-    "sld": "^0.1.2",
-    "iram-titleblock": "^0.5.1",
-    "iec-symbols": "^0.4.14"
+    "aea-calc": "^1.8.0",
+    "dxf-output": "^0.1.0",
+    "iec-symbols": "^0.4.19",
+    "iram-titleblock": "^0.5.4"
   },
   "consumes": [
     "CircuitCalculation",
@@ -33,26 +33,27 @@
   "entitlement": "feature.drawing.mld",
   "python": {
     "requires": [
-      "openpyxl>=3.1",
-      "lxml",
       "ezdxf",
-      "svgelements",
+      "lxml",
+      "openpyxl",
       "shapely",
-      "matplotlib"
+      "svgelements",
+      "vtracer"
     ]
   },
-  "skills": [
-    {
-      "id": "convert-sld-to-mld",
-      "role": "owner"
-    }
-  ],
+  "skills": [],
   "legacy": {
     "name": "mld-generator",
     "source": "mld-generator"
   },
   "engine": [
-    "calc",
-    "drawing"
+    "aea90364",
+    "dxf",
+    "mld",
+    "symbols",
+    "titleblock"
+  ],
+  "owns": [
+    "mld"
   ]
 }

@@ -2,11 +2,20 @@
 [importlinter]
 root_packages =
     epc
-    epc_calc
+    epc_aea90364
+    epc_arch
     epc_documents
     epc_drawing
+    epc_dxf
+    epc_lighting
+    epc_mld
+    epc_plan
+    epc_receptacles
     epc_rules
+    epc_sld
     epc_standards
+    epc_symbols
+    epc_titleblock
 include_external_packages = False
 
 [importlinter:contract:admin-encapsulated]
@@ -16,13 +25,19 @@ allow_indirect_imports = True
 source_modules =
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -30,10 +45,12 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -56,13 +73,19 @@ allow_indirect_imports = True
 source_modules =
     epc.modules.admin
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -70,10 +93,12 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -91,6 +116,102 @@ layers =
     epc.modules.backlog.repository
     epc.modules.backlog.models
 
+[importlinter:contract:catalogs-encapsulated]
+name = catalogs: other modules use only its public interface
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    epc.modules.admin
+    epc.modules.backlog
+    epc.modules.billing
+    epc.modules.construction
+    epc.modules.coordination
+    epc.modules.deliverables
+    epc.modules.engineering
+    epc.modules.harness
+    epc.modules.identity
+    epc.modules.intake
+    epc.modules.issuing
+    epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
+    epc.modules.management
+    epc.modules.masterdata
+    epc.modules.norms
+    epc.modules.notifications
+    epc.modules.procurement
+    epc.modules.projects
+    epc.modules.quality
+    epc.modules.receptacles
+    epc.modules.registers
+    epc.modules.reporting
+    epc.modules.requirements
+    epc.modules.schedule
+    epc.modules.sheets
+    epc.modules.sld
+    epc.modules.wbs
+forbidden_modules =
+    epc.modules.catalogs.api
+    epc.modules.catalogs.service
+    epc.modules.catalogs.repository
+
+[importlinter:contract:catalogs-layers]
+name = catalogs: api -> service -> repository -> models
+type = layers
+layers =
+    epc.modules.catalogs.api
+    epc.modules.catalogs.service
+    epc.modules.catalogs.repository
+
+[importlinter:contract:coordination-encapsulated]
+name = coordination: other modules use only its public interface
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    epc.modules.admin
+    epc.modules.backlog
+    epc.modules.billing
+    epc.modules.catalogs
+    epc.modules.construction
+    epc.modules.deliverables
+    epc.modules.engineering
+    epc.modules.harness
+    epc.modules.identity
+    epc.modules.intake
+    epc.modules.issuing
+    epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
+    epc.modules.management
+    epc.modules.masterdata
+    epc.modules.norms
+    epc.modules.notifications
+    epc.modules.procurement
+    epc.modules.projects
+    epc.modules.quality
+    epc.modules.receptacles
+    epc.modules.registers
+    epc.modules.reporting
+    epc.modules.requirements
+    epc.modules.schedule
+    epc.modules.sheets
+    epc.modules.sld
+    epc.modules.wbs
+forbidden_modules =
+    epc.modules.coordination.api
+    epc.modules.coordination.service
+    epc.modules.coordination.repository
+
+[importlinter:contract:coordination-layers]
+name = coordination: api -> service -> repository -> models
+type = layers
+layers =
+    epc.modules.coordination.api
+    epc.modules.coordination.service
+    epc.modules.coordination.repository
+
 [importlinter:contract:deliverables-encapsulated]
 name = deliverables: other modules use only its public interface
 type = forbidden
@@ -99,12 +220,18 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -112,10 +239,12 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -139,12 +268,18 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -152,10 +287,12 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -173,6 +310,54 @@ layers =
     epc.modules.engineering.repository
     epc.modules.engineering.models
 
+[importlinter:contract:harness-encapsulated]
+name = harness: other modules use only its public interface
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    epc.modules.admin
+    epc.modules.backlog
+    epc.modules.billing
+    epc.modules.catalogs
+    epc.modules.construction
+    epc.modules.coordination
+    epc.modules.deliverables
+    epc.modules.engineering
+    epc.modules.identity
+    epc.modules.intake
+    epc.modules.issuing
+    epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
+    epc.modules.management
+    epc.modules.masterdata
+    epc.modules.norms
+    epc.modules.notifications
+    epc.modules.procurement
+    epc.modules.projects
+    epc.modules.quality
+    epc.modules.receptacles
+    epc.modules.registers
+    epc.modules.reporting
+    epc.modules.requirements
+    epc.modules.schedule
+    epc.modules.sheets
+    epc.modules.sld
+    epc.modules.wbs
+forbidden_modules =
+    epc.modules.harness.api
+    epc.modules.harness.service
+    epc.modules.harness.repository
+
+[importlinter:contract:harness-layers]
+name = harness: api -> service -> repository -> models
+type = layers
+layers =
+    epc.modules.harness.api
+    epc.modules.harness.service
+    epc.modules.harness.repository
+
 [importlinter:contract:identity-encapsulated]
 name = identity: other modules use only its public interface
 type = forbidden
@@ -181,12 +366,18 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -194,10 +385,12 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -224,12 +417,18 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -237,10 +436,12 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -264,12 +465,18 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -277,10 +484,12 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -306,12 +515,18 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -319,10 +534,12 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -340,6 +557,152 @@ layers =
     epc.modules.knowledge.repository
     epc.modules.knowledge.models
 
+[importlinter:contract:layout-encapsulated]
+name = layout: other modules use only its public interface
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    epc.modules.admin
+    epc.modules.backlog
+    epc.modules.billing
+    epc.modules.catalogs
+    epc.modules.construction
+    epc.modules.coordination
+    epc.modules.deliverables
+    epc.modules.engineering
+    epc.modules.harness
+    epc.modules.identity
+    epc.modules.intake
+    epc.modules.issuing
+    epc.modules.knowledge
+    epc.modules.legacy
+    epc.modules.lighting
+    epc.modules.management
+    epc.modules.masterdata
+    epc.modules.norms
+    epc.modules.notifications
+    epc.modules.procurement
+    epc.modules.projects
+    epc.modules.quality
+    epc.modules.receptacles
+    epc.modules.registers
+    epc.modules.reporting
+    epc.modules.requirements
+    epc.modules.schedule
+    epc.modules.sheets
+    epc.modules.sld
+    epc.modules.wbs
+forbidden_modules =
+    epc.modules.layout.api
+    epc.modules.layout.service
+    epc.modules.layout.repository
+    epc.modules.layout.models
+
+[importlinter:contract:layout-layers]
+name = layout: api -> service -> repository -> models
+type = layers
+layers =
+    epc.modules.layout.api
+    epc.modules.layout.service
+    epc.modules.layout.repository
+    epc.modules.layout.models
+
+[importlinter:contract:legacy-encapsulated]
+name = legacy: other modules use only its public interface
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    epc.modules.admin
+    epc.modules.backlog
+    epc.modules.billing
+    epc.modules.catalogs
+    epc.modules.construction
+    epc.modules.coordination
+    epc.modules.deliverables
+    epc.modules.engineering
+    epc.modules.harness
+    epc.modules.identity
+    epc.modules.intake
+    epc.modules.issuing
+    epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.lighting
+    epc.modules.management
+    epc.modules.masterdata
+    epc.modules.norms
+    epc.modules.notifications
+    epc.modules.procurement
+    epc.modules.projects
+    epc.modules.quality
+    epc.modules.receptacles
+    epc.modules.registers
+    epc.modules.reporting
+    epc.modules.requirements
+    epc.modules.schedule
+    epc.modules.sheets
+    epc.modules.sld
+    epc.modules.wbs
+forbidden_modules =
+    epc.modules.legacy.api
+    epc.modules.legacy.service
+
+[importlinter:contract:legacy-layers]
+name = legacy: api -> service -> repository -> models
+type = layers
+layers =
+    epc.modules.legacy.api
+    epc.modules.legacy.service
+
+[importlinter:contract:lighting-encapsulated]
+name = lighting: other modules use only its public interface
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    epc.modules.admin
+    epc.modules.backlog
+    epc.modules.billing
+    epc.modules.catalogs
+    epc.modules.construction
+    epc.modules.coordination
+    epc.modules.deliverables
+    epc.modules.engineering
+    epc.modules.harness
+    epc.modules.identity
+    epc.modules.intake
+    epc.modules.issuing
+    epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.management
+    epc.modules.masterdata
+    epc.modules.norms
+    epc.modules.notifications
+    epc.modules.procurement
+    epc.modules.projects
+    epc.modules.quality
+    epc.modules.receptacles
+    epc.modules.registers
+    epc.modules.reporting
+    epc.modules.requirements
+    epc.modules.schedule
+    epc.modules.sheets
+    epc.modules.sld
+    epc.modules.wbs
+forbidden_modules =
+    epc.modules.lighting.api
+    epc.modules.lighting.service
+    epc.modules.lighting.repository
+    epc.modules.lighting.models
+
+[importlinter:contract:lighting-layers]
+name = lighting: api -> service -> repository -> models
+type = layers
+layers =
+    epc.modules.lighting.api
+    epc.modules.lighting.service
+    epc.modules.lighting.repository
+    epc.modules.lighting.models
+
 [importlinter:contract:management-encapsulated]
 name = management: other modules use only its public interface
 type = forbidden
@@ -348,23 +711,31 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.masterdata
     epc.modules.norms
     epc.modules.notifications
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -388,23 +759,31 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.norms
     epc.modules.notifications
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -430,23 +809,31 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.notifications
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -470,23 +857,31 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
     epc.modules.notifications
     epc.modules.procurement
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -504,6 +899,56 @@ layers =
     epc.modules.projects.repository
     epc.modules.projects.models
 
+[importlinter:contract:receptacles-encapsulated]
+name = receptacles: other modules use only its public interface
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    epc.modules.admin
+    epc.modules.backlog
+    epc.modules.billing
+    epc.modules.catalogs
+    epc.modules.construction
+    epc.modules.coordination
+    epc.modules.deliverables
+    epc.modules.engineering
+    epc.modules.harness
+    epc.modules.identity
+    epc.modules.intake
+    epc.modules.issuing
+    epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
+    epc.modules.management
+    epc.modules.masterdata
+    epc.modules.norms
+    epc.modules.notifications
+    epc.modules.procurement
+    epc.modules.projects
+    epc.modules.quality
+    epc.modules.registers
+    epc.modules.reporting
+    epc.modules.requirements
+    epc.modules.schedule
+    epc.modules.sheets
+    epc.modules.sld
+    epc.modules.wbs
+forbidden_modules =
+    epc.modules.receptacles.api
+    epc.modules.receptacles.service
+    epc.modules.receptacles.repository
+    epc.modules.receptacles.models
+
+[importlinter:contract:receptacles-layers]
+name = receptacles: api -> service -> repository -> models
+type = layers
+layers =
+    epc.modules.receptacles.api
+    epc.modules.receptacles.service
+    epc.modules.receptacles.repository
+    epc.modules.receptacles.models
+
 [importlinter:contract:registers-encapsulated]
 name = registers: other modules use only its public interface
 type = forbidden
@@ -512,13 +957,19 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -526,9 +977,11 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -552,13 +1005,19 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -566,9 +1025,11 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -594,13 +1055,19 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -608,9 +1075,11 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -634,13 +1103,19 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -648,9 +1123,11 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
+    epc.modules.sheets
     epc.modules.sld
     epc.modules.wbs
 forbidden_modules =
@@ -668,6 +1145,54 @@ layers =
     epc.modules.schedule.repository
     epc.modules.schedule.models
 
+[importlinter:contract:sheets-encapsulated]
+name = sheets: other modules use only its public interface
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    epc.modules.admin
+    epc.modules.backlog
+    epc.modules.billing
+    epc.modules.catalogs
+    epc.modules.construction
+    epc.modules.coordination
+    epc.modules.deliverables
+    epc.modules.engineering
+    epc.modules.harness
+    epc.modules.identity
+    epc.modules.intake
+    epc.modules.issuing
+    epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
+    epc.modules.management
+    epc.modules.masterdata
+    epc.modules.norms
+    epc.modules.notifications
+    epc.modules.procurement
+    epc.modules.projects
+    epc.modules.quality
+    epc.modules.receptacles
+    epc.modules.registers
+    epc.modules.reporting
+    epc.modules.requirements
+    epc.modules.schedule
+    epc.modules.sld
+    epc.modules.wbs
+forbidden_modules =
+    epc.modules.sheets.api
+    epc.modules.sheets.service
+    epc.modules.sheets.repository
+
+[importlinter:contract:sheets-layers]
+name = sheets: api -> service -> repository -> models
+type = layers
+layers =
+    epc.modules.sheets.api
+    epc.modules.sheets.service
+    epc.modules.sheets.repository
+
 [importlinter:contract:sld-encapsulated]
 name = sld: other modules use only its public interface
 type = forbidden
@@ -676,13 +1201,19 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -690,10 +1221,12 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.wbs
 forbidden_modules =
     epc.modules.sld.api
@@ -718,13 +1251,19 @@ source_modules =
     epc.modules.admin
     epc.modules.backlog
     epc.modules.billing
+    epc.modules.catalogs
     epc.modules.construction
+    epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -732,10 +1271,12 @@ source_modules =
     epc.modules.procurement
     epc.modules.projects
     epc.modules.quality
+    epc.modules.receptacles
     epc.modules.registers
     epc.modules.reporting
     epc.modules.requirements
     epc.modules.schedule
+    epc.modules.sheets
     epc.modules.sld
 forbidden_modules =
     epc.modules.wbs.api
@@ -776,10 +1317,28 @@ name = engine packages never import the backend
 type = forbidden
 allow_indirect_imports = True
 source_modules =
-    epc_calc
+    epc_aea90364
+    epc_arch
     epc_documents
     epc_drawing
+    epc_dxf
+    epc_lighting
+    epc_mld
+    epc_plan
+    epc_receptacles
     epc_rules
+    epc_sld
     epc_standards
+    epc_symbols
+    epc_titleblock
 forbidden_modules =
     epc
+
+[importlinter:contract:engine-layers]
+name = engine: board design -> multi-line -> single-line -> symbols, title block, plan and calculation (each one installs on its own)
+type = layers
+layers =
+    epc_drawing
+    epc_mld | epc_sld
+    epc_titleblock | epc_symbols | epc_plan | epc_aea90364 | epc_arch | epc_lighting | epc_receptacles
+    epc_dxf

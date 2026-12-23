@@ -7,6 +7,7 @@ from pathlib import Path
 
 from fastapi.testclient import TestClient
 
+from epc_aea90364 import norm_data
 from epc.core.config import settings
 from epc.main import create_app
 from epc.modules.norms import repository
@@ -19,15 +20,15 @@ CRIT = "criterion:ar-electrical"
 
 class TestNorms(unittest.TestCase):
     def setUp(self):
-        import epc_calc
-        pkg = Path(epc_calc.__file__).parent
+        import epc_aea90364
+        pkg = Path(epc_aea90364.__file__).parent
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         (self.root / "rules").mkdir()
         for f in (pkg / "rules").glob("*.json"):
             shutil.copy2(f, self.root / "rules" / f.name)
         shutil.copy2(pkg / "aea_tables.json", self.root / "aea_tables.json")
-        shutil.copy2(settings.engine / "jurisdictions" / "AR" / "electrical" / "design-criteria.json", self.root / "design-criteria.json")
+        shutil.copy2(norm_data.criteria_file("electrical"), self.root / "design-criteria.json")
         cat = json.loads((self.root / "design-criteria.json").read_text(encoding="utf-8"))
         cat["validated"] = False                                            # start from an unreviewed catalog whatever the real one says now
         repository.write_atomic(self.root / "design-criteria.json", repository.dumps_criteria(cat))
@@ -50,7 +51,7 @@ class TestNorms(unittest.TestCase):
         units = {u["id"]: u for u in self.c.get(f"{self.base}/units").json()}
         self.assertEqual(units[UNIT_771]["counts"], {"total": 82, "approved": 0, "rejected": 0, "pending": 82, "stale": 0})
         self.assertEqual(sum(u["counts"]["total"] for u in units.values() if u["kind"] == "rule"), 177)
-        self.assertEqual((units[TABLES]["counts"]["total"], units[CRIT]["counts"]["total"]), (29, 15))
+        self.assertEqual((units[TABLES]["counts"]["total"], units[CRIT]["counts"]["total"]), (37, len(self.read("design-criteria.json")["criteria"])))
         self.assertIn("AEA 90364-7-771 (2006)", units[UNIT_771]["name"])
         pts = self.c.get(f"{self.base}/units/{UNIT_771}/points?q=tomacorriente").json()
         self.assertTrue(pts["total"] >= 1 and all(p["status"] == "pending" for p in pts["items"]))
@@ -94,7 +95,7 @@ class TestNorms(unittest.TestCase):
         self.assertEqual(self.c.put(url, json={"patch": {"tema": d_tema(self)}}).status_code, 422)     # nothing changed
 
     def test_tables_keep_their_shape_and_the_engine_reloads(self):
-        from epc_calc import aea_tables
+        from epc_aea90364 import aea_tables
         key = "const:771.13_pen_minima_mm2"
         url = f"{self.base}/units/{TABLES}/points/{key}"
         d = self.c.get(url).json()
@@ -112,7 +113,8 @@ class TestNorms(unittest.TestCase):
     def test_criteria_are_validated_only_when_all_are_approved(self):
         self.assertFalse(self.read("design-criteria.json")["validated"])
         pts = self.c.get(f"{self.base}/units/{CRIT}/points").json()["items"]
-        self.assertEqual(len(pts), 15)
+        n = len(self.read("design-criteria.json")["criteria"])
+        self.assertEqual(len(pts), n)                                          # one review point per criterion of the catalog
         url = f"{self.base}/units/{CRIT}/points/vd_sectional_pct"
         for patch, field in (({"default": 50}, "default"), ({"options": [1, 2]}, "options"), ({"label": {"es": "x"}}, "label"), ({"group": {}}, "group")):
             r = self.c.put(url, json={"patch": patch})
@@ -122,7 +124,7 @@ class TestNorms(unittest.TestCase):
         self.assertEqual(r.status_code, 200, r.text)
         cat = self.read("design-criteria.json")
         self.assertEqual(next(c for c in cat["criteria"] if c["id"] == "vd_sectional_pct")["default"], 1.5)
-        self.assertEqual(len(cat["criteria"]), 15)
+        self.assertEqual(len(cat["criteria"]), n)
         self.assertFalse(cat["validated"])
         for p in pts:
             self.c.post(f"{self.base}/units/{CRIT}/points/{p['key']}/approve")
