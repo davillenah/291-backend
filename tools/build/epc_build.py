@@ -85,7 +85,8 @@ def _hashed(p):
 
 def tree_hash(d):
     h = hashlib.sha256()
-    for f in sorted(p for p in d.rglob("*") if _hashed(p)):
+    # in the order Windows gives, on every system: Linux tells capitals apart, and the same sources would have another hash there
+    for f in sorted((p for p in d.rglob("*") if _hashed(p)), key=lambda p: [x.lower() for x in p.relative_to(d).parts]):
         h.update(str(f.relative_to(d)).replace("\\", "/").encode())
         h.update(f.read_bytes())
     return h.hexdigest()[:16]
