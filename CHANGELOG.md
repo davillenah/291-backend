@@ -6,6 +6,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ### Added
 - What `291-console-ui` showed of the harnesses is part of the platform (HAR-08): `GET /api/harnesses` (the harnesses installed, for the technical console), the questions between the disciplines of a project with what waits for a person, and the data plan of each discipline (which data arrived and which calculations have all of it).
+- Comments on what the client sent, and its attachments as downloads (HAR-12).
 
 ### Changed
 - The coordinator is called `291-coordinator`; `start-backend.bat` still finds a folder with its former name, `coordinator-harness`.
