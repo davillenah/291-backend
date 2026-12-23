@@ -4,13 +4,13 @@ import re
 from pathlib import Path
 from typing import Dict, List, Optional
 
-from epc.core import engine
+from epc.core import engine, folders
 from epc.core.fsutil import read_json, write_json
 from epc.core.hashing import sha256_file as sha256
 
 
 def transmittals_dir(d: Path) -> Path:
-    return d / "deliverables" / "transmittals"
+    return folders.transmittals(d)
 
 
 def list_transmittals(d: Path) -> List[dict]:
@@ -36,14 +36,14 @@ def next_transmittal_number(d: Path) -> int:
 
 
 def write_ledger(d: Path, event: dict) -> None:
-    folder = d / ".epc" / "ledger"
+    folder = folders.epc(d) / "ledger"
     folder.mkdir(parents=True, exist_ok=True)
     n = len(list(folder.glob("*.json"))) + 1
     write_json(folder / f"{n:04d}_{event['event']}.json", event)
 
 
 def plugins_locked(d: Path) -> Dict[str, str]:
-    lock = read_json(d / ".epc" / "plugins.lock", {}) or {}
+    lock = read_json(folders.epc(d) / "plugins.lock", {}) or {}
     return {k: v.get("version", "") for k, v in lock.get("plugins", {}).items()}
 
 

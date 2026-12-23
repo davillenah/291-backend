@@ -7,6 +7,7 @@ import re
 from pathlib import Path
 from typing import List
 
+from epc.core import folders
 from epc.core.config import settings
 from epc.core.errors import Invalid, NotFound
 from epc.core.fsutil import read_json, write_json
@@ -19,7 +20,7 @@ NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9 _.-]{0,47}$")
 
 def _folder(d: Path) -> Path:
     org = projects.read_meta(d).get("org", "")
-    return settings.data_dir / "orgs" / org / "plan-templates" if org else d / "workspace" / "00-setup" / "plan-templates"
+    return settings.data_dir / "orgs" / org / "plan-templates" if org else folders.workspace(d) / "00-setup" / "plan-templates"
 
 
 def _file(d: Path, name: str) -> Path:

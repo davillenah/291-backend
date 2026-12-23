@@ -1,5 +1,6 @@
 """The calculation, the memo and the summary of each board make themselves. Nobody asks for them: this runs when the conditions are met (the load analysis, the board list and the circuit list are ready) and runs again
 when something changes (a board is saved, the chain is run, a screen with memos is opened); a board whose calculation or memo is behind its data is made again, one board after the other, in the background."""
+import logging
 import threading
 from pathlib import Path
 from typing import Dict, List, Set
@@ -9,9 +10,16 @@ from epc.modules.engineering import public as engineering
 from epc.modules.sld import boards, jobs, results
 
 CONDITIONS = ("load_analysis", "board_list", "circuit_list")          # the documents that have to be ready (and registered) before the memos make themselves
+log = logging.getLogger(__name__)
 _BUSY: Set[str] = set()
 _AGAIN: Set[str] = set()
 _GUARD = threading.Lock()
+
+
+def busy(d: Path) -> bool:
+    """Whether the boards of the project are being made now."""
+    with _GUARD:
+        return str(d.resolve()) in _BUSY
 
 
 def conditions(d: Path) -> bool:
@@ -52,6 +60,7 @@ def _loop(d: Path, key: str) -> None:
                     return
                 _AGAIN.discard(key)                                      # something changed while it was making: look again
     except Exception:                                                    # noqa: BLE001 - the status of each board tells what failed; the next change tries again
+        log.exception("the memos of %s were not made", d.name)
         with _GUARD:
             _BUSY.discard(key)
 

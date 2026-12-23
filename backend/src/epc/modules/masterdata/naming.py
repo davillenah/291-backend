@@ -32,22 +32,28 @@ def tokens_of(template: str) -> List[str]:
     return TOKEN.findall(template or "")
 
 
+def _template_error(template: str) -> str:
+    unknown = sorted(set(tokens_of(template)) - set(FIELDS))
+    if len(template) > MAX_TEMPLATE:
+        return f"at most {MAX_TEMPLATE} characters"
+    if unknown:
+        return "unknown fields: " + ", ".join("{" + u + "}" for u in unknown) + "; the fields are " + ", ".join("{" + f + "}" for f in FIELDS)
+    if tokens_of(template).count("number") != 1:
+        return "the template needs {number} once: it is what tells the documents of the same kind apart"
+    if re.search(r'[\\/:*?"<>|\s]', TOKEN.sub("", template)):
+        return "the template is a file name: it cannot have spaces or any of \\ / : * ? \" < > |"
+    return ""
+
+
 def validate(naming: Optional[dict]) -> Dict[str, str]:
     """What is wrong with a naming, field by field (empty when it is fine)."""
     errors: Dict[str, str] = {}
     if not naming:
         return errors
     cfg = settings(naming)
-    template = cfg["template"]
-    unknown = sorted(set(tokens_of(template)) - set(FIELDS))
-    if len(template) > MAX_TEMPLATE:
-        errors["template"] = f"at most {MAX_TEMPLATE} characters"
-    elif unknown:
-        errors["template"] = "unknown fields: " + ", ".join("{" + u + "}" for u in unknown) + "; the fields are " + ", ".join("{" + f + "}" for f in FIELDS)
-    elif tokens_of(template).count("number") != 1:
-        errors["template"] = "the template needs {number} once: it is what tells the documents of the same kind apart"
-    elif re.search(r'[\\/:*?"<>|\s]', TOKEN.sub("", template)):
-        errors["template"] = "the template is a file name: it cannot have spaces or any of \\ / : * ? \" < > |"
+    wrong = _template_error(cfg["template"])
+    if wrong:
+        errors["template"] = wrong
     if not 1 <= cfg["number_digits"] <= 6:
         errors["number_digits"] = "between 1 and 6"
     for part in ("disciplines", "types"):

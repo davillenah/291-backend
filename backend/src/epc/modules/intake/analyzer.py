@@ -18,7 +18,7 @@ from argparse import Namespace
 from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
-from epc.core import clock
+from epc.core import clock, folders
 from epc.core.config import settings
 from epc.core.errors import Conflict, Failure, Invalid
 from epc.core.fsutil import read_json, write_json
@@ -134,7 +134,7 @@ def analyze(d: Path, meta: dict) -> dict:
     if not items:
         return {"analyzed": 0, "created": [], "merged": [], "open_questions": 0, "usage": {"input_tokens": 0, "output_tokens": 0}, "model": model(), "attempts": 0}
     script = _plugin_script()
-    existing = read_json(d / "workspace" / "00-setup" / "requirements.json", []) or []
+    existing = read_json(folders.workspace(d) / "00-setup" / "requirements.json", []) or []
     client = _client()
     messages: List[dict] = [{"role": "user", "content": build_request(d, items, meta, existing)}]
     usage = {"input_tokens": 0, "output_tokens": 0}
@@ -173,7 +173,7 @@ def analyze(d: Path, meta: dict) -> dict:
         os.unlink(tmp)
     if code != 0:
         raise Failure("the analysis could not be stored")
-    log = (read_json(d / "workspace" / "01-input" / "intake" / "analysis_log.json", []) or [{}])[-1]
+    log = (read_json(folders.workspace(d) / "01-input" / "intake" / "analysis_log.json", []) or [{}])[-1]
     _log_usage(d, usage, attempts, len(items), ok=True)
     questions = sum(len(r.get("open_questions", [])) for r in analysis.get("requirements", []))
     return {"analyzed": len(items), "created": log.get("created", []), "merged": log.get("merged", []), "open_questions": questions,
@@ -182,12 +182,12 @@ def analyze(d: Path, meta: dict) -> dict:
 
 def _log_usage(d: Path, usage: Dict[str, int], attempts: int, n_items: int, ok: bool) -> None:
     """Cost tracking (risk R-006): every call is recorded in the internal workspace, never shown to the customer."""
-    f = d / "workspace" / "01-input" / "intake" / "analysis_usage.json"
+    f = folders.workspace(d) / "01-input" / "intake" / "analysis_usage.json"
     log = read_json(f, []) or []
     log.append({"at": clock.now_local(), "model": model(), "items": n_items, "attempts": attempts, "ok": ok, **usage})
     write_json(f, log)
 
 
 def usage_total(d: Path) -> Dict[str, int]:
-    log = read_json(d / "workspace" / "01-input" / "intake" / "analysis_usage.json", []) or []
+    log = read_json(folders.workspace(d) / "01-input" / "intake" / "analysis_usage.json", []) or []
     return {"calls": len(log), "input_tokens": sum(x.get("input_tokens", 0) for x in log), "output_tokens": sum(x.get("output_tokens", 0) for x in log)}

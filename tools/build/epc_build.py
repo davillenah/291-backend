@@ -140,14 +140,25 @@ def validate(plugins):
     return errors, owners
 
 
-def cmd_registry(check=False):
-    plugins = load_plugins()
-    errors, owners = validate(plugins)
+def registry_of(plugins, owners):
+    """The registry as the sources say it is now, without writing it."""
     reg = {"schema_version": "1.0", "plugins": {}, "skills": {k: {"owner": v} for k, v in sorted(owners.items())}}
     for pid, m in plugins.items():
         reg["plugins"][pid] = {"version": m["version"], "kind": m["kind"], "status": m.get("status", "active"),
                                "requires": m.get("requires", {}), "skills": [s["id"] for s in m.get("skills", [])],
                                "engine": m.get("engine", []), "hash": plugin_hash(m)}
+    return reg
+
+
+def current_registry():
+    plugins = load_plugins()
+    return registry_of(plugins, validate(plugins)[1])
+
+
+def cmd_registry(check=False):
+    plugins = load_plugins()
+    errors, owners = validate(plugins)
+    reg = registry_of(plugins, owners)
     text = json.dumps(reg, indent=2, ensure_ascii=False) + "\n"
     target = HUB / "registry.json"
     if check:                                           # the gate and the hook verify; they never rewrite the versioned file
@@ -253,8 +264,8 @@ def cmd_marketplace():
     return 0
 
 
-def cmd_lock(project):
-    reg = json.loads((HUB / "registry.json").read_text(encoding="utf-8"))
+def cmd_lock(project, reg=None):
+    reg = reg or json.loads((HUB / "registry.json").read_text(encoding="utf-8"))
     p = Path(project) / ".epc"
     p.mkdir(parents=True, exist_ok=True)
     lock = {"schema_version": "1.0", "plugins": {k: {"version": v["version"], "hash": v["hash"]} for k, v in reg["plugins"].items() if v["status"] != "pending"}}

@@ -8,7 +8,7 @@ import zipfile
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-from epc.core import clock
+from epc.core import clock, folders
 from epc.core.documents import document_of
 from epc.core.errors import Conflict, Failure, Invalid, NotFound
 from epc.core.fsutil import is_inside
@@ -148,7 +148,7 @@ def issue(d: Path, body: IssueIn) -> dict:
     engine = repository.engine_version()
     stamp = {"CLIENT_REV": f"Rev {body.client_rev}", "INTERNAL_REV": body.internal_rev, "TRANSMITTAL": tr_id, "EMISSION": EMISSIONS[body.emission],
              "ISSUED_ON": created[:10], "ENGINE_VERSION": engine, "PLUGINS": ",".join(f"{k}@{v}" for k, v in sorted(plugins.items()))}
-    base = d / "deliverables"
+    base = folders.deliverables(d)
     written: List[Path] = []
     tr_items, new_items = [], []
     work = Path(tempfile.mkdtemp(prefix="issue-"))
@@ -264,7 +264,7 @@ def transmittal_pdf(d: Path, tr_id: str, lang: Optional[str] = None) -> Tuple[Pa
 def package(d: Path, tr_id: str, lang: Optional[str] = None) -> Tuple[Path, str]:
     """ZIP to attach to the email: the files of the transmittal (folder structure kept), the transmittal document and INDICE.csv."""
     tr = get(d, tr_id)
-    base = d / "deliverables"
+    base = folders.deliverables(d)
     pdf, pdf_name = transmittal_pdf(d, tr_id, lang)
     index = io.StringIO()
     w = csv.writer(index, delimiter=";")

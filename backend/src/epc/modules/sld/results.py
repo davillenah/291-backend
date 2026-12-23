@@ -6,7 +6,12 @@ from typing import Optional
 from epc.core.fsutil import read_json
 from epc.core.hashing import sha256_json
 from epc.modules.sld import lengths, repository
-from epc.modules.sld.boards import _resolve, status
+from epc.modules.sld.boards import _resolve
+
+
+def _status(d: Path, bid: str) -> dict:
+    """How the last run of the board ended, even while its studies are being made from it."""
+    return repository.load_status(d, bid) if bid else {}
 
 
 def _description(tag: str, saved: dict, detail: dict) -> str:
@@ -49,7 +54,7 @@ def _write_cables(rows: list, detail: dict, saved: dict) -> None:
 def calculation(d: Path, bid: str = "") -> dict:
     """Result of the last calculation: one row per circuit (what the diagram was drawn from) and the criteria that governed it."""
     bid = _resolve(d, bid)
-    st = status(d, bid)
+    st = _status(d, bid)
     name = st.get("name")
     base = repository.pkg(d) / "calc"
     calc = read_json(base / f"{name}_dimensionado.json", None) if name else None
@@ -105,7 +110,7 @@ def _engineering_paths(files: list) -> list:
 def memo(d: Path, bid: str = "") -> dict:
     """Calculation memo and summary of the board (what the last calculation produced) and whether the data changed since."""
     bid = _resolve(d, bid)
-    st = status(d, bid)
+    st = _status(d, bid)
     saved = repository.load_input(d, bid) if bid else None
     base = repository.pkg(d) / "calc"
     m = read_json(base / f"{st.get('name')}_memoria.json", None) if st.get("name") and st.get("state") == "done" else None

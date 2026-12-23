@@ -78,7 +78,7 @@ def boards(d: Path) -> list:
     for bid in repository.board_ids(d):
         data = repository.load_input(d, bid) or {}
         b = {**Board().model_dump(), **(data.get("board") or {})}
-        st = repository.load_status(d, bid)
+        st = repository.seen_status(d, bid)
         out.append({"id": bid, "file": st.get("name", ""), "name": b["name"] or bid, "voltage_v": b["voltage_v"], "system": b["system"], "icc_ka": b["icc_ka"], "circuits": len(data.get("circuits") or []),
                     "supplied_from": b["supplied_from"], "supply_tag": b["supply_tag"], "level": b["level"], "location": _location(data), "state": st.get("state", "idle"), "finished": st.get("finished")})
     return out
@@ -208,7 +208,7 @@ def remove_board(d: Path, bid: str) -> list:
         raise NotFound("board not found")
     if any(b["supplied_from"] == bid for b in boards(d)):
         raise Conflict({"board": "another board is supplied from this one: change its supply first"})
-    if repository.load_status(d, bid).get("state") == "running":
+    if repository.seen_status(d, bid).get("state") == "running":
         raise Conflict({"status": "a generation is running"})
     repository.delete_board(d, bid)
     publish_list(d)
@@ -222,7 +222,7 @@ def example() -> dict:
 
 def status(d: Path, bid: str = "") -> dict:
     bid = _resolve(d, bid)
-    return repository.load_status(d, bid) if bid else {"state": "idle", "outputs": [], "log": []}
+    return repository.seen_status(d, bid) if bid else {"state": "idle", "outputs": [], "log": []}
 
 
 def _board_to_fill(d: Path, bid: str) -> str:

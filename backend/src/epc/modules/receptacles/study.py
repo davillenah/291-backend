@@ -11,7 +11,7 @@ from typing import Optional
 
 from pydantic import ValidationError
 
-from epc.core import clock, engine
+from epc.core import clock, engine, folders
 from epc.core.errors import Conflict, Failure, Invalid, NotFound
 from epc.core.fsutil import read_json, write_json
 from epc.modules.engineering import public as engineering
@@ -24,7 +24,7 @@ from epc.modules.receptacles import report, service
 from epc.modules.receptacles.models import CalcIn, CalcOptions, RoomParams, Sheet
 
 FILE = "receptacles.json"
-DOCS = Path("workspace") / "02-engineering" / "electrical" / "PQ-01" / "docs"          # where the issuing flow looks for the documents of the engineering workspace
+DOCS = Path("02-engineering") / "electrical" / "PQ-01" / "docs"          # where the issuing flow looks for the documents of the engineering workspace
 KEPT = ("saved_at", "saved_by", "fingerprint", "result", "placements", "skipped", "warnings")
 UNSAFE = re.compile(r"[^A-Za-z0-9_.-]+")
 
@@ -34,7 +34,7 @@ def _path(d: Path, sheet: str) -> Path:
 
 
 def report_path(d: Path, sheet: str) -> Path:
-    return d / DOCS / f"RECEPTACLES_{UNSAFE.sub('_', sheet)}.md"
+    return folders.workspace(d) / DOCS / f"RECEPTACLES_{UNSAFE.sub('_', sheet)}.md"
 
 
 def fingerprint(d: Path, body: CalcIn) -> str:

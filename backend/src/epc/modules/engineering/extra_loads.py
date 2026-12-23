@@ -5,7 +5,7 @@ import re
 from pathlib import Path
 from typing import Dict, List
 
-from epc.core import csvtable
+from epc.core import csvtable, folders
 
 HEADER = ["tag", "description", "load", "unit", "system", "length", "board", "group", "topology", "reason"]
 PREFIX = "E"                                              # E-01, E-02...: never the letter of a load of the list nor the C of the circuits
@@ -13,7 +13,7 @@ MAX_ROWS = 500
 
 
 def file_of(d: Path) -> Path:
-    return d / "workspace" / "02-engineering" / "electrical" / "engineering-loads.csv"
+    return folders.workspace(d) / "02-engineering" / "electrical" / "engineering-loads.csv"
 
 
 def read(d: Path) -> List[Dict[str, str]]:

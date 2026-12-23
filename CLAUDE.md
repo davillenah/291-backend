@@ -1,6 +1,8 @@
-# EPC-291 — guía para sesiones de Claude
+# 291-backend (EPC-291) — guía para sesiones de Claude
 
-- **Qué es:** plataforma EPC de ingeniería automatizada (engine Python + backend FastAPI + web/consola React + plugins de Claude). Visión y estado: `README.md`, `CHANGELOG.md`, `docs/architecture/decisions/` (ADR).
+- **Tres repositorios, una carpeta por cada uno:** `291-frontend` (pantallas), `291-backend` (este: API, base de datos y motores) y `291-console-ui` (consola de los harness). Los **proyectos no van en ninguno**: viven en la carpeta de proyectos del coordinador (`00-projects-harness` en desarrollo, `Documents\291-projects` en producción).
+
+- **Qué es:** plataforma EPC de ingeniería automatizada (engine Python + backend FastAPI + plugins de Claude). Visión y estado: `README.md`, `CHANGELOG.md`, `docs/architecture/decisions/` (ADR).
 - **Capa Claude:** plugins, skills y agentes versionados viven en `claude/` (registro: `claude/plugins/registry.json`, regenerar con `python tools/build/epc_build.py registry`). `.claude/` es configuración local ignorada por git.
 - **Ramas y release:** `docs/BRANCHING.md`. `main` estable y con tag; `dev` integración; ramas `feature|fix|chore/*` se fusionan con `--no-ff` tras `python tools/ci/run_gate.py` en verde. Nunca se sube a GitHub sin que el dueño lo pida.
 - **Quién depende de quién:** `docs/architecture/DEPENDENCIAS.md` (generado del código con `python tools/build/impact_map.py`): qué usa cada motor, quién lo usa y qué se afecta si lo cambias. Consultarlo antes de tocar un motor.

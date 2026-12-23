@@ -4,7 +4,29 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ## [Unreleased]
 
+### Fixed
+- Two projects created at once no longer fail, and a request refused never removes the folder another one has just made.
+- A generation of a board cut by a restart is said to have failed (it stayed "running" for ever), and a board is "done" only when its studies are made too.
+- The image and CI install every engine package, with fixed versions (`constraints.txt`), by the same tool as a developer machine (`tools/dev/setup_env.py`).
+- In the compose stack the company data and logos are kept in a volume, and the limit of sign-in attempts applies to each address instead of to everyone.
+
 ### Added
+- The inputs of each module of a discipline harness are read and completed through the API (HAR-05).
+
+### Changed
+- The gate runs its suites among several processes.
+
+### Changed
+- The screens are a repository of their own, `291-frontend`; this one, `291-backend`, keeps the API, the database, the engines and the plugins. The history of both is kept.
+
+### Changed
+- Frontend: each screen loads when it is opened (customer app, console and the project tabs), and English is loaded only when chosen. The first load of the customer app drops from about 896 kB to 312 kB of JavaScript; no screen or text changes.
+
+### Added
+- Projects of the discipline harnesses (backend, ADR-0033; on with `EPC_COORDINATOR`): the coordinator creates each project in one folder by client, in the projects folder or another one chosen; its harnesses are started, calculated, read and published through `/api/projects/{client}/{code}/harness`; the load list feeds the inputs of low voltage and each board may say where it is fed from (`fed_from`).
+- Read-only view of projects in the old folder layout (EDITABLE / ENTREGABLE / SUPERADO), for platform staff: the project summary, its status logs, and a file browser with preview of text files and download of documents. Enabled with `EPC_LEGACY_PROJECTS`; nothing is written to those folders.
+- New project form, third level: each chosen subdiscipline opens its element types (e.g. luminaires, emergency luminaires), read from the engine and stored as `element_types`. The project header shows the scope it was created with.
+- New project form: the scope is chosen by discipline. Each chosen discipline opens its questions (its subdisciplines, read from the engine: e.g. electrical lighting, sockets, power, low- and medium-voltage distribution), and the scope is saved with the project in `.epc/project.json` (`subdisciplines`, optional). Nothing is chosen by default.
 - Estudio de protección contra descargas atmosféricas generado (E3-13).
 - Fuerza motriz, climatización, equipotencialidad, transferencia en el unifilar y motor de descargas atmosféricas (E3-01, E3-02, E3-06, E3-07, E3-08).
 - Informe técnico eléctrico generado (E4-01).

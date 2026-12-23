@@ -18,12 +18,14 @@ from epc.modules.catalogs import api as catalogs_api
 from epc.modules.coordination import api as coordination_api
 from epc.modules.deliverables import api as deliverables_api
 from epc.modules.engineering import api as engineering_api
+from epc.modules.harness import api as harness_api
 from epc.modules.identity import api as identity_api
 from epc.modules.identity import public as identity
 from epc.modules.intake import analysis_api as intake_analysis_api
 from epc.modules.intake import api as intake_api
 from epc.modules.issuing import api as issuing_api
 from epc.modules.knowledge import api as knowledge_api
+from epc.modules.legacy import api as legacy_api
 from epc.modules.management import api as management_api
 from epc.modules.masterdata import api as masterdata_api
 from epc.modules.norms import api as norms_api
@@ -45,7 +47,7 @@ PUBLIC_PREFIXES = ("/api/app/", "/api/auth/")            # the end-user surface 
 
 def create_app() -> FastAPI:
     app = FastAPI(title="EPC-291 API", version="0.3.0")
-    app.add_middleware(CORSMiddleware, allow_origins=["http://localhost:5173", "http://127.0.0.1:5173", "http://localhost:5174", "http://127.0.0.1:5174"],
+    app.add_middleware(CORSMiddleware, allow_origins=settings.screens,
                        allow_methods=["*"], allow_headers=["*"], allow_credentials=True)
     identity.install_role_guard(app, public_paths=identity.PUBLIC_PATHS | projects.PUBLIC_PATHS,
                                 public_prefixes=PUBLIC_PREFIXES, public_post_paths=projects.PUBLIC_POST_PATHS)
@@ -78,6 +80,9 @@ def create_app() -> FastAPI:
 
     for module_api in (identity_api, projects_api, management_api, deliverables_api, intake_api, intake_analysis_api, requirements_api, engineering_api, issuing_api, registers_api, reporting_api, sld_api, layout_api, lighting_api, receptacles_api, coordination_api, masterdata_api, norms_api, wbs_api, schedule_api, backlog_api, knowledge_api, admin_api):
         app.include_router(module_api.router)
+    app.include_router(harness_api.router)                        # the disciplines a project calculates with their harnesses
+    app.include_router(harness_api.computer)                      # the folders of this computer, to choose where a project is created
+    app.include_router(legacy_api.router)                          # read-only view of projects in the old folder layout
     app.include_router(engineering_api.org_router)                # the design criteria of the organization
     app.include_router(deliverables_api.catalog_router)          # the documents each discipline delivers
     app.include_router(sheets_api.router)                         # the IRAM sheet and the pens of the organization

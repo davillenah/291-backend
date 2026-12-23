@@ -252,6 +252,14 @@ Van después de la disciplina eléctrica, salvo que una tarea eléctrica las nec
 - [ ] **PLG-04** **Probar el agente con un pliego real**: el HVAC de `incoming/` (Parte 4, Especificaciones Particulares) como caso de comparación.
 - [ ] **PLG-05** **Modo de guardado**: el agente puede escribir en el proyecto; confirmar que solo lo haga en `02-engineering/TECHNICAL_SPECS/` y nunca sobrescriba (hoy lo dice su prompt, no hay una restricción técnica).
 
+## Harness de disciplina (`HAR`) · [ADR-0033](architecture/decisions/ADR-0033-discipline-harnesses.md)
+- [x] (2026-12-22) **HAR-01** Backend: proyectos en carpeta única por cliente, disciplinas, cargas hacia `low-voltage`, cálculo, resultados y publicación.
+- [ ] **HAR-02** Unifilar, iluminación, tomacorrientes y planos calculados por los harness (`low-voltage`, `lighting`, `drawing`) en lugar de los motores de la plataforma.
+- [ ] **HAR-03** Frontend: directorio y disciplinas en «Nuevo proyecto», alimentación de cada tablero y pestaña con cálculo, faltantes y resultados del harness.
+- [ ] **HAR-04** Publicar las demás disciplinas desde la plataforma (hoy solo `low-voltage`). Depende de los harness: solo `291-lv-module` tiene la orden `export`; las demás dejan sus memorias en Markdown.
+- [x] (2026-12-22) **HAR-05** Completar desde la plataforma los datos que faltan en los `inputs` de cada harness: `GET` y `PUT` de `/harness/{discipline}/inputs/{module}` (qué falta y dónde, el esquema del harness, y nunca pisa lo que cambió otro). La pantalla va en `HAR-03`.
+- [x] (2026-12-22) **HAR-06** Complejidad de `projects/service.py` (`catalog`, `_scope_errors`, `_validate`, `create`) y regenerar el plugin `plan-drawing`: el gate ya fallaba antes de HAR-01.
+
 ## En espera / más adelante
 Nada de esto se hace hasta que el dueño lo pida.
 - [ ] **ARQ-38** **Fotos con OpenCV** (Apache-2.0, `opencv-python-headless`): corregir la perspectiva marcando 4 puntos, detectar líneas en cualquier ángulo (hoy una imagen solo lee muros horizontales, verticales y a 45°), normalizar sombras e iluminación. La escala de una foto sin escala escrita sale de una calibración manual (dos puntos y la distancia real). OCR opcional con Tesseract (Apache-2.0) para cotas y escala escrita. Los clientes entregan fotos, PDF o DWG, casi nunca IFC. (Arquitectura (`epc_arch`))

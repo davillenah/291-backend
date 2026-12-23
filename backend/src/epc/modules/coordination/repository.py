@@ -4,16 +4,17 @@ import re
 from pathlib import Path
 from typing import Any, List, Optional
 
+from epc.core import folders
 from epc.core.config import settings
 from epc.core.errors import Invalid
 from epc.core.fsutil import read_json, write_json
 
-ROOT = ("workspace", "02-engineering", "coordination")
+ROOT = ("02-engineering", "coordination")
 DISCIPLINE = re.compile(r"^[A-Za-z0-9_]{1,48}$")
 
 
 def base(d: Path) -> Path:
-    return d.joinpath(*ROOT)
+    return folders.workspace(d).joinpath(*ROOT)
 
 
 def read(d: Path, name: str, default: Any) -> Any:

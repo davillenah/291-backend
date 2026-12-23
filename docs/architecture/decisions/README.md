@@ -36,3 +36,4 @@ Format: `ADR-NNNN-title.md` with Status, Context, Decision, Consequences. A deci
 | [0030](ADR-0030-lighting-in-the-platform.md) | Lighting in the platform: backend module and plan-editor integration | Proposed |
 | [0031](ADR-0031-receptacles-engine.md) | Receptacles engine and its place in the platform | Accepted |
 | [0032](ADR-0032-single-2d-3d-model.md) | One model of the building, versioned as text; the 3D view is drawn from it and IFC is an output | Proposed |
+| [0033](ADR-0033-discipline-harnesses.md) | Projects made and calculated by the discipline harnesses | Accepted |

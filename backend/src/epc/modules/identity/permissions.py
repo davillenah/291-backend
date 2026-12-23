@@ -55,7 +55,7 @@ def subject_of(path: str, method: str, app_paths: Set[str], app_post_paths: Set[
         return "norms"
     if path.startswith("/api/identity/"):
         return "identity"
-    if path == "/api/app/org" or path.startswith("/api/app/org/"):
+    if (path + "/").startswith("/api/app/org/"):
         return "org"
     if OBSERVATIONS.match(path):
         return "observation"
@@ -63,9 +63,9 @@ def subject_of(path: str, method: str, app_paths: Set[str], app_post_paths: Set[
         return "app"
     if PLATFORM_PROJECT_ROUTES.match(path):
         return "console"
-    if path.startswith("/api/data/") or path == "/api/data":
+    if (path + "/").startswith("/api/data/"):
         return "orgdata"
-    if path == "/api/projects" or path.startswith("/api/projects/"):
+    if path in ("/api/folders", "/api/projects") or path.startswith("/api/projects/"):
         return "workspace"
     return "console"
 

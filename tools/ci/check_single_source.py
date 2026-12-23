@@ -20,7 +20,6 @@ ALLOWED = [
       "engine/titleblock/src/epc_titleblock/assets/client-logo-DAVH.png", "engine/titleblock/src/epc_titleblock/assets/provider-logo-DAVH.png", "assets/logo.png"},
      "sample logos: the generator reads one file per role (client / provider) and the sample uses the platform's own artwork for both"),
     ({"claude/plugins/aea-calc/LICENSE", "claude/plugins/iram-titleblock/LICENSE"}, "each plugin carries its own license text"),
-    ({"frontend/console/src/main.tsx", "frontend/web/src/main.tsx"}, "entry points of two applications (three imports and a render call)"),
 ]
 
 

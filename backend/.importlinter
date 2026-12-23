@@ -30,11 +30,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -76,11 +78,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -124,11 +128,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -170,11 +176,13 @@ source_modules =
     epc.modules.construction
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -216,11 +224,13 @@ source_modules =
     epc.modules.construction
     epc.modules.coordination
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -262,11 +272,13 @@ source_modules =
     epc.modules.construction
     epc.modules.coordination
     epc.modules.deliverables
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -298,6 +310,54 @@ layers =
     epc.modules.engineering.repository
     epc.modules.engineering.models
 
+[importlinter:contract:harness-encapsulated]
+name = harness: other modules use only its public interface
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    epc.modules.admin
+    epc.modules.backlog
+    epc.modules.billing
+    epc.modules.catalogs
+    epc.modules.construction
+    epc.modules.coordination
+    epc.modules.deliverables
+    epc.modules.engineering
+    epc.modules.identity
+    epc.modules.intake
+    epc.modules.issuing
+    epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
+    epc.modules.management
+    epc.modules.masterdata
+    epc.modules.norms
+    epc.modules.notifications
+    epc.modules.procurement
+    epc.modules.projects
+    epc.modules.quality
+    epc.modules.receptacles
+    epc.modules.registers
+    epc.modules.reporting
+    epc.modules.requirements
+    epc.modules.schedule
+    epc.modules.sheets
+    epc.modules.sld
+    epc.modules.wbs
+forbidden_modules =
+    epc.modules.harness.api
+    epc.modules.harness.service
+    epc.modules.harness.repository
+
+[importlinter:contract:harness-layers]
+name = harness: api -> service -> repository -> models
+type = layers
+layers =
+    epc.modules.harness.api
+    epc.modules.harness.service
+    epc.modules.harness.repository
+
 [importlinter:contract:identity-encapsulated]
 name = identity: other modules use only its public interface
 type = forbidden
@@ -311,10 +371,12 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -360,10 +422,12 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -406,10 +470,12 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -454,10 +520,12 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -502,10 +570,12 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -537,6 +607,52 @@ layers =
     epc.modules.layout.repository
     epc.modules.layout.models
 
+[importlinter:contract:legacy-encapsulated]
+name = legacy: other modules use only its public interface
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    epc.modules.admin
+    epc.modules.backlog
+    epc.modules.billing
+    epc.modules.catalogs
+    epc.modules.construction
+    epc.modules.coordination
+    epc.modules.deliverables
+    epc.modules.engineering
+    epc.modules.harness
+    epc.modules.identity
+    epc.modules.intake
+    epc.modules.issuing
+    epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.lighting
+    epc.modules.management
+    epc.modules.masterdata
+    epc.modules.norms
+    epc.modules.notifications
+    epc.modules.procurement
+    epc.modules.projects
+    epc.modules.quality
+    epc.modules.receptacles
+    epc.modules.registers
+    epc.modules.reporting
+    epc.modules.requirements
+    epc.modules.schedule
+    epc.modules.sheets
+    epc.modules.sld
+    epc.modules.wbs
+forbidden_modules =
+    epc.modules.legacy.api
+    epc.modules.legacy.service
+
+[importlinter:contract:legacy-layers]
+name = legacy: api -> service -> repository -> models
+type = layers
+layers =
+    epc.modules.legacy.api
+    epc.modules.legacy.service
+
 [importlinter:contract:lighting-encapsulated]
 name = lighting: other modules use only its public interface
 type = forbidden
@@ -550,11 +666,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.management
     epc.modules.masterdata
     epc.modules.norms
@@ -598,11 +716,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.masterdata
     epc.modules.norms
@@ -644,11 +764,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.norms
@@ -692,11 +814,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -738,11 +862,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -786,11 +912,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -834,11 +962,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -880,11 +1010,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -928,11 +1060,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -974,11 +1108,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -1022,11 +1158,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -1068,11 +1206,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata
@@ -1116,11 +1256,13 @@ source_modules =
     epc.modules.coordination
     epc.modules.deliverables
     epc.modules.engineering
+    epc.modules.harness
     epc.modules.identity
     epc.modules.intake
     epc.modules.issuing
     epc.modules.knowledge
     epc.modules.layout
+    epc.modules.legacy
     epc.modules.lighting
     epc.modules.management
     epc.modules.masterdata

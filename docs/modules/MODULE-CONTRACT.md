@@ -39,7 +39,7 @@ Books, standards, drawings and photos used to teach the module **never go into t
 Copy the whole folder into `incoming/<name>/` of the repository (or give it to the integration chat as it is). The integrator then:
 1. moves `src/epc_<name>` to `engine/<area>/src/` (engine part) and keeps its tests;
 2. writes the backend module `backend/src/epc/modules/<name>/` (api, service, repository, models, public) that calls the engine part as a job, stores results in the project (never outside it) and respects the organization of the project;
-3. places `web/src/Component.tsx` under `frontend/web/src/features/<name>/` and connects it to the API;
+3. places `web/src/Component.tsx` under `web/src/features/<name>/` of `291-frontend` and connects it to the API;
 4. adds the permission subject, the audit entries, the Spanish and English texts and, if it stores data, the migration;
 5. runs the platform's gate.
 A module is **ready to hand over** when: `SPEC.md` is complete, the tests pass on their own, the demo runs, `params.json` holds every setting, `knowledge/rules.json` holds every rule with its source, and `docs/` records the decisions.

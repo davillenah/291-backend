@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 from typing import Callable, Dict, List
 
+from epc.core import folders
+
 SVG_DIR = ("drawings", "svg")
 TEXT_AREAS = ("calc", "docs")
 TEXT_EXT = {".md", ".txt", ".csv", ".json", ".xlsx"}
@@ -15,7 +17,7 @@ MAX_ROWS, MAX_COLS = 300, 30
 
 
 def base(d: Path) -> Path:
-    return d / "workspace" / "02-engineering"
+    return folders.workspace(d) / "02-engineering"
 
 
 def scan(d: Path) -> List[Dict]:
