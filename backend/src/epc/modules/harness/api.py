@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from epc.modules.harness import service
+from epc.modules.harness import guidance, service
 from epc.modules.projects import public as projects
 
 # The disciplines of a project calculated by their harnesses (engineering roles, like the rest of /api/projects).
@@ -23,10 +23,21 @@ class InputsIn(BaseModel):
     data: dict
 
 
+class DataIn(BaseModel):
+    status: str                     # pending, received or not_applicable
+    note: str = ""
+
+
 @computer.get("/api/folders")
 def computer_folders(path: str = ""):
     """The folders of this computer, to choose where a project is created."""
     return service.computer_folders(path)
+
+
+@computer.get("/api/harnesses")
+def installed_harnesses():
+    """The harnesses of this installation (technical console)."""
+    return guidance.installed()
 
 
 @router.get("")
@@ -53,6 +64,21 @@ def run_discipline(client: str, code: str, discipline: str, body: RunIn = RunIn(
 @router.post("/{discipline}/publish")
 def publish_discipline(client: str, code: str, discipline: str):
     return service.publish(projects.get_project_dir(client, code), discipline)
+
+
+@router.get("/questions")
+def open_questions(client: str, code: str):
+    return guidance.questions(projects.get_project_dir(client, code))
+
+
+@router.get("/{discipline}/plan")
+def data_plan(client: str, code: str, discipline: str):
+    return guidance.plan(projects.get_project_dir(client, code), discipline)
+
+
+@router.put("/{discipline}/plan/{group}")
+def record_data(client: str, code: str, discipline: str, group: str, body: DataIn):
+    return guidance.record(projects.get_project_dir(client, code), discipline, group, body.status, body.note)
 
 
 @router.get("/{discipline}/missing")

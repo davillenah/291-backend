@@ -63,6 +63,11 @@ def harnesses() -> Dict[str, dict]:
     return {name: {"id": h["id"], "folder": h["folder"], "path": base / h["path"], "exists": (base / h["path"] / h["entry"]).is_file()} for name, h in registered.items()}
 
 
+def requirements() -> Dict[str, dict]:
+    """{harness: {discipline, modules: [{id, title, requires...}]}}: the list of requirements the coordinator generates from the harnesses."""
+    return (read_json(settings.coordinator_dir / "knowledge" / "requirements.json", {}) or {}).get("harnesses", {}) if enabled() else {}
+
+
 # ---- processes
 def _run(folder: Path, args: Sequence, timeout: int) -> subprocess.CompletedProcess:
     env = dict(os.environ, PYTHONIOENCODING="utf-8", PYTHONUTF8="1")
@@ -82,10 +87,11 @@ def message(res: subprocess.CompletedProcess) -> str:
     return re.sub(r"^error:\s*", "", lines[-1]) if lines else "the harness gave no message"
 
 
-def coordinator(command: str, *args: str) -> dict:
+def coordinator(command: str, *args: str, answers: Sequence[int] = (0,)):
+    """What a command of the coordinator prints as JSON. `check` and `ask` end with 1 when they have something to report, and what they print is still the answer: `answers` says so."""
     res = _run(settings.coordinator_dir, ["--json", command, *args], 120)
     try:
-        if res.returncode == 0:
+        if res.returncode in answers:
             return json.loads(res.stdout)
     except ValueError:
         pass
