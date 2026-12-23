@@ -4,6 +4,9 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+Fourth release: the electrical engineering of a project from the load list to its studies and diagrams, work over the plan, projects calculated by the discipline harnesses, and the screens in a repository of their own (`291-frontend`).
+
 ### Fixed
 - Two projects created at once no longer fail, and a request refused never removes the folder another one has just made.
 - A generation of a board cut by a restart is said to have failed (it stayed "running" for ever), and a board is "done" only when its studies are made too.
