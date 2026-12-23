@@ -9,6 +9,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 - Comments on what the client sent, and its attachments as downloads (HAR-12).
 
 ### Changed
+- The repository uses SHA-256: every commit has a new identifier. `291-console-ui` is retired (HAR-13).
 - The coordinator is called `291-coordinator`; `start-backend.bat` still finds a folder with its former name, `coordinator-harness`.
 
 ## [0.4.0] - 2026-12-23
