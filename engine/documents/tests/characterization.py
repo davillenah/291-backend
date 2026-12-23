@@ -142,7 +142,7 @@ def spec_cases():
         out["no_index_and_stray_files"] = {"result": clean(res, d), "markdown": clean(SV.generar_markdown(res), d)}
     finally:
         shutil.rmtree(d, ignore_errors=True)
-    out["missing_folder"] = attempt(SV.verificar_pliego, os.path.join(tempfile.gettempdir(), "no_such_spec_folder_xyz"))
+    out["missing_folder"] = clean(attempt(SV.verificar_pliego, os.path.join(tempfile.gettempdir(), "no_such_spec_folder_xyz")), tempfile.gettempdir()).replace("\\", "/")
     return out
 
 
@@ -307,7 +307,7 @@ def project_cases():
             out[name] = {"result": clean(res, d), "markdown": clean(DV.generar_markdown(res), d)}
         finally:
             shutil.rmtree(d, ignore_errors=True)
-    out["missing_folder"] = attempt(DV.verificar_proyecto, os.path.join(tempfile.gettempdir(), "no_such_project_folder_xyz"))
+    out["missing_folder"] = clean(attempt(DV.verificar_proyecto, os.path.join(tempfile.gettempdir(), "no_such_project_folder_xyz")), tempfile.gettempdir()).replace("\\", "/")
     out["format_checks"] = {
         "pandoc": DV.comprobar_formato_pandoc("# Titulo\n\nTexto con `codigo` y **negrita**.\n\n| A | B |\n|---|---|\n| 1 | 2 |\n"),
         "pandoc_bad": DV.comprobar_formato_pandoc("Titulo\n=====\n\n* item\n\n| A | B |\n| 1 | 2 |\n"),
