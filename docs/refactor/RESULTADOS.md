@@ -1,6 +1,6 @@
 # Resultados de la optimización con SOLID y patrones
 
-Rama `refactor/solid` (51 commits desde `9908bc2`), integrada en `dev` por fases con `--no-ff`. **No se subió nada a GitHub.**
+Rama `refactor/solid` (51 commits desde `64923ed`), integrada en `dev` por fases con `--no-ff`. **No se subió nada a GitHub.**
 El plan y el motivo de cada paso están en `PLAN_OPTIMIZACION.md`; los hallazgos que no se tocan, en `FINDINGS.md`.
 
 ## En una frase
@@ -22,7 +22,7 @@ que antes (lo prueban los archivos dorados, que no se modificaron para que pasen
 
 ## Métricas
 
-Antes = commit `9908bc2`; después = final de la rama. Ambas se midieron con las mismas herramientas (la primera línea base no medía seis módulos con marca de orden de bytes; se corrigió y se volvió a medir).
+Antes = commit `64923ed`; después = final de la rama. Ambas se midieron con las mismas herramientas (la primera línea base no medía seis módulos con marca de orden de bytes; se corrigió y se volvió a medir).
 
 | Métrica | Antes | Después |
 |---|---|---|
@@ -71,7 +71,7 @@ Los archivos de métricas completos: `metrics_before.json` y `metrics_after.json
 Ninguna prueba de caracterización ni archivo dorado se modificó para que pase. Estos son los cambios a pruebas, todos por detalles internos o por un dato volátil:
 
 1. `test_company_registration.py`: fijaba `RESEND_SECONDS` y `CODE_ATTEMPTS` sobre `identity.service`; ahora los fija sobre `identity.registration`, donde viven tras dividir el módulo (B7).
-2. `engine/drawing/tests/characterization.py`: la hoja imprime la fecha del día (dd/mm/aaaa) y los hashes escritos el 25/10 fallaron el 26/10. Se normalizó la fecha como los demás datos volátiles y se comprobó que el código previo a la refactorización (`4aae771`) da exactamente el mismo archivo dorado que el actual.
+2. `engine/drawing/tests/characterization.py`: la hoja imprime la fecha del día (dd/mm/aaaa) y los hashes escritos el 25/10 fallaron el 26/10. Se normalizó la fecha como los demás datos volátiles y se comprobó que el código previo a la refactorización (`7c22b42`) da exactamente el mismo archivo dorado que el actual.
 3. `engine/calc/tests`: la grilla de ampacidad se amplió (grupos de 2, 3 y 8 circuitos) antes de B2; las 256 filas anteriores quedan idénticas dentro de las 640 nuevas, y la prueba de forma de la grilla sigue ese tamaño.
 4. `i18n.test.tsx`: lee los diccionarios importando `dict/es.ts` y `dict/en.ts` en lugar de analizar el código fuente.
 

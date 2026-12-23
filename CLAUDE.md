@@ -1,6 +1,6 @@
 # 291-backend (EPC-291) — guía para sesiones de Claude
 
-- **Tres repositorios, una carpeta por cada uno:** `291-frontend` (pantallas), `291-backend` (este: API, base de datos y motores) y `291-console-ui` (consola de los harness). Los **proyectos no van en ninguno**: viven en la carpeta de proyectos del coordinador (`00-projects-harness` en desarrollo, `Documents\291-projects` en producción).
+- **Dos repositorios, una carpeta por cada uno:** `291-frontend` (pantallas) y `291-backend` (este: API, base de datos y motores). El coordinador de los harness es `291-coordinator`. Los **proyectos no van en ninguno**: viven en la carpeta de proyectos del coordinador (`00-projects-harness` en desarrollo, `Documents\291-projects` en producción).
 
 - **Qué es:** plataforma EPC de ingeniería automatizada (engine Python + backend FastAPI + plugins de Claude). Visión y estado: `README.md`, `CHANGELOG.md`, `docs/architecture/decisions/` (ADR).
 - **Capa Claude:** plugins, skills y agentes versionados viven en `claude/` (registro: `claude/plugins/registry.json`, regenerar con `python tools/build/epc_build.py registry`). `.claude/` es configuración local ignorada por git.

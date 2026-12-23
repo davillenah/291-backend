@@ -263,7 +263,7 @@ Van después de la disciplina eléctrica, salvo que una tarea eléctrica las nec
 - [ ] **HAR-10** De `291-console-ui`: solicitudes de proyecto. Un miembro pide un proyecto y el administrador de la organización lo aprueba o lo rechaza. Hoy cualquier miembro crea proyectos directamente. **(Dueño decide)** si se le quita ese permiso.
 - [ ] **HAR-11** De `291-console-ui`: biblioteca de símbolos con propuestas de las organizaciones y revisión de la plataforma. Los símbolos de la consola ya están en `engine/symbols`, la única biblioteca (ADR-0012), que es código versionado con sus bloques DXF. **(Dueño decide)** cómo entra en ella un símbolo aprobado.
 - [x] (2026-12-23) **HAR-12** De `291-console-ui`: comentarios en lo que envía el cliente (Datos de entrada) y descarga de sus adjuntos.
-- [ ] **HAR-13** Archivar `291-console-ui` cuando se decidan `HAR-10` y `HAR-11`. Sus cuentas, empresas y registro de actividad no se pasan: la plataforma ya los tiene.
+- [x] (2026-12-23) **HAR-13** Retirar `291-console-ui`. Su código queda guardado en un paquete de git en el equipo del dueño, por si hace falta para `HAR-10` y `HAR-11`. Sus cuentas, empresas y registro de actividad no se pasan: la plataforma ya los tiene.
 - [x] (2026-12-22) **HAR-05** Completar desde la plataforma los datos que faltan en los `inputs` de cada harness: `GET` y `PUT` de `/harness/{discipline}/inputs/{module}` (qué falta y dónde, el esquema del harness, y nunca pisa lo que cambió otro). La pantalla va en `HAR-03`.
 - [x] (2026-12-22) **HAR-06** Complejidad de `projects/service.py` (`catalog`, `_scope_errors`, `_validate`, `create`) y regenerar el plugin `plan-drawing`: el gate ya fallaba antes de HAR-01.
 

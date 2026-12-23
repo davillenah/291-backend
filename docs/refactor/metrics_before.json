@@ -196,5 +196,5 @@
   "engine-drawing": 43.75,
   "engine-documents": 69.91
  },
- "note": "Pre-refactoring commit 9908bc2 measured with the final tools (the first baseline.json did not measure six modules with a byte order mark)."
+ "note": "Pre-refactoring commit 64923ed measured with the final tools (the first baseline.json did not measure six modules with a byte order mark)."
 }
