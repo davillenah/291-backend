@@ -83,10 +83,14 @@ def _hashed(p):
             and not any(x.endswith(".egg-info") for x in p.parts))
 
 
+def _any_system_order(p):
+    """The order Windows gives, on every system: Linux tells capitals apart, and the same sources would have another hash there."""
+    return [x.lower() for x in p.parts]
+
+
 def tree_hash(d):
     h = hashlib.sha256()
-    # in the order Windows gives, on every system: Linux tells capitals apart, and the same sources would have another hash there
-    for f in sorted((p for p in d.rglob("*") if _hashed(p)), key=lambda p: [x.lower() for x in p.relative_to(d).parts]):
+    for f in sorted((p for p in d.rglob("*") if _hashed(p)), key=_any_system_order):
         h.update(str(f.relative_to(d)).replace("\\", "/").encode())
         h.update(f.read_bytes())
     return h.hexdigest()[:16]
