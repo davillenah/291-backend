@@ -2,7 +2,7 @@
 
 Environment: EPC_ROLE (user|admin), EPC_ENV (dev|production), EPC_PROJECTS, EPC_DEV_KNOWLEDGE,
 EPC_DATA, EPC_USER, EPC_ORG, EPC_REPO (repository root when the package is not run from a checkout),
-EPC_COORDINATOR (folder of coordinator-harness: projects are created and calculated by the discipline harnesses; empty = off), EPC_HARNESS_PYTHON (the Python they run with),
+EPC_COORDINATOR (folder of 291-coordinator: projects are created and calculated by the discipline harnesses; empty = off), EPC_HARNESS_PYTHON (the Python they run with),
 EPC_FOLDER_BROWSER (on|off: choosing the folder of a project among those of this computer; off in production unless said),
 EPC_DATABASE_URL, EPC_AUTH (simulated|required; production defaults to required), EPC_SIGNUP (closed|open),
 EPC_SESSION_HOURS, EPC_COOKIE_SECURE (1 behind HTTPS), EPC_PUBLIC_URL (customer app address, for invitation links and provider redirects),

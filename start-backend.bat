@@ -5,6 +5,7 @@ setlocal
 cd /d "%~dp0"
 if exist "local\env.bat" call "local\env.bat"
 if not defined EPC_ROLE set "EPC_ROLE=admin"
+if not defined EPC_COORDINATOR if exist "%~dp0..\291-coordinator\harness.py" set "EPC_COORDINATOR=%~dp0..\291-coordinator"
 if not defined EPC_COORDINATOR if exist "%~dp0..\coordinator-harness\harness.py" set "EPC_COORDINATOR=%~dp0..\coordinator-harness"
 if not exist ".venv\Scripts\python.exe" (
   python -m venv .venv || exit /b 1

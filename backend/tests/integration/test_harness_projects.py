@@ -30,6 +30,16 @@ if a[0] == "new-project":
         (Path(__file__).parent.parent / "projects").mkdir(exist_ok=True)
         (Path(__file__).parent.parent / "projects" / ".projects.json").write_text(json.dumps([str(d)]))
     print(json.dumps({"id": a[1]}))
+elif a[0] == "check":
+    print(json.dumps({"ok": False, "missing": ["291-hvac-module"], "majors": {}}))
+    sys.exit(1)
+elif a[0] == "list":
+    print(json.dumps([{"id": "291-lv-module", "discipline": "low-voltage", "exists": True, "contract": "1.0", "profiles": []}]))
+elif a[0] == "overview":
+    print(json.dumps({"id": a[1], "pending": [{"id": "P-001", "title": "Confirmar la tarifa", "body": ""}]}))
+elif a[0] == "ask":
+    print(json.dumps([{"asking": "es/low-voltage", "request": "loads.boards", "reason": "", "status": "gap", "harness": "", "profile": "", "candidates": []}]))
+    sys.exit(1)
 '''
 HARNESS = '''
 import json, sys
@@ -303,6 +313,43 @@ class TestCalculate(HarnessCase):
     def test_start_another_discipline(self):
         self.assertEqual(self.c.post(f"{self.URL}/disciplines", json={"discipline": "hvac"}).status_code, 409)
         self.assertEqual(self.c.post(f"{self.URL}/disciplines", json={"discipline": "none"}).status_code, 422)
+
+
+class TestGuidance(HarnessCase):
+    URL = "/api/projects/FORD/HVAC-1/harness"
+
+    def setUp(self):
+        super().setUp()
+        self.create()
+        (self.root / "coordinator" / "knowledge").mkdir()
+        (self.root / "coordinator" / "knowledge" / "requirements.json").write_text(json.dumps({"harnesses": {"291-lv-module": {"discipline": "low-voltage", "modules": [
+            {"id": "load-schedule", "title": "Load schedule", "requires": ["loads.circuits", "site.project"]}, {"id": "voltage-drop", "requires": ["loads.circuits"]}]}}}))
+
+    def test_the_harnesses_of_the_installation(self):
+        got = self.c.get("/api/harnesses").json()
+        self.assertEqual((got["enabled"], got["ok"], got["missing"], [h["id"] for h in got["harnesses"]]), (True, False, ["291-hvac-module"], ["291-lv-module"]))
+        settings.role = "user"
+        self.assertEqual(self.c.get("/api/harnesses").status_code, 403)
+        settings.role, settings.coordinator_dir = "admin", None
+        self.assertEqual(self.c.get("/api/harnesses").json()["enabled"], False)
+
+    def test_the_questions_between_disciplines_are_an_answer_and_not_a_failure(self):
+        got = self.c.get(f"{self.URL}/questions").json()
+        self.assertEqual(([q["request"] for q in got["questions"]], [p["title"] for p in got["pending"]]), (["loads.boards"], ["Confirmar la tarifa"]))
+
+    def test_the_data_plan_says_what_each_module_waits_for(self):
+        got = self.c.get(f"{self.URL}/low-voltage/plan").json()
+        self.assertEqual([(g["group"], g["status"]) for g in got["groups"]], [("loads.circuits", "pending"), ("site.project", "pending")])
+        r = self.c.put(f"{self.URL}/low-voltage/plan/loads.circuits", json={"status": "received", "note": "Planilla del cliente"})
+        self.assertEqual(r.status_code, 200, r.text)
+        self.assertEqual([(m["id"], m["waiting"]) for m in r.json()["modules"]], [("load-schedule", ["site.project"]), ("voltage-drop", [])])
+        self.assertEqual(self.c.get(f"{self.URL}/low-voltage/plan").json()["groups"][0]["note"], "Planilla del cliente")
+
+    def test_what_is_not_in_the_plan_is_refused(self):
+        for group, body, field in (("other.thing", {"status": "received"}, "group"), ("site.project", {"status": "maybe"}, "status"), ("site.project", {"status": "received", "note": "x" * 301}, "note")):
+            r = self.c.put(f"{self.URL}/low-voltage/plan/{group}", json=body)
+            self.assertEqual((r.status_code, list(r.json()["detail"]["errors"])), (422, [field]))
+        self.assertEqual(self.c.get(f"{self.URL}/hvac/plan").status_code, 404)
 
 
 if __name__ == "__main__":
