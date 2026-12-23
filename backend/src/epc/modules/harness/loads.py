@@ -76,15 +76,27 @@ def _boards(schedule: dict, boards: List[dict], rows: List[dict], state: dict) -
     return out + _keep(list(old.values()), "id", set(state["boards"]), {b["name"] for b in boards})
 
 
+def _fed_from(b: dict, now: Optional[str], names: set, given: Dict[str, str]) -> Optional[str]:
+    """Where a board is fed from: what the list says. A source taken out of the list is to be filled in again; one the engineer wrote in the harness stays."""
+    if b.get("fed_from"):
+        return b["fed_from"] if b["fed_from"] in names else ""                 # for the harness, empty is the origin of the installation: a source outside the list
+    return None if b["name"] in given and given[b["name"]] == now else now
+
+
+def _given(boards: List[dict]) -> Dict[str, str]:
+    """The sources the list gave to the harness, to know them from the ones the engineer writes there."""
+    names = {b["name"] for b in boards}
+    return {b["name"]: _fed_from(b, None, names, {}) or "" for b in boards if b.get("fed_from")}
+
+
 def _incomers(data: dict, boards: List[dict], state: dict) -> List[dict]:
     names = {b["name"] for b in boards}
     old = _named(data.get("incomers"), "circuit")
     out = []
     for b in boards:
         x = {**copy.deepcopy(old.get(b["name"]) or state["blank"]["incomer"]), "circuit": b["name"]}
-        if b.get("fed_from"):
-            x["fed_from"] = b["fed_from"] if b["fed_from"] in names else ""           # for the harness, empty is the origin of the installation: a source outside the list
-        out.append(x)
+        source = _fed_from(b, x.get("fed_from"), names, state.get("fed", {}))
+        out.append(x if source == x.get("fed_from") else {**x, "fed_from": source})
     return out + _keep(list(old.values()), "circuit", set(state["boards"]), names)
 
 
@@ -135,7 +147,7 @@ def write(d: Path, folder: Path, boards: List[dict], rows: List[dict]) -> dict:
     data["feeders"]["feeders"] = _feeders(data["feeders"], rows, state)
     for k, content in data.items():
         write_json(_file(folder, k), content)
-    write_json(folders.home(d) / STATE, {**state, "boards": [b["name"] for b in boards], "loads": [r["tag"] for r in rows]})
+    write_json(folders.home(d) / STATE, {**state, "boards": [b["name"] for b in boards], "loads": [r["tag"] for r in rows], "fed": _given(boards)})
     return {"without_power": _without_power(data["schedule"])}
 
 

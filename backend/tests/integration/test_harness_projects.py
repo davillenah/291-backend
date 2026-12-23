@@ -177,6 +177,7 @@ class TestInputs(HarnessCase):
         r = self.c.put(self.URL, json={"version": seen["version"], "data": {**seen["data"], "main_simultaneity": 0.8}})          # the values left empty are not an error
         self.assertEqual(r.status_code, 200, r.text)
         self.assertNotIn("main_simultaneity", r.json()["missing"])
+        self.assertIn("load-schedule", self.c.get("/api/projects/FORD/HVAC-1/harness/low-voltage/missing").json()["inputs"])          # complete or not, it can be opened
         self.assertEqual(self.inputs("load-schedule")["main_simultaneity"], 0.8)
         self.assertTrue(self.c.post("/api/projects/FORD/HVAC-1/harness/low-voltage/run").json()["ok"])
 
@@ -222,6 +223,18 @@ class TestLoads(HarnessCase):
         self.assertEqual((circuits["H-01"]["power_w"], circuits["H-01"]["power_factor"]), (16000, 0.8))
         self.put_loads([{**LOAD, "tag": "H-01", "load": "20", "unit": "A"}], BOARDS)
         self.assertIsNone(self.inputs("load-schedule")["boards"][1]["circuits"][0]["power_w"])          # a power that no longer follows is not left behind
+
+    def test_a_source_taken_out_of_the_list_is_to_be_filled_in_again(self):
+        self.put_loads([LOAD], BOARDS)
+        without = [{"name": b["name"], "status": "new"} for b in BOARDS]
+        self.put_loads([LOAD], without)
+        self.assertEqual([x["fed_from"] for x in self.inputs("board-incomers")["incomers"]], [None, None])
+        f = self.d / ".harness" / "es" / "low-voltage" / "inputs" / "board-incomers.json"
+        data = self.inputs("board-incomers")
+        data["incomers"][1]["fed_from"] = "TS-AC-G"
+        f.write_text(json.dumps(data), encoding="utf-8")
+        self.put_loads([LOAD], without)
+        self.assertEqual(self.inputs("board-incomers")["incomers"][1]["fed_from"], "TS-AC-G")          # what the engineer wrote in the harness stays
 
     def test_a_load_without_length_adds_no_feeder(self):
         self.put_loads([{**LOAD, "length": "0"}], BOARDS)
