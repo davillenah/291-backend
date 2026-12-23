@@ -19,6 +19,10 @@ def next_id(d: Path) -> str:
     return f"INT-{(max(nums) + 1) if nums else 1:04d}"
 
 
+def attachment(d: Path, intake_id: str, name: str) -> Path:
+    return intake_dir(d) / "files" / intake_id / name
+
+
 def save_attachment(d: Path, intake_id: str, name: str, data: bytes) -> None:
     target = intake_dir(d) / "files" / intake_id
     target.mkdir(parents=True, exist_ok=True)
