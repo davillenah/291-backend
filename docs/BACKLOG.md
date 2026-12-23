@@ -255,7 +255,8 @@ Van después de la disciplina eléctrica, salvo que una tarea eléctrica las nec
 ## Harness de disciplina (`HAR`) · [ADR-0033](architecture/decisions/ADR-0033-discipline-harnesses.md)
 - [x] (2026-12-22) **HAR-01** Backend: proyectos en carpeta única por cliente, disciplinas, cargas hacia `low-voltage`, cálculo, resultados y publicación.
 - [ ] **HAR-02** Unifilar, iluminación, tomacorrientes y planos calculados por los harness (`low-voltage`, `lighting`, `drawing`) en lugar de los motores de la plataforma.
-- [ ] **HAR-03** Frontend: directorio y disciplinas en «Nuevo proyecto», alimentación de cada tablero y pestaña con cálculo, faltantes y resultados del harness.
+- [x] (2026-12-23) **HAR-03** Frontend: directorio y disciplinas en «Nuevo proyecto», alimentación de cada tablero y pestaña «Cálculos» con datos que faltan, cálculo, resultados, memorias y publicación del harness.
+- [ ] **HAR-07** Rótulos en español de los campos de `inputs` de las disciplinas que no son baja tensión ni climatización: hoy la pestaña «Cálculos» los muestra con su nombre en inglés, porque los esquemas de los harness no traen título.
 - [ ] **HAR-04** Publicar las demás disciplinas desde la plataforma (hoy solo `low-voltage`). Depende de los harness: solo `291-lv-module` tiene la orden `export`; las demás dejan sus memorias en Markdown.
 - [x] (2026-12-22) **HAR-05** Completar desde la plataforma los datos que faltan en los `inputs` de cada harness: `GET` y `PUT` de `/harness/{discipline}/inputs/{module}` (qué falta y dónde, el esquema del harness, y nunca pisa lo que cambió otro). La pantalla va en `HAR-03`.
 - [x] (2026-12-22) **HAR-06** Complejidad de `projects/service.py` (`catalog`, `_scope_errors`, `_validate`, `create`) y regenerar el plugin `plan-drawing`: el gate ya fallaba antes de HAR-01.

@@ -12,6 +12,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ### Added
 - The inputs of each module of a discipline harness are read and completed through the API (HAR-05).
+- `missing` of a harness also names the modules whose inputs are complete, so they can be corrected; a source of a board taken out of the load list is left to be filled in again (HAR-03).
 
 ### Changed
 - The gate runs its suites among several processes.

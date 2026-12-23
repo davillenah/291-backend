@@ -34,8 +34,17 @@ def empty_values(value) -> int:
     return int(value is None)
 
 
+def _inputs(folder: Path) -> List[Path]:
+    return sorted((_data(folder) / "inputs").glob("*.json"))
+
+
+def input_modules(folder: Path) -> List[str]:
+    """The modules that ask for data, complete or not: what is complete can still be corrected."""
+    return [f.stem for f in _inputs(folder)]
+
+
 def missing(folder: Path) -> dict:
-    counts = {f.stem: empty_values(read_json(f, {})) for f in sorted((_data(folder) / "inputs").glob("*.json"))}
+    counts = {f.stem: empty_values(read_json(f, {})) for f in _inputs(folder)}
     return {k: n for k, n in counts.items() if n}
 
 

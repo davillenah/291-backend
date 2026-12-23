@@ -130,8 +130,9 @@ def document(d: Path, discipline: str, name: str) -> dict:
 
 
 def missing(d: Path, discipline: str) -> dict:
-    counts = repository.missing(folder_of(d, discipline))
-    return {"discipline": discipline, "total": sum(counts.values()), "modules": counts}
+    folder = folder_of(d, discipline)
+    counts = repository.missing(folder)
+    return {"discipline": discipline, "total": sum(counts.values()), "modules": counts, "inputs": repository.input_modules(folder)}
 
 
 def module_inputs(d: Path, discipline: str, module: str) -> dict:
