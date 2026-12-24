@@ -4,6 +4,9 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-24
+The whole symbol library comes from the DXF masters of `291-dwg-module`.
+
 ### Added
 - Six provisional single-line symbols from `291-dwg-module`, boxes with their initials: insulation monitoring device, PV blocking diode, string combiner box, power optimizer, rapid shutdown and RCMU. They have no multi-line drawing yet.
 

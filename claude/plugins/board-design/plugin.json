@@ -1,6 +1,6 @@
 {
   "id": "board-design",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "kind": "workflow",
   "description": "Designs a low-voltage board end to end: the project's design criteria govern the circuit calculation (epc_aea90364) and that calculation feeds the single-line (SLD) and multi-line (MLD) diagrams on IRAM sheets (SVG, DXF, PDF).",
   "discipline": [
@@ -13,8 +13,8 @@
     "aea-calc": "^1.8.1",
     "dxf-output": "^0.1.0",
     "iram-titleblock": "^0.5.4",
-    "mld": "^0.2.3",
-    "sld": "^0.1.5"
+    "mld": "^0.2.4",
+    "sld": "^0.1.6"
   },
   "consumes": [
     "DesignCriteria",
