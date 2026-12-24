@@ -377,9 +377,9 @@ class TestLoadChain(unittest.TestCase):
         self.assertIn('data-sid="lv_mccb_lsig_drawout" data-tag="C01" data-idx="0"', self.drawn())
         disp = next(r for r in self.c.get(f"{sld}/calculation?board={bid}").json()["rows"] if r["tag"] == "C01")["disp"]
         self.assertIn("MCCB LSIG DRAWOUT", disp)                                                    # the designation follows the symbol
-        again = self.c.put(f"{sld}/symbol?board={bid}", json={"circuit": "C01", "index": 0, "had": "lv_mccb_lsig_drawout", "symbol": "lv_mccb_motorized"}).json()          # a second change, from the one the drawing shows now
-        self.assertEqual(again["symbols"], {f"0:{had}": "lv_mccb_motorized"})                      # it is still kept against the standard symbol
-        self.c.put(f"{sld}/symbol?board={bid}", json={"circuit": "C01", "index": 0, "had": "lv_mccb_motorized", "symbol": ""})        # the standard one back
+        again = self.c.put(f"{sld}/symbol?board={bid}", json={"circuit": "C01", "index": 0, "had": "lv_mccb_lsig_drawout", "symbol": "lv_mccb_lsig_motorized"}).json()          # a second change, from the one the drawing shows now
+        self.assertEqual(again["symbols"], {f"0:{had}": "lv_mccb_lsig_motorized"})                      # it is still kept against the standard symbol
+        self.c.put(f"{sld}/symbol?board={bid}", json={"circuit": "C01", "index": 0, "had": "lv_mccb_lsig_motorized", "symbol": ""})        # the standard one back
         self.assertEqual(jobs.generate(self.d, wait=True, diagrams="sld", bid=bid, refresh=True)["state"], "done")
         self.assertIn(f'data-sid="{had}" data-tag="C01" data-idx="0"', self.drawn())
 

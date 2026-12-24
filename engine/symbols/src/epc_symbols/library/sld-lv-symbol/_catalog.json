@@ -3428,8 +3428,8 @@
       ]
     },
     {
-      "id": "lv_mccb_drawout",
-      "file": "291_E_LV_SLD_IEC60617_mccb_drawout.svg",
+      "id": "lv_mccb_basic_drawout",
+      "file": "291_E_LV_SLD_IEC60617_mccb_basic_drawout.svg",
       "name_es": "Interruptor de caja moldeada MCCB extraíble",
       "name_en": "Moulded-case circuit breaker (MCCB), drawout",
       "tags": [
@@ -3437,10 +3437,10 @@
         "interruptor",
         "extraible"
       ],
-      "description": "Interruptor de caja moldeada MCCB extraíble: símbolo generado por script a partir de la familia mccb. Falta revisión normativa.",
+      "description": "Interruptor de caja moldeada MCCB extraíble. Dibujado en el DXF maestro de 291-dwg-module.",
       "origin": "generated",
-      "source": "Generado con tools/build_entries (familia SLD/MLD existente)",
-      "notes": "Entrada generada automáticamente. Revisar referencia IEC 60617 y textos.",
+      "source": "DXF maestro de 291-dwg-module",
+      "notes": null,
       "size": {
         "w": 50.5,
         "h": 43.85
@@ -3524,6 +3524,290 @@
         "lv_mccb_drawout_3p_mld",
         "lv_mccb_drawout_4p_mld"
       ]
+    },
+    {
+      "id": "lv_mccb_basic_motorized",
+      "file": "291_E_LV_SLD_IEC60617_mccb_basic_motorized.svg",
+      "name_es": "Interruptor de caja moldeada MCCB motorizado",
+      "name_en": "Moulded-case circuit breaker (MCCB), motor-operated",
+      "tags": [
+        "MCCB",
+        "interruptor",
+        "motorizado"
+      ],
+      "description": "Interruptor de caja moldeada MCCB motorizado. Dibujado en el DXF maestro de 291-dwg-module.",
+      "origin": "generated",
+      "source": "DXF maestro de 291-dwg-module",
+      "notes": null,
+      "size": {
+        "w": 50.5,
+        "h": 43.85
+      },
+      "viewBox": {
+        "x": -38.525,
+        "y": -1.6,
+        "w": 50.5,
+        "h": 43.85
+      },
+      "ports": [
+        {
+          "id": "top",
+          "x": 0.0,
+          "y": 0.0,
+          "dir": "up"
+        },
+        {
+          "id": "bottom",
+          "x": 0.0,
+          "y": 35.0,
+          "dir": "down"
+        }
+      ],
+      "fixed_texts": [
+        "I>>",
+        "I>",
+        "MCCB",
+        "M"
+      ],
+      "label_slots": [
+        {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "-Q1",
+          "x": -14.525,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
+        {
+          "key": "rated_current",
+          "placeholder": "{rated_current}",
+          "example": "63 A",
+          "x": -14.525,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "breaking_capacity",
+          "placeholder": "{breaking_capacity}",
+          "example": "10 kA",
+          "x": -14.525,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "trip_unit",
+          "placeholder": "{trip_unit}",
+          "example": "TM/ETU",
+          "x": -14.525,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -14.525,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
+        }
+      ],
+      "diagram_type": "SLD",
+      "mld_equivalent": []
+    },
+    {
+      "id": "lv_mccb_basic_motorized_drawout",
+      "file": "291_E_LV_SLD_IEC60617_mccb_basic_motorized_drawout.svg",
+      "name_es": "Interruptor de caja moldeada MCCB motorizado extraíble",
+      "name_en": "Moulded-case circuit breaker (MCCB), motor-operated, drawout",
+      "tags": [
+        "MCCB",
+        "interruptor",
+        "motorizado",
+        "extraible"
+      ],
+      "description": "Interruptor de caja moldeada MCCB motorizado extraíble. Dibujado en el DXF maestro de 291-dwg-module.",
+      "origin": "generated",
+      "source": "DXF maestro de 291-dwg-module",
+      "notes": null,
+      "size": {
+        "w": 50.5,
+        "h": 43.85
+      },
+      "viewBox": {
+        "x": -38.525,
+        "y": -1.6,
+        "w": 50.5,
+        "h": 43.85
+      },
+      "ports": [
+        {
+          "id": "top",
+          "x": 0.0,
+          "y": 0.0,
+          "dir": "up"
+        },
+        {
+          "id": "bottom",
+          "x": 0.0,
+          "y": 35.0,
+          "dir": "down"
+        }
+      ],
+      "fixed_texts": [
+        "I>>",
+        "I>",
+        "MCCB",
+        "M"
+      ],
+      "label_slots": [
+        {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "-Q1",
+          "x": -14.525,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
+        {
+          "key": "rated_current",
+          "placeholder": "{rated_current}",
+          "example": "63 A",
+          "x": -14.525,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "breaking_capacity",
+          "placeholder": "{breaking_capacity}",
+          "example": "10 kA",
+          "x": -14.525,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "trip_unit",
+          "placeholder": "{trip_unit}",
+          "example": "TM/ETU",
+          "x": -14.525,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -14.525,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
+        }
+      ],
+      "diagram_type": "SLD",
+      "mld_equivalent": []
+    },
+    {
+      "id": "lv_mccb_lsig",
+      "file": "291_E_LV_SLD_IEC60617_mccb_lsig.svg",
+      "name_es": "Interruptor de caja moldeada MCCB con unidad LSIG",
+      "name_en": "Moulded-case circuit breaker (MCCB), with LSIG trip unit",
+      "tags": [
+        "MCCB",
+        "interruptor",
+        "LSIG"
+      ],
+      "description": "Interruptor de caja moldeada MCCB con unidad LSIG. Dibujado en el DXF maestro de 291-dwg-module.",
+      "origin": "generated",
+      "source": "DXF maestro de 291-dwg-module",
+      "notes": null,
+      "size": {
+        "w": 50.5,
+        "h": 43.85
+      },
+      "viewBox": {
+        "x": -38.525,
+        "y": -1.6,
+        "w": 50.5,
+        "h": 43.85
+      },
+      "ports": [
+        {
+          "id": "top",
+          "x": 0.0,
+          "y": 0.0,
+          "dir": "up"
+        },
+        {
+          "id": "bottom",
+          "x": 0.0,
+          "y": 35.0,
+          "dir": "down"
+        }
+      ],
+      "fixed_texts": [
+        "I>>",
+        "I>>>",
+        "I>",
+        "I>>",
+        "MCCB"
+      ],
+      "label_slots": [
+        {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "-Q1",
+          "x": -14.525,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
+        {
+          "key": "rated_current",
+          "placeholder": "{rated_current}",
+          "example": "63 A",
+          "x": -14.525,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "breaking_capacity",
+          "placeholder": "{breaking_capacity}",
+          "example": "10 kA",
+          "x": -14.525,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "trip_unit",
+          "placeholder": "{trip_unit}",
+          "example": "TM/ETU",
+          "x": -14.525,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -14.525,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
+        }
+      ],
+      "diagram_type": "SLD",
+      "mld_equivalent": []
     },
     {
       "id": "lv_mccb_lsig_drawout",
@@ -3622,17 +3906,19 @@
       "mld_equivalent": []
     },
     {
-      "id": "lv_mccb_motorized",
-      "file": "291_E_LV_SLD_IEC60617_mccb_motorized.svg",
-      "name_es": "Interruptor de caja moldeada MCCB (LSIG, motorizado)",
-      "name_en": "Moulded-case circuit breaker (MCCB), motor-operated",
-      "description": "MCCB con funciones I>, I>>, I>>>, I>> y motor (M).",
+      "id": "lv_mccb_lsig_motorized",
+      "file": "291_E_LV_SLD_IEC60617_mccb_lsig_motorized.svg",
+      "name_es": "Interruptor de caja moldeada MCCB con unidad LSIG, motorizado",
+      "name_en": "Moulded-case circuit breaker (MCCB), with LSIG trip unit, motor-operated",
+      "description": "Interruptor de caja moldeada MCCB con unidad LSIG, motorizado. Dibujado en el DXF maestro de 291-dwg-module.",
       "tags": [
         "MCCB",
-        "interruptor"
+        "interruptor",
+        "LSIG",
+        "motorizado"
       ],
       "origin": "extracted",
-      "source": "Lámina 2 (108-2026-SOXXXXXX-E-DU-002)",
+      "source": "DXF maestro de 291-dwg-module",
       "notes": null,
       "size": {
         "w": 79.442,
@@ -3668,31 +3954,49 @@
       ],
       "label_slots": [
         {
-          "key": "manufacturer",
-          "placeholder": "{manufacturer}",
-          "example": "Sch. Electric",
-          "x": -19.559,
-          "y": 13.265,
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "TAG-01",
+          "x": -26.451,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "rated_current",
           "placeholder": "{rated_current}",
           "example": "800 A",
-          "x": -19.569,
-          "y": 24.471,
+          "x": -26.451,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "breaking_capacity",
           "placeholder": "{breaking_capacity}",
           "example": "50 kA",
-          "x": -19.559,
-          "y": 30.706,
+          "x": -26.451,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "trip_unit",
+          "placeholder": "{trip_unit}",
+          "example": "TM/ETU",
+          "x": -26.451,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Sch. Electric",
+          "x": -26.451,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD",
@@ -3704,20 +4008,21 @@
       ]
     },
     {
-      "id": "lv_mccb_motorized_drawout",
-      "file": "291_E_LV_SLD_IEC60617_mccb_motorized_drawout.svg",
-      "name_es": "Interruptor de caja moldeada MCCB motorizado extraíble",
-      "name_en": "Moulded-case circuit breaker (MCCB), motor-operated, drawout",
+      "id": "lv_mccb_lsig_motorized_drawout",
+      "file": "291_E_LV_SLD_IEC60617_mccb_lsig_motorized_drawout.svg",
+      "name_es": "Interruptor de caja moldeada MCCB con unidad LSIG, motorizado extraíble",
+      "name_en": "Moulded-case circuit breaker (MCCB), with LSIG trip unit, motor-operated, drawout",
       "tags": [
         "MCCB",
         "interruptor",
+        "LSIG",
         "motorizado",
         "extraible"
       ],
-      "description": "Interruptor de caja moldeada MCCB motorizado extraíble: símbolo generado por script a partir de la familia mccb. Falta revisión normativa.",
+      "description": "Interruptor de caja moldeada MCCB con unidad LSIG, motorizado extraíble. Dibujado en el DXF maestro de 291-dwg-module.",
       "origin": "generated",
-      "source": "Generado con tools/build_entries (familia SLD/MLD existente)",
-      "notes": "Entrada generada automáticamente. Revisar referencia IEC 60617 y textos.",
+      "source": "DXF maestro de 291-dwg-module",
+      "notes": null,
       "size": {
         "w": 79.442,
         "h": 53.6

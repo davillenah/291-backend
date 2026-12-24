@@ -119,7 +119,15 @@ class Sheet:
 
 
 def pole_id(base: str, n: int, cat: dict) -> Optional[str]:
-    """Id MLD de `base` (lv_mcb, lv_contactor...) con n polos, o el más cercano disponible (>= n)."""
+    """Id MLD de `base` (lv_mcb, lv_contactor...) con n polos, o el más cercano disponible (>= n); si la familia multifilar tiene otro nombre, la que declara a `base` como su equivalente unifilar."""
+    return _pole_id(base, n, cat) or _pole_id(_family(base, cat), n, cat)
+
+
+def _family(base: str, cat: dict) -> str:
+    return next((re.sub(r"_\d+p_mld$", "", sid) for sid, s in cat.items() if s.get("sld_equivalent") == base), base)
+
+
+def _pole_id(base: str, n: int, cat: dict) -> Optional[str]:
     for k in [n] + [m for m in (1, 2, 3, 4) if m > n]:
         sid = f"{base}_{k}p_mld"
         if sid in cat:

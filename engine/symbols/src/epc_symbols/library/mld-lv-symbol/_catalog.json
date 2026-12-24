@@ -8456,7 +8456,7 @@
       "id": "lv_mccb_drawout_1p_mld",
       "file": "291_E_LV_MLD_IEC60617_mccb_drawout_1p.svg",
       "diagram_type": "MLD",
-      "sld_equivalent": "lv_mccb_drawout",
+      "sld_equivalent": "lv_mccb_basic_drawout",
       "mld_equivalent": null,
       "poles": 1,
       "name_es": "Interruptor de caja moldeada MCCB extraíble 1P (multifilar)",
@@ -8567,7 +8567,7 @@
       "id": "lv_mccb_drawout_2p_mld",
       "file": "291_E_LV_MLD_IEC60617_mccb_drawout_2p.svg",
       "diagram_type": "MLD",
-      "sld_equivalent": "lv_mccb_drawout",
+      "sld_equivalent": "lv_mccb_basic_drawout",
       "mld_equivalent": null,
       "poles": 2,
       "name_es": "Interruptor de caja moldeada MCCB extraíble 2P (multifilar)",
@@ -8703,7 +8703,7 @@
       "id": "lv_mccb_drawout_3p_mld",
       "file": "291_E_LV_MLD_IEC60617_mccb_drawout_3p.svg",
       "diagram_type": "MLD",
-      "sld_equivalent": "lv_mccb_drawout",
+      "sld_equivalent": "lv_mccb_basic_drawout",
       "mld_equivalent": null,
       "poles": 3,
       "name_es": "Interruptor de caja moldeada MCCB extraíble 3P (multifilar)",
@@ -8864,7 +8864,7 @@
       "id": "lv_mccb_drawout_4p_mld",
       "file": "291_E_LV_MLD_IEC60617_mccb_drawout_4p.svg",
       "diagram_type": "MLD",
-      "sld_equivalent": "lv_mccb_drawout",
+      "sld_equivalent": "lv_mccb_basic_drawout",
       "mld_equivalent": null,
       "poles": 4,
       "name_es": "Interruptor de caja moldeada MCCB extraíble 4P (multifilar)",
@@ -9050,12 +9050,12 @@
       "id": "lv_mccb_motorized_1p_mld",
       "file": "291_E_LV_MLD_IEC60617_mccb_motorized_1p.svg",
       "diagram_type": "MLD",
-      "sld_equivalent": "lv_mccb_motorized",
+      "sld_equivalent": "lv_mccb_lsig_motorized",
       "mld_equivalent": null,
       "poles": 1,
       "name_es": "Interruptor de caja moldeada MCCB (LSIG, motorizado) 1P (multifilar)",
       "name_en": "Moulded-case circuit breaker (MCCB), motor-operated, 1-pole, multi-line",
-      "description": "Interruptor de caja moldeada MCCB (LSIG, motorizado) de 1 polo(s): el símbolo lv_mccb_motorized repetido en cada polo.",
+      "description": "Interruptor de caja moldeada MCCB (LSIG, motorizado) de 1 polo(s): el símbolo lv_mccb_lsig_motorized repetido en cada polo.",
       "tags": [
         "MCCB",
         "interruptor",
@@ -9063,7 +9063,7 @@
         "1P"
       ],
       "origin": "drawn",
-      "source": "Réplica por polo de SLD_LV/lv_mccb_motorized (Lámina 2 (108-2026-SOXXXXXX-E-DU-002))",
+      "source": "Réplica por polo de SLD_LV/lv_mccb_lsig_motorized (Lámina 2 (108-2026-SOXXXXXX-E-DU-002))",
       "notes": "Paso entre polos 12.5 mm. x=0 es el primer polo (L).",
       "iec_60617": [
         "S00295"
@@ -9147,12 +9147,12 @@
       "id": "lv_mccb_motorized_2p_mld",
       "file": "291_E_LV_MLD_IEC60617_mccb_motorized_2p.svg",
       "diagram_type": "MLD",
-      "sld_equivalent": "lv_mccb_motorized",
+      "sld_equivalent": "lv_mccb_lsig_motorized",
       "mld_equivalent": null,
       "poles": 2,
       "name_es": "Interruptor de caja moldeada MCCB (LSIG, motorizado) 2P (multifilar)",
       "name_en": "Moulded-case circuit breaker (MCCB), motor-operated, 2-pole, multi-line",
-      "description": "Interruptor de caja moldeada MCCB (LSIG, motorizado) de 2 polo(s): el símbolo lv_mccb_motorized repetido en cada polo, con enlace mecánico discontinuo común (IEC 60617 S00295).",
+      "description": "Interruptor de caja moldeada MCCB (LSIG, motorizado) de 2 polo(s): el símbolo lv_mccb_lsig_motorized repetido en cada polo, con enlace mecánico discontinuo común (IEC 60617 S00295).",
       "tags": [
         "MCCB",
         "interruptor",
@@ -9160,7 +9160,7 @@
         "2P"
       ],
       "origin": "drawn",
-      "source": "Réplica por polo de SLD_LV/lv_mccb_motorized (Lámina 2 (108-2026-SOXXXXXX-E-DU-002))",
+      "source": "Réplica por polo de SLD_LV/lv_mccb_lsig_motorized (Lámina 2 (108-2026-SOXXXXXX-E-DU-002))",
       "notes": "Paso entre polos 12.5 mm. x=0 es el primer polo (L).",
       "iec_60617": [
         "S00295"
@@ -9267,12 +9267,12 @@
       "id": "lv_mccb_motorized_3p_mld",
       "file": "291_E_LV_MLD_IEC60617_mccb_motorized_3p.svg",
       "diagram_type": "MLD",
-      "sld_equivalent": "lv_mccb_motorized",
+      "sld_equivalent": "lv_mccb_lsig_motorized",
       "mld_equivalent": null,
       "poles": 3,
       "name_es": "Interruptor de caja moldeada MCCB (LSIG, motorizado) 3P (multifilar)",
       "name_en": "Moulded-case circuit breaker (MCCB), motor-operated, 3-pole, multi-line",
-      "description": "Interruptor de caja moldeada MCCB (LSIG, motorizado) de 3 polo(s): el símbolo lv_mccb_motorized repetido en cada polo, con enlace mecánico discontinuo común (IEC 60617 S00295).",
+      "description": "Interruptor de caja moldeada MCCB (LSIG, motorizado) de 3 polo(s): el símbolo lv_mccb_lsig_motorized repetido en cada polo, con enlace mecánico discontinuo común (IEC 60617 S00295).",
       "tags": [
         "MCCB",
         "interruptor",
@@ -9280,7 +9280,7 @@
         "3P"
       ],
       "origin": "drawn",
-      "source": "Réplica por polo de SLD_LV/lv_mccb_motorized (Lámina 2 (108-2026-SOXXXXXX-E-DU-002))",
+      "source": "Réplica por polo de SLD_LV/lv_mccb_lsig_motorized (Lámina 2 (108-2026-SOXXXXXX-E-DU-002))",
       "notes": "Paso entre polos 12.5 mm. x=0 es el primer polo (L1).",
       "iec_60617": [
         "S00295"
@@ -9410,12 +9410,12 @@
       "id": "lv_mccb_motorized_4p_mld",
       "file": "291_E_LV_MLD_IEC60617_mccb_motorized_4p.svg",
       "diagram_type": "MLD",
-      "sld_equivalent": "lv_mccb_motorized",
+      "sld_equivalent": "lv_mccb_lsig_motorized",
       "mld_equivalent": null,
       "poles": 4,
       "name_es": "Interruptor de caja moldeada MCCB (LSIG, motorizado) 4P (multifilar)",
       "name_en": "Moulded-case circuit breaker (MCCB), motor-operated, 4-pole, multi-line",
-      "description": "Interruptor de caja moldeada MCCB (LSIG, motorizado) de 4 polo(s): el símbolo lv_mccb_motorized repetido en cada polo, con enlace mecánico discontinuo común (IEC 60617 S00295).",
+      "description": "Interruptor de caja moldeada MCCB (LSIG, motorizado) de 4 polo(s): el símbolo lv_mccb_lsig_motorized repetido en cada polo, con enlace mecánico discontinuo común (IEC 60617 S00295).",
       "tags": [
         "MCCB",
         "interruptor",
@@ -9423,7 +9423,7 @@
         "4P"
       ],
       "origin": "drawn",
-      "source": "Réplica por polo de SLD_LV/lv_mccb_motorized (Lámina 2 (108-2026-SOXXXXXX-E-DU-002))",
+      "source": "Réplica por polo de SLD_LV/lv_mccb_lsig_motorized (Lámina 2 (108-2026-SOXXXXXX-E-DU-002))",
       "notes": "Paso entre polos 12.5 mm. x=0 es el primer polo (L1).",
       "iec_60617": [
         "S00295"
@@ -9489,16 +9489,27 @@
         }
       ],
       "fixed_texts": [
-        "L1",
-        "L2",
-        "L3",
-        "N",
+        "M",
         "I>>",
         "I>>>",
         "I>",
         "I>>",
-        "M",
-        "MCCB",
+        "L1",
+        "I>>",
+        "I>>>",
+        "I>",
+        "I>>",
+        "L2",
+        "I>>",
+        "I>>>",
+        "I>",
+        "I>>",
+        "L3",
+        "I>>",
+        "I>>>",
+        "I>",
+        "I>>",
+        "N",
         "1",
         "2",
         "3",
@@ -9506,35 +9517,54 @@
         "5",
         "6",
         "7",
-        "8"
+        "8",
+        "MCCB"
       ],
       "label_slots": [
         {
-          "key": "manufacturer",
-          "placeholder": "{manufacturer}",
-          "example": "Sch. Electric",
-          "x": -19.559,
-          "y": 13.265,
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "TAG-01",
+          "x": -24.966,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "rated_current",
           "placeholder": "{rated_current}",
           "example": "800 A",
-          "x": -19.569,
-          "y": 24.471,
+          "x": -24.966,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "breaking_capacity",
           "placeholder": "{breaking_capacity}",
           "example": "50 kA",
-          "x": -19.559,
-          "y": 30.706,
+          "x": -24.966,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "trip_unit",
+          "placeholder": "{trip_unit}",
+          "example": "TM/ETU",
+          "x": -24.966,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Sch. Electric",
+          "x": -24.966,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "terminal_marks": [
@@ -9576,7 +9606,7 @@
       "id": "lv_mccb_motorized_drawout_1p_mld",
       "file": "291_E_LV_MLD_IEC60617_mccb_motorized_drawout_1p.svg",
       "diagram_type": "MLD",
-      "sld_equivalent": "lv_mccb_motorized_drawout",
+      "sld_equivalent": "lv_mccb_lsig_motorized_drawout",
       "mld_equivalent": null,
       "poles": 1,
       "name_es": "Interruptor de caja moldeada MCCB motorizado extraíble 1P (multifilar)",
@@ -9689,7 +9719,7 @@
       "id": "lv_mccb_motorized_drawout_2p_mld",
       "file": "291_E_LV_MLD_IEC60617_mccb_motorized_drawout_2p.svg",
       "diagram_type": "MLD",
-      "sld_equivalent": "lv_mccb_motorized_drawout",
+      "sld_equivalent": "lv_mccb_lsig_motorized_drawout",
       "mld_equivalent": null,
       "poles": 2,
       "name_es": "Interruptor de caja moldeada MCCB motorizado extraíble 2P (multifilar)",
@@ -9827,7 +9857,7 @@
       "id": "lv_mccb_motorized_drawout_3p_mld",
       "file": "291_E_LV_MLD_IEC60617_mccb_motorized_drawout_3p.svg",
       "diagram_type": "MLD",
-      "sld_equivalent": "lv_mccb_motorized_drawout",
+      "sld_equivalent": "lv_mccb_lsig_motorized_drawout",
       "mld_equivalent": null,
       "poles": 3,
       "name_es": "Interruptor de caja moldeada MCCB motorizado extraíble 3P (multifilar)",
@@ -9990,7 +10020,7 @@
       "id": "lv_mccb_motorized_drawout_4p_mld",
       "file": "291_E_LV_MLD_IEC60617_mccb_motorized_drawout_4p.svg",
       "diagram_type": "MLD",
-      "sld_equivalent": "lv_mccb_motorized_drawout",
+      "sld_equivalent": "lv_mccb_lsig_motorized_drawout",
       "mld_equivalent": null,
       "poles": 4,
       "name_es": "Interruptor de caja moldeada MCCB motorizado extraíble 4P (multifilar)",

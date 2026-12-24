@@ -28,6 +28,17 @@ class TestSymbolLibrary(unittest.TestCase):
         # Fix the library, then remove this allowance.
         self.assertEqual([m for m in missing if m != "lv_acb_basic"], [])
 
+    def test_the_mccb_family_is_complete_and_each_file_draws_its_own_symbol(self):
+        folder = library_dir("sld-lv-symbol")
+        ids = {s["id"] for s in json.loads((folder / "_catalog.json").read_text(encoding="utf-8-sig"))["symbols"]}
+        for trip in ("basic", "lsig"):
+            for variant in ("", "_drawout", "_motorized", "_motorized_drawout"):
+                sid = f"lv_mccb_{trip}{variant}"
+                svg = symbol_file(folder, sid).read_text(encoding="utf-8")
+                self.assertIn(sid, ids)
+                self.assertIn(f'id="{sid}"', svg)
+                self.assertTrue(symbol_file(folder, sid).with_suffix(".dxf").exists(), sid)
+
     def test_unknown_kind_is_rejected(self):
         with self.assertRaises(ValueError):
             library_dir("nope")

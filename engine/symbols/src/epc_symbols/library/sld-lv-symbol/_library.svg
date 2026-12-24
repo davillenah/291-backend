@@ -41,7 +41,7 @@
     <text x="-19.598" y="18.574" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">ACB</text>
   </g>
     </symbol>
-    <symbol id="lv_mccb_motorized" viewBox="-68.03 -1.6 78.44 50.7" overflow="visible">
+    <symbol id="lv_mccb_lsig_motorized" viewBox="-68.03 -1.6 78.44 50.7" overflow="visible">
       <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0.034" y1="14.779" x2="-4.172" y2="7.221" stroke="#0000ff" stroke-width="0.25" />
     <line x1="1.652" y1="8.162" x2="-1.613" y2="4.897" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-1.613" y1="8.162" x2="1.652" y2="4.897" stroke="#0000ff" stroke-width="0.25" />

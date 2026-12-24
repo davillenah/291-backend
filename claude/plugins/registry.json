@@ -10,7 +10,7 @@
       "engine": [
         "aea90364"
       ],
-      "hash": "f191c9384c9e51f4"
+      "hash": "393fc45d3cac10ef"
     },
     "board-design": {
       "version": "0.2.1",
@@ -33,7 +33,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "5c31cbed6dc6527a"
+      "hash": "27575eeff16c658e"
     },
     "doc-quality": {
       "version": "0.1.0",
@@ -75,7 +75,7 @@
       "engine": [
         "symbols"
       ],
-      "hash": "6aa6439cc6f62000"
+      "hash": "5cae737862bd60ee"
     },
     "intake-analysis": {
       "version": "0.1.0",
@@ -120,7 +120,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "0ea54f00237473d6"
+      "hash": "b6598f712cc21739"
     },
     "plan-drawing": {
       "version": "0.1.0",
@@ -182,7 +182,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "5110574de8a547f4"
+      "hash": "a78b569489de239b"
     },
     "spec-writer": {
       "version": "0.1.0",
@@ -214,7 +214,7 @@
         "rules",
         "standards"
       ],
-      "hash": "884045da9b2aaa14"
+      "hash": "ff8dfd2f06cd14e9"
     }
   },
   "skills": {

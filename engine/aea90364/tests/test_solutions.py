@@ -30,12 +30,26 @@ class TestDocument(unittest.TestCase):
         self.assertEqual(symbols(facts("dol_ol", in_a=16)), ["lv_mcb", "lv_contactor", "lv_thermal_overload"])
         self.assertEqual(symbols(facts("dol_ol", in_a=80)), ["lv_mccb_basic", "lv_contactor", "lv_thermal_overload"])           # the head changes above 63 A
         self.assertEqual(symbols(facts("star_delta", in_a=16)), ["lv_mcb", "lv_contactor", "lv_contactor", "lv_contactor", "lv_thermal_overload"])
-        self.assertEqual(symbols(facts("single", "mccb_motorized")), ["lv_mccb_motorized"])
+        self.assertEqual(symbols(facts("single", "mccb_motorized")), ["lv_mccb_lsig_motorized"])
         self.assertEqual(symbols(facts("single", "auto", in_a=100)), ["lv_mccb_basic"])
         self.assertEqual(symbols(facts("single", "auto", in_a=16)), ["lv_mcb"])
         self.assertEqual(symbols(facts("single", "rcbo", "1F")), ["lv_rcbo"])
         self.assertEqual(symbols(facts(children=True, phase="1F")), ["lv_rccb"])
         self.assertEqual(symbols(facts("single", "mcb", in_a=100)), ["lv_mcb"])                                               # an explicit kind is respected
+
+    def test_a_document_saved_before_a_symbol_was_renamed_keeps_working(self):
+        saved = S.defaults()["solutions"]["feeder-mccb-motorized"]
+        saved["chain"][0]["symbol"] = "lv_mccb_motorized"
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "solutions.json"
+            path.write_text(json.dumps({"solutions": {"feeder-mccb-motorized": saved}}), encoding="utf-8")
+            self.assertEqual(symbols(facts("single", "mccb_motorized"), S.load(path)), ["lv_mccb_lsig_motorized"])
+
+    def test_a_symbol_changed_by_hand_before_the_renaming_is_still_changed(self):
+        from epc_aea90364.aea_pipeline import _swap_symbols
+        sol = S.resolve(facts("single", "mccb_motorized"), S.defaults())
+        self.assertEqual(_swap_symbols(sol, {"0:lv_mccb_motorized": "lv_mccb_motorized_drawout"})["chain"][0]["symbol"], "lv_mccb_lsig_motorized_drawout")
+        self.assertEqual(_swap_symbols(sol, {"0:lv_mccb_basic": "lv_mccb_drawout"}), {**sol, "chain": sol["chain"]})           # a change of another chain is still left out
 
     def test_poles_and_labels_come_from_the_phase_and_the_texts_from_the_criteria(self):
         one = S.resolve(facts("single", "rcbo", "1F"))["chain"][0]
