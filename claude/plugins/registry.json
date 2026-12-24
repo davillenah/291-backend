@@ -13,15 +13,15 @@
       "hash": "d6d263804540764d"
     },
     "board-design": {
-      "version": "0.2.2",
+      "version": "0.2.3",
       "kind": "workflow",
       "status": "active",
       "requires": {
         "aea-calc": "^1.8.1",
         "dxf-output": "^0.1.0",
         "iram-titleblock": "^0.5.4",
-        "mld": "^0.2.3",
-        "sld": "^0.1.5"
+        "mld": "^0.2.4",
+        "sld": "^0.1.6"
       },
       "skills": [],
       "engine": [
@@ -33,7 +33,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "5996a9e23040b463"
+      "hash": "7bf4b3590189a20a"
     },
     "doc-quality": {
       "version": "0.1.0",
@@ -103,7 +103,7 @@
       "hash": "265d75c12ebdccee"
     },
     "mld": {
-      "version": "0.2.3",
+      "version": "0.2.4",
       "kind": "generator",
       "status": "active",
       "requires": {
@@ -120,7 +120,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "2160de7f9ec42460"
+      "hash": "9ab2cf5de69ab948"
     },
     "plan-drawing": {
       "version": "0.1.0",
@@ -165,7 +165,7 @@
       "hash": "09d841653e9b444f"
     },
     "sld": {
-      "version": "0.1.5",
+      "version": "0.1.6",
       "kind": "generator",
       "status": "active",
       "requires": {
@@ -182,7 +182,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "a4efdccaa32d04e3"
+      "hash": "d9a437b0c1112c90"
     },
     "spec-writer": {
       "version": "0.1.0",
