@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 import unittest
 from pathlib import Path
@@ -24,8 +25,7 @@ class TestSymbolLibrary(unittest.TestCase):
         folder = library_dir("sld-lv-symbol")
         cat = json.loads((folder / "_catalog.json").read_text(encoding="utf-8-sig"))["symbols"]
         missing = [s["id"] for s in cat if symbol_file(folder, s["id"]) is None]
-        # Known data issue in iec-symbols 0.4.16: the catalog lists lv_acb_basic but the file is named ..._acb.svg.
-        # Fix the library, then remove this allowance.
+        # The catalog says the file of lv_acb_basic, which is named ..._acb.svg.
         self.assertEqual([m for m in missing if m != "lv_acb_basic"], [])
 
     def test_the_mccb_family_is_complete_and_each_file_draws_its_own_symbol(self):
@@ -38,6 +38,25 @@ class TestSymbolLibrary(unittest.TestCase):
                 self.assertIn(sid, ids)
                 self.assertIn(f'id="{sid}"', svg)
                 self.assertTrue(symbol_file(folder, sid).with_suffix(".dxf").exists(), sid)
+
+    def test_every_symbol_has_its_drawing_its_block_and_its_own_identifier(self):
+        for kind in ("sld-lv-symbol", "mld-lv-symbol", "sld-mv-symbol"):
+            folder = library_dir(kind)
+            sheet = (folder / "_library.svg").read_text(encoding="utf-8")
+            for s in json.loads((folder / "_catalog.json").read_text(encoding="utf-8-sig"))["symbols"]:
+                svg = (folder / s["file"]).read_text(encoding="utf-8")
+                self.assertIn(f'<g id="{s["id"]}"', svg)
+                self.assertTrue((folder / s["file"]).with_suffix(".dxf").exists(), s["id"])
+                self.assertIn(f'<symbol id="{s["id"]}"', sheet)
+                for slot in s["label_slots"]:
+                    self.assertIn(f'data-key="{slot["key"]}"', svg, s["id"])
+
+    def test_the_bars_are_drawn_thicker_than_the_conductors(self):
+        """The DXF masters carry no line weight: an SVG made again from them loses it."""
+        for kind, name in (("sld-lv-symbol", "LV_SLD_IEC60617_busbar_node"), ("sld-lv-symbol", "LV_SLD_IEC60617_busbar_coupler"), ("sld-lv-symbol", "LV_SLD_IEC60617_earth_bar"),
+                           ("sld-mv-symbol", "MV_SLD_IEC60617_busbar_coupler")):
+            svg = (library_dir(kind) / f"291_E_{name}.svg").read_text(encoding="utf-8")
+            self.assertGreater(max(float(w) for w in re.findall(r'stroke-width="([0-9.]+)"', svg)), 0.25, name)
 
     def test_unknown_kind_is_rejected(self):
         with self.assertRaises(ValueError):

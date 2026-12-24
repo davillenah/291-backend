@@ -2,8 +2,8 @@
   "library": "SLD_MV",
   "category": "MV",
   "diagram_type": "SLD",
-  "version": "2.4.0",
-  "generated": "2026-10-12",
+  "version": "2.5.0",
+  "generated": "2026-12-24",
   "units": "mm (1 unidad = 1 mm; símbolos a escala 1, sin agrandar en el diagrama)",
   "coordinate_system": "x=0 en el eje del conductor; y=0 en el puerto superior; y crece hacia abajo",
   "style": {
@@ -61,8 +61,8 @@
         "S00328"
       ],
       "size": {
-        "w": 18.3,
-        "h": 15.0
+        "w": 30.56,
+        "h": 29.71
       },
       "viewBox": {
         "x": -21.46,
@@ -98,28 +98,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-T1",
-          "x": -6.5,
-          "y": 17.0,
+          "x": -7.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "ratio",
           "placeholder": "{ratio}",
           "example": "20 kV / 0–20 kV",
-          "x": -6.5,
-          "y": 21.41,
+          "x": -7.0,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "power",
           "placeholder": "{power}",
           "example": "5 MVA",
-          "x": -6.5,
-          "y": 25.82,
+          "x": -7.0,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -145,8 +154,8 @@
       "notes": null,
       "iec_60617": [],
       "size": {
-        "w": 30.8,
-        "h": 17.74
+        "w": 46.88,
+        "h": 21.12
       },
       "viewBox": {
         "x": -32.78,
@@ -188,28 +197,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q7",
-          "x": -14.0,
-          "y": 8.41,
+          "x": -14.5,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "voltage",
           "placeholder": "{voltage}",
           "example": "20 kV",
-          "x": -14.0,
-          "y": 12.82,
+          "x": -14.5,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "current",
           "placeholder": "{current}",
           "example": "1250 A",
-          "x": -14.0,
-          "y": 17.23,
+          "x": -14.5,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -14.5,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -227,14 +245,14 @@
       "source": "Lámina 1 (108-2026-SOXXXXXX-E-DU-001)",
       "notes": null,
       "size": {
-        "w": 8.82,
-        "h": 12.5
+        "w": 23.2,
+        "h": 16.0
       },
       "viewBox": {
         "x": -17.78,
         "y": -1.0,
         "w": 23.2,
-        "h": 15.1
+        "h": 16.0
       },
       "ports": [
         {
@@ -250,16 +268,45 @@
           "dir": "up"
         }
       ],
-      "fixed_texts": [],
+      "fixed_texts": [
+        "TERM"
+      ],
       "label_slots": [
         {
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -6.373,
-          "y": 7.427,
+          "x": -7.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "400 V",
+          "x": -7.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "cable_spec",
+          "placeholder": "{cable_spec}",
+          "example": "3x2.5 mm2",
+          "x": -7.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -278,14 +325,14 @@
       "source": "Lámina 1 (108-2026-SOXXXXXX-E-DU-001)",
       "notes": null,
       "size": {
-        "w": 8.82,
-        "h": 12.5
+        "w": 23.2,
+        "h": 16.0
       },
       "viewBox": {
         "x": -17.78,
         "y": -1.0,
         "w": 23.2,
-        "h": 15.1
+        "h": 16.0
       },
       "ports": [
         {
@@ -301,16 +348,45 @@
           "dir": "up"
         }
       ],
-      "fixed_texts": [],
+      "fixed_texts": [
+        "TERM"
+      ],
       "label_slots": [
         {
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -6.373,
-          "y": 7.5,
+          "x": -7.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "400 V",
+          "x": -7.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "cable_spec",
+          "placeholder": "{cable_spec}",
+          "example": "3x2.5 mm2",
+          "x": -7.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -328,14 +404,14 @@
       "source": "Dibujo propio (misma simbología de las láminas)",
       "notes": null,
       "size": {
-        "w": 18.28,
-        "h": 12.5
+        "w": 23.2,
+        "h": 16.6
       },
       "viewBox": {
         "x": -17.78,
         "y": -1.6,
         "w": 23.2,
-        "h": 15.7
+        "h": 16.6
       },
       "ports": [
         {
@@ -359,10 +435,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -6.373,
-          "y": 7.108,
+          "x": -5.75,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "kvar",
+          "placeholder": "{kvar}",
+          "example": "50 kVAr",
+          "x": -5.75,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "400 V",
+          "x": -5.75,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -5.75,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -392,13 +495,13 @@
         "S00878"
       ],
       "size": {
-        "w": 70.02,
-        "h": 217.41
+        "w": 73.6,
+        "h": 290.02
       },
       "viewBox": {
-        "x": -36.6,
+        "x": -37.0,
         "y": -71.61,
-        "w": 73.2,
+        "w": 73.6,
         "h": 290.02
       },
       "ports": [
@@ -415,79 +518,90 @@
           "dir": "right"
         }
       ],
-      "fixed_texts": [],
+      "fixed_texts": [
+        "CELL CM MEDICION TENSION"
+      ],
       "label_slots": [
+        {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "TAG-01",
+          "x": -37.0,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
         {
           "key": "series",
           "placeholder": "{series}",
           "example": "SM AirSET",
-          "x": 0.0,
-          "y": -66.961,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "model",
           "placeholder": "{model}",
           "example": "CM",
-          "x": 0.0,
-          "y": -57.931,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "designation",
           "placeholder": "{designation}",
           "example": "MEDICION_TT",
-          "x": 0.0,
-          "y": -49.696,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "rated_current",
           "placeholder": "{rated_current}",
           "example": "630A",
-          "x": 0.0,
-          "y": -40.77,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "vt_ratio",
           "placeholder": "{vt_ratio}",
           "example": "13.2/√3 : 0.11/√3 kV",
-          "x": 0.0,
-          "y": -34.681,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 21.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "short_circuit_current",
           "placeholder": "{short_circuit_current}",
           "example": "12kA",
-          "x": 0.0,
-          "y": -28.593,
-          "anchor": "middle",
-          "size": 3.47
-        },
-        {
-          "key": "manufacturer",
-          "placeholder": "{manufacturer}",
-          "example": "Schneider Electric",
-          "x": 0.0,
-          "y": -22.505,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 24.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "serial",
           "placeholder": "{serial}",
           "example": "SR7DQ0000",
-          "x": 0.0,
-          "y": -3.299,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 27.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Schneider Electric",
+          "x": -37.0,
+          "y": 30.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -506,13 +620,13 @@
       "source": "Lámina 1 (108-2026-SOXXXXXX-E-DU-001)",
       "notes": "Incluye el contorno gris discontinuo de la celda y el tramo de barra que la cruza. Las flechas de terminal de cable fueron redibujadas como triángulos rellenos (el original usa sombreado).",
       "size": {
-        "w": 142.51,
-        "h": 217.07
+        "w": 146.1,
+        "h": 289.67
       },
       "viewBox": {
-        "x": -36.6,
+        "x": -37.0,
         "y": -71.61,
-        "w": 145.7,
+        "w": 146.1,
         "h": 289.67
       },
       "ports": [
@@ -535,79 +649,90 @@
           "dir": "down"
         }
       ],
-      "fixed_texts": [],
+      "fixed_texts": [
+        "CELL DMVA PROTECCION"
+      ],
       "label_slots": [
+        {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "TAG-01",
+          "x": -37.0,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
         {
           "key": "series",
           "placeholder": "{series}",
           "example": "SM AirSET",
-          "x": 36.147,
-          "y": -66.961,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "model",
           "placeholder": "{model}",
           "example": "DMVL - A",
-          "x": 36.137,
-          "y": -57.931,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "designation",
           "placeholder": "{designation}",
           "example": "SALIDA_01",
-          "x": 36.147,
-          "y": -49.696,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "rated_current",
           "placeholder": "{rated_current}",
           "example": "630A",
-          "x": 36.142,
-          "y": -40.77,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "protection",
           "placeholder": "{protection}",
           "example": "P3U",
-          "x": 36.152,
-          "y": -34.681,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 21.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "short_circuit_current",
           "placeholder": "{short_circuit_current}",
           "example": "12kA",
-          "x": 36.137,
-          "y": -28.578,
-          "anchor": "middle",
-          "size": 3.47
-        },
-        {
-          "key": "manufacturer",
-          "placeholder": "{manufacturer}",
-          "example": "Schneider Electric",
-          "x": 36.152,
-          "y": -22.475,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 24.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "serial",
           "placeholder": "{serial}",
           "example": "SR7DQDMVLA0178",
-          "x": 36.152,
-          "y": -3.299,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 27.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Schneider Electric",
+          "x": -37.0,
+          "y": 30.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -627,13 +752,13 @@
       "source": "Lámina 1 (108-2026-SOXXXXXX-E-DU-001)",
       "notes": "Incluye el contorno gris discontinuo de la celda y el tramo de barra que la cruza. Las flechas de terminal de cable fueron redibujadas como triángulos rellenos (el original usa sombreado).",
       "size": {
-        "w": 70.02,
-        "h": 217.07
+        "w": 73.6,
+        "h": 289.67
       },
       "viewBox": {
-        "x": -36.6,
+        "x": -37.0,
         "y": -71.61,
-        "w": 73.2,
+        "w": 73.6,
         "h": 289.67
       },
       "ports": [
@@ -656,79 +781,90 @@
           "dir": "down"
         }
       ],
-      "fixed_texts": [],
+      "fixed_texts": [
+        "CELL GAM2 REMONTE"
+      ],
       "label_slots": [
+        {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "TAG-01",
+          "x": -37.0,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
         {
           "key": "series",
           "placeholder": "{series}",
           "example": "SM AirSET",
-          "x": -0.005,
-          "y": -66.961,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "model",
           "placeholder": "{model}",
           "example": "GAM2",
-          "x": 0.0,
-          "y": -57.931,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "designation",
           "placeholder": "{designation}",
           "example": "REMONTE",
-          "x": 0.0,
-          "y": -49.696,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "rated_current",
           "placeholder": "{rated_current}",
           "example": "630A",
-          "x": -0.009,
-          "y": -40.77,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "protection",
           "placeholder": "{protection}",
           "example": "N/A",
-          "x": -0.009,
-          "y": -34.681,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 21.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "short_circuit_current",
           "placeholder": "{short_circuit_current}",
           "example": "12kA",
-          "x": -0.014,
-          "y": -28.578,
-          "anchor": "middle",
-          "size": 3.47
-        },
-        {
-          "key": "manufacturer",
-          "placeholder": "{manufacturer}",
-          "example": "Schneider Electric",
-          "x": 0.0,
-          "y": -22.475,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 24.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "serial",
           "placeholder": "{serial}",
           "example": "SR7DQGAM20184",
-          "x": 0.0,
-          "y": -3.299,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 27.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Schneider Electric",
+          "x": -37.0,
+          "y": 30.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -759,13 +895,13 @@
         "S00362"
       ],
       "size": {
-        "w": 70.02,
-        "h": 217.41
+        "w": 73.6,
+        "h": 290.02
       },
       "viewBox": {
-        "x": -36.6,
+        "x": -37.0,
         "y": -71.61,
-        "w": 73.2,
+        "w": 73.6,
         "h": 290.02
       },
       "ports": [
@@ -782,88 +918,99 @@
           "dir": "right"
         }
       ],
-      "fixed_texts": [],
+      "fixed_texts": [
+        "CELL GBC MEDIDA"
+      ],
       "label_slots": [
+        {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "TAG-01",
+          "x": -37.0,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
         {
           "key": "series",
           "placeholder": "{series}",
           "example": "SM AirSET",
-          "x": 0.0,
-          "y": -66.961,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "model",
           "placeholder": "{model}",
           "example": "GBC-A",
-          "x": 0.0,
-          "y": -57.931,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "designation",
           "placeholder": "{designation}",
           "example": "MEDIDA",
-          "x": 0.0,
-          "y": -49.696,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "rated_current",
           "placeholder": "{rated_current}",
           "example": "630A",
-          "x": 0.0,
-          "y": -40.77,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "ct_ratio",
           "placeholder": "{ct_ratio}",
           "example": "50/5 A",
-          "x": 0.0,
-          "y": -34.681,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 21.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "vt_ratio",
           "placeholder": "{vt_ratio}",
           "example": "13.2/√3 : 0.11/√3 kV",
-          "x": 0.0,
-          "y": -28.593,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 24.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "short_circuit_current",
           "placeholder": "{short_circuit_current}",
           "example": "12kA",
-          "x": 0.0,
-          "y": -22.505,
-          "anchor": "middle",
-          "size": 3.47
-        },
-        {
-          "key": "manufacturer",
-          "placeholder": "{manufacturer}",
-          "example": "Schneider Electric",
-          "x": 0.0,
-          "y": -16.417,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 27.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "serial",
           "placeholder": "{serial}",
           "example": "SR7DQ0000",
-          "x": 0.0,
-          "y": -3.299,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 30.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Schneider Electric",
+          "x": -37.0,
+          "y": 33.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -882,13 +1029,13 @@
       "source": "Lámina 1 (108-2026-SOXXXXXX-E-DU-001)",
       "notes": "Incluye el contorno gris discontinuo de la celda y el tramo de barra que la cruza. Las flechas de terminal de cable fueron redibujadas como triángulos rellenos (el original usa sombreado).",
       "size": {
-        "w": 70.02,
-        "h": 217.36
+        "w": 73.6,
+        "h": 289.97
       },
       "viewBox": {
-        "x": -36.6,
+        "x": -37.0,
         "y": -71.61,
-        "w": 73.2,
+        "w": 73.6,
         "h": 289.97
       },
       "ports": [
@@ -911,70 +1058,81 @@
           "dir": "down"
         }
       ],
-      "fixed_texts": [],
+      "fixed_texts": [
+        "CELL IM INTERRUPTOR"
+      ],
       "label_slots": [
+        {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "TAG-01",
+          "x": -37.0,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
         {
           "key": "series",
           "placeholder": "{series}",
           "example": "SM AirSET",
-          "x": -0.005,
-          "y": -66.961,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "model",
           "placeholder": "{model}",
           "example": "IM",
-          "x": -0.01,
-          "y": -57.931,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "designation",
           "placeholder": "{designation}",
           "example": "SALIDA_02",
-          "x": -0.005,
-          "y": -49.696,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "rated_current",
           "placeholder": "{rated_current}",
           "example": "630A",
-          "x": -0.024,
-          "y": -40.77,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "short_circuit_current",
           "placeholder": "{short_circuit_current}",
           "example": "12kA",
-          "x": -0.015,
-          "y": -34.681,
-          "anchor": "middle",
-          "size": 3.47
-        },
-        {
-          "key": "manufacturer",
-          "placeholder": "{manufacturer}",
-          "example": "Schneider Electric",
-          "x": -0.015,
-          "y": -28.578,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 21.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "serial",
           "placeholder": "{serial}",
           "example": "SR7DQIM0189",
-          "x": -0.005,
-          "y": -3.299,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 24.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Schneider Electric",
+          "x": -37.0,
+          "y": 27.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -1003,13 +1161,13 @@
         "S00367"
       ],
       "size": {
-        "w": 70.02,
-        "h": 217.36
+        "w": 73.6,
+        "h": 289.97
       },
       "viewBox": {
-        "x": -36.6,
+        "x": -37.0,
         "y": -71.61,
-        "w": 73.2,
+        "w": 73.6,
         "h": 289.97
       },
       "ports": [
@@ -1032,79 +1190,90 @@
           "dir": "down"
         }
       ],
-      "fixed_texts": [],
+      "fixed_texts": [
+        "CELL QM FUSIBLES"
+      ],
       "label_slots": [
+        {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "TAG-01",
+          "x": -37.0,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
         {
           "key": "series",
           "placeholder": "{series}",
           "example": "SM AirSET",
-          "x": 0.0,
-          "y": -66.961,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "model",
           "placeholder": "{model}",
           "example": "QM",
-          "x": 0.0,
-          "y": -57.931,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "designation",
           "placeholder": "{designation}",
           "example": "TRAFO_01",
-          "x": 0.0,
-          "y": -49.696,
-          "anchor": "middle",
-          "size": 4.86
+          "x": -37.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "rated_current",
           "placeholder": "{rated_current}",
           "example": "630A",
-          "x": 0.0,
-          "y": -40.77,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "fuse_rating",
           "placeholder": "{fuse_rating}",
           "example": "40A",
-          "x": 0.0,
-          "y": -34.681,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 21.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "short_circuit_current",
           "placeholder": "{short_circuit_current}",
           "example": "12kA",
-          "x": 0.0,
-          "y": -28.593,
-          "anchor": "middle",
-          "size": 3.47
-        },
-        {
-          "key": "manufacturer",
-          "placeholder": "{manufacturer}",
-          "example": "Schneider Electric",
-          "x": 0.0,
-          "y": -22.505,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 24.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "serial",
           "placeholder": "{serial}",
           "example": "SR7DQ0000",
-          "x": 0.0,
-          "y": -3.299,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -37.0,
+          "y": 27.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Schneider Electric",
+          "x": -37.0,
+          "y": 30.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -1121,8 +1290,8 @@
       "source": "Dibujo propio (misma simbología de las láminas)",
       "notes": null,
       "size": {
-        "w": 15.78,
-        "h": 22.5
+        "w": 23.2,
+        "h": 25.7
       },
       "viewBox": {
         "x": -20.23,
@@ -1152,10 +1321,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -8.824,
-          "y": 12.206,
+          "x": -8.863,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "rated_current",
+          "placeholder": "{rated_current}",
+          "example": "63 A",
+          "x": -8.863,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "breaking_capacity",
+          "placeholder": "{breaking_capacity}",
+          "example": "10 kA",
+          "x": -8.863,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -8.863,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -1173,8 +1369,8 @@
       "source": "Dibujo propio (misma simbología de las láminas)",
       "notes": null,
       "size": {
-        "w": 15.78,
-        "h": 17.5
+        "w": 23.2,
+        "h": 20.7
       },
       "viewBox": {
         "x": -17.78,
@@ -1204,10 +1400,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -6.373,
-          "y": 10.294,
+          "x": -7.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "ct_ratio",
+          "placeholder": "{ct_ratio}",
+          "example": "200/5 A",
+          "x": -7.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "accuracy_class",
+          "placeholder": "{accuracy_class}",
+          "example": "0,5S",
+          "x": -7.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -1226,8 +1449,8 @@
       "source": "Lámina 1 (108-2026-SOXXXXXX-E-DU-001)",
       "notes": null,
       "size": {
-        "w": 25.01,
-        "h": 22.5
+        "w": 32.42,
+        "h": 25.7
       },
       "viewBox": {
         "x": -22.29,
@@ -1257,10 +1480,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -10.882,
-          "y": 13.186,
+          "x": -7.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "ct_ratio",
+          "placeholder": "{ct_ratio}",
+          "example": "200/5 A",
+          "x": -7.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "accuracy_class",
+          "placeholder": "{accuracy_class}",
+          "example": "0,5S",
+          "x": -7.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -1288,8 +1538,8 @@
       "notes": null,
       "iec_60617": [],
       "size": {
-        "w": 20.98,
-        "h": 19.61
+        "w": 32.99,
+        "h": 29.87
       },
       "viewBox": {
         "x": -24.53,
@@ -1321,28 +1571,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "87T-01",
-          "x": -7.663,
-          "y": 17.152,
+          "x": -9.5,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "pickup",
           "placeholder": "{pickup}",
           "example": "0.2 Pu",
-          "x": -7.663,
-          "y": 21.562,
+          "x": -9.5,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "time",
           "placeholder": "{time}",
           "example": "0 ms",
-          "x": -7.663,
-          "y": 25.972,
+          "x": -9.5,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -9.5,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -1359,8 +1618,8 @@
       "source": "Lámina 1 (108-2026-SOXXXXXX-E-DU-001)",
       "notes": null,
       "size": {
-        "w": 19.99,
-        "h": 22.5
+        "w": 27.4,
+        "h": 25.7
       },
       "viewBox": {
         "x": -24.6,
@@ -1390,10 +1649,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -13.186,
-          "y": 13.186,
+          "x": -4.5,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "rated_current",
+          "placeholder": "{rated_current}",
+          "example": "63 A",
+          "x": -4.5,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "400 V",
+          "x": -4.5,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -4.5,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -1421,8 +1707,8 @@
       "notes": null,
       "iec_60617": [],
       "size": {
-        "w": 18.83,
-        "h": 19.61
+        "w": 31.09,
+        "h": 29.87
       },
       "viewBox": {
         "x": -22.62,
@@ -1454,28 +1740,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "21-01",
-          "x": -7.663,
-          "y": 17.152,
+          "x": -9.5,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "zone1",
           "placeholder": "{zone1}",
           "example": "0.5 Ω",
-          "x": -7.663,
-          "y": 21.562,
+          "x": -9.5,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "zone2",
           "placeholder": "{zone2}",
           "example": "1.0 Ω",
-          "x": -7.663,
-          "y": 25.972,
+          "x": -9.5,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -9.5,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -1492,8 +1787,8 @@
       "source": "Dibujo propio (misma simbología de las láminas)",
       "notes": null,
       "size": {
-        "w": 16.27,
-        "h": 18.14
+        "w": 23.68,
+        "h": 20.74
       },
       "viewBox": {
         "x": -16.8,
@@ -1517,10 +1812,46 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -5.392,
-          "y": 10.539,
+          "x": -5.431,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "400 V",
+          "x": -5.431,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "rated_current",
+          "placeholder": "{rated_current}",
+          "example": "63 A",
+          "x": -5.431,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "short_circuit_current",
+          "placeholder": "{short_circuit_current}",
+          "example": "25 kA",
+          "x": -5.431,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -5.431,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -1546,8 +1877,8 @@
         "S00933"
       ],
       "size": {
-        "w": 19.46,
-        "h": 15.44
+        "w": 47.27,
+        "h": 26.87
       },
       "viewBox": {
         "x": -41.27,
@@ -1569,40 +1900,49 @@
       ],
       "label_slots": [
         {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "-P1",
+          "x": -7.0,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
+        {
           "key": "model",
           "placeholder": "{model}",
           "example": "ION8650",
-          "x": -6.961,
-          "y": 9.922,
+          "x": -7.0,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "accuracy_class",
           "placeholder": "{accuracy_class}",
           "example": "Cl. 0.5S",
-          "x": -6.961,
-          "y": 14.451,
+          "x": -7.0,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "ct_ratio",
           "placeholder": "{ct_ratio}",
           "example": "50/5 A",
-          "x": -6.961,
-          "y": 18.98,
+          "x": -7.0,
+          "y": 15.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
-          "key": "tag",
-          "placeholder": "{tag}",
-          "example": "-P1",
-          "x": -6.961,
-          "y": 23.51,
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 18.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         }
       ]
     },
@@ -1619,8 +1959,8 @@
       "source": "Dibujo propio (misma simbología de las láminas)",
       "notes": null,
       "size": {
-        "w": 15.38,
-        "h": 17.5
+        "w": 17.8,
+        "h": 20.7
       },
       "viewBox": {
         "x": -15.09,
@@ -1650,10 +1990,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -3.676,
-          "y": 9.804,
+          "x": -3.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "rated_current",
+          "placeholder": "{rated_current}",
+          "example": "63 A",
+          "x": -3.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "breaking_capacity",
+          "placeholder": "{breaking_capacity}",
+          "example": "10 kA",
+          "x": -3.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -3.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -1671,8 +2038,8 @@
       "source": "Dibujo propio (misma simbología de las láminas)",
       "notes": null,
       "size": {
-        "w": 20.24,
-        "h": 14.98
+        "w": 25.15,
+        "h": 17.58
       },
       "viewBox": {
         "x": -18.76,
@@ -1698,10 +2065,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -7.353,
-          "y": 8.922,
+          "x": -7.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "power",
+          "placeholder": "{power}",
+          "example": "50 kVA",
+          "x": -7.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "400 V",
+          "x": -7.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -1731,8 +2125,8 @@
         "S00325"
       ],
       "size": {
-        "w": 15.8,
-        "h": 18.0
+        "w": 31.88,
+        "h": 33.62
       },
       "viewBox": {
         "x": -25.28,
@@ -1756,37 +2150,46 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-T1",
-          "x": -6.5,
-          "y": 16.5,
+          "x": -7.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "voltage",
           "placeholder": "{voltage}",
           "example": "20 kV",
-          "x": -6.5,
-          "y": 20.91,
+          "x": -7.0,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "power",
           "placeholder": "{power}",
           "example": "150 kVA",
-          "x": -6.5,
-          "y": 25.32,
+          "x": -7.0,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "vector",
           "placeholder": "{vector}",
           "example": "ZNy11",
-          "x": -6.5,
-          "y": 29.73,
+          "x": -7.0,
+          "y": 15.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -1803,8 +2206,8 @@
       "source": "Dibujo propio (misma simbología de las láminas)",
       "notes": null,
       "size": {
-        "w": 17.3,
-        "h": 20.0
+        "w": 22.21,
+        "h": 23.2
       },
       "viewBox": {
         "x": -19.25,
@@ -1834,10 +2237,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -7.843,
-          "y": 11.765,
+          "x": -7.882,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "rated_current",
+          "placeholder": "{rated_current}",
+          "example": "63 A",
+          "x": -7.882,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "400 V",
+          "x": -7.882,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.882,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -1855,14 +2285,14 @@
       "source": "Dibujo propio (misma simbología de las láminas)",
       "notes": null,
       "size": {
-        "w": 25.24,
-        "h": 14.98
+        "w": 27.24,
+        "h": 19.6
       },
       "viewBox": {
         "x": -20.84,
         "y": -1.6,
         "w": 27.24,
-        "h": 17.58
+        "h": 19.6
       },
       "ports": [
         {
@@ -1882,10 +2312,46 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -7.353,
-          "y": 8.922,
+          "x": -7.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "power_kw",
+          "placeholder": "{power_kw}",
+          "example": "15 kW",
+          "x": -7.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "400 V",
+          "x": -7.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "rated_current",
+          "placeholder": "{rated_current}",
+          "example": "63 A",
+          "x": -7.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -1914,8 +2380,8 @@
         "S00337"
       ],
       "size": {
-        "w": 13.95,
-        "h": 15.5
+        "w": 33.6,
+        "h": 29.12
       },
       "viewBox": {
         "x": -28.5,
@@ -1940,37 +2406,46 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-R1",
-          "x": -4.0,
-          "y": 12.0,
+          "x": -5.75,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "resistance",
           "placeholder": "{resistance}",
           "example": "40 Ω",
-          "x": -4.0,
-          "y": 16.41,
+          "x": -5.75,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "current",
           "placeholder": "{current}",
           "example": "100 A",
-          "x": -4.0,
-          "y": 20.82,
+          "x": -5.75,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "time",
           "placeholder": "{time}",
           "example": "10 s",
-          "x": -4.0,
-          "y": 25.23,
+          "x": -5.75,
+          "y": 15.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -5.75,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -1998,8 +2473,8 @@
         "S00310"
       ],
       "size": {
-        "w": 12.15,
-        "h": 24.0
+        "w": 43.74,
+        "h": 37.62
       },
       "viewBox": {
         "x": -38.14,
@@ -2023,37 +2498,46 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-L1",
-          "x": -6.0,
-          "y": 20.5,
+          "x": -5.5,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "tuning_voltage",
           "placeholder": "{tuning_voltage}",
           "example": "20 kV",
-          "x": -6.0,
-          "y": 24.91,
+          "x": -5.5,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "inductance",
           "placeholder": "{inductance}",
           "example": "12.5 H",
-          "x": -6.0,
-          "y": 29.32,
+          "x": -5.5,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "current",
           "placeholder": "{current}",
           "example": "100 A",
-          "x": -6.0,
-          "y": 33.73,
+          "x": -5.5,
+          "y": 15.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -5.5,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -2079,8 +2563,8 @@
         "S00342"
       ],
       "size": {
-        "w": 45.68,
-        "h": 15.88
+        "w": 64.93,
+        "h": 23.52
       },
       "viewBox": {
         "x": -45.83,
@@ -2107,40 +2591,40 @@
       ],
       "label_slots": [
         {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "-F11",
+          "x": -15.113,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
+        {
           "key": "ansi_functions",
           "placeholder": "{ansi_functions}",
           "example": "50/51 50N/51N",
-          "x": 0.0,
-          "y": 11.225,
-          "anchor": "middle",
-          "size": 3.47
+          "x": -15.113,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
         },
         {
           "key": "model",
           "placeholder": "{model}",
           "example": "Sepam S20",
-          "x": -15.686,
-          "y": 11.098,
+          "x": -15.113,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "manufacturer",
           "placeholder": "{manufacturer}",
           "example": "Sch. Electric",
-          "x": -15.686,
-          "y": 15.627,
+          "x": -15.113,
+          "y": 15.0,
           "anchor": "end",
-          "size": 3.47
-        },
-        {
-          "key": "tag",
-          "placeholder": "{tag}",
-          "example": "-F11",
-          "x": -15.686,
-          "y": 20.157,
-          "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         }
       ]
     },
@@ -2167,8 +2651,8 @@
         "S00310"
       ],
       "size": {
-        "w": 11.65,
-        "h": 21.0
+        "w": 33.69,
+        "h": 35.71
       },
       "viewBox": {
         "x": -28.09,
@@ -2198,28 +2682,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-L1",
-          "x": -5.5,
-          "y": 23.0,
+          "x": -2.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "impedance",
           "placeholder": "{impedance}",
           "example": "6%",
-          "x": -5.5,
-          "y": 27.41,
+          "x": -2.0,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "power",
           "placeholder": "{power}",
           "example": "1 MVA",
-          "x": -5.5,
-          "y": 31.82,
+          "x": -2.0,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -2.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -2248,8 +2741,8 @@
         "S00095"
       ],
       "size": {
-        "w": 15.8,
-        "h": 17.5
+        "w": 31.88,
+        "h": 27.87
       },
       "viewBox": {
         "x": -25.28,
@@ -2279,37 +2772,46 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -6.5,
-          "y": 10.75,
+          "x": -7.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "voltage",
           "placeholder": "{voltage}",
           "example": "20 kV",
-          "x": -6.5,
-          "y": 15.16,
+          "x": -7.0,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "current",
           "placeholder": "{current}",
           "example": "400 A",
-          "x": -6.5,
-          "y": 19.57,
+          "x": -7.0,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "shots",
           "placeholder": "{shots}",
           "example": "3 re-shots",
-          "x": -6.5,
-          "y": 23.98,
+          "x": -7.0,
+          "y": 15.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -2336,8 +2838,8 @@
       "notes": null,
       "iec_60617": [],
       "size": {
-        "w": 39.42,
-        "h": 30.52
+        "w": 53.34,
+        "h": 33.73
       },
       "viewBox": {
         "x": -35.26,
@@ -2375,28 +2877,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "RMU-01",
-          "x": -16.486,
-          "y": 17.152,
+          "x": -17.686,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "voltage",
           "placeholder": "{voltage}",
           "example": "20 kV",
-          "x": -16.486,
-          "y": 21.562,
+          "x": -17.686,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "current",
           "placeholder": "{current}",
           "example": "630 A",
-          "x": -16.486,
-          "y": 25.972,
+          "x": -17.686,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -17.686,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -2413,8 +2924,8 @@
       "source": "Dibujo propio (misma simbología de las láminas)",
       "notes": null,
       "size": {
-        "w": 13.82,
-        "h": 21.08
+        "w": 21.23,
+        "h": 23.68
       },
       "viewBox": {
         "x": -16.8,
@@ -2438,10 +2949,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -5.392,
-          "y": 12.01,
+          "x": -5.75,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "400 V",
+          "x": -5.75,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "impulse_current",
+          "placeholder": "{impulse_current}",
+          "example": "20 kA",
+          "x": -5.75,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -5.75,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -2470,8 +3008,8 @@
         "S00367"
       ],
       "size": {
-        "w": 24.26,
-        "h": 35.0
+        "w": 44.99,
+        "h": 38.2
       },
       "viewBox": {
         "x": -42.03,
@@ -2498,31 +3036,49 @@
       ],
       "label_slots": [
         {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "-Q1",
+          "x": -9.843,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
+        {
           "key": "rated_current",
           "placeholder": "{rated_current}",
           "example": "630 A",
-          "x": -9.804,
-          "y": 12.569,
+          "x": -9.843,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "fuse_rating",
           "placeholder": "{fuse_rating}",
           "example": "40 A",
-          "x": -9.804,
-          "y": 17.098,
+          "x": -9.843,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
-          "key": "tag",
-          "placeholder": "{tag}",
-          "example": "-Q1",
-          "x": -9.804,
-          "y": 21.627,
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "400 V",
+          "x": -9.843,
+          "y": 15.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -9.843,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -2539,8 +3095,8 @@
       "source": "Lámina 1 (108-2026-SOXXXXXX-E-DU-001)",
       "notes": null,
       "size": {
-        "w": 19.37,
-        "h": 47.5
+        "w": 65.09,
+        "h": 50.7
       },
       "viewBox": {
         "x": -54.41,
@@ -2562,25 +3118,72 @@
           "dir": "down"
         }
       ],
-      "fixed_texts": [],
+      "fixed_texts": [
+        "TRANSFORMER 2W"
+      ],
       "label_slots": [
+        {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "TAG-01",
+          "x": -7.0,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
         {
           "key": "designation",
           "placeholder": "{designation}",
           "example": "-T1",
-          "x": -15.505,
-          "y": 27.309,
+          "x": -7.0,
+          "y": 9.0,
           "anchor": "end",
-          "size": 4.86
+          "size": 1.7
         },
         {
           "key": "rated_power",
           "placeholder": "{rated_power}",
           "example": "1000kVA",
-          "x": -15.52,
-          "y": 33.735,
+          "x": -7.0,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "power",
+          "placeholder": "{power}",
+          "example": "50 kVA",
+          "x": -7.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "400 V",
+          "x": -7.0,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "ratio",
+          "placeholder": "{ratio}",
+          "example": "400/230 V",
+          "x": -7.0,
+          "y": 21.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 24.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -2607,8 +3210,8 @@
         "S00322"
       ],
       "size": {
-        "w": 22.0,
-        "h": 27.5
+        "w": 43.6,
+        "h": 44.12
       },
       "viewBox": {
         "x": -31.0,
@@ -2644,37 +3247,46 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-T1",
-          "x": -6.5,
-          "y": 27.0,
+          "x": -13.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "power",
           "placeholder": "{power}",
           "example": "1600 kVA",
-          "x": -6.5,
-          "y": 31.41,
+          "x": -13.0,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "ratio_prim",
           "placeholder": "{ratio_prim}",
           "example": "20/6.6/0.4 kV",
-          "x": -6.5,
-          "y": 35.82,
+          "x": -13.0,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "vector",
           "placeholder": "{vector}",
           "example": "YNd11",
-          "x": -6.5,
-          "y": 40.23,
+          "x": -13.0,
+          "y": 15.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -13.0,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -2701,8 +3313,8 @@
       "notes": null,
       "iec_60617": [],
       "size": {
-        "w": 19.45,
-        "h": 25.0
+        "w": 33.38,
+        "h": 41.62
       },
       "viewBox": {
         "x": -25.28,
@@ -2732,37 +3344,46 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-T1",
-          "x": -6.5,
-          "y": 24.5,
+          "x": -7.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
         },
         {
           "key": "voltage",
           "placeholder": "{voltage}",
           "example": "20 kV ±10%",
-          "x": -6.5,
-          "y": 28.91,
+          "x": -7.0,
+          "y": 9.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "power",
           "placeholder": "{power}",
           "example": "1600 kVA",
-          "x": -6.5,
-          "y": 33.32,
+          "x": -7.0,
+          "y": 12.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
         },
         {
           "key": "steps",
           "placeholder": "{steps}",
           "example": "±9 × 1.5%",
-          "x": -6.5,
-          "y": 37.73,
+          "x": -7.0,
+          "y": 15.0,
           "anchor": "end",
-          "size": 3.47
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ]
     },
@@ -2780,8 +3401,8 @@
       "source": "Lámina 1 (108-2026-SOXXXXXX-E-DU-001)",
       "notes": "Identificación por forma; el original no lo rotula.",
       "size": {
-        "w": 43.47,
-        "h": 14.56
+        "w": 46.49,
+        "h": 16.56
       },
       "viewBox": {
         "x": -44.89,
@@ -2805,10 +3426,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -33.48,
-          "y": 8.676,
+          "x": -33.544,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "400 V",
+          "x": -33.544,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "class",
+          "placeholder": "{class}",
+          "example": "Clase II",
+          "x": -33.544,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -33.544,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"
@@ -2826,13 +3474,13 @@
       "source": "Dibujo propio (misma simbología de las láminas)",
       "notes": null,
       "size": {
-        "w": 13.82,
-        "h": 17.5
+        "w": 21.8,
+        "h": 20.7
       },
       "viewBox": {
         "x": -16.8,
         "y": -1.6,
-        "w": 21.23,
+        "w": 21.8,
         "h": 20.7
       },
       "ports": [
@@ -2857,10 +3505,37 @@
           "key": "tag",
           "placeholder": "{tag}",
           "example": "-Q1",
-          "x": -5.392,
-          "y": 10.784,
+          "x": -7.0,
+          "y": 2.2,
           "anchor": "end",
-          "size": 3.47
+          "size": 2.5
+        },
+        {
+          "key": "vt_ratio",
+          "placeholder": "{vt_ratio}",
+          "example": "400/100 V",
+          "x": -7.0,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "accuracy_class",
+          "placeholder": "{accuracy_class}",
+          "example": "0,5S",
+          "x": -7.0,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -7.0,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
         }
       ],
       "diagram_type": "SLD"

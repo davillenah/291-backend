@@ -5,6 +5,13 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.4.21] - 2026-12-24
+
+- Toda la biblioteca (BT unifilar y multifilar, MT unifilar) sale de los DXF maestros de `291-dwg-module`: SVG, DXF, catálogos y `_library.svg`.
+- Los DXF llevan el rótulo de tipo, y la Δ de los diferenciales es un trazo y no una letra.
+- Nuevos, provisorios (recuadro con siglas): `imd`, `pv_blocking_diode`, `pv_combiner_box`, `pv_power_optimizer`, `pv_rapid_shutdown` y `pv_rcmu`.
+- Corregido el identificador interno de seis símbolos ACB.
+
 ## [0.4.20] - 2026-12-24
 
 - Familia MCCB unifilar completa: `mccb_basic` y `mccb_lsig`, cada uno con `_drawout`, `_motorized` y `_motorized_drawout`. Nuevos: `mccb_lsig`, `mccb_basic_motorized` y `mccb_basic_motorized_drawout`.

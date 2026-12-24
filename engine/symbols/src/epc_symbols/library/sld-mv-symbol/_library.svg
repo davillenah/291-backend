@@ -1,49 +1,106 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" xmlns:c2pa="http://c2pa.org/manifest"><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTowOTQzNzc0Mi0yMDIwLTQ4MDAtYjQ1OC01NzJiYzNjZDYwNDQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaCLvX+BbZtviTlH87Y36BosAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDoxYWM5MTBkNy1iYmVjLTQyOWQtYTcxOS03ZGQ4MjI4N2FhODRscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoOotKIXB1jhf5i+ZW2iW96AAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg1BlYhrQyESaJ8LHe4cLQGrJf3lcAqY5uZCc08Hh4H7ukZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaBsnrkrzC4QHzD1oBAyKJyAAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRNAAAAAAAAAAAAAAAAAGRoYXNoWCDkLsha5b0xNJlcsC7HCtgmIJJbeixGJ+sBrTAKO2uSLGRuYW1lbmp1bWJmIG1hbmlmZXN0amV4Y2x1c2lvbnOBomVzdGFydBi9Zmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjA5NDM3NzQyLTIwMjAtNDgwMC1iNDU4LTU3MmJjM2NkNjA0NC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjI1NDQwYTlmLTM4ZGItNDllYy04YzViLWU4ZWUwN2VjZmJjY3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDUGViGtDIRJonwsd7hwtAasl/eVwCpjm5kJzTweHgfu6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggusDnshfc4O9gloGBsiCeMXTJAsHgm4due9cGnsFdw2CiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg3lBC4PS5iW6+vlb1MhiH0rYNpOL0HgCIdYPGdgClK3B0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQFd14uJBkDbBv6533haTZp2Q/NhGUwTlF6K+L7ZPLP6/lirF5LiFgr8SiDbwbK1Q3qkbYzIXe16GdLI9PTxBLQk=</c2pa:manifest></metadata>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute">
   <!-- Biblioteca SLD_MV: cada <symbol> usa viewBox con origen = eje del conductor / puerto superior. Unidad = 1 mm (IRAM). -->
   <!-- Uso: <use href="#ID" x="X+viewBox.x" y="Y+viewBox.y" width="viewBox.w" height="viewBox.h"/>  (ver _catalog.json) -->
   <defs>
-    <symbol id="mv_cell_gam2_remonte" viewBox="-36.6 -71.61 73.2 289.67" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><path d="M-30.446 181.809 C-28.681 181.809 -27.25 180.377 -27.25 178.613 C-27.25 176.847 -28.681 175.419 -30.446 175.419" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M35.02 6.13 L35.02 0.011 L29.431 0.011" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-29.397 0.011 L-34.985 0.011 L-34.985 6.13" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-34.985 211.397 L-34.985 217.029 L-29.397 217.029" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="0" y1="212.5" x2="0" y2="217.069" stroke="#ff0000" stroke-width="0.25" />
-    <line x1="30.505" y1="5" x2="35" y2="5" stroke="#ff0000" stroke-width="0.25" />
-    <line x1="0" y1="5.015" x2="0" y2="204.676" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-30.456" y1="5" x2="30.505" y2="5" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-27.265" y1="178.637" x2="-16.897" y2="178.637" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-12.382" y1="178.637" x2="0" y2="178.637" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-16.912" y1="174.098" x2="-16.912" y2="183.132" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-12.402" y1="174.098" x2="-12.402" y2="183.132" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="35" y1="11.662" x2="35" y2="217.029" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
-    <line x1="-23.838" y1="0" x2="-18.279" y2="0" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="-12.721" y1="0" x2="-7.615" y2="0" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="-2.538" y1="0" x2="2.779" y2="0" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="8.338" y1="0" x2="13.897" y2="0" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="19.456" y1="0" x2="25.015" y2="0" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="-35" y1="11.662" x2="-35" y2="205.838" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
-    <line x1="-23.838" y1="217.02" x2="-18.279" y2="217.02" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="-12.721" y1="217.02" x2="-7.615" y2="217.02" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="-2.538" y1="217.02" x2="2.779" y2="217.02" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="8.338" y1="217.02" x2="13.897" y2="217.02" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="19.456" y1="217.02" x2="25.015" y2="217.02" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="29.431" y1="217.02" x2="35.02" y2="217.02" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-4.029 212.167 L4.412 212.167 L0 203.343 Z" fill="#0000ff" stroke="#0000ff" stroke-width="0.18" />
-  <line x1="-35" y1="5" x2="-30.456" y2="5" stroke="#ff0000" stroke-width="0.25" /></g>
+    <symbol id="mv_autotransformer" viewBox="-21.46 -1.6 30.56 29.71" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="5,7.5 4.9543,8.1784 4.8214,8.8291 4.607,9.446 4.3173,10.0234 3.9581,10.5552 3.5354,11.0354 3.0552,11.4581 2.5234,11.8173 1.946,12.107 1.3291,12.3214 0.6784,12.4543 0,12.5 -0.6784,12.4543 -1.3291,12.3214 -1.946,12.107 -2.5234,11.8173 -3.0552,11.4581 -3.5354,11.0354 -3.9581,10.5552 -4.3173,10.0234 -4.607,9.446 -4.8214,8.8291 -4.9543,8.1784 -5,7.5 -4.9543,6.8216 -4.8214,6.1709 -4.607,5.554 -4.3173,4.9766 -3.9581,4.4448 -3.5354,3.9646 -3.0552,3.5419 -2.5234,3.1827 -1.946,2.893 -1.3291,2.6786 -0.6784,2.5457 0,2.5 0.6784,2.5457 1.3291,2.6786 1.946,2.893 2.5234,3.1827 3.0552,3.5419 3.5354,3.9646 3.9581,4.4448 4.3173,4.9766 4.607,5.554 4.8214,6.1709 4.9543,6.8216 5,7.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="0.8,3.7 0.7927,3.8086 0.7714,3.9127 0.7372,4.0115 0.6908,4.1039 0.6334,4.1889 0.5657,4.2658 0.4889,4.3334 0.4039,4.3908 0.3115,4.4372 0.2127,4.4714 0.1086,4.4927 0,4.5 -0.1086,4.4927 -0.2127,4.4714 -0.3115,4.4372 -0.4039,4.3908 -0.4889,4.3334 -0.5658,4.2658 -0.6334,4.1889 -0.6908,4.1039 -0.7372,4.0115 -0.7714,3.9127 -0.7927,3.8086 -0.8,3.7 -0.7927,3.5914 -0.7714,3.4873 -0.7372,3.3885 -0.6908,3.2961 -0.6334,3.2111 -0.5657,3.1342 -0.4889,3.0666 -0.4039,3.0092 -0.3115,2.9628 -0.2127,2.9286 -0.1086,2.9073 0,2.9 0.1086,2.9073 0.2127,2.9286 0.3115,2.9628 0.4039,3.0092 0.4889,3.0666 0.5658,3.1343 0.6334,3.2111 0.6908,3.2961 0.7372,3.3885 0.7714,3.4873 0.7927,3.5914 0.8,3.7" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <path d="M0.8 3.7 L0.7927 3.8086 L0.7714 3.9127 L0.7372 4.0115 L0.6908 4.1039 L0.6334 4.1889 L0.5657 4.2658 L0.4889 4.3334 L0.4039 4.3908 L0.3115 4.4372 L0.2127 4.4714 L0.1086 4.4927 L0 4.5 L-0.1086 4.4927 L-0.2127 4.4714 L-0.3115 4.4372 L-0.4039 4.3908 L-0.4889 4.3334 L-0.5658 4.2658 L-0.6334 4.1889 L-0.6908 4.1039 L-0.7372 4.0115 L-0.7714 3.9127 L-0.7927 3.8086 L-0.8 3.7 L-0.7927 3.5914 L-0.7714 3.4873 L-0.7372 3.3885 L-0.6908 3.2961 L-0.6334 3.2111 L-0.5657 3.1342 L-0.4889 3.0666 L-0.4039 3.0092 L-0.3115 2.9628 L-0.2127 2.9286 L-0.1086 2.9073 L0 2.9 L0.1086 2.9073 L0.2127 2.9286 L0.3115 2.9628 L0.4039 3.0092 L0.4889 3.0666 L0.5658 3.1343 L0.6334 3.2111 L0.6908 3.2961 L0.7372 3.3885 L0.7714 3.4873 L0.7927 3.5914 L0.8 3.7 Z" fill="#0000ff" stroke="none" />
+    <line x1="5" y1="7.5" x2="7.5" y2="7.5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="12.5" x2="0" y2="15" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">AT</text>
     </symbol>
-    <symbol id="mv_cell_dmva_proteccion" viewBox="-36.6 -71.61 145.7 289.67" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="-10.324" y1="32.132" x2="-0.01" y2="45.691" stroke="#0000ff" stroke-width="0.25" />
+    <symbol id="mv_busbar_coupler" viewBox="-32.78 -1.6 46.88 21.12" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="-12.5" y1="0" x2="0" y2="0" stroke="#0000ff" stroke-width="0.5" />
+    <line x1="0" y1="0" x2="12.5" y2="0" stroke="#0000ff" stroke-width="0.5" />
+    <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.961" y1="2.5" x2="1.961" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="15.245" x2="-4.412" y2="4.902" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="15.245" x2="0" y2="17.745" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-12.5" y1="17.745" x2="12.5" y2="17.745" stroke="#0000ff" stroke-width="0.5" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-14.5" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">BC</text>
+    </symbol>
+    <symbol id="mv_cable_termination_down" viewBox="-17.78 -1 23.2 16" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-5,2.373 5,2.373 0,12.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-5,2.373 5,2.373 0,12.5 0,12.5" fill="#0000ff" stroke="none" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">TERM</text>
+    </symbol>
+    <symbol id="mv_cable_termination_up" viewBox="-17.78 -1 23.2 16" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="4.011" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-5,12.5 5,12.5 0,2.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-5,12.5 5,12.5 0,2.5 0,2.5" fill="#0000ff" stroke="none" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">TERM</text>
+    </symbol>
+    <symbol id="mv_capacitor_bank" viewBox="-17.78 -1.6 23.2 16.6" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="4.412" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-3.75" y1="4.412" x2="3.75" y2="4.412" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-3.75" y1="6.863" x2="3.75" y2="6.863" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="6.863" x2="0" y2="12.5" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-5.75" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">CAP</text>
+    </symbol>
+    <symbol id="mv_cell_cm_medicion_tension" viewBox="-37 -71.61 73.6 290.02" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <polyline points="35.02,6.132 35.02,0.011 29.431,0.011" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="-29.397,0.011 -34.985,0.011 -34.985,6.132" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="-34.985,211.779 -34.985,217.412 -29.397,217.412" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="29.431,217.412 35.02,217.412 35.02,211.779" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="-23.838" y1="0" x2="25" y2="0" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
+    <line x1="-23.838" y1="217.402" x2="25" y2="217.402" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
+    <line x1="35" y1="11.676" x2="35" y2="211.765" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
+    <line x1="-35" y1="11.676" x2="-35" y2="211.765" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
+    <line x1="-35" y1="5" x2="-30.471" y2="5" stroke="#ff0000" stroke-width="0.25" />
+    <line x1="30.49" y1="5" x2="35" y2="5" stroke="#ff0000" stroke-width="0.25" />
+    <line x1="-30.471" y1="5" x2="30.49" y2="5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="5.015" x2="0" y2="29.618" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-2.09" y1="29.608" x2="2.309" y2="29.608" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="1.706,31.289 1.6905,31.519 1.6454,31.7396 1.5726,31.9489 1.4743,32.1447 1.3524,32.3251 1.209,32.488 1.0461,32.6314 0.8657,32.7533 0.6699,32.8516 0.4606,32.9244 0.24,32.9695 0.01,32.985 -0.1961,32.9695 -0.3937,32.9244 -0.581,32.8516 -0.7562,32.7533 -0.9175,32.6314 -1.0631,32.488 -1.1913,32.3251 -1.3001,32.1447 -1.388,31.9489 -1.4529,31.7396 -1.4932,31.519 -1.507,31.289 -1.4932,31.059 -1.4529,30.8384 -1.388,30.6291 -1.3001,30.4333 -1.1913,30.2529 -1.0631,30.09 -0.9175,29.9466 -0.7562,29.8247 -0.581,29.7264 -0.3937,29.6536 -0.1961,29.6085 0.01,29.593 0.24,29.6085 0.4606,29.6536 0.6699,29.7264 0.8657,29.8247 1.0461,29.9466 1.209,30.09 1.3524,30.2529 1.4743,30.4333 1.5726,30.6291 1.6454,30.8384 1.6905,31.059 1.706,31.289" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-10.132" y1="32.132" x2="-0.014" y2="45.691" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-25.882" y1="34.265" x2="-25.882" y2="43.559" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-28.186" y1="35.426" x2="-28.186" y2="42.397" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-30.539" y1="36.588" x2="-30.539" y2="41.235" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-25.882" y1="38.922" x2="-19.162" y2="38.922" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-19.216" y1="36.588" x2="-19.216" y2="41.235" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="45.691" x2="0" y2="69.118" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-2.409,69.118 2.696,69.118 2.696,85.785 -2.409,85.785" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="85.784" x2="0" y2="123.039" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-10.127" y1="98.721" x2="-23.686" y2="110.029" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-25.882" y1="105.368" x2="-25.882" y2="114.676" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-28.186" y1="106.529" x2="-28.186" y2="113.515" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-30.539" y1="107.691" x2="-30.539" y2="112.353" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-9.853" y1="107.691" x2="-9.853" y2="112.338" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-25.877" y1="110.049" x2="-23.686" y2="110.049" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-9.863" y1="110.049" x2="-0.01" y2="110.049" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="6.863,129.902 6.8003,130.833 6.6178,131.726 6.3235,132.5728 5.9257,133.3653 5.4326,134.0952 4.8524,134.7544 4.1932,135.3346 3.4633,135.8277 2.6708,136.2255 1.824,136.5198 0.931,136.7023 0,136.765 -0.8319,136.7023 -1.6298,136.5198 -2.3864,136.2255 -3.0944,135.8277 -3.7464,135.3346 -4.3353,134.7544 -4.8535,134.0952 -5.2939,133.3653 -5.6492,132.5728 -5.912,131.726 -6.075,130.833 -6.131,129.902 -6.075,128.971 -5.912,128.078 -5.6492,127.2312 -5.2939,126.4387 -4.8535,125.7088 -4.3353,125.0496 -3.7464,124.4694 -3.0944,123.9763 -2.3864,123.5785 -1.6298,123.2842 -0.8319,123.1017 0,123.039 0.931,123.1017 1.824,123.2842 2.6708,123.5785 3.4633,123.9763 4.1932,124.4694 4.8524,125.0496 5.4326,125.7088 5.9257,126.4387 6.3235,127.2312 6.6178,128.078 6.8003,128.971 6.863,129.902" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="6.863,138.824 6.8003,139.755 6.6178,140.6479 6.3235,141.4947 5.9257,142.287 5.4326,143.0168 4.8524,143.6759 4.1932,144.256 3.4633,144.749 2.6708,145.1466 1.824,145.4408 0.931,145.6233 0,145.686 -0.8319,145.6233 -1.6298,145.4408 -2.3864,145.1466 -3.0944,144.749 -3.7464,144.256 -4.3353,143.6759 -4.8535,143.0168 -5.2939,142.287 -5.6492,141.4947 -5.912,140.6479 -6.075,139.755 -6.131,138.824 -6.075,137.8928 -5.912,136.9997 -5.6492,136.1527 -5.2939,135.3603 -4.8535,134.6304 -4.3353,133.9712 -3.7464,133.3911 -3.0944,132.8981 -2.3864,132.5004 -1.6298,132.2062 -0.8319,132.0237 0,131.961 0.931,132.0237 1.824,132.2062 2.6708,132.5004 3.4633,132.8981 4.1932,133.3911 4.8524,133.9712 5.4326,134.6304 5.9257,135.3603 6.3235,136.1528 6.6178,136.9997 6.8003,137.8928 6.863,138.824" fill="none" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-37" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">CELL CM MEDICION TENSION</text>
+    </symbol>
+    <symbol id="mv_cell_dmva_proteccion" viewBox="-37 -71.61 146.1 289.67" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="-10.324" y1="32.132" x2="-0.01" y2="45.691" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-10.324" y1="142.593" x2="-23.686" y2="153.765" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-10.324" y1="70.544" x2="-0.01" y2="84.103" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-2.065" y1="66.015" x2="2.255" y2="70.544" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-2.065" y1="70.544" x2="2.255" y2="66.015" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M107.515 6.132 L107.515 0.011 L104.691 0.011" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-32.157 0.011 L-34.98 0.011 L-34.98 6.132" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-34.98 211.397 L-34.98 217.029 L-32.157 217.029" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-21.422 90.882 L-21.422 99.912 L-12.392 95.397 L-21.422 90.882" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M9.034 113.466 C9.034 108.471 4.99 104.426 -0.005 104.426 C-4.563 104.426 -8.256 108.471 -8.256 113.466 C-8.256 118.456 -4.563 122.5 -0.005 122.5 C4.99 122.5 9.034 118.456 9.034 113.466" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M-30.461 181.809 C-28.691 181.809 -27.26 180.377 -27.26 178.613 C-27.26 176.843 -28.691 175.412 -30.461 175.412" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="107.515,6.132 107.515,0.011 104.691,0.011" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="-32.157,0.011 -34.98,0.011 -34.98,6.132" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="-34.98,211.397 -34.98,217.029 -32.157,217.029" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polygon points="-21.422,90.882 -21.422,99.912 -12.392,95.397 -21.422,90.882" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="9.034,113.466 8.9515,112.2388 8.7113,111.062 8.3241,109.9462 7.8006,108.9023 7.1515,107.9409 6.3876,107.0729 5.5197,106.3089 4.5584,105.6597 3.5146,105.1361 2.3989,104.7488 1.2221,104.5085 -0.005,104.426 -1.1248,104.5085 -2.1988,104.7488 -3.2171,105.1361 -4.1699,105.6597 -5.0474,106.3089 -5.8398,107.0729 -6.5371,107.9409 -7.1297,108.9023 -7.6078,109.9462 -7.9613,111.062 -8.1807,112.2388 -8.256,113.466 -8.1807,114.692 -7.9613,115.8678 -7.6078,116.9827 -7.1297,118.0259 -6.5371,118.9867 -5.8398,119.8543 -5.0474,120.6179 -4.1699,121.2667 -3.2171,121.7902 -2.1988,122.1773 -1.1248,122.4175 -0.005,122.5 1.2221,122.4175 2.3989,122.1773 3.5146,121.7902 4.5584,121.2667 5.5197,120.6179 6.3876,119.8542 7.1515,118.9867 7.8006,118.0259 8.3241,116.9827 8.7113,115.8678 8.9515,114.692 9.034,113.466" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="-30.461,181.809 -30.0262,181.7798 -29.6093,181.6948 -29.2141,181.5577 -28.8444,181.3724 -28.5041,181.1427 -28.1967,180.8725 -27.9263,180.5655 -27.6966,180.2256 -27.5113,179.8566 -27.3742,179.4622 -27.2892,179.0464 -27.26,178.613 -27.2892,178.1782 -27.3742,177.7613 -27.5113,177.3661 -27.6966,176.9964 -27.9263,176.6561 -28.1968,176.3488 -28.5041,176.0783 -28.8444,175.8486 -29.2141,175.6633 -29.6093,175.5262 -30.0262,175.4412 -30.461,175.412" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="212.5" x2="0" y2="217.069" stroke="#ff0000" stroke-width="0.25" />
     <line x1="-35" y1="5" x2="-30.466" y2="5" stroke="#ff0000" stroke-width="0.25" />
     <line x1="103" y1="5" x2="107.5" y2="5" stroke="#ff0000" stroke-width="0.25" />
@@ -96,16 +153,79 @@
     <line x1="-16.912" y1="142.288" x2="-16.912" y2="148.172" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-16.912" y1="174.088" x2="-16.912" y2="183.132" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-12.402" y1="174.088" x2="-12.402" y2="183.132" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M-4.03 203.343 L4.412 203.343 L0 212.167 Z" fill="#0000ff" stroke="#0000ff" stroke-width="0.18" />
-  </g>
+    <polygon points="-4.03,203.343 4.412,203.343 0,212.167" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-4.03,203.343 4.412,203.343 0,212.167 0,212.167" fill="#0000ff" stroke="none" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-37" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">CELL DMVA PROTECCION</text>
     </symbol>
-    <symbol id="mv_cell_im_interruptor" viewBox="-36.6 -71.61 73.2 289.97" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="-10.328" y1="32.132" x2="-0.015" y2="45.691" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M35.02 6.132 L35.02 0.011 L29.431 0.011" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-29.397 0.011 L-34.985 0.011 L-34.985 6.132" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-34.985 211.73 L-34.985 217.363 L-29.397 217.363" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M1.706 31.289 C1.706 30.348 0.946 29.588 0.01 29.588 C-0.852 29.588 -1.546 30.348 -1.546 31.289 C-1.546 32.225 -0.852 32.985 0.01 32.985 C0.946 32.985 1.706 32.225 1.706 31.289" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M-30.466 182.142 C-28.696 182.142 -27.265 180.711 -27.265 178.946 C-27.265 177.177 -28.696 175.746 -30.466 175.746" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <symbol id="mv_cell_gam2_remonte" viewBox="-37 -71.61 73.6 289.67" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <polyline points="-30.446,181.809 -30.0123,181.7798 -29.5964,181.6948 -29.202,181.5577 -28.833,181.3724 -28.4931,181.1427 -28.1861,180.8725 -27.916,180.5655 -27.6864,180.2256 -27.5012,179.8566 -27.3642,179.4622 -27.2792,179.0464 -27.25,178.613 -27.2792,178.1792 -27.3642,177.7632 -27.5012,177.3689 -27.6864,177 -27.916,176.6604 -28.1861,176.3538 -28.4931,176.0839 -28.833,175.8546 -29.202,175.6697 -29.5964,175.533 -30.0123,175.4481 -30.446,175.419" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="35.02,6.13 35.02,0.011 29.431,0.011" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="-29.397,0.011 -34.985,0.011 -34.985,6.13" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="-34.985,211.397 -34.985,217.029 -29.397,217.029" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="0" y1="212.5" x2="0" y2="217.069" stroke="#ff0000" stroke-width="0.25" />
+    <line x1="30.505" y1="5" x2="35" y2="5" stroke="#ff0000" stroke-width="0.25" />
+    <line x1="0" y1="5.015" x2="0" y2="204.676" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-30.456" y1="5" x2="30.505" y2="5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-27.265" y1="178.637" x2="-16.897" y2="178.637" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-12.382" y1="178.637" x2="0" y2="178.637" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-16.912" y1="174.098" x2="-16.912" y2="183.132" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-12.402" y1="174.098" x2="-12.402" y2="183.132" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="35" y1="11.662" x2="35" y2="217.029" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
+    <line x1="-23.838" y1="0" x2="-18.279" y2="0" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="-12.721" y1="0" x2="-7.615" y2="0" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="-2.538" y1="0" x2="2.779" y2="0" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="8.338" y1="0" x2="13.897" y2="0" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="19.456" y1="0" x2="25.015" y2="0" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="-35" y1="11.662" x2="-35" y2="205.838" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
+    <line x1="-23.838" y1="217.02" x2="-18.279" y2="217.02" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="-12.721" y1="217.02" x2="-7.615" y2="217.02" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="-2.538" y1="217.02" x2="2.779" y2="217.02" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="8.338" y1="217.02" x2="13.897" y2="217.02" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="19.456" y1="217.02" x2="25.015" y2="217.02" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="29.431" y1="217.02" x2="35.02" y2="217.02" stroke="#dcdcdc" stroke-width="0.25" />
+    <polygon points="-4.029,212.167 4.412,212.167 0,203.343" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-4.029,212.167 4.412,212.167 0,203.343 0,203.343" fill="#0000ff" stroke="none" />
+    <line x1="-35" y1="5" x2="-30.456" y2="5" stroke="#ff0000" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-37" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">CELL GAM2 REMONTE</text>
+    </symbol>
+    <symbol id="mv_cell_gbc_medida" viewBox="-37 -71.61 73.6 290.02" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <polyline points="35.02,6.132 35.02,0.011 29.431,0.011" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="-29.397,0.011 -34.985,0.011 -34.985,6.132" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="-34.985,211.779 -34.985,217.412 -29.397,217.412" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="29.431,217.412 35.02,217.412 35.02,211.779" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <line x1="-25.015" y1="0" x2="23.873" y2="0" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
+    <line x1="-25.015" y1="217.402" x2="23.873" y2="217.402" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
+    <line x1="35" y1="11.676" x2="35" y2="211.765" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
+    <line x1="-35" y1="11.676" x2="-35" y2="211.765" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
+    <line x1="-35" y1="5" x2="-30.471" y2="5" stroke="#ff0000" stroke-width="0.25" />
+    <line x1="30.49" y1="5" x2="35" y2="5" stroke="#ff0000" stroke-width="0.25" />
+    <line x1="-30.471" y1="5" x2="-14.706" y2="5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="14.706" y1="5" x2="30.49" y2="5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-14.706" y1="5" x2="-14.706" y2="196.569" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="14.706" y1="5" x2="14.706" y2="196.569" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-14.706" y1="196.569" x2="14.706" y2="196.569" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-7.843,74.02 -7.9057,74.951 -8.0882,75.8439 -8.3825,76.6907 -8.7803,77.483 -9.2734,78.2128 -9.8536,78.8719 -10.5128,79.452 -11.2427,79.945 -12.0352,80.3426 -12.882,80.6368 -13.775,80.8193 -14.706,80.882 -15.637,80.8193 -16.53,80.6368 -17.3768,80.3426 -18.1693,79.945 -18.8992,79.452 -19.5584,78.8719 -20.1386,78.2128 -20.6317,77.483 -21.0295,76.6907 -21.3238,75.8439 -21.5063,74.951 -21.569,74.02 -21.5063,73.0888 -21.3238,72.1957 -21.0295,71.3488 -20.6317,70.5563 -20.1386,69.8264 -19.5584,69.1672 -18.8992,68.5871 -18.1693,68.0941 -17.3768,67.6964 -16.53,67.4022 -15.637,67.2197 -14.706,67.157 -13.775,67.2197 -12.882,67.4022 -12.0352,67.6964 -11.2427,68.0941 -10.5128,68.5871 -9.8536,69.1672 -9.2734,69.8264 -8.7803,70.5563 -8.3825,71.3487 -8.0882,72.1957 -7.9057,73.0888 -7.843,74.02" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="14.706" y1="59.314" x2="23.382" y2="59.314" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="23.382" y1="59.314" x2="23.382" y2="66.667" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="20.686,66.667 26.078,66.667 26.078,83.334 20.686,83.334" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="23.382" y1="83.333" x2="23.382" y2="88.725" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="28.284,93.627 28.2392,94.2919 28.1088,94.9297 27.8986,95.5345 27.6144,96.1006 27.2622,96.6219 26.8478,97.0927 26.3769,97.5072 25.8556,97.8594 25.2895,98.1436 24.6847,98.3538 24.0469,98.4842 23.382,98.529 22.7244,98.4842 22.1059,98.3538 21.53,98.1436 21.0001,97.8594 20.5196,97.5072 20.092,97.0927 19.7207,96.6219 19.4093,96.1006 19.161,95.5345 18.9794,94.9297 18.8679,94.2919 18.83,93.627 18.8679,92.9623 18.9794,92.3247 19.161,91.7199 19.4093,91.1539 19.7207,90.6325 20.092,90.1616 20.5196,89.7471 21.0001,89.3948 21.53,89.1105 22.1059,88.9003 22.7244,88.7698 23.382,88.725 24.0469,88.7698 24.6847,88.9003 25.2895,89.1105 25.8556,89.3948 26.3769,89.7471 26.8478,90.1616 27.2622,90.6325 27.6144,91.1539 27.8986,91.7199 28.1088,92.3247 28.2392,92.9623 28.284,93.627" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="28.284,100 28.2392,100.6649 28.1088,101.3027 27.8986,101.9075 27.6144,102.4736 27.2622,102.9949 26.8478,103.4658 26.3769,103.8802 25.8556,104.2324 25.2895,104.5166 24.6847,104.7268 24.0469,104.8572 23.382,104.902 22.7244,104.8572 22.1059,104.7268 21.53,104.5166 21.0001,104.2324 20.5196,103.8802 20.092,103.4657 19.7207,102.9949 19.4093,102.4736 19.161,101.9075 18.9794,101.3027 18.8679,100.6649 18.83,100 18.8679,99.3351 18.9794,98.6973 19.161,98.0925 19.4093,97.5264 19.7207,97.0051 20.092,96.5342 20.5196,96.1198 21.0001,95.7676 21.53,95.4834 22.1059,95.2732 22.7244,95.1428 23.382,95.098 24.0469,95.1428 24.6847,95.2732 25.2895,95.4834 25.8556,95.7676 26.3769,96.1198 26.8478,96.5343 27.2622,97.0051 27.6144,97.5264 27.8986,98.0925 28.1088,98.6973 28.2392,99.3351 28.284,100" fill="none" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-37" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">CELL GBC MEDIDA</text>
+    </symbol>
+    <symbol id="mv_cell_im_interruptor" viewBox="-37 -71.61 73.6 289.97" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="-10.328" y1="32.132" x2="-0.015" y2="45.691" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="35.02,6.132 35.02,0.011 29.431,0.011" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="-29.397,0.011 -34.985,0.011 -34.985,6.132" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="-34.985,211.73 -34.985,217.363 -29.397,217.363" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polygon points="1.706,31.289 1.6905,31.0579 1.6454,30.8363 1.5726,30.6262 1.4743,30.4298 1.3524,30.2489 1.209,30.0856 1.0461,29.9419 0.8657,29.8199 0.6699,29.7215 0.4606,29.6487 0.24,29.6035 0.01,29.588 -0.2017,29.6035 -0.4046,29.6487 -0.5968,29.7215 -0.7765,29.8199 -0.942,29.9419 -1.0913,30.0856 -1.2226,30.2489 -1.3341,30.4298 -1.4241,30.6262 -1.4906,30.8363 -1.5318,31.0579 -1.546,31.289 -1.5318,31.519 -1.4906,31.7396 -1.4241,31.9489 -1.3341,32.1447 -1.2226,32.3251 -1.0913,32.488 -0.942,32.6314 -0.7765,32.7533 -0.5968,32.8516 -0.4046,32.9244 -0.2017,32.9695 0.01,32.985 0.24,32.9695 0.4606,32.9244 0.6699,32.8516 0.8657,32.7533 1.0461,32.6314 1.209,32.488 1.3524,32.3251 1.4743,32.1447 1.5726,31.9489 1.6454,31.7396 1.6905,31.519 1.706,31.289" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="-30.466,182.142 -30.0312,182.1128 -29.6143,182.0278 -29.2191,181.8908 -28.8494,181.7056 -28.5091,181.476 -28.2017,181.2059 -27.9313,180.8989 -27.7016,180.559 -27.5162,180.19 -27.3792,179.7956 -27.2942,179.3797 -27.265,178.946 -27.2942,178.5114 -27.3792,178.0947 -27.5162,177.6997 -27.7016,177.3301 -27.9313,176.9899 -28.2018,176.6826 -28.5091,176.4122 -28.8494,176.1825 -29.2191,175.9972 -29.6143,175.8602 -30.0312,175.7752 -30.466,175.746" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-35" y1="5" x2="-30.471" y2="5" stroke="#ff0000" stroke-width="0.25" />
     <line x1="30.49" y1="5" x2="35" y2="5" stroke="#ff0000" stroke-width="0.25" />
     <line x1="-30.471" y1="5" x2="30.49" y2="5" stroke="#0000ff" stroke-width="0.25" />
@@ -135,140 +255,17 @@
     <line x1="-19.216" y1="36.588" x2="-19.216" y2="41.235" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-16.912" y1="174.423" x2="-16.912" y2="183.466" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-12.402" y1="174.423" x2="-12.402" y2="183.466" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M-4.03 203.676 L4.412 203.676 L0 212.5 Z" fill="#0000ff" stroke="#0000ff" stroke-width="0.18" />
-  </g>
+    <polygon points="-4.03,203.676 4.412,203.676 0,212.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-4.03,203.676 4.412,203.676 0,212.5 0,212.5" fill="#0000ff" stroke="none" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-37" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">CELL IM INTERRUPTOR</text>
     </symbol>
-    <symbol id="mv_transformer_2w" viewBox="-54.41 -1.6 65.09 50.7" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><path d="M9.681 17.466 C9.681 12.113 5.348 7.779 -0.005 7.779 C-5.353 7.779 -9.686 12.113 -9.686 17.466 C-9.686 22.814 -5.353 27.147 -0.005 27.147 C5.348 27.147 9.681 22.814 9.681 17.466" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M9.681 31.02 C9.681 25.672 5.348 21.338 -0.005 21.338 C-5.353 21.338 -9.686 25.672 -9.686 31.02 C-9.686 36.373 -5.353 40.706 -0.005 40.706 C5.348 40.706 9.681 36.373 9.681 31.02" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="0" x2="0" y2="7.779" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="40.721" x2="0" y2="47.5" stroke="#0000ff" stroke-width="0.25" />
-  </g>
-    </symbol>
-    <symbol id="mv_vpis" viewBox="-44.89 -1 46.49 16.56" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><path d="M-31.544 10.672 C-29.775 10.672 -28.343 9.24 -28.343 7.476 C-28.343 5.74 -29.775 4.337 -31.544 4.337" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-28.343" y1="7.5" x2="-17.99" y2="7.5" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-13.461" y1="7.5" x2="0" y2="7.5" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="0" x2="0" y2="14.559" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-17.99" y1="3.038" x2="-17.99" y2="11.995" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-13.48" y1="3.038" x2="-13.48" y2="11.995" stroke="#0000ff" stroke-width="0.25" />
-    <text x="-33.48" y="4.327" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">VPIS</text>
-  </g>
-    </symbol>
-    <symbol id="mv_disconnector" viewBox="-24.6 -1.6 27.4 25.7" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="-11.211" y1="6.789" x2="0.083" y2="20.348" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M1.804 5.946 C1.804 5.005 1.044 4.245 0.108 4.245 C-0.833 4.245 -1.593 5.005 -1.593 5.946 C-1.593 6.882 -0.833 7.642 0.108 7.642 C1.044 7.642 1.804 6.882 1.804 5.946" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="0" x2="0" y2="4.275" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="20.348" x2="0" y2="22.5" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-2.24" y1="4.265" x2="1.52" y2="4.265" stroke="#0000ff" stroke-width="0.25" />
-    <text x="-13.186" y="8.775" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">DS</text>
-  </g>
-    </symbol>
-    <symbol id="mv_ct_toroidal" viewBox="-22.29 -1.6 32.42 25.7" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><path d="M9.132 12.142 C9.132 7.147 5.088 3.103 0.093 3.103 C-4.897 3.103 -8.941 7.147 -8.941 12.142 C-8.941 17.132 -4.897 21.176 0.093 21.176 C5.088 21.176 9.132 17.132 9.132 12.142" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="0" x2="0" y2="22.5" stroke="#0000ff" stroke-width="0.25" />
-    <text x="-10.882" y="8.775" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">CT</text>
-  </g>
-    </symbol>
-    <symbol id="mv_cable_termination_down" viewBox="-17.78 -1 23.2 15.1" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M-4.412 2.373 L4.412 2.373 L0 12.5 Z" fill="#0000ff" stroke="#0000ff" stroke-width="0.18" />
-  </g>
-    </symbol>
-    <symbol id="mv_cable_termination_up" viewBox="-17.78 -1 23.2 15.1" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="4.011" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M-4.412 12.5 L4.412 12.5 L0 2.5 Z" fill="#0000ff" stroke="#0000ff" stroke-width="0.18" />
-  </g>
-    </symbol>
-    <symbol id="mv_circuit_breaker" viewBox="-20.23 -1.6 23.2 25.7" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="5.833" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-1.961" y1="3.873" x2="1.961" y2="7.794" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-1.961" y1="7.794" x2="1.961" y2="3.873" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="18.578" x2="0" y2="22.5" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="18.578" x2="-6.863" y2="7.794" stroke="#0000ff" stroke-width="0.25" />
-    <text x="-8.824" y="7.794" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">CB</text>
-  </g>
-    </symbol>
-    <symbol id="mv_load_break_switch" viewBox="-19.25 -1.6 22.21 23.2" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="3.922" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-1.961" y1="3.922" x2="1.961" y2="3.922" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="16.667" x2="0" y2="20" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="16.667" x2="-5.882" y2="5.882" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M-3.922 10.539 C-4.51 8.824 -2.549 8.039 -1.765 9.314" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <text x="-7.843" y="7.353" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">LBS</text>
-  </g>
-    </symbol>
-    <symbol id="mv_earthing_switch" viewBox="-16.8 -1.6 23.68 20.74" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="10.784" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="10.784" x2="5.882" y2="5.882" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="10.784" x2="0" y2="14.706" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-3.431" y1="14.706" x2="3.431" y2="14.706" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-2.206" y1="16.422" x2="2.206" y2="16.422" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-0.98" y1="18.137" x2="0.98" y2="18.137" stroke="#0000ff" stroke-width="0.25" />
-    <text x="-5.392" y="6.127" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">ES</text>
-  </g>
-    </symbol>
-    <symbol id="mv_fuse" viewBox="-15.09 -1.6 17.8 20.7" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="2.941" stroke="#0000ff" stroke-width="0.25" />
-    <rect x="-1.716" y="2.941" width="3.431" height="10.784" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="13.725" x2="0" y2="17.5" stroke="#0000ff" stroke-width="0.25" />
-    <text x="-3.676" y="5.392" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">FUSE</text>
-  </g>
-    </symbol>
-    <symbol id="mv_surge_arrester" viewBox="-16.8 -1.6 21.23 23.68" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="3.922" stroke="#0000ff" stroke-width="0.25" />
-    <rect x="-1.961" y="3.922" width="3.922" height="10.784" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M-2.451 12.745 L0 8.824 L2.451 4.902" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="14.706" x2="0" y2="17.647" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-3.431" y1="17.647" x2="3.431" y2="17.647" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-2.206" y1="19.363" x2="2.206" y2="19.363" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-0.98" y1="21.078" x2="0.98" y2="21.078" stroke="#0000ff" stroke-width="0.25" />
-    <text x="-5.392" y="7.598" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">SA</text>
-  </g>
-    </symbol>
-    <symbol id="mv_ct" viewBox="-17.78 -1.6 23.2 20.7" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="17.5" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M4.412 8.824 C4.412 11.26 2.436 13.235 0 13.235 C-2.436 13.235 -4.412 11.26 -4.412 8.824 C-4.412 6.387 -2.436 4.412 0 4.412 C2.436 4.412 4.412 6.387 4.412 8.824" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <text x="-6.373" y="5.882" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">CT</text>
-  </g>
-    </symbol>
-    <symbol id="mv_vt" viewBox="-16.8 -1.6 21.23 20.7" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="3.922" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M3.431 7.353 C3.431 9.25 1.897 10.784 0 10.784 C-1.897 10.784 -3.431 9.25 -3.431 7.353 C-3.431 5.456 -1.897 3.922 0 3.922 C1.897 3.922 3.431 5.456 3.431 7.353" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M3.431 11.765 C3.431 13.662 1.897 15.196 0 15.196 C-1.897 15.196 -3.431 13.662 -3.431 11.765 C-3.431 9.868 -1.897 8.333 0 8.333 C1.897 8.333 3.431 9.868 3.431 11.765" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="15.196" x2="0" y2="17.5" stroke="#0000ff" stroke-width="0.25" />
-    <text x="-5.392" y="6.373" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">VT</text>
-  </g>
-    </symbol>
-    <symbol id="mv_motor_3ph" viewBox="-20.84 -1.6 27.24 17.58" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="3.922" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M5.392 9.314 C5.392 12.294 2.98 14.706 0 14.706 C-2.98 14.706 -5.392 12.294 -5.392 9.314 C-5.392 6.333 -2.98 3.922 0 3.922 C2.98 3.922 5.392 6.333 5.392 9.314" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <text x="0" y="10.784" font-size="5.392" font-weight="bold" text-anchor="middle" fill="#0000ff">M</text>
-    <text x="0" y="14.216" font-size="3.47" text-anchor="middle" fill="#0000ff">3~</text>
-    <text x="-7.353" y="4.51" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">MOTOR</text>
-  </g>
-    </symbol>
-    <symbol id="mv_generator" viewBox="-18.76 -1.6 25.15 17.58" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="3.922" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M5.392 9.314 C5.392 12.294 2.98 14.706 0 14.706 C-2.98 14.706 -5.392 12.294 -5.392 9.314 C-5.392 6.333 -2.98 3.922 0 3.922 C2.98 3.922 5.392 6.333 5.392 9.314" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <text x="0" y="10.784" font-size="5.392" font-weight="bold" text-anchor="middle" fill="#0000ff">G</text>
-    <text x="0" y="14.216" font-size="3.47" text-anchor="middle" fill="#0000ff">3~</text>
-    <text x="-7.353" y="4.51" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">GEN</text>
-  </g>
-    </symbol>
-    <symbol id="mv_capacitor_bank" viewBox="-17.78 -1.6 23.2 15.7" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="4.412" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-4.412" y1="4.412" x2="4.412" y2="4.412" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-4.412" y1="6.863" x2="4.412" y2="6.863" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="6.863" x2="0" y2="12.5" stroke="#0000ff" stroke-width="0.25" />
-    <text x="-6.373" y="2.696" font-size="3.47" font-weight="bold" text-anchor="end" fill="#000000">CAP</text>
-  </g>
-    </symbol>
-    <symbol id="mv_cell_qm_fusibles" viewBox="-36.6 -71.61 73.2 289.97" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><path d="M35.02 6.132 L35.02 0.011 L29.431 0.011" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-29.397 0.011 L-34.985 0.011 L-34.985 6.132" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-34.985 211.73 L-34.985 217.363 L-29.397 217.363" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M29.431 217.363 L35.02 217.363 L35.02 211.73" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <symbol id="mv_cell_qm_fusibles" viewBox="-37 -71.61 73.6 289.97" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <polyline points="35.02,6.132 35.02,0.011 29.431,0.011" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="-29.397,0.011 -34.985,0.011 -34.985,6.132" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="-34.985,211.73 -34.985,217.363 -29.397,217.363" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
+    <polyline points="29.431,217.363 35.02,217.363 35.02,211.73" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
     <line x1="-23.838" y1="0" x2="25" y2="0" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
     <line x1="-23.838" y1="217.353" x2="25" y2="217.353" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
     <line x1="35" y1="11.676" x2="35" y2="211.716" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
@@ -278,7 +275,7 @@
     <line x1="-30.471" y1="5" x2="30.49" y2="5" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="5.015" x2="0" y2="29.618" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-2.136" y1="29.608" x2="2.309" y2="29.608" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M1.706 31.289 C1.706 32.225 0.946 32.985 0.01 32.985 C-0.847 32.985 -1.541 32.225 -1.541 31.289 C-1.541 30.353 -0.847 29.593 0.01 29.593 C0.946 29.593 1.706 30.353 1.706 31.289 Z" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="1.706,31.289 1.6905,31.519 1.6454,31.7396 1.5726,31.9489 1.4743,32.1447 1.3524,32.3251 1.209,32.488 1.0461,32.6314 0.8657,32.7533 0.6699,32.8516 0.4606,32.9244 0.24,32.9695 0.01,32.985 -0.2005,32.9695 -0.4025,32.9244 -0.5939,32.8516 -0.773,32.7533 -0.9379,32.6314 -1.0869,32.488 -1.218,32.3251 -1.3293,32.1447 -1.4192,31.9489 -1.4856,31.7396 -1.5268,31.519 -1.541,31.289 -1.5268,31.059 -1.4856,30.8384 -1.4192,30.6291 -1.3293,30.4333 -1.218,30.2529 -1.0869,30.09 -0.9379,29.9466 -0.773,29.8247 -0.5939,29.7264 -0.4025,29.6536 -0.2005,29.6085 0.01,29.593 0.24,29.6085 0.4606,29.6536 0.6699,29.7264 0.8657,29.8247 1.0461,29.9466 1.209,30.09 1.3524,30.2529 1.4743,30.4333 1.5726,30.6291 1.6454,30.8384 1.6905,31.059 1.706,31.289" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-10.328" y1="32.132" x2="-0.015" y2="45.691" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-25.882" y1="34.265" x2="-25.882" y2="43.559" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-28.186" y1="35.426" x2="-28.186" y2="42.397" stroke="#0000ff" stroke-width="0.25" />
@@ -286,7 +283,7 @@
     <line x1="-25.882" y1="38.922" x2="-19.162" y2="38.922" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-19.216" y1="36.588" x2="-19.216" y2="41.235" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="45.691" x2="0" y2="69.118" stroke="#0000ff" stroke-width="0.25" />
-    <rect x="-2.463" y="69.118" width="5.159" height="16.667" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-2.463,69.118 2.696,69.118 2.696,85.785 -2.463,85.785" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="85.784" x2="0" y2="203.676" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-2.463" y1="77.451" x2="-16.912" y2="77.451" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="3 1" />
     <line x1="-16.912" y1="38.912" x2="-16.912" y2="148.44" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="3 1" />
@@ -298,251 +295,296 @@
     <line x1="-10.073" y1="151.761" x2="-10.073" y2="156.407" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-25.877" y1="154.118" x2="-23.686" y2="154.118" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-10.082" y1="154.118" x2="-0.01" y2="154.118" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M-30.466 182.142 C-28.696 182.142 -27.265 180.711 -27.265 178.946 C-27.265 177.176 -28.696 175.745 -30.466 175.745" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="-30.466,182.142 -30.0312,182.1128 -29.6143,182.0278 -29.2191,181.8908 -28.8494,181.7056 -28.5091,181.476 -28.2017,181.2059 -27.9313,180.8989 -27.7016,180.559 -27.5162,180.19 -27.3792,179.7956 -27.2942,179.3797 -27.265,178.946 -27.2942,178.5112 -27.3792,178.0943 -27.5162,177.6991 -27.7016,177.3294 -27.9313,176.9891 -28.2018,176.6818 -28.5091,176.4113 -28.8494,176.1816 -29.2191,175.9962 -29.6143,175.8592 -30.0312,175.7742 -30.466,175.745" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-27.265" y1="178.971" x2="-16.912" y2="178.971" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-12.382" y1="178.971" x2="-0.015" y2="178.971" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-16.912" y1="174.422" x2="-16.912" y2="183.466" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-12.402" y1="174.422" x2="-12.402" y2="183.466" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M-4.03 203.676 L4.412 203.676 L0 212.5 Z" fill="#0000ff" stroke="#0000ff" stroke-width="0.18" />
-  </g>
+    <polygon points="-4.03,203.676 4.412,203.676 0,212.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-4.03,203.676 4.412,203.676 0,212.5 0,212.5" fill="#0000ff" stroke="none" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-37" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">CELL QM FUSIBLES</text>
     </symbol>
-    <symbol id="mv_cell_cm_medicion_tension" viewBox="-36.6 -71.61 73.2 290.02" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><path d="M35.02 6.132 L35.02 0.011 L29.431 0.011" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-29.397 0.011 L-34.985 0.011 L-34.985 6.132" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-34.985 211.779 L-34.985 217.412 L-29.397 217.412" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M29.431 217.412 L35.02 217.412 L35.02 211.779" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="-23.838" y1="0" x2="25" y2="0" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
-    <line x1="-23.838" y1="217.402" x2="25" y2="217.402" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
-    <line x1="35" y1="11.676" x2="35" y2="211.765" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
-    <line x1="-35" y1="11.676" x2="-35" y2="211.765" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
-    <line x1="-35" y1="5" x2="-30.471" y2="5" stroke="#ff0000" stroke-width="0.25" />
-    <line x1="30.49" y1="5" x2="35" y2="5" stroke="#ff0000" stroke-width="0.25" />
-    <line x1="-30.471" y1="5" x2="30.49" y2="5" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="5.015" x2="0" y2="29.618" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-2.09" y1="29.608" x2="2.309" y2="29.608" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M1.706 31.289 C1.706 32.225 0.946 32.985 0.01 32.985 C-0.829 32.985 -1.507 32.225 -1.507 31.289 C-1.507 30.353 -0.829 29.593 0.01 29.593 C0.946 29.593 1.706 30.353 1.706 31.289 Z" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-10.132" y1="32.132" x2="-0.014" y2="45.691" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-25.882" y1="34.265" x2="-25.882" y2="43.559" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-28.186" y1="35.426" x2="-28.186" y2="42.397" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-30.539" y1="36.588" x2="-30.539" y2="41.235" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-25.882" y1="38.922" x2="-19.162" y2="38.922" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-19.216" y1="36.588" x2="-19.216" y2="41.235" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="45.691" x2="0" y2="69.118" stroke="#0000ff" stroke-width="0.25" />
-    <rect x="-2.409" y="69.118" width="5.105" height="16.667" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="85.784" x2="0" y2="123.039" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-10.127" y1="98.721" x2="-23.686" y2="110.029" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-25.882" y1="105.368" x2="-25.882" y2="114.676" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-28.186" y1="106.529" x2="-28.186" y2="113.515" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-30.539" y1="107.691" x2="-30.539" y2="112.353" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-9.853" y1="107.691" x2="-9.853" y2="112.338" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-25.877" y1="110.049" x2="-23.686" y2="110.049" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-9.863" y1="110.049" x2="-0.01" y2="110.049" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M6.863 129.902 C6.863 133.691 3.789 136.765 0 136.765 C-3.386 136.765 -6.131 133.691 -6.131 129.902 C-6.131 126.113 -3.386 123.039 0 123.039 C3.789 123.039 6.863 126.113 6.863 129.902 Z" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M6.863 138.824 C6.863 142.613 3.789 145.686 0 145.686 C-3.386 145.686 -6.131 142.613 -6.131 138.824 C-6.131 135.034 -3.386 131.961 0 131.961 C3.789 131.961 6.863 135.034 6.863 138.824 Z" fill="none" stroke="#0000ff" stroke-width="0.25" />
-  </g>
+    <symbol id="mv_circuit_breaker" viewBox="-20.23 -1.6 23.2 25.7" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="5.833" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.961" y1="3.873" x2="1.961" y2="7.794" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.961" y1="7.794" x2="1.961" y2="3.873" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="18.578" x2="0" y2="22.5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="18.578" x2="-6.863" y2="7.794" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-8.863" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">CB</text>
     </symbol>
-    <symbol id="mv_cell_gbc_medida" viewBox="-36.6 -71.61 73.2 290.02" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><path d="M35.02 6.132 L35.02 0.011 L29.431 0.011" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-29.397 0.011 L-34.985 0.011 L-34.985 6.132" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M-34.985 211.779 L-34.985 217.412 L-29.397 217.412" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <path d="M29.431 217.412 L35.02 217.412 L35.02 211.779" fill="none" stroke="#dcdcdc" stroke-width="0.25" />
-    <line x1="-25.015" y1="0" x2="23.873" y2="0" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
-    <line x1="-25.015" y1="217.402" x2="23.873" y2="217.402" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
-    <line x1="35" y1="11.676" x2="35" y2="211.765" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
-    <line x1="-35" y1="11.676" x2="-35" y2="211.765" stroke="#dcdcdc" stroke-width="0.25" stroke-dasharray="3 1" />
-    <line x1="-35" y1="5" x2="-30.471" y2="5" stroke="#ff0000" stroke-width="0.25" />
-    <line x1="30.49" y1="5" x2="35" y2="5" stroke="#ff0000" stroke-width="0.25" />
-    <line x1="-30.471" y1="5" x2="-14.706" y2="5" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="14.706" y1="5" x2="30.49" y2="5" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-14.706" y1="5" x2="-14.706" y2="196.569" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="14.706" y1="5" x2="14.706" y2="196.569" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-14.706" y1="196.569" x2="14.706" y2="196.569" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M-7.843 74.02 C-7.843 77.809 -10.917 80.882 -14.706 80.882 C-18.495 80.882 -21.569 77.809 -21.569 74.02 C-21.569 70.23 -18.495 67.157 -14.706 67.157 C-10.917 67.157 -7.843 70.23 -7.843 74.02 Z" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="14.706" y1="59.314" x2="23.382" y2="59.314" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="23.382" y1="59.314" x2="23.382" y2="66.667" stroke="#0000ff" stroke-width="0.25" />
-    <rect x="20.686" y="66.667" width="5.392" height="16.667" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="23.382" y1="83.333" x2="23.382" y2="88.725" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M28.284 93.627 C28.284 96.333 26.088 98.529 23.382 98.529 C20.678 98.529 18.83 96.333 18.83 93.627 C18.83 90.922 20.678 88.725 23.382 88.725 C26.088 88.725 28.284 90.922 28.284 93.627 Z" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M28.284 100 C28.284 102.706 26.088 104.902 23.382 104.902 C20.678 104.902 18.83 102.706 18.83 100 C18.83 97.294 20.678 95.098 23.382 95.098 C26.088 95.098 28.284 97.294 28.284 100 Z" fill="none" stroke="#0000ff" stroke-width="0.25" />
-  </g>
+    <symbol id="mv_ct" viewBox="-17.78 -1.6 23.2 20.7" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <polygon points="5,7.5 4.9543,8.1784 4.8214,8.8291 4.607,9.446 4.3173,10.0234 3.9581,10.5552 3.5354,11.0354 3.0552,11.4581 2.5234,11.8173 1.946,12.107 1.3291,12.3214 0.6784,12.4543 0,12.5 -0.6784,12.4543 -1.3291,12.3214 -1.946,12.107 -2.5234,11.8173 -3.0552,11.4581 -3.5354,11.0354 -3.9581,10.5552 -4.3173,10.0234 -4.607,9.446 -4.8214,8.8291 -4.9543,8.1784 -5,7.5 -4.9543,6.8216 -4.8214,6.1709 -4.607,5.554 -4.3173,4.9766 -3.9581,4.4448 -3.5354,3.9646 -3.0552,3.5419 -2.5234,3.1827 -1.946,2.893 -1.3291,2.6786 -0.6784,2.5457 0,2.5 0.6784,2.5457 1.3291,2.6786 1.946,2.893 2.5234,3.1827 3.0552,3.5419 3.5354,3.9646 3.9581,4.4448 4.3173,4.9766 4.607,5.554 4.8214,6.1709 4.9543,6.8216 5,7.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="0" x2="0" y2="15" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">CT</text>
     </symbol>
-    <symbol id="mv_protection_relay" viewBox="-45.83 -1.6 64.93 23.52" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="4.118" stroke="#0000ff" stroke-width="0.25" />
-    <rect x="-13.725" y="4.118" width="27.337" height="11.765" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="13.611" y1="10" x2="17.5" y2="10" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="3 1" />
-    <text x="-15.686" y="6.569" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">RELAY</text>
-  </g>
+    <symbol id="mv_ct_toroidal" viewBox="-22.29 -1.6 32.42 25.7" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <polygon points="5,11.25 4.9543,11.9284 4.8214,12.5791 4.607,13.196 4.3173,13.7734 3.9581,14.3052 3.5354,14.7854 3.0552,15.2081 2.5234,15.5673 1.946,15.857 1.3291,16.0714 0.6784,16.2043 0,16.25 -0.6784,16.2043 -1.3291,16.0714 -1.946,15.857 -2.5234,15.5673 -3.0552,15.2081 -3.5354,14.7854 -3.9581,14.3052 -4.3173,13.7734 -4.607,13.196 -4.8214,12.5791 -4.9543,11.9284 -5,11.25 -4.9543,10.5716 -4.8214,9.9209 -4.607,9.304 -4.3173,8.7266 -3.9581,8.1948 -3.5354,7.7146 -3.0552,7.2919 -2.5234,6.9327 -1.946,6.643 -1.3291,6.4286 -0.6784,6.2957 0,6.25 0.6784,6.2957 1.3291,6.4286 1.946,6.643 2.5234,6.9327 3.0552,7.2919 3.5354,7.7146 3.9581,8.1948 4.3173,8.7266 4.607,9.304 4.8214,9.9209 4.9543,10.5716 5,11.25" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="0" x2="0" y2="22.5" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">CT</text>
+    </symbol>
+    <symbol id="mv_differential_relay" viewBox="-24.53 -1.6 32.99 29.87" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="4" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="15" x2="0" y2="20" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-7.5,4 7.5,4 7.5,15 -7.5,15" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <text x="0" y="8.99" font-size="1.7" text-anchor="middle" font-weight="bold" fill="#0000ff">87</text>
+    <text x="0" y="10.112" font-size="1.7" text-anchor="middle" fill="#0000ff">DIFF</text>
+      </g>
+  <text font-family="Arial, sans-serif" x="-9.5" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">87T</text>
+    </symbol>
+    <symbol id="mv_disconnector" viewBox="-24.6 -1.6 27.4 25.7" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.25" y1="5" x2="1.25" y2="5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-2.5" y1="4.5" x2="0" y2="10" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="10" x2="0" y2="15" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-4.5" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">DS</text>
+    </symbol>
+    <symbol id="mv_distance_relay" viewBox="-22.62 -1.6 31.09 29.87" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="4" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="15" x2="0" y2="20" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-7.5,4 7.5,4 7.5,15 -7.5,15" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <text x="0" y="8.99" font-size="1.7" text-anchor="middle" font-weight="bold" fill="#0000ff">21</text>
+    <text x="0" y="10.112" font-size="1.7" text-anchor="middle" fill="#0000ff">DIST</text>
+      </g>
+  <text font-family="Arial, sans-serif" x="-9.5" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">21</text>
+    </symbol>
+    <symbol id="mv_earthing_switch" viewBox="-16.8 -1.6 23.68 20.74" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="10.784" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="10.784" x2="5.882" y2="5.882" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="10.784" x2="0" y2="14.706" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-3.431" y1="14.706" x2="3.431" y2="14.706" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-2.206" y1="16.422" x2="2.206" y2="16.422" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-0.98" y1="18.137" x2="0.98" y2="18.137" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-5.431" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">ES</text>
     </symbol>
     <symbol id="mv_energy_meter" viewBox="-41.27 -1.6 47.27 26.87" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="2.941" stroke="#0000ff" stroke-width="0.25" />
-    <rect x="-5" y="2.941" width="10" height="12.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-5" y1="6.069" x2="5" y2="6.069" stroke="#0000ff" stroke-width="0.25" />
-    <text x="0" y="12.255" font-size="3.676" fill="#0000ff" text-anchor="middle">kWh</text>
-    <text x="-6.961" y="5.392" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">kWh</text>
-  </g>
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.857" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-5,2.857 5,2.857 5,15 -5,15" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-5" y1="5.896" x2="5" y2="5.896" stroke="#0000ff" stroke-width="0.25" />
+    <text x="0" y="11.06" font-size="1.7" text-anchor="middle" fill="#0000ff">kWh</text>
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">kWh</text>
+    </symbol>
+    <symbol id="mv_fuse" viewBox="-15.09 -1.6 17.8 20.7" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="15" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-1,4 1,4 1,11 -1,11" fill="none" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-3" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">FUSE</text>
+    </symbol>
+    <symbol id="mv_generator" viewBox="-18.76 -1.6 25.15 17.58" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="5,7.5 4.9543,8.1784 4.8214,8.8291 4.607,9.446 4.3173,10.0234 3.9581,10.5552 3.5354,11.0354 3.0552,11.4581 2.5234,11.8173 1.946,12.107 1.3291,12.3214 0.6784,12.4543 0,12.5 -0.6784,12.4543 -1.3291,12.3214 -1.946,12.107 -2.5234,11.8173 -3.0552,11.4581 -3.5354,11.0354 -3.9581,10.5552 -4.3173,10.0234 -4.607,9.446 -4.8214,8.8291 -4.9543,8.1784 -5,7.5 -4.9543,6.8216 -4.8214,6.1709 -4.607,5.554 -4.3173,4.9766 -3.9581,4.4448 -3.5354,3.9646 -3.0552,3.5419 -2.5234,3.1827 -1.946,2.893 -1.3291,2.6786 -0.6784,2.5457 0,2.5 0.6784,2.5457 1.3291,2.6786 1.946,2.893 2.5234,3.1827 3.0552,3.5419 3.5354,3.9646 3.9581,4.4448 4.3173,4.9766 4.607,5.554 4.8214,6.1709 4.9543,6.8216 5,7.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <text x="0" y="6.612" font-size="1.7" text-anchor="middle" font-weight="bold" fill="#0000ff">G</text>
+    <text x="0" y="9.612" font-size="1.7" text-anchor="middle" fill="#0000ff">3~</text>
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">GEN</text>
+    </symbol>
+    <symbol id="mv_grounding_transformer" viewBox="-25.28 -1.6 31.88 33.62" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.431" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="5,7.292 4.9543,7.9515 4.8214,8.584 4.607,9.1838 4.3173,9.7451 3.9581,10.2621 3.5354,10.729 3.0552,11.14 2.5234,11.4892 1.946,11.7709 1.3291,11.9793 0.6784,12.1086 0,12.153 -0.6784,12.1086 -1.3291,11.9793 -1.946,11.7709 -2.5234,11.4892 -3.0552,11.14 -3.5354,10.729 -3.9581,10.2621 -4.3173,9.7451 -4.607,9.1838 -4.8214,8.584 -4.9543,7.9515 -5,7.292 -4.9543,6.6323 -4.8214,5.9996 -4.607,5.3997 -4.3173,4.8384 -3.9581,4.3214 -3.5354,3.8546 -3.0552,3.4437 -2.5234,3.0946 -1.946,2.813 -1.3291,2.6046 -0.6784,2.4754 0,2.431 0.6784,2.4754 1.3291,2.6046 1.946,2.813 2.5234,3.0946 3.0552,3.4437 3.5354,3.8546 3.9581,4.3214 4.3173,4.8384 4.607,5.3997 4.8214,5.9996 4.9543,6.6323 5,7.292" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="-2.75,4.618 2.75,4.618 -2.75,9.965 2.75,9.965" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="12.153" x2="0" y2="14.583" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-3.5" y1="14.583" x2="3.5" y2="14.583" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-2.5" y1="16.042" x2="2.5" y2="16.042" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.5" y1="17.5" x2="1.5" y2="17.5" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">ZN</text>
+    </symbol>
+    <symbol id="mv_load_break_switch" viewBox="-19.25 -1.6 22.21 23.2" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="3.922" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.961" y1="3.922" x2="1.961" y2="3.922" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="16.667" x2="0" y2="20" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="16.667" x2="-5.882" y2="5.882" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="-3.922,10.539 -4.0181,10.1303 -4.0208,9.7642 -3.9433,9.4448 -3.7983,9.1759 -3.5989,8.9614 -3.358,8.8053 -3.0885,8.7114 -2.8033,8.6838 -2.5155,8.7263 -2.2378,8.8429 -1.9834,9.0375 -1.765,9.314" fill="none" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-7.882" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">LBS</text>
+    </symbol>
+    <symbol id="mv_motor_3ph" viewBox="-20.84 -1.6 27.24 19.6" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="5,7.5 4.9543,8.1784 4.8214,8.8291 4.607,9.446 4.3173,10.0234 3.9581,10.5552 3.5354,11.0354 3.0552,11.4581 2.5234,11.8173 1.946,12.107 1.3291,12.3214 0.6784,12.4543 0,12.5 -0.6784,12.4543 -1.3291,12.3214 -1.946,12.107 -2.5234,11.8173 -3.0552,11.4581 -3.5354,11.0354 -3.9581,10.5552 -4.3173,10.0234 -4.607,9.446 -4.8214,8.8291 -4.9543,8.1784 -5,7.5 -4.9543,6.8216 -4.8214,6.1709 -4.607,5.554 -4.3173,4.9766 -3.9581,4.4448 -3.5354,3.9646 -3.0552,3.5419 -2.5234,3.1827 -1.946,2.893 -1.3291,2.6786 -0.6784,2.5457 0,2.5 0.6784,2.5457 1.3291,2.6786 1.946,2.893 2.5234,3.1827 3.0552,3.5419 3.5354,3.9646 3.9581,4.4448 4.3173,4.9766 4.607,5.554 4.8214,6.1709 4.9543,6.8216 5,7.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <text x="0" y="6.612" font-size="1.7" text-anchor="middle" font-weight="bold" fill="#0000ff">M</text>
+    <text x="0" y="9.612" font-size="1.7" text-anchor="middle" fill="#0000ff">3~</text>
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">MOTOR</text>
+    </symbol>
+    <symbol id="mv_neutral_earthing_resistor" viewBox="-28.5 -1.6 33.6 29.12" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.419" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-2.679,2.419 2.678,2.419 2.678,9.677 -2.679,9.677" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <text x="0" y="6.66" font-size="1.7" text-anchor="middle" fill="#0000ff">R</text>
+    <line x1="0" y1="9.677" x2="0" y2="12.097" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-3.75" y1="12.097" x2="3.75" y2="12.097" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-2.679" y1="13.548" x2="2.679" y2="13.548" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.607" y1="15" x2="1.607" y2="15" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-5.75" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">NER</text>
+    </symbol>
+    <symbol id="mv_petersen_coil" viewBox="-38.14 -1.6 43.74 37.62" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.604" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="0,2.604 0.875,3.125 1.5,3.6459 1.875,4.1669 2,4.6878 1.875,5.2086 1.5,5.7294 0.875,6.2502 0,6.771 0.875,7.2918 1.5,7.8126 1.875,8.3334 2,8.8543 1.875,9.3751 1.5,9.8961 0.875,10.417 0,10.938 0.875,11.4588 1.5,11.9795 1.875,12.5002 2,13.021 1.875,13.5418 1.5,14.0625 0.875,14.5832 0,15.104 0.875,15.625 1.5,16.1459 1.875,16.6669 2,17.1878 1.875,17.7086 1.5,18.2294 0.875,18.7502 0,19.271" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="19.271" x2="0" y2="21.875" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-3.5" y1="21.875" x2="3.5" y2="21.875" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-2.5" y1="23.438" x2="2.5" y2="23.438" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.5" y1="25" x2="1.5" y2="25" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-5.5" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">L</text>
+    </symbol>
+    <symbol id="mv_protection_relay" viewBox="-45.83 -1.6 64.93 23.52" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0.074" y1="0" x2="0.074" y2="3.889" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-13.113,3.889 13.152,3.889 13.152,15 -13.113,15" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="13.151" y1="9.444" x2="16.887" y2="9.444" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="3 1" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-15.113" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">RELAY</text>
+    </symbol>
+    <symbol id="mv_reactor" viewBox="-28.09 -1.6 33.69 35.71" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.381" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="0,2.381 0.875,2.8572 1.5,3.3334 1.875,3.8096 2,4.2858 1.875,4.7619 1.5,5.2379 0.875,5.714 0,6.19 0.875,6.6662 1.5,7.1425 1.875,7.6188 2,8.095 1.875,8.5712 1.5,9.0475 0.875,9.5237 0,10 0.875,10.4762 1.5,10.9525 1.875,11.4287 2,11.905 1.875,12.3812 1.5,12.8575 0.875,13.3338 0,13.81 0.875,14.286 1.5,14.7621 1.875,15.2381 2,15.7142 1.875,16.1904 1.5,16.6666 0.875,17.1428 0,17.619" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="17.619" x2="0" y2="20" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-2" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">L</text>
+    </symbol>
+    <symbol id="mv_recloser" viewBox="-25.28 -1.6 31.88 27.87" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-5,2.5 5,2.5 5,15 -5,15" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="3.5" x2="0" y2="5.5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.5" y1="5.5" x2="1.5" y2="5.5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="11" x2="-3" y2="6.3" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="11" x2="0" y2="14" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="2.75,6.95 2.9942,6.9664 3.2285,7.0143 3.4506,7.0915 3.6584,7.1958 3.8499,7.3251 4.0227,7.4772 4.1749,7.6501 4.3042,7.8416 4.4085,8.0494 4.4857,8.2715 4.5336,8.5058 4.55,8.75 4.5336,8.9942 4.4857,9.2285 4.4085,9.4506 4.3042,9.6584 4.1749,9.8499 4.0228,10.0228 3.8499,10.1749 3.6584,10.3042 3.4506,10.4085 3.2285,10.4857 2.9942,10.5336 2.75,10.55 2.5058,10.5336 2.2715,10.4857 2.0494,10.4085 1.8416,10.3042 1.6501,10.1749 1.4772,10.0228 1.3251,9.8499 1.1958,9.6584 1.0915,9.4506 1.0143,9.2285 0.9664,8.9942 0.95,8.75" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="1.75,5.95 2.75,6.95 3.75,5.95" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="15" x2="0" y2="17.5" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">AR</text>
+    </symbol>
+    <symbol id="mv_ring_main_unit" viewBox="-35.26 -4.62 53.34 33.73" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <text x="-13.725" y="-1.225" font-size="1.7" text-anchor="end" fill="#0000ff">R1</text>
+    <text x="13.725" y="-1.225" font-size="1.7" text-anchor="start" fill="#0000ff">R2</text>
+    <line x1="-12.5" y1="0" x2="-12.5" y2="3.922" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="12.5" y1="0" x2="12.5" y2="3.922" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-15.686,3.922 15.686,3.922 15.686,21.569 -15.686,21.569" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-12.5" y1="9.804" x2="12.5" y2="9.804" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-4.902" y1="3.922" x2="-4.902" y2="9.804" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="1.5 1" />
+    <line x1="4.902" y1="3.922" x2="4.902" y2="9.804" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="1.5 1" />
+    <line x1="-13.725" y1="5.922" x2="-11.275" y2="5.922" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-12.5" y1="9.804" x2="-11.275" y2="5.922" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="11.275" y1="5.922" x2="13.725" y2="5.922" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="12.5" y1="9.804" x2="11.275" y2="5.922" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="9.804" x2="0" y2="21.569" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.961" y1="13.725" x2="1.961" y2="17.647" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="1.961" y1="13.725" x2="-1.961" y2="17.647" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.961" y1="13.725" x2="1.961" y2="13.725" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.961" y1="17.647" x2="1.961" y2="17.647" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="21.569" x2="0" y2="27.5" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-17.686" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">RMU</text>
+    </symbol>
+    <symbol id="mv_surge_arrester" viewBox="-16.8 -1.6 21.23 23.68" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="3.721" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-2.143,3.721 2.144,3.721 2.144,13.953 -2.143,13.953" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="-2.679,12.093 0,8.373 2.679,4.651" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="13.954" x2="0" y2="16.744" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-3.75" y1="16.744" x2="3.75" y2="16.744" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-2.411" y1="18.373" x2="2.411" y2="18.373" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.071" y1="20" x2="1.071" y2="20" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-5.75" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">SA</text>
     </symbol>
     <symbol id="mv_switch_fuse_combination" viewBox="-42.03 -1.6 44.99 38.2" overflow="visible">
-      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif"><line x1="0" y1="0" x2="0" y2="4.608" stroke="#0000ff" stroke-width="0.25" />
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="4.608" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-1.961" y1="4.608" x2="1.961" y2="4.608" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="17.353" x2="-5.882" y2="6.569" stroke="#0000ff" stroke-width="0.25" />
-    <path d="M-3.922 11.225 C-4.51 9.51 -2.549 8.725 -1.765 10" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="-3.922,11.225 -4.0181,10.8163 -4.0208,10.4502 -3.9433,10.1308 -3.7983,9.8619 -3.5989,9.6474 -3.358,9.4913 -3.0885,9.3974 -2.8033,9.3698 -2.5155,9.4123 -2.2378,9.5289 -1.9834,9.7235 -1.765,10" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="17.353" x2="0" y2="21.275" stroke="#0000ff" stroke-width="0.25" />
-    <rect x="-1.716" y="21.275" width="3.431" height="10.784" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-1.716,21.275 1.715,21.275 1.715,32.059 -1.716,32.059" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="32.059" x2="0" y2="35" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-1.716" y1="26.667" x2="-7.843" y2="26.667" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="3 1" />
     <line x1="-7.843" y1="26.667" x2="-7.843" y2="11.961" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="3 1" />
     <line x1="-7.843" y1="11.961" x2="-2.941" y2="11.961" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="3 1" />
-    <text x="-9.804" y="8.039" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">LBS+F</text>
-  </g>
+      </g>
+  <text font-family="Arial, sans-serif" x="-9.843" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">LBS+F</text>
     </symbol>
-    <symbol id="mv_neutral_earthing_resistor" viewBox="-28.5 -1.6 33.6 29.12" overflow="visible">
-    <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-      <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25"/>
-      <rect x="-2.5" y="2.5" width="5" height="7.5" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <text x="0" y="7" font-size="3.47" fill="#0000ff" text-anchor="middle">R</text>
-      <line x1="0" y1="10" x2="0" y2="12.5" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-3.5" y1="12.5" x2="3.5" y2="12.5" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-2.5" y1="14" x2="2.5" y2="14" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-1.5" y1="15.5" x2="1.5" y2="15.5" stroke="#0000ff" stroke-width="0.25"/>
-      <text x="-4" y="5.5" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">NER</text>
-    </g>
-  </symbol>
-  <symbol id="mv_reactor" viewBox="-28.09 -1.6 33.69 35.71" overflow="visible">
-    <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-      <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M0 2.5 Q4 4.5 0 6.5 Q4 8.5 0 10.5 Q4 12.5 0 14.5 Q4 16.5 0 18.5" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="18.5" x2="0" y2="21" stroke="#0000ff" stroke-width="0.25"/>
-      <text x="-5.5" y="10.5" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">L</text>
-    </g>
-  </symbol>
-  <symbol id="mv_transformer_3w" viewBox="-31.0 -1.6 43.6 44.12" overflow="visible">
-    <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-      <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M5 7.5 C5 10.261 2.761 12.5 0 12.5 C-2.761 12.5 -5 10.261 -5 7.5 C-5 4.739 -2.761 2.5 0 2.5 C2.761 2.5 5 4.739 5 7.5" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-5" y1="13.25" x2="5" y2="13.25" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-5" y1="14.25" x2="5" y2="14.25" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M-1 20 C-1 22.761 -3.239 25 -6 25 C-8.761 25 -11 22.761 -11 20 C-11 17.239 -8.761 15 -6 15 C-3.239 15 -1 17.239 -1 20" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-6" y1="25" x2="-6" y2="27.5" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M11 20 C11 22.761 8.761 25 6 25 C3.239 25 1 22.761 1 20 C1 17.239 3.239 15 6 15 C8.761 15 11 17.239 11 20" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="6" y1="25" x2="6" y2="27.5" stroke="#0000ff" stroke-width="0.25"/>
-      <text x="-6.5" y="7.5" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">T</text>
-    </g>
-  </symbol>
-  <symbol id="mv_autotransformer" viewBox="-21.46 -1.6 30.56 29.71" overflow="visible">
-    <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-      <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M5 7.5 C5 10.261 2.761 12.5 0 12.5 C-2.761 12.5 -5 10.261 -5 7.5 C-5 4.739 -2.761 2.5 0 2.5 C2.761 2.5 5 4.739 5 7.5" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M0.8 3.7 C0.8 4.142 0.442 4.5 0 4.5 C-0.442 4.5 -0.8 4.142 -0.8 3.7 C-0.8 3.258 -0.442 2.9 0 2.9 C0.442 2.9 0.8 3.258 0.8 3.7" fill="#0000ff" stroke="#0000ff" stroke-width="0.18"/>
-      <line x1="5" y1="7.5" x2="7.5" y2="7.5" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="12.5" x2="0" y2="15" stroke="#0000ff" stroke-width="0.25"/>
-      <text x="-6.5" y="6" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">AT</text>
-    </g>
-  </symbol>
-  <symbol id="mv_petersen_coil" viewBox="-38.14 -1.6 43.74 37.62" overflow="visible">
-    <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-      <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M0 2.5 Q4 4.5 0 6.5 Q4 8.5 0 10.5 Q4 12.5 0 14.5 Q4 16.5 0 18.5" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="18.5" x2="0" y2="21" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-3.5" y1="21" x2="3.5" y2="21" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-2.5" y1="22.5" x2="2.5" y2="22.5" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-1.5" y1="24" x2="1.5" y2="24" stroke="#0000ff" stroke-width="0.25"/>
-      <text x="-6" y="10.5" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">L</text>
-    </g>
-  </symbol>
-  <symbol id="mv_grounding_transformer" viewBox="-25.28 -1.6 31.88 33.62" overflow="visible">
-    <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-      <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M5 7.5 C5 10.261 2.761 12.5 0 12.5 C-2.761 12.5 -5 10.261 -5 7.5 C-5 4.739 -2.761 2.5 0 2.5 C2.761 2.5 5 4.739 5 7.5" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M-2.75 4.75 L2.75 4.75 L-2.75 10.25 L2.75 10.25" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="12.5" x2="0" y2="15" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-3.5" y1="15" x2="3.5" y2="15" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-2.5" y1="16.5" x2="2.5" y2="16.5" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-1.5" y1="18" x2="1.5" y2="18" stroke="#0000ff" stroke-width="0.25"/>
-      <text x="-6.5" y="6" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">ZN</text>
-    </g>
-  </symbol>
-  <symbol id="mv_recloser" viewBox="-25.28 -1.6 31.88 27.87" overflow="visible">
-    <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-      <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25"/>
-      <rect x="-5" y="2.5" width="10" height="12.5" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="3.5" x2="0" y2="5.5" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-1.5" y1="5.5" x2="1.5" y2="5.5" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="11" x2="-3" y2="6.3" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="11" x2="0" y2="14" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M2.75 6.95 C3.744 6.95 4.55 7.756 4.55 8.75 C4.55 9.744 3.744 10.55 2.75 10.55 C1.756 10.55 0.95 9.744 0.95 8.75" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M1.75 5.95 L2.75 6.95 L3.75 5.95" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="15" x2="0" y2="17.5" stroke="#0000ff" stroke-width="0.25"/>
-      <text x="-6.5" y="7.5" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">AR</text>
-    </g>
-  </symbol>
-  <symbol id="mv_voltage_regulator" viewBox="-25.28 -1.6 33.38 41.62" overflow="visible">
-    <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-      <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M5 7.5 C5 10.261 2.761 12.5 0 12.5 C-2.761 12.5 -5 10.261 -5 7.5 C-5 4.739 -2.761 2.5 0 2.5 C2.761 2.5 5 4.739 5 7.5" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-5" y1="12" x2="5" y2="12" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-5" y1="13" x2="5" y2="13" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M5 17.5 C5 20.261 2.761 22.5 0 22.5 C-2.761 22.5 -5 20.261 -5 17.5 C-5 14.739 -2.761 12.5 0 12.5 C2.761 12.5 5 14.739 5 17.5" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="22.5" x2="0" y2="25" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M5.7 15.5 L6.5 14.5 L7.3 15.5" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="6.5" y1="14.5" x2="6.5" y2="20.5" stroke="#0000ff" stroke-width="0.25"/>
-      <path d="M5.7 19.5 L6.5 20.5 L7.3 19.5" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <text x="-6.5" y="6" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">AVR</text>
-    </g>
-  </symbol>
-  <symbol id="mv_busbar_coupler" viewBox="-32.78 -1.6 46.88 21.12" overflow="visible">
-    <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-      <line x1="-12.5" y1="0" x2="0" y2="0" stroke="#0000ff" stroke-width="0.5"/>
-      <line x1="0" y1="0" x2="12.5" y2="0" stroke="#0000ff" stroke-width="0.5"/>
-      <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-1.961" y1="2.5" x2="1.961" y2="2.5" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="15.245" x2="-4.412" y2="4.902" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="15.245" x2="0" y2="17.745" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-12.5" y1="17.745" x2="12.5" y2="17.745" stroke="#0000ff" stroke-width="0.5"/>
-      <text x="-14" y="3.5" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">BC</text>
-    </g>
-  </symbol>
-  <symbol id="mv_ring_main_unit" viewBox="-35.26 -4.62 53.34 33.73" overflow="visible">
-    <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-      <text x="-13.725" y="-1.225" font-size="2.5" fill="#000000" text-anchor="end">R1</text>
-      <text x="13.725" y="-1.225" font-size="2.5" fill="#000000" text-anchor="start">R2</text>
-      <line x1="-12.5" y1="0" x2="-12.5" y2="3.922" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="12.5" y1="0" x2="12.5" y2="3.922" stroke="#0000ff" stroke-width="0.25"/>
-      <rect x="-15.686" y="3.922" width="31.372" height="17.647" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-12.5" y1="9.804" x2="12.5" y2="9.804" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-4.902" y1="3.922" x2="-4.902" y2="9.804" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="1.5 1"/>
-      <line x1="4.902" y1="3.922" x2="4.902" y2="9.804" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="1.5 1"/>
-      <line x1="-13.725" y1="5.922" x2="-11.275" y2="5.922" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-12.5" y1="9.804" x2="-11.275" y2="5.922" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="11.275" y1="5.922" x2="13.725" y2="5.922" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="12.5" y1="9.804" x2="11.275" y2="5.922" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="9.804" x2="0" y2="21.569" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-1.961" y1="13.725" x2="1.961" y2="17.647" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="1.961" y1="13.725" x2="-1.961" y2="17.647" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-1.961" y1="13.725" x2="1.961" y2="13.725" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="-1.961" y1="17.647" x2="1.961" y2="17.647" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="21.569" x2="0" y2="27.5" stroke="#0000ff" stroke-width="0.25"/>
-      <text x="-16.486" y="12.742" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">RMU</text>
-    </g>
-  </symbol>
-  <symbol id="mv_differential_relay" viewBox="-24.53 -1.6 32.99 29.87" overflow="visible">
-    <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-      <line x1="0" y1="0" x2="0" y2="3.922" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="14.706" x2="0" y2="19.608" stroke="#0000ff" stroke-width="0.25"/>
-      <rect x="-6.863" y="3.922" width="13.726" height="10.784" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <text x="0" y="8.814" font-size="4.902" fill="#0000ff" text-anchor="middle" font-weight="bold">87</text>
-      <text x="0" y="12.736" font-size="2.451" fill="#0000ff" text-anchor="middle">DIFF</text>
-      <text x="-7.663" y="12.742" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">87T</text>
-    </g>
-  </symbol>
-  <symbol id="mv_distance_relay" viewBox="-22.62 -1.6 31.09 29.87" overflow="visible">
-    <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-      <line x1="0" y1="0" x2="0" y2="3.922" stroke="#0000ff" stroke-width="0.25"/>
-      <line x1="0" y1="14.706" x2="0" y2="19.608" stroke="#0000ff" stroke-width="0.25"/>
-      <rect x="-6.863" y="3.922" width="13.726" height="10.784" fill="none" stroke="#0000ff" stroke-width="0.25"/>
-      <text x="0" y="8.814" font-size="4.902" fill="#0000ff" text-anchor="middle" font-weight="bold">21</text>
-      <text x="0" y="12.736" font-size="2.451" fill="#0000ff" text-anchor="middle">DIST</text>
-      <text x="-7.663" y="12.742" font-size="3.47" fill="#000000" text-anchor="end" font-weight="bold">21</text>
-    </g>
-  </symbol>
-</defs>
+    <symbol id="mv_transformer_2w" viewBox="-54.41 -1.6 65.09 50.7" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="5,7.5 4.9543,8.1784 4.8214,8.8291 4.607,9.446 4.3173,10.0234 3.9581,10.5552 3.5354,11.0354 3.0552,11.4581 2.5234,11.8173 1.946,12.107 1.3291,12.3214 0.6784,12.4543 0,12.5 -0.6784,12.4543 -1.3291,12.3214 -1.946,12.107 -2.5234,11.8173 -3.0552,11.4581 -3.5354,11.0354 -3.9581,10.5552 -4.3173,10.0234 -4.607,9.446 -4.8214,8.8291 -4.9543,8.1784 -5,7.5 -4.9543,6.8216 -4.8214,6.1709 -4.607,5.554 -4.3173,4.9766 -3.9581,4.4448 -3.5354,3.9646 -3.0552,3.5419 -2.5234,3.1827 -1.946,2.893 -1.3291,2.6786 -0.6784,2.5457 0,2.5 0.6784,2.5457 1.3291,2.6786 1.946,2.893 2.5234,3.1827 3.0552,3.5419 3.5354,3.9646 3.9581,4.4448 4.3173,4.9766 4.607,5.554 4.8214,6.1709 4.9543,6.8216 5,7.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-5" y1="12" x2="5" y2="12" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-5" y1="13" x2="5" y2="13" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="5,17.5 4.9543,18.1784 4.8214,18.8291 4.607,19.446 4.3173,20.0234 3.9581,20.5552 3.5354,21.0354 3.0552,21.4581 2.5234,21.8173 1.946,22.107 1.3291,22.3214 0.6784,22.4543 0,22.5 -0.6784,22.4543 -1.3291,22.3214 -1.946,22.107 -2.5234,21.8173 -3.0552,21.4581 -3.5354,21.0354 -3.9581,20.5552 -4.3173,20.0234 -4.607,19.446 -4.8214,18.8291 -4.9543,18.1784 -5,17.5 -4.9543,16.8216 -4.8214,16.1709 -4.607,15.554 -4.3173,14.9766 -3.9581,14.4448 -3.5354,13.9646 -3.0552,13.5419 -2.5234,13.1827 -1.946,12.893 -1.3291,12.6786 -0.6784,12.5457 0,12.5 0.6784,12.5457 1.3291,12.6786 1.946,12.893 2.5234,13.1827 3.0552,13.5419 3.5354,13.9646 3.9581,14.4448 4.3173,14.9766 4.607,15.554 4.8214,16.1709 4.9543,16.8216 5,17.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="22.5" x2="0" y2="25" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">TRANSFORMER 2W</text>
+    </symbol>
+    <symbol id="mv_transformer_3w" viewBox="-31 -1.6 43.6 44.12" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="5,7.5 4.9543,8.1784 4.8214,8.8291 4.607,9.446 4.3173,10.0234 3.9581,10.5552 3.5354,11.0354 3.0552,11.4581 2.5234,11.8173 1.946,12.107 1.3291,12.3214 0.6784,12.4543 0,12.5 -0.6784,12.4543 -1.3291,12.3214 -1.946,12.107 -2.5234,11.8173 -3.0552,11.4581 -3.5354,11.0354 -3.9581,10.5552 -4.3173,10.0234 -4.607,9.446 -4.8214,8.8291 -4.9543,8.1784 -5,7.5 -4.9543,6.8216 -4.8214,6.1709 -4.607,5.554 -4.3173,4.9766 -3.9581,4.4448 -3.5354,3.9646 -3.0552,3.5419 -2.5234,3.1827 -1.946,2.893 -1.3291,2.6786 -0.6784,2.5457 0,2.5 0.6784,2.5457 1.3291,2.6786 1.946,2.893 2.5234,3.1827 3.0552,3.5419 3.5354,3.9646 3.9581,4.4448 4.3173,4.9766 4.607,5.554 4.8214,6.1709 4.9543,6.8216 5,7.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-5" y1="13.25" x2="5" y2="13.25" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-5" y1="14.25" x2="5" y2="14.25" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-1,20 -1.0457,20.6784 -1.1786,21.3291 -1.393,21.946 -1.6827,22.5234 -2.0419,23.0552 -2.4646,23.5354 -2.9448,23.9581 -3.4766,24.3173 -4.054,24.607 -4.6709,24.8214 -5.3216,24.9543 -6,25 -6.6784,24.9543 -7.3291,24.8214 -7.946,24.607 -8.5234,24.3173 -9.0552,23.9581 -9.5354,23.5354 -9.9581,23.0552 -10.3173,22.5234 -10.607,21.946 -10.8214,21.3291 -10.9543,20.6784 -11,20 -10.9543,19.3216 -10.8214,18.6709 -10.607,18.054 -10.3173,17.4766 -9.9581,16.9448 -9.5354,16.4646 -9.0552,16.0419 -8.5234,15.6827 -7.946,15.393 -7.3291,15.1786 -6.6784,15.0457 -6,15 -5.3216,15.0457 -4.6709,15.1786 -4.054,15.393 -3.4766,15.6827 -2.9448,16.0419 -2.4646,16.4646 -2.0419,16.9448 -1.6827,17.4766 -1.393,18.054 -1.1786,18.6709 -1.0457,19.3216 -1,20" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-6" y1="25" x2="-6" y2="27.5" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="11,20 10.9543,20.6784 10.8214,21.3291 10.607,21.946 10.3173,22.5234 9.9581,23.0552 9.5354,23.5354 9.0552,23.9581 8.5234,24.3173 7.946,24.607 7.3291,24.8214 6.6784,24.9543 6,25 5.3216,24.9543 4.6709,24.8214 4.054,24.607 3.4766,24.3173 2.9448,23.9581 2.4646,23.5354 2.0419,23.0552 1.6827,22.5234 1.393,21.946 1.1786,21.3291 1.0457,20.6784 1,20 1.0457,19.3216 1.1786,18.6709 1.393,18.054 1.6827,17.4766 2.0419,16.9448 2.4646,16.4646 2.9448,16.0419 3.4766,15.6827 4.054,15.393 4.6709,15.1786 5.3216,15.0457 6,15 6.6784,15.0457 7.3291,15.1786 7.946,15.393 8.5234,15.6827 9.0552,16.0419 9.5354,16.4646 9.9581,16.9448 10.3173,17.4766 10.607,18.054 10.8214,18.6709 10.9543,19.3216 11,20" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="6" y1="25" x2="6" y2="27.5" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-13" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">T</text>
+    </symbol>
+    <symbol id="mv_voltage_regulator" viewBox="-25.28 -1.6 33.38 41.62" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="5,7.5 4.9543,8.1784 4.8214,8.8291 4.607,9.446 4.3173,10.0234 3.9581,10.5552 3.5354,11.0354 3.0552,11.4581 2.5234,11.8173 1.946,12.107 1.3291,12.3214 0.6784,12.4543 0,12.5 -0.6784,12.4543 -1.3291,12.3214 -1.946,12.107 -2.5234,11.8173 -3.0552,11.4581 -3.5354,11.0354 -3.9581,10.5552 -4.3173,10.0234 -4.607,9.446 -4.8214,8.8291 -4.9543,8.1784 -5,7.5 -4.9543,6.8216 -4.8214,6.1709 -4.607,5.554 -4.3173,4.9766 -3.9581,4.4448 -3.5354,3.9646 -3.0552,3.5419 -2.5234,3.1827 -1.946,2.893 -1.3291,2.6786 -0.6784,2.5457 0,2.5 0.6784,2.5457 1.3291,2.6786 1.946,2.893 2.5234,3.1827 3.0552,3.5419 3.5354,3.9646 3.9581,4.4448 4.3173,4.9766 4.607,5.554 4.8214,6.1709 4.9543,6.8216 5,7.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-5" y1="12" x2="5" y2="12" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-5" y1="13" x2="5" y2="13" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="5,17.5 4.9543,18.1784 4.8214,18.8291 4.607,19.446 4.3173,20.0234 3.9581,20.5552 3.5354,21.0354 3.0552,21.4581 2.5234,21.8173 1.946,22.107 1.3291,22.3214 0.6784,22.4543 0,22.5 -0.6784,22.4543 -1.3291,22.3214 -1.946,22.107 -2.5234,21.8173 -3.0552,21.4581 -3.5354,21.0354 -3.9581,20.5552 -4.3173,20.0234 -4.607,19.446 -4.8214,18.8291 -4.9543,18.1784 -5,17.5 -4.9543,16.8216 -4.8214,16.1709 -4.607,15.554 -4.3173,14.9766 -3.9581,14.4448 -3.5354,13.9646 -3.0552,13.5419 -2.5234,13.1827 -1.946,12.893 -1.3291,12.6786 -0.6784,12.5457 0,12.5 0.6784,12.5457 1.3291,12.6786 1.946,12.893 2.5234,13.1827 3.0552,13.5419 3.5354,13.9646 3.9581,14.4448 4.3173,14.9766 4.607,15.554 4.8214,16.1709 4.9543,16.8216 5,17.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="22.5" x2="0" y2="25" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="5.7,15.5 6.5,14.5 7.3,15.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="6.5" y1="14.5" x2="6.5" y2="20.5" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="5.7,19.5 6.5,20.5 7.3,19.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">AVR</text>
+    </symbol>
+    <symbol id="mv_vpis" viewBox="-44.89 -1 46.49 16.56" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <polyline points="-31.544,10.672 -31.1094,10.6428 -30.6927,10.5578 -30.2975,10.4207 -29.9279,10.2354 -29.5875,10.0057 -29.2801,9.7355 -29.0096,9.4285 -28.7798,9.0886 -28.5944,8.7196 -28.4573,8.3252 -28.3722,7.9094 -28.343,7.476 -28.3722,7.0496 -28.4573,6.6407 -28.5944,6.2532 -28.7798,5.8906 -29.0096,5.5568 -29.2801,5.2555 -29.5875,4.9903 -29.9279,4.765 -30.2975,4.5833 -30.6927,4.449 -31.1094,4.3656 -31.544,4.337" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-28.343" y1="7.5" x2="-17.99" y2="7.5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-13.461" y1="7.5" x2="0" y2="7.5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="0" x2="0" y2="14.559" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-17.99" y1="3.038" x2="-17.99" y2="11.995" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-13.48" y1="3.038" x2="-13.48" y2="11.995" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-33.544" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">VPIS</text>
+    </symbol>
+    <symbol id="mv_vt" viewBox="-16.8 -1.6 21.8 20.7" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="5,7.5 4.9543,8.1784 4.8214,8.8291 4.607,9.446 4.3173,10.0234 3.9581,10.5552 3.5354,11.0354 3.0552,11.4581 2.5234,11.8173 1.946,12.107 1.3291,12.3214 0.6784,12.4543 0,12.5 -0.6784,12.4543 -1.3291,12.3214 -1.946,12.107 -2.5234,11.8173 -3.0552,11.4581 -3.5354,11.0354 -3.9581,10.5552 -4.3173,10.0234 -4.607,9.446 -4.8214,8.8291 -4.9543,8.1784 -5,7.5 -4.9543,6.8216 -4.8214,6.1709 -4.607,5.554 -4.3173,4.9766 -3.9581,4.4448 -3.5354,3.9646 -3.0552,3.5419 -2.5234,3.1827 -1.946,2.893 -1.3291,2.6786 -0.6784,2.5457 0,2.5 0.6784,2.5457 1.3291,2.6786 1.946,2.893 2.5234,3.1827 3.0552,3.5419 3.5354,3.9646 3.9581,4.4448 4.3173,4.9766 4.607,5.554 4.8214,6.1709 4.9543,6.8216 5,7.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="5,12.5 4.9543,13.1784 4.8214,13.8291 4.607,14.446 4.3173,15.0234 3.9581,15.5552 3.5354,16.0354 3.0552,16.4581 2.5234,16.8173 1.946,17.107 1.3291,17.3214 0.6784,17.4543 0,17.5 -0.6784,17.4543 -1.3291,17.3214 -1.946,17.107 -2.5234,16.8173 -3.0552,16.4581 -3.5354,16.0354 -3.9581,15.5552 -4.3173,15.0234 -4.607,14.446 -4.8214,13.8291 -4.9543,13.1784 -5,12.5 -4.9543,11.8216 -4.8214,11.1709 -4.607,10.554 -4.3173,9.9766 -3.9581,9.4448 -3.5354,8.9646 -3.0552,8.5419 -2.5234,8.1827 -1.946,7.893 -1.3291,7.6786 -0.6784,7.5457 0,7.5 0.6784,7.5457 1.3291,7.6786 1.946,7.893 2.5234,8.1827 3.0552,8.5419 3.5354,8.9646 3.9581,9.4448 4.3173,9.9766 4.607,10.554 4.8214,11.1709 4.9543,11.8216 5,12.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="17.5" x2="0" y2="20" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-7" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">VT</text>
+    </symbol>
+  </defs>
 </svg>
