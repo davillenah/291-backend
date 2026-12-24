@@ -1,6 +1,6 @@
 {
   "id": "sld",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "kind": "generator",
   "description": "Single-line diagram (SLD) of a board on IRAM sheets from a circuit Excel: SVG and DXF per sheet plus a circuit calculation table sheet. Draws the calculation of epc_aea90364 (with the project's design criteria) when it is provided.",
   "discipline": [
@@ -12,7 +12,7 @@
   "requires": {
     "aea-calc": "^1.8.1",
     "dxf-output": "^0.1.0",
-    "iec-symbols": "^0.4.20",
+    "iec-symbols": "^0.4.21",
     "iram-titleblock": "^0.5.4"
   },
   "consumes": [

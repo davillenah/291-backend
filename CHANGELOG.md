@@ -4,6 +4,18 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ## [Unreleased]
 
+## [0.5.1] - 2026-12-24
+The whole symbol library comes from the DXF masters of `291-dwg-module`.
+
+### Added
+- Six provisional single-line symbols from `291-dwg-module`, boxes with their initials: insulation monitoring device, PV blocking diode, string combiner box, power optimizer, rapid shutdown and RCMU. They have no multi-line drawing yet.
+
+### Changed
+- The whole symbol library (LV single-line and multi-line, MV single-line) comes from the DXF masters of `291-dwg-module`. The drawings look the same; the DXF now carry the type label (MCB, ACB...), the delta of the residual-current devices is drawn instead of written, and the catalogs say the real place and size of each text.
+
+### Fixed
+- Six ACB symbols carried the identifier of another one inside their SVG.
+
 ## [0.5.0] - 2026-12-24
 Fifth release: what `291-console-ui` showed is part of the platform, and the MCCB symbols are redrawn from their DXF masters.
 

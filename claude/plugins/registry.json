@@ -13,15 +13,15 @@
       "hash": "d6d263804540764d"
     },
     "board-design": {
-      "version": "0.2.2",
+      "version": "0.2.3",
       "kind": "workflow",
       "status": "active",
       "requires": {
         "aea-calc": "^1.8.1",
         "dxf-output": "^0.1.0",
         "iram-titleblock": "^0.5.4",
-        "mld": "^0.2.3",
-        "sld": "^0.1.5"
+        "mld": "^0.2.4",
+        "sld": "^0.1.6"
       },
       "skills": [],
       "engine": [
@@ -33,7 +33,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "aeb2adda6af5cea7"
+      "hash": "7bf4b3590189a20a"
     },
     "doc-quality": {
       "version": "0.1.0",
@@ -67,7 +67,7 @@
       "hash": "ec41cd8f2448e2d9"
     },
     "iec-symbols": {
-      "version": "0.4.20",
+      "version": "0.4.21",
       "kind": "knowledge",
       "status": "active",
       "requires": {},
@@ -75,7 +75,7 @@
       "engine": [
         "symbols"
       ],
-      "hash": "7d0f501433c5a3f5"
+      "hash": "0d8c657da3b36bc6"
     },
     "intake-analysis": {
       "version": "0.1.0",
@@ -103,13 +103,13 @@
       "hash": "265d75c12ebdccee"
     },
     "mld": {
-      "version": "0.2.3",
+      "version": "0.2.4",
       "kind": "generator",
       "status": "active",
       "requires": {
         "aea-calc": "^1.8.1",
         "dxf-output": "^0.1.0",
-        "iec-symbols": "^0.4.20",
+        "iec-symbols": "^0.4.21",
         "iram-titleblock": "^0.5.4"
       },
       "skills": [],
@@ -120,7 +120,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "4e0592c99723e2dd"
+      "hash": "9ab2cf5de69ab948"
     },
     "plan-drawing": {
       "version": "0.1.0",
@@ -165,13 +165,13 @@
       "hash": "09d841653e9b444f"
     },
     "sld": {
-      "version": "0.1.5",
+      "version": "0.1.6",
       "kind": "generator",
       "status": "active",
       "requires": {
         "aea-calc": "^1.8.1",
         "dxf-output": "^0.1.0",
-        "iec-symbols": "^0.4.20",
+        "iec-symbols": "^0.4.21",
         "iram-titleblock": "^0.5.4"
       },
       "skills": [],
@@ -182,7 +182,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "5326b362707b84a9"
+      "hash": "d9a437b0c1112c90"
     },
     "spec-writer": {
       "version": "0.1.0",
