@@ -47,7 +47,7 @@ TABLE_COLS = [('TAG', 16), ('DESCRIPCIÓN', 120), ('P [kW]', 18), ('FASE', 14), 
 TW, TX, HH, RH = 610.0, 30.0, 8.0, 6.0
 SIG = {
  'lv_mccb_basic': ('MCCB', 'Interruptor automatico en caja moldeada'),
- 'lv_mccb_motorized': ('MCCB M', 'Interruptor en caja moldeada motorizado'),
+ 'lv_mccb_lsig_motorized': ('MCCB M', 'Interruptor en caja moldeada motorizado'),
  'lv_mcb': ('MCB', 'Interruptor termomagnetico / guardamotor (MPCB)'),
  'lv_rcbo': ('RCBO', 'Interruptor termomagnetico diferencial'),
  'lv_rccb': ('RCCB', 'Interruptor diferencial'),

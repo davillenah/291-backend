@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Generated from 291_E_LV_SLD_IEC60617_mccb_basic_motorized_drawout.dxf by "harness.py symbols sync": edit the DXF of 291-dwg-module, never this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-38.525 -1.6 50.5 43.85" width="50.5mm" height="43.85mm" role="img" aria-label="Interruptor de caja moldeada MCCB motorizado extraíble">
+  <title>Interruptor de caja moldeada MCCB motorizado extraíble</title>
+  <g id="lv_mccb_basic_motorized_drawout" fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="-0.025" y1="10.871" x2="-3.23" y2="5.308" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="1.225" y1="6" x2="-1.275" y2="3.6" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.275" y1="6" x2="1.225" y2="3.6" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-11.907,6.607 -8.157,6.607 -8.157,10.207 -11.907,10.207" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-5.025,15.6 4.975,15.6 4.975,20.4 -5.025,20.4" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-5.025,10.8 4.975,10.8 4.975,15.6 -5.025,15.6" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="-2.525,2.4 0,0 2.475,2.4" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="-2.525,3.6 -0.025,1.2 2.475,3.6" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="-2.525,33.75 -0.025,36.25 2.475,33.75" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="-2.525,32.5 0,35 2.475,32.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-10.049" y1="6" x2="-10.049" y2="10.8" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-0.0336" y1="1.3112" x2="-0.0336" y2="4.8048" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="20.491" x2="0" y2="35" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-10.025" y1="13.219" x2="-8.775" y2="13.219" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-7.525" y1="13.219" x2="-5.025" y2="13.219" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-10.025" y1="18.019" x2="-8.775" y2="18.019" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-7.525" y1="18.019" x2="-5.025" y2="18.019" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-12.525" y1="8.419" x2="-7.525" y2="8.419" stroke="#0000ff" stroke-width="0.25" />
+    <text x="-0.025" y="18.6" font-size="1.7" text-anchor="middle" fill="#0000ff">I&gt;&gt;</text>
+    <text x="-0.025" y="13.8" font-size="1.7" text-anchor="middle" fill="#0000ff">I&gt;</text>
+    <line x1="-10.0627" y1="12.024" x2="-10.0627" y2="24.2475" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="3 1" />
+    <line x1="-6.275" y1="8.419" x2="9.975" y2="8.419" stroke="#0000ff" stroke-width="0.25" stroke-dasharray="3 1" />
+    <polygon points="-16.5917,24.2425 -16.6141,23.9083 -16.6793,23.5845 -16.7844,23.2748 -16.9265,22.9826 -17.1026,22.7115 -17.3098,22.4651 -17.5453,22.2469 -17.8059,22.0603 -18.089,21.9091 -18.3914,21.7967 -18.7103,21.7266 -19.0427,21.7025 -19.374,21.7266 -19.692,21.7967 -19.9936,21.9091 -20.276,22.0603 -20.5362,22.2469 -20.7712,22.4651 -20.9782,22.7115 -21.1541,22.9826 -21.2961,23.2748 -21.4011,23.5845 -21.4663,23.9083 -21.4887,24.2425 -21.4663,24.5738 -21.4011,24.8917 -21.2961,25.1934 -21.1541,25.4757 -20.9782,25.7359 -20.7712,25.971 -20.5362,26.1779 -20.276,26.3539 -19.9936,26.4959 -19.692,26.6009 -19.374,26.6661 -19.0427,26.6885 -18.7103,26.6661 -18.3914,26.6009 -18.089,26.4959 -17.8059,26.3539 -17.5453,26.1779 -17.3098,25.971 -17.1026,25.7359 -16.9265,25.4757 -16.7844,25.1934 -16.6793,24.8917 -16.6141,24.5738 -16.5917,24.2425" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-16.5917" y1="24.2475" x2="-13.3267" y2="24.2475" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-11.6947" y1="24.2475" x2="-10.0627" y2="24.2475" stroke="#0000ff" stroke-width="0.25" />
+    <text x="-19.0397" y="24.8075" font-size="1.7" text-anchor="middle" fill="#0000ff">M</text>
+  </g>
+  <text font-family="Arial, sans-serif" x="-14.525" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">MCCB</text>
+  <g id="ports" display="none" fill="#ff00ff" stroke="none">
+    <circle id="port_top" cx="0" cy="0" r="0.6" data-dir="up" />
+    <circle id="port_bottom" cx="0" cy="35" r="0.6" data-dir="down" />
+  </g>
+  <g id="label_slots" font-family="Arial, sans-serif">
+    <text id="slot_tag" data-key="tag" data-example="-Q1" x="-14.525" y="2.2" font-size="2.5" text-anchor="end" fill="#0000ff">{tag}</text>
+    <text id="slot_rated_current" data-key="rated_current" data-example="63 A" x="-14.525" y="9" font-size="1.7" text-anchor="end" fill="#000000">{rated_current}</text>
+    <text id="slot_breaking_capacity" data-key="breaking_capacity" data-example="10 kA" x="-14.525" y="12" font-size="1.7" text-anchor="end" fill="#000000">{breaking_capacity}</text>
+    <text id="slot_trip_unit" data-key="trip_unit" data-example="TM/ETU" x="-14.525" y="15" font-size="1.7" text-anchor="end" fill="#000000">{trip_unit}</text>
+    <text id="slot_manufacturer" data-key="manufacturer" data-example="Fabricante" x="-14.525" y="18" font-size="1.7" text-anchor="end" fill="#000000">{manufacturer}</text>
+  </g>
+</svg>
