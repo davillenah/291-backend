@@ -46,7 +46,7 @@ PUBLIC_PREFIXES = ("/api/app/", "/api/auth/")            # the end-user surface 
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="EPC-291 API", version="0.4.0")
+    app = FastAPI(title="EPC-291 API", version="0.5.0")
     app.add_middleware(CORSMiddleware, allow_origins=settings.screens,
                        allow_methods=["*"], allow_headers=["*"], allow_credentials=True)
     identity.install_role_guard(app, public_paths=identity.PUBLIC_PATHS | projects.PUBLIC_PATHS,

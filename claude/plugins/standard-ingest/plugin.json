@@ -11,7 +11,7 @@
     "INTL"
   ],
   "requires": {
-    "aea-calc": "^1.8.0"
+    "aea-calc": "^1.8.1"
   },
   "consumes": [
     "StandardPdf"
