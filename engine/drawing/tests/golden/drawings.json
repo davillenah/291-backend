@@ -20,36 +20,36 @@
      "HATCH": 84,
      "LAYER": 6,
      "LAYOUT": 2,
-     "LINE": 635,
+     "LINE": 641,
      "LTYPE": 5,
-     "LWPOLYLINE": 228,
+     "LWPOLYLINE": 227,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 409,
+     "TEXT": 407,
      "VPORT": 1
     },
-    "lines": 69000,
-    "sha256": "20344c17219e75e2412fea84ea22c9be74345c0cf7f901e89bf8e6e50bdac12f"
+    "lines": 66192,
+    "sha256": "6dcade8dabe8bf721ed666e609009ab691c9a4f92c5e4ac07b8a649b3093bb25"
    },
    "MLD_T1_H1.svg": {
     "elements": {
      "circle": 33,
-     "g": 138,
-     "line": 635,
-     "path": 140,
-     "polygon": 3,
-     "rect": 53,
+     "g": 125,
+     "line": 641,
+     "polygon": 185,
+     "polyline": 53,
+     "rect": 10,
      "svg": 1,
-     "text": 415,
+     "text": 413,
      "title": 1,
      "tspan": 4
     },
-    "lines": 1564,
-    "sha256": "a43b2a324285d43304cbe19ddefc9cc256511d66730f618445939e84ed665373"
+    "lines": 1502,
+    "sha256": "cf7d5ea5d0f3453622a2253302f917a4a5b75a9cc7b4c915d056c1dd7ebbc758"
    },
    "MLD_T1_H2.dxf": {
     "entities": {
@@ -69,36 +69,36 @@
      "HATCH": 105,
      "LAYER": 6,
      "LAYOUT": 2,
-     "LINE": 476,
+     "LINE": 479,
      "LTYPE": 5,
-     "LWPOLYLINE": 191,
+     "LWPOLYLINE": 223,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 307,
+     "TEXT": 306,
      "VPORT": 1
     },
-    "lines": 61046,
-    "sha256": "b9b10c0d29bdcb3d961ec235421bcb467228dc98fa887f472d2badc1f33ec1c4"
+    "lines": 61924,
+    "sha256": "c98147beb7fdd4618978209e8165bdf997a6de83a388ae06d350d8f7dd2a27bf"
    },
    "MLD_T1_H2.svg": {
     "elements": {
      "circle": 42,
-     "g": 78,
-     "line": 476,
-     "path": 129,
-     "polygon": 3,
-     "rect": 18,
+     "g": 65,
+     "line": 479,
+     "polygon": 165,
+     "polyline": 32,
+     "rect": 17,
      "svg": 1,
-     "text": 313,
+     "text": 312,
      "title": 1,
      "tspan": 4
     },
-    "lines": 1189,
-    "sha256": "a5b475517878f57600bde8d17c427cdfef00f56bb50ff9a4a1ba0286b1de7eba"
+    "lines": 1139,
+    "sha256": "324657bb1f5992af9715cc79825608078bac8fce3c4afaff5b7ae7a36b8fb0e2"
    },
    "SLD_T1_H1.dxf": {
     "entities": {
@@ -118,36 +118,37 @@
      "HATCH": 26,
      "LAYER": 6,
      "LAYOUT": 2,
-     "LINE": 319,
+     "LINE": 322,
      "LTYPE": 6,
-     "LWPOLYLINE": 123,
+     "LWPOLYLINE": 87,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 249,
+     "TEXT": 248,
      "VPORT": 1
     },
-    "lines": 32798,
-    "sha256": "f0f3a8fb6386f1523d66ec36ca32d6f1a8708a1e12626919bf276c58df04ea16"
+    "lines": 30840,
+    "sha256": "22c011d2de998d5020796149750a7700744b350d96c0c0e56af38f0545fa2137"
    },
    "SLD_T1_H1.svg": {
     "elements": {
      "circle": 2,
-     "g": 180,
-     "line": 319,
-     "path": 105,
-     "polygon": 3,
-     "rect": 14,
+     "g": 174,
+     "line": 322,
+     "path": 6,
+     "polygon": 74,
+     "polyline": 61,
+     "rect": 6,
      "svg": 1,
-     "text": 255,
+     "text": 254,
      "title": 1,
      "tspan": 4
     },
-    "lines": 1095,
-    "sha256": "07f2423d5285f996f28155d67124dc86114400779c7302e6abd30c7c65ddf91d"
+    "lines": 937,
+    "sha256": "65504f24c66b76f80645423a35678f9b9cf94ebf56d78daefb02496de18ed869"
    },
    "SLD_T1_H1_calculo.json": {
     "lines": 49,
@@ -171,37 +172,37 @@
      "HATCH": 18,
      "LAYER": 6,
      "LAYOUT": 2,
-     "LINE": 309,
+     "LINE": 312,
      "LTYPE": 6,
-     "LWPOLYLINE": 104,
+     "LWPOLYLINE": 72,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 192,
+     "TEXT": 191,
      "VPORT": 1
     },
-    "lines": 26766,
-    "sha256": "e11b0a999bebf16f73c651b953e877746d05fcd8818df820628bfcbe961ec71f"
+    "lines": 26016,
+    "sha256": "deca07f0e5c6f3eb87846f56e0127334e109c478f51aee3004f8a1c9f3e982ba"
    },
    "SLD_T1_H2.svg": {
     "elements": {
      "circle": 2,
-     "g": 125,
-     "line": 309,
-     "path": 75,
-     "polygon": 9,
-     "polyline": 2,
-     "rect": 19,
+     "g": 120,
+     "line": 312,
+     "path": 5,
+     "polygon": 60,
+     "polyline": 51,
+     "rect": 6,
      "svg": 1,
-     "text": 198,
+     "text": 197,
      "title": 1,
      "tspan": 4
     },
-    "lines": 892,
-    "sha256": "88d7e3e143bae58e8908a65c2e15a4a2cb5108e13572df0f5c770a30f970d009"
+    "lines": 780,
+    "sha256": "b8073bfe811c8bf4eb18ba52558b581dd7260b05b47efbeecb2a4268faaf260b"
    },
    "SLD_T1_H2_calculo.json": {
     "lines": 41,
@@ -225,36 +226,37 @@
      "HATCH": 23,
      "LAYER": 6,
      "LAYOUT": 2,
-     "LINE": 286,
+     "LINE": 289,
      "LTYPE": 6,
-     "LWPOLYLINE": 107,
+     "LWPOLYLINE": 77,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 197,
+     "TEXT": 196,
      "VPORT": 1
     },
-    "lines": 25556,
-    "sha256": "f93e8d8528030ec4c4158320d0c27f5fd10e33f8fd24b78052549192975eccb4"
+    "lines": 24762,
+    "sha256": "adcfc7cf8b9b6b58ac5064605b8497c709ca2802d0c713cdbeb093221a906172"
    },
    "SLD_T1_H3.svg": {
     "elements": {
      "circle": 2,
-     "g": 129,
-     "line": 286,
-     "path": 87,
-     "polygon": 3,
-     "rect": 16,
+     "g": 123,
+     "line": 289,
+     "path": 3,
+     "polygon": 67,
+     "polyline": 52,
+     "rect": 6,
      "svg": 1,
-     "text": 203,
+     "text": 202,
      "title": 1,
      "tspan": 4
     },
-    "lines": 894,
-    "sha256": "17261190f2d3504954f532cb84c938fd1403eafdb559f15b09b25c23382c490d"
+    "lines": 773,
+    "sha256": "a88bc1d5c0fefc7cb434759e35167a15cf3727a7eb06cb805349114d77025b5a"
    },
    "SLD_T1_H3_calculo.json": {
     "lines": 57,
@@ -280,7 +282,7 @@
      "LAYOUT": 2,
      "LINE": 277,
      "LTYPE": 6,
-     "LWPOLYLINE": 108,
+     "LWPOLYLINE": 81,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
@@ -290,24 +292,25 @@
      "TEXT": 187,
      "VPORT": 1
     },
-    "lines": 26394,
-    "sha256": "78c83c9d2411b614cae708c3f3cda01393f32e8cd114efba3fb65b3bd98d1528"
+    "lines": 25794,
+    "sha256": "199ab3dd5e7f9188b1a42a163cd966cbb7568b68f839a22840120be192539a4c"
    },
    "SLD_T1_H4.svg": {
     "elements": {
      "circle": 2,
-     "g": 140,
+     "g": 134,
      "line": 277,
-     "path": 89,
-     "polygon": 3,
-     "rect": 15,
+     "path": 6,
+     "polygon": 68,
+     "polyline": 52,
+     "rect": 6,
      "svg": 1,
      "text": 193,
      "title": 1,
      "tspan": 4
     },
-    "lines": 902,
-    "sha256": "caf1671df2ae3ce3c78e2e798fecbc52372f316fd652397979fae76b236bebcd"
+    "lines": 766,
+    "sha256": "8b58f86cdddf2852b599764fe689bfe507b1b44fd2d9da4a321bfd3a948a4fd7"
    },
    "SLD_T1_H4_calculo.json": {
     "lines": 49,
@@ -395,7 +398,7 @@
    },
    "T1_entregable.json": {
     "lines": 184,
-    "sha256": "52124722906368a72698b5b27885419f3e584cad23064284e6fe3b96b5e92d7e"
+    "sha256": "1c715222f476ad9670447f506ed7dd9a8c30135855573d057f8a338e991d942f"
    },
    "T1_memoria.json": {
     "lines": 2252,
@@ -430,37 +433,37 @@
      "HATCH": 30,
      "LAYER": 6,
      "LAYOUT": 2,
-     "LINE": 378,
+     "LINE": 381,
      "LTYPE": 6,
-     "LWPOLYLINE": 140,
+     "LWPOLYLINE": 108,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 276,
+     "TEXT": 275,
      "VPORT": 1
     },
-    "lines": 37468,
-    "sha256": "0e060eba813758eda122b29d77c96528b0ed91feeb6ed540ab797429154c1bb2"
+    "lines": 35734,
+    "sha256": "97498c0514c4ff9430e4024ce3e6fa9b9715cca750721c694ad4a00e411ff149"
    },
    "SLD_T1_H1.svg": {
     "elements": {
      "circle": 2,
-     "g": 218,
-     "line": 378,
-     "path": 111,
-     "polygon": 9,
-     "polyline": 2,
-     "rect": 19,
+     "g": 210,
+     "line": 381,
+     "path": 8,
+     "polygon": 93,
+     "polyline": 63,
+     "rect": 6,
      "svg": 1,
-     "text": 282,
+     "text": 281,
      "title": 1,
      "tspan": 4
     },
-    "lines": 1278,
-    "sha256": "5bc47a42b93966cd68255b58afbfa32410fed65920db9fcf1f6ecd4e5620c49d"
+    "lines": 1086,
+    "sha256": "edd2e470fc21f628205408e1b7e185bc8c9aa4323ef15c89d741de4228c83e9a"
    },
    "SLD_T1_H1_calculo.json": {
     "lines": 65,
@@ -484,36 +487,37 @@
      "HATCH": 31,
      "LAYER": 6,
      "LAYOUT": 2,
-     "LINE": 319,
+     "LINE": 325,
      "LTYPE": 6,
-     "LWPOLYLINE": 126,
+     "LWPOLYLINE": 102,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 226,
+     "TEXT": 224,
      "VPORT": 1
     },
-    "lines": 29912,
-    "sha256": "21fddff479b4899c30cde06d8fff18ade5859a58f073d0d3772eb11e05cdf98f"
+    "lines": 29444,
+    "sha256": "8cb3114766f1a703afb1f37bef1143dfd7d2bee869f6b8e3ffcf8a74055307f3"
    },
    "SLD_T1_H2.svg": {
     "elements": {
      "circle": 2,
-     "g": 171,
-     "line": 319,
-     "path": 102,
-     "polygon": 3,
-     "rect": 20,
+     "g": 163,
+     "line": 325,
+     "path": 5,
+     "polygon": 90,
+     "polyline": 54,
+     "rect": 6,
      "svg": 1,
-     "text": 232,
+     "text": 230,
      "title": 1,
      "tspan": 4
     },
-    "lines": 1077,
-    "sha256": "a5b9900f4c1ef00d3854d8771e7dda576df53c9a6c9bf5ae3637bc85807bf442"
+    "lines": 909,
+    "sha256": "edf230b9d90937413c7daeca685e6ba3901d2a7ddb0347d486fa08aa3aaf0c93"
    },
    "SLD_T1_H2_calculo.json": {
     "lines": 73,
@@ -539,7 +543,7 @@
      "LAYOUT": 2,
      "LINE": 289,
      "LTYPE": 6,
-     "LWPOLYLINE": 116,
+     "LWPOLYLINE": 92,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
@@ -549,24 +553,25 @@
      "TEXT": 197,
      "VPORT": 1
     },
-    "lines": 28118,
-    "sha256": "5ff3127cd2003045167b32ccf118d0dd9ff446ff91f7bc5c3ed26448b3397bd7"
+    "lines": 27658,
+    "sha256": "f6fb7308a4d2f56415ce5b4f5282307b4256dfb418940a11b600b7ba5ebd9460"
    },
    "SLD_T1_H3.svg": {
     "elements": {
      "circle": 2,
-     "g": 159,
+     "g": 152,
      "line": 289,
-     "path": 96,
-     "polygon": 3,
-     "rect": 16,
+     "path": 7,
+     "polygon": 78,
+     "polyline": 53,
+     "rect": 6,
      "svg": 1,
      "text": 203,
      "title": 1,
      "tspan": 4
     },
-    "lines": 977,
-    "sha256": "9ff3aef2eca5a325a612b7272d0bea4342f6c1f4169d076770f2045f1e358051"
+    "lines": 820,
+    "sha256": "7bf32e067a736d4d09f3a57f8cce7c7fbf4be0faba36b75ac701ec37c149c71c"
    },
    "SLD_T1_H3_calculo.json": {
     "lines": 57,
@@ -654,7 +659,7 @@
    },
    "T1_entregable.json": {
     "lines": 106,
-    "sha256": "2527427605ea662861bf756ef41853f549c7a4220cc5d1b873e00a7581e9e861"
+    "sha256": "0f37db4af964e5f086edfedb9efb1576f86891bdab22c2180c881565b59b16ca"
    },
    "T1_memoria.json": {
     "lines": 2252,
@@ -689,36 +694,36 @@
      "HATCH": 27,
      "LAYER": 6,
      "LAYOUT": 2,
-     "LINE": 235,
+     "LINE": 238,
      "LTYPE": 5,
-     "LWPOLYLINE": 73,
+     "LWPOLYLINE": 72,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 183,
+     "TEXT": 182,
      "VPORT": 1
     },
-    "lines": 29758,
-    "sha256": "4695e5e4f76f332dc77100c90cc98de5b012a97d2f1c23b3c900ac7e7aa0ec7b"
+    "lines": 29252,
+    "sha256": "ce551ef3944bf2a973490e9d6d39c9a4f9f96cd83ef9aea4dcd7ac842156e2f3"
    },
    "MLD_T1.svg": {
     "elements": {
      "circle": 18,
-     "g": 46,
-     "line": 235,
-     "path": 28,
-     "polygon": 3,
-     "rect": 25,
+     "g": 41,
+     "line": 238,
+     "polygon": 48,
+     "polyline": 11,
+     "rect": 7,
      "svg": 1,
-     "text": 189,
+     "text": 188,
      "title": 1,
      "tspan": 4
     },
-    "lines": 599,
-    "sha256": "291af653eb8889ff89763e2b3ea6fe1926deefd2fa206c53b97680719aa8ba1e"
+    "lines": 572,
+    "sha256": "a9678a5c268c2ba03128aa24724f5b9ee302c599422212992983b2d4d51bf3d6"
    },
    "SLD_T1.dxf": {
     "entities": {
@@ -738,36 +743,37 @@
      "HATCH": 12,
      "LAYER": 6,
      "LAYOUT": 2,
-     "LINE": 266,
+     "LINE": 269,
      "LTYPE": 6,
-     "LWPOLYLINE": 88,
+     "LWPOLYLINE": 49,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
      "SECTION": 6,
      "STYLE": 3,
      "TABLE": 9,
-     "TEXT": 179,
+     "TEXT": 178,
      "VPORT": 1
     },
-    "lines": 23348,
-    "sha256": "244f998e64538b52a3a36facd7a9ecf94a7ae5599bbbda2f5eb3e0bdeb04daf6"
+    "lines": 22094,
+    "sha256": "3a629352ee942ffa7cf0c184bd2769f1c3b388a24b5534fe59d824037142db5b"
    },
    "SLD_T1.svg": {
     "elements": {
      "circle": 2,
-     "g": 95,
-     "line": 267,
-     "path": 68,
-     "polygon": 3,
-     "rect": 16,
+     "g": 92,
+     "line": 270,
+     "path": 3,
+     "polygon": 39,
+     "polyline": 50,
+     "rect": 6,
      "svg": 1,
-     "text": 185,
+     "text": 184,
      "title": 1,
      "tspan": 4
     },
-    "lines": 751,
-    "sha256": "d84a68ca65d73176f4227e61a31ec5da02f28440d8886ae46ad7abe9d5c1301f"
+    "lines": 671,
+    "sha256": "bd90ebee8dc0dcd49a519de1c7c9bcaab513922557c020a545113c47f8b0387c"
    },
    "SLD_T1_TABLA.dxf": {
     "entities": {
@@ -855,7 +861,7 @@
    },
    "T1_entregable.json": {
     "lines": 80,
-    "sha256": "9b2873868326817439b880a1a9ac882a4bafb199c955a1eab63625d1315d852d"
+    "sha256": "72df281e2cd7e69bdc59f4fa9aabe9806f0c4ae2bcae72c81f5943a1b0994ecf"
    },
    "T1_memoria.json": {
     "lines": 436,
