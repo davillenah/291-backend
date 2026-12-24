@@ -16,7 +16,7 @@ class TestPoles(unittest.TestCase):
 
     def test_next_in_series_and_pole_ids(self):
         self.assertEqual((M.nxt(7, [6, 10, 16]), M.nxt(99, [6, 10])), (10, 10))
-        cat = {"lv_mcb_3p_mld": 1, "lv_vfd_3p_mld": 1}
+        cat = {"lv_mcb_3p_mld": {}, "lv_vfd_3p_mld": {}}
         self.assertEqual(M.pole_id("lv_mcb", 3, cat), "lv_mcb_3p_mld")
         self.assertEqual(M.pole_id("lv_vfd", 1, cat), "lv_vfd_3p_mld")           # fixed 3P devices
         self.assertIsNone(M.pole_id("lv_unknown", 3, cat))

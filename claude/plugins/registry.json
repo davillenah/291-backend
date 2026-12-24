@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "plugins": {
     "aea-calc": {
-      "version": "1.8.0",
+      "version": "1.8.1",
       "kind": "calc",
       "status": "active",
       "requires": {},
@@ -10,18 +10,18 @@
       "engine": [
         "aea90364"
       ],
-      "hash": "f191c9384c9e51f4"
+      "hash": "d6d263804540764d"
     },
     "board-design": {
-      "version": "0.2.1",
+      "version": "0.2.2",
       "kind": "workflow",
       "status": "active",
       "requires": {
-        "aea-calc": "^1.8.0",
+        "aea-calc": "^1.8.1",
         "dxf-output": "^0.1.0",
         "iram-titleblock": "^0.5.4",
-        "mld": "^0.2.2",
-        "sld": "^0.1.4"
+        "mld": "^0.2.3",
+        "sld": "^0.1.5"
       },
       "skills": [],
       "engine": [
@@ -33,7 +33,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "5c31cbed6dc6527a"
+      "hash": "aeb2adda6af5cea7"
     },
     "doc-quality": {
       "version": "0.1.0",
@@ -67,7 +67,7 @@
       "hash": "ec41cd8f2448e2d9"
     },
     "iec-symbols": {
-      "version": "0.4.19",
+      "version": "0.4.20",
       "kind": "knowledge",
       "status": "active",
       "requires": {},
@@ -75,7 +75,7 @@
       "engine": [
         "symbols"
       ],
-      "hash": "6aa6439cc6f62000"
+      "hash": "7d0f501433c5a3f5"
     },
     "intake-analysis": {
       "version": "0.1.0",
@@ -103,13 +103,13 @@
       "hash": "265d75c12ebdccee"
     },
     "mld": {
-      "version": "0.2.2",
+      "version": "0.2.3",
       "kind": "generator",
       "status": "active",
       "requires": {
-        "aea-calc": "^1.8.0",
+        "aea-calc": "^1.8.1",
         "dxf-output": "^0.1.0",
-        "iec-symbols": "^0.4.19",
+        "iec-symbols": "^0.4.20",
         "iram-titleblock": "^0.5.4"
       },
       "skills": [],
@@ -120,7 +120,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "0ea54f00237473d6"
+      "hash": "4e0592c99723e2dd"
     },
     "plan-drawing": {
       "version": "0.1.0",
@@ -165,13 +165,13 @@
       "hash": "09d841653e9b444f"
     },
     "sld": {
-      "version": "0.1.4",
+      "version": "0.1.5",
       "kind": "generator",
       "status": "active",
       "requires": {
-        "aea-calc": "^1.8.0",
+        "aea-calc": "^1.8.1",
         "dxf-output": "^0.1.0",
-        "iec-symbols": "^0.4.19",
+        "iec-symbols": "^0.4.20",
         "iram-titleblock": "^0.5.4"
       },
       "skills": [],
@@ -182,7 +182,7 @@
         "symbols",
         "titleblock"
       ],
-      "hash": "5110574de8a547f4"
+      "hash": "5326b362707b84a9"
     },
     "spec-writer": {
       "version": "0.1.0",
@@ -204,7 +204,7 @@
       "kind": "workflow",
       "status": "active",
       "requires": {
-        "aea-calc": "^1.8.0"
+        "aea-calc": "^1.8.1"
       },
       "skills": [
         "analyze-standard"
@@ -214,7 +214,7 @@
         "rules",
         "standards"
       ],
-      "hash": "884045da9b2aaa14"
+      "hash": "8f72ad8e8a9fb7e1"
     }
   },
   "skills": {

@@ -173,7 +173,7 @@
      "LAYOUT": 2,
      "LINE": 309,
      "LTYPE": 6,
-     "LWPOLYLINE": 106,
+     "LWPOLYLINE": 104,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
@@ -183,24 +183,25 @@
      "TEXT": 192,
      "VPORT": 1
     },
-    "lines": 26894,
-    "sha256": "25d72c69ef9c2730d8f4d04617ee36dd5f266c15f69c8c457ba3cbfdeaddbe0a"
+    "lines": 26766,
+    "sha256": "e11b0a999bebf16f73c651b953e877746d05fcd8818df820628bfcbe961ec71f"
    },
    "SLD_T1_H2.svg": {
     "elements": {
      "circle": 2,
      "g": 125,
      "line": 309,
-     "path": 78,
-     "polygon": 3,
-     "rect": 24,
+     "path": 75,
+     "polygon": 9,
+     "polyline": 2,
+     "rect": 19,
      "svg": 1,
      "text": 198,
      "title": 1,
      "tspan": 4
     },
-    "lines": 896,
-    "sha256": "7065d625bd25fed131208a867445d4fe25ae23d546edf83921b33da0f225960f"
+    "lines": 892,
+    "sha256": "88d7e3e143bae58e8908a65c2e15a4a2cb5108e13572df0f5c770a30f970d009"
    },
    "SLD_T1_H2_calculo.json": {
     "lines": 41,
@@ -390,11 +391,11 @@
    },
    "T1_dimensionado_detalle.json": {
     "lines": 1262,
-    "sha256": "cfefd6b0cd7702b4dc10125be649ed17cae48e3ffd43d831b9964d265dfd6c9d"
+    "sha256": "15bea3c97cd7d43d801616f7950d9bb3ee8bdea5c83cf9a80eb0eba6bc5af835"
    },
    "T1_entregable.json": {
     "lines": 184,
-    "sha256": "4c402b4fb0791879f5eb3ca174d7fcf14996197804073696bdf09c87a605c8f3"
+    "sha256": "52124722906368a72698b5b27885419f3e584cad23064284e6fe3b96b5e92d7e"
    },
    "T1_memoria.json": {
     "lines": 2252,
@@ -431,7 +432,7 @@
      "LAYOUT": 2,
      "LINE": 378,
      "LTYPE": 6,
-     "LWPOLYLINE": 142,
+     "LWPOLYLINE": 140,
      "MATERIAL": 3,
      "MLEADERSTYLE": 1,
      "MLINESTYLE": 1,
@@ -441,24 +442,25 @@
      "TEXT": 276,
      "VPORT": 1
     },
-    "lines": 37596,
-    "sha256": "8c3696593b4e79328f1a287caf0189a8542b3e844142a7e5c761c92ac441c50e"
+    "lines": 37468,
+    "sha256": "0e060eba813758eda122b29d77c96528b0ed91feeb6ed540ab797429154c1bb2"
    },
    "SLD_T1_H1.svg": {
     "elements": {
      "circle": 2,
      "g": 218,
      "line": 378,
-     "path": 114,
-     "polygon": 3,
-     "rect": 24,
+     "path": 111,
+     "polygon": 9,
+     "polyline": 2,
+     "rect": 19,
      "svg": 1,
      "text": 282,
      "title": 1,
      "tspan": 4
     },
-    "lines": 1282,
-    "sha256": "d67fc38c905529e6ede87f0e88fafcd53e46819fb4237ea7802e989cef8076c1"
+    "lines": 1278,
+    "sha256": "5bc47a42b93966cd68255b58afbfa32410fed65920db9fcf1f6ecd4e5620c49d"
    },
    "SLD_T1_H1_calculo.json": {
     "lines": 65,
@@ -648,11 +650,11 @@
    },
    "T1_dimensionado_detalle.json": {
     "lines": 1262,
-    "sha256": "59acc9d9ff3253248836f9004ea9e77eb10319d3cf820bb20c24f1e856174beb"
+    "sha256": "74a45df6914d646512a91cd693c7fb807f8d81e370679899b86560d1880c772d"
    },
    "T1_entregable.json": {
     "lines": 106,
-    "sha256": "d63b810b965059651300204d82795ccb1c6578d97de25c6973ba8addc5a6fdbd"
+    "sha256": "2527427605ea662861bf756ef41853f549c7a4220cc5d1b873e00a7581e9e861"
    },
    "T1_memoria.json": {
     "lines": 2252,

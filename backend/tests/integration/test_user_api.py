@@ -40,6 +40,20 @@ class TestUserApi(unittest.TestCase):
         self.assertEqual(self.c.get("/api/me").json()["role"], "user")
         self.assertEqual(self.c.get("/api/projects/options").status_code, 200)
 
+    def test_what_the_client_sent_is_commented_and_downloaded(self):
+        base = f"/api/app/projects/{self.pid}/inputs"
+        sent = self.c.post(base, data={"kind": "document", "title": "Pliego", "text": ""}, files=[("files", ("pliego 1.txt", io.BytesIO(b"texto"), "text/plain"))]).json()
+        r = self.c.post(f"{base}/{sent['id']}/comments", json={"text": " Falta el anexo B "})
+        self.assertEqual((r.status_code, [x["text"] for x in r.json()["comments"]]), (201, ["Falta el anexo B"]))
+        self.c.post(f"{base}/{sent['id']}/comments", json={"text": "Llegó"})
+        self.assertEqual([x["text"] for x in self.c.get(base).json()[0]["comments"]], ["Falta el anexo B", "Llegó"])
+        self.assertEqual([self.c.post(f"{base}/{sent['id']}/comments", json={"text": t}).status_code for t in ("  ", "x" * 2001)], [422, 422])
+        self.assertEqual(self.c.post(f"{base}/INT-9999/comments", json={"text": "x"}).status_code, 404)
+        got = self.c.get(f"{base}/{sent['id']}/files/{sent['attachments'][0]['name']}")
+        self.assertEqual((got.content, got.headers["content-disposition"].split(";")[0], got.headers["x-content-type-options"]), (b"texto", "attachment", "nosniff"))
+        for name in ("other.txt", "..%2F..%2FINT-0001.json", "INT-0001.json"):
+            self.assertEqual(self.c.get(f"{base}/{sent['id']}/files/{name}").status_code, 404, name)
+
     def test_admin_console_endpoints(self):
         settings.role = "admin"
         self.assertEqual(len(self.c.get("/api/plugins").json()), len(self.c.get("/api/overview").json() and self.c.get("/api/plugins").json()))

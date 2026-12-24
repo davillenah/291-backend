@@ -423,7 +423,7 @@
    },
    "chain": [
     {
-     "symbol": "lv_mccb_motorized",
+     "symbol": "lv_mccb_lsig_motorized",
      "short": "MCCB M",
      "poles": {
       "1F": 2,

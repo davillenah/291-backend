@@ -26,6 +26,9 @@ class TestPoles(unittest.TestCase):
         self.assertEqual(M.pole_id("lv_rccb", 3, cat), "lv_rccb_4p_mld")            # no 3P RCCB: next available
         self.assertEqual(M.pole_id("lv_motor_3ph", 3, cat), "lv_motor_3ph_3p_mld")
         self.assertEqual(M.pole_id("lv_vfd", 3, cat), "lv_vfd_3p_mld")
+        self.assertEqual([M.pole_id("lv_mccb_lsig_motorized", n, cat) for n in (1, 2, 3, 4)], [f"lv_mccb_motorized_{n}p_mld" for n in (1, 2, 3, 4)])      # found by its single-line equivalent
+        self.assertEqual(M.pole_id("lv_mccb_basic_drawout", 3, cat), "lv_mccb_drawout_3p_mld")
+        self.assertIsNone(M.pole_id("lv_mccb_basic_motorized", 3, cat))                 # it has no multi-line drawing yet: never one of another device
 
     def test_poles_and_chains(self):
         self.assertEqual((M.poles_of({"phase": "3F"}, False), M.poles_of({"phase": "1F"}, False), M.poles_of({"phase": "3F"}, True), M.poles_of({"phase": "3F+N"}, False)), (3, 2, 4, 4))

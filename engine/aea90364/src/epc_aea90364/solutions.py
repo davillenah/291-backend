@@ -28,6 +28,7 @@ PHASES = ("1F", "3F", "3F+N")
 CONDITIONS = ("topology", "kind", "phase", "type", "has_children", "motor", "in_a", "text_contains")
 RANGES = ("gt", "ge", "lt", "le")
 ITEM_KEYS = ("symbol", "short", "poles", "label", "slots", "if", "count")
+RENAMED = {"lv_mccb_drawout": "lv_mccb_basic_drawout", "lv_mccb_motorized": "lv_mccb_lsig_motorized", "lv_mccb_motorized_drawout": "lv_mccb_lsig_motorized_drawout"}      # what saved documents and boards may still say
 SAMPLE = {"tag": "C-01", "in_a": 16, "ib_a": 12.0, "icu_ka": 10, "rcd_ma": 30, "phase": "3F", "phase_n": 3, "poles_label": "3P"}
 
 
@@ -44,13 +45,26 @@ def defaults() -> dict:
 PARTS = ("solutions", "add_ons", "groups")
 
 
+def current_symbol(symbol: str) -> str:
+    """The id a symbol has today: documents and boards saved before a symbol was renamed keep working."""
+    return RENAMED.get(symbol, symbol)
+
+
+def _current(entry: Any) -> Any:
+    """An entry of a saved document with the symbols of its chain by the names they have today (what is not a chain is left for `validate`)."""
+    chain = entry.get("chain") if isinstance(entry, dict) else None
+    if not isinstance(chain, list):
+        return entry
+    return {**entry, "chain": [{**it, "symbol": current_symbol(it["symbol"])} if isinstance(it, dict) and isinstance(it.get("symbol"), str) else it for it in chain]}
+
+
 def _merge(base: dict, extra: dict) -> None:
     for part in PARTS:
         for id_, entry in (extra.get(part) or {}).items():
             if entry is None:
                 base.setdefault(part, {}).pop(id_, None)
             else:
-                base.setdefault(part, {})[id_] = entry
+                base.setdefault(part, {})[id_] = _current(entry)
 
 
 def _files(*extra: Any) -> List[Path]:

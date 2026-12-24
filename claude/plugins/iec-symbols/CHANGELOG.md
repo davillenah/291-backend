@@ -5,6 +5,12 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato se basa en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y el proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
+## [0.4.20] - 2026-12-24
+
+- Familia MCCB unifilar completa: `mccb_basic` y `mccb_lsig`, cada uno con `_drawout`, `_motorized` y `_motorized_drawout`. Nuevos: `mccb_lsig`, `mccb_basic_motorized` y `mccb_basic_motorized_drawout`.
+- Cambian de nombre: `mccb_drawout` es `mccb_basic_drawout`, `mccb_motorized` es `mccb_lsig_motorized` y `mccb_motorized_drawout` es `mccb_lsig_motorized_drawout`.
+- Los SVG se generan de los DXF maestros de `291-dwg-module`.
+
 ## [0.4.17] - 2026-10-24
 - Packaging: one copy of the shared logo and of the multi-line symbol library (duplicates removed; the library of the generator is the only one).
 

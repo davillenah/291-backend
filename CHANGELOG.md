@@ -4,6 +4,19 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-24
+Fifth release: what `291-console-ui` showed is part of the platform, and the MCCB symbols are redrawn from their DXF masters.
+
+### Added
+- What `291-console-ui` showed of the harnesses is part of the platform (HAR-08): `GET /api/harnesses` (the harnesses installed, for the technical console), the questions between the disciplines of a project with what waits for a person, and the data plan of each discipline (which data arrived and which calculations have all of it).
+- Comments on what the client sent, and its attachments as downloads (HAR-12).
+- Three single-line MCCB symbols: `lv_mccb_lsig`, `lv_mccb_basic_motorized` and `lv_mccb_basic_motorized_drawout`. They have no multi-line drawing yet.
+
+### Changed
+- MCCB symbols redrawn from the DXF masters of `291-dwg-module` and renamed: `lv_mccb_drawout` is `lv_mccb_basic_drawout`, `lv_mccb_motorized` is `lv_mccb_lsig_motorized` and `lv_mccb_motorized_drawout` is `lv_mccb_lsig_motorized_drawout`. Saved solutions and boards that say the former names keep working.
+- The repository uses SHA-256: every commit has a new identifier. `291-console-ui` is retired (HAR-13).
+- The coordinator is called `291-coordinator`; `start-backend.bat` still finds a folder with its former name, `coordinator-harness`.
+
 ## [0.4.0] - 2026-12-23
 Fourth release: the electrical engineering of a project from the load list to its studies and diagrams, work over the plan, projects calculated by the discipline harnesses, and the screens in a repository of their own (`291-frontend`).
 

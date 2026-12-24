@@ -280,6 +280,7 @@ def _swap_symbols(sol: dict, swaps) -> dict:
     chain, disp = [dict(it) for it in sol["chain"]], sol["disp"]
     for key, new in swaps.items():
         pos, _, had = str(key).partition(":")
+        had, new = SOL.current_symbol(had), SOL.current_symbol(new)
         if pos.isdigit() and int(pos) < len(chain) and chain[int(pos)]["symbol"] == had:
             old_short, chain[int(pos)]["symbol"], chain[int(pos)]["short"] = chain[int(pos)].get("short") or "", new, _short(new)
             disp = disp.replace(old_short, _short(new), 1) if old_short else disp
