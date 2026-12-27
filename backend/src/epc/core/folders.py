@@ -6,7 +6,7 @@
             workshop        <project>/.platform/{.epc, workspace, transmittals, deliverables}   (the deliverables of the harnesses live in another folder)
 """
 from pathlib import Path
-from typing import List
+from typing import List, Tuple
 
 from epc.core.fsutil import read_json
 
@@ -35,6 +35,12 @@ def harness_meta(d: Path) -> dict:
 
 def languages(d: Path) -> List[str]:
     return harness_meta(d).get("languages") or []
+
+
+def language_folders(d: Path) -> List[Tuple[str, Path]]:
+    """Where the disciplines of each language are: one language has no folder of its own, unless the project was made with one."""
+    spoken, base = languages(d), workshop(d)
+    return [(x, base / x if len(spoken) > 1 or (base / x).is_dir() else base) for x in spoken] or [("", base)]
 
 
 def home(d: Path) -> Path:

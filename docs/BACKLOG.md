@@ -257,7 +257,7 @@ Van después de la disciplina eléctrica, salvo que una tarea eléctrica las nec
 - [ ] **HAR-02** Unifilar, iluminación, tomacorrientes y planos calculados por los harness (`low-voltage`, `lighting`, `drawing`) en lugar de los motores de la plataforma.
 - [x] (2026-12-23) **HAR-03** Frontend: directorio y disciplinas en «Nuevo proyecto», alimentación de cada tablero y pestaña «Cálculos» con datos que faltan, cálculo, resultados, memorias y publicación del harness.
 - [ ] **HAR-07** Rótulos en español de los campos de `inputs` de las disciplinas que no son baja tensión ni climatización: hoy la pestaña «Cálculos» los muestra con su nombre en inglés, porque los esquemas de los harness no traen título.
-- [ ] **HAR-04** Publicar las demás disciplinas desde la plataforma (hoy solo `low-voltage`). Depende de los harness: solo `291-lv-module` tiene la orden `export`; las demás dejan sus memorias en Markdown.
+- [x] (2026-12-27) **HAR-04** Publicar todas las disciplinas desde la plataforma: lo hace el coordinador (`pipeline`), que convierte a Word las memorias de las que no lo hacen solas.
 - [x] (2026-12-23) **HAR-08** Lo que la consola `291-console-ui` mostraba de los harness: estado de la instalación (consola técnica › Harness), preguntas entre disciplinas y pendientes del proyecto, y el plan de datos de cada disciplina (pestaña «Cálculos»).
 - [x] (2026-12-23) **HAR-09** De `291-console-ui`: cronograma de todos los proyectos en una sola pantalla (Proyectos › Cronograma) y actualización sola cada 30 s. El avance es el del estado de cada proyecto; no se cambia arrastrando la barra, como en la consola.
 - [ ] **HAR-10** De `291-console-ui`: solicitudes de proyecto. Un miembro pide un proyecto y el administrador de la organización lo aprueba o lo rechaza. Hoy cualquier miembro crea proyectos directamente. **(Dueño decide)** si se le quita ese permiso.
@@ -266,6 +266,10 @@ Van después de la disciplina eléctrica, salvo que una tarea eléctrica las nec
 - [x] (2026-12-23) **HAR-13** Retirar `291-console-ui`. Su código queda guardado en un paquete de git en el equipo del dueño, por si hace falta para `HAR-10` y `HAR-11`. Sus cuentas, empresas y registro de actividad no se pasan: la plataforma ya los tiene.
 - [x] (2026-12-22) **HAR-05** Completar desde la plataforma los datos que faltan en los `inputs` de cada harness: `GET` y `PUT` de `/harness/{discipline}/inputs/{module}` (qué falta y dónde, el esquema del harness, y nunca pisa lo que cambió otro). La pantalla va en `HAR-03`.
 - [x] (2026-12-22) **HAR-06** Complejidad de `projects/service.py` (`catalog`, `_scope_errors`, `_validate`, `create`) y regenerar el plugin `plan-drawing`: el gate ya fallaba antes de HAR-01.
+- [x] (2026-12-27) **HAR-14** Proyecto completo desde la web: «Nuevo proyecto» ofrece también las disciplinas que no están en el catálogo (planos, 3D, pliego, compras...), el pipeline corre siempre entero con entrega progresiva (`/harness/pipeline`), el estado de los resultados se mantiene solo (`/harness/status`) y se conectan disciplinas desde la pantalla (`/harness/links`).
+- [ ] **HAR-15** Mostrar en la web la comparación entre dos corridas del pipeline (qué documentos cambiaron y por qué).
+- [x] (2026-12-27) **HAR-16** Asistente del proyecto: un chat que cumple lo que se pide en palabras con las acciones del harness y nada más (sin consola, sin editor, sin scripts), con opciones para permitirle cambiar datos, calcular y consultar servicios externos. Usa Claude Code de la computadora (ADR-0034).
+- [ ] **HAR-17** Adjuntar archivos desde el chat: hoy se dejan en la carpeta de información de entrada del proyecto.
 
 ## En espera / más adelante
 Nada de esto se hace hasta que el dueño lo pida.

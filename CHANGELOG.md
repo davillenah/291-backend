@@ -3,6 +3,14 @@
 All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.md` (releases are tagged on `main`).
 
 ## [Unreleased]
+### Added
+- A project made with the harnesses is calculated whole, with one action: every discipline in order, and the documents of each one delivered as it ends (HAR-04, HAR-14).
+- The state of the results of each discipline keeps itself up to date, and links between disciplines can be declared from the web.
+- A new project can start with the disciplines outside the catalog: drawings, 3D model, specification, procurement and others.
+- The assistant of a project: a chat that does what is asked in words with the actions of the harnesses and nothing else, with options to allow it to change data, calculate and ask outside services (HAR-16, ADR-0034). It uses the Claude Code of the computer, and is off in production (`EPC_ASSISTANT`).
+
+### Removed
+- Publishing one discipline on its own (`POST /harness/{discipline}/publish`): the whole project does it.
 
 ## [0.5.1] - 2026-12-24
 The whole symbol library comes from the DXF masters of `291-dwg-module`.

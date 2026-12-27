@@ -40,8 +40,14 @@ def admin_list() -> List[dict]:
     return [admin_view(d) for d in repository.project_dirs()]
 
 
+def _other_harnesses() -> List[str]:
+    """The disciplines a project can start with that are not in the catalog (drawings, 3D model, specification...)."""
+    return sorted(n for n, h in harness.harnesses().items() if h["exists"] and n not in repository.STARTS_WITH.values())
+
+
 def options() -> dict:
-    return {"jurisdictions": repository.jurisdictions(), "methodologies": repository.methodologies(), "locales": LOCALES, "phases": PHASES}
+    return {"jurisdictions": repository.jurisdictions(), "methodologies": repository.methodologies(), "locales": LOCALES, "phases": PHASES,
+            "harnesses": _other_harnesses()}
 
 
 def catalog(jurisdiction: str = "AR") -> List[dict]:
@@ -184,7 +190,8 @@ def _start_disciplines(d: Path, p: NewProject) -> List[dict]:
     """Start in the project the harness of each discipline chosen. One that cannot start does not undo the project: the answer says it, and it can be started later."""
     if not folders.is_harness(d):
         return []
-    return [start_discipline(d, repository.STARTS_WITH[x]) for x in p.disciplines if x in repository.STARTS_WITH]
+    chosen = [*map(repository.STARTS_WITH.get, p.disciplines), *p.harnesses]
+    return [start_discipline(d, x) for x in filter(None, dict.fromkeys(chosen))]
 
 
 def start_discipline(d: Path, discipline: str) -> dict:
@@ -194,8 +201,8 @@ def start_discipline(d: Path, discipline: str) -> dict:
         return {"discipline": discipline, "started": False, "detail": "there is no harness for it on this computer"}
     if discipline in harness.disciplines(d):
         return {"discipline": discipline, "started": True, "detail": "it had already started"}
-    for lang in folders.languages(d) or [""]:
-        res = harness.call(discipline, "new", folders.workshop(d) / lang / h["folder"], timeout=60)
+    for _, place in folders.language_folders(d):
+        res = harness.call(discipline, "new", place / h["folder"], timeout=60)
         if res.returncode != 0:
             return {"discipline": discipline, "started": False, "detail": harness.message(res)}
     return {"discipline": discipline, "started": True, "detail": ""}

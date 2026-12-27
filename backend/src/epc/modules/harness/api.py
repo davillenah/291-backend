@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from fastapi.responses import FileResponse
 from pydantic import BaseModel
 
-from epc.modules.harness import guidance, service
+from epc.modules.harness import guidance, pipeline, service
 from epc.modules.projects import public as projects
 
 # The disciplines of a project calculated by their harnesses (engineering roles, like the rest of /api/projects).
@@ -16,6 +16,12 @@ class StartIn(BaseModel):
 
 class RunIn(BaseModel):
     offline: bool = True            # without it, a harness may ask outside services for data (climate, for instance)
+
+
+class LinkIn(BaseModel):
+    source: str
+    target: str
+    profile: str
 
 
 class InputsIn(BaseModel):
@@ -61,9 +67,25 @@ def run_discipline(client: str, code: str, discipline: str, body: RunIn = RunIn(
     return service.run(projects.get_project_dir(client, code), discipline, body.offline)
 
 
-@router.post("/{discipline}/publish")
-def publish_discipline(client: str, code: str, discipline: str):
-    return service.publish(projects.get_project_dir(client, code), discipline)
+@router.get("/pipeline")
+def pipeline_progress(client: str, code: str):
+    return pipeline.progress(projects.get_project_dir(client, code))
+
+
+@router.post("/pipeline", status_code=202)
+def start_pipeline(client: str, code: str, body: RunIn = RunIn()):
+    """Calculate every discipline and deliver its documents as each one ends."""
+    return pipeline.start(projects.get_project_dir(client, code), body.offline)
+
+
+@router.get("/status")
+def results_status(client: str, code: str):
+    return pipeline.status(projects.get_project_dir(client, code))
+
+
+@router.post("/links", status_code=201)
+def connect_disciplines(client: str, code: str, body: LinkIn):
+    return pipeline.connect(projects.get_project_dir(client, code), body.source, body.target, body.profile)
 
 
 @router.get("/questions")

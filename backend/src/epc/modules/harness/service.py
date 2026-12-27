@@ -1,20 +1,17 @@
-"""Use cases of the harness module: what each discipline has, starting one, calculating, reading results and publishing its documents."""
+"""Use cases of the harness module: what each discipline has, starting one, calculating and reading results."""
 import datetime as dt
-import tempfile
 from pathlib import Path
 from typing import Callable, Dict, List, Tuple
 
 from epc.core import clock, folders, harness
 from epc.core.errors import Conflict, Invalid, NotFound
-from epc.core.fsutil import is_inside, read_json, safe_file, write_json
-from epc.modules.engineering import public as engineering
+from epc.core.fsutil import read_json, safe_file, write_json
 from epc.modules.harness import inputs, repository
 from epc.modules.identity import public as identity
 from epc.modules.projects import public as projects
 
 MOST_FILES = 500
 LOW_VOLTAGE = "low-voltage"
-MEMOS = "01_Memorias"
 LAST_RUN = "harness-runs.json"
 _FEEDS: Dict[str, Callable[[Path, Path], object]] = {}
 
@@ -22,6 +19,12 @@ _FEEDS: Dict[str, Callable[[Path, Path], object]] = {}
 def register_feed(discipline: str, feed: Callable[[Path, Path], object]) -> None:
     """Another module keeps data of a discipline: `feed(project, folder of the discipline)` puts it in its inputs before each run."""
     _FEEDS[discipline] = feed
+
+
+def feed(d: Path, discipline: str, folder: Path) -> None:
+    """Put in the inputs of a discipline what another module keeps of it, before it is calculated."""
+    if discipline in _FEEDS:
+        _FEEDS[discipline](d, folder)
 
 
 def require(d: Path) -> None:
@@ -87,8 +90,7 @@ def run(d: Path, discipline: str, offline: bool = True) -> dict:
     if not guard.acquire(blocking=False):
         raise Conflict({"discipline": "it is being calculated now"})
     try:
-        if discipline in _FEEDS:
-            _FEEDS[discipline](d, folder)
+        feed(d, discipline, folder)
         res = harness.call(discipline, "run", folder, *(["--offline"] if offline else []))
     finally:
         guard.release()
@@ -151,44 +153,6 @@ def file_in_view(d: Path, rel: str) -> Path:
     if _hidden(Path(rel)) or not folders.is_single(d):
         raise NotFound("file not found")
     return safe_file(d, rel)
-
-
-def publish(d: Path, discipline: str) -> dict:
-    """The memos and workbooks of the last run, as Word and Excel, in the folder of editable documents."""
-    folder = folder_of(d, discipline)
-    if discipline != LOW_VOLTAGE:
-        raise Invalid({"discipline": "only low-voltage is published from here: the others publish with their own harness"})
-    if not folders.is_single(d):
-        raise Invalid({"discipline": "only in a project of a single folder"})
-    if not repository.build(folder):
-        raise Conflict({"discipline": "calculate it first"})
-    lang = (folders.languages(d) or ["es"])[0]
-    problems = []
-    with tempfile.TemporaryDirectory(prefix="publish-") as tmp:
-        for args in (["export", folder, "--to", tmp], ["workbook", folder, "--to", tmp, "--lang", lang], ["materials", folder, "--to", tmp, "--lang", lang]):
-            res = harness.call(discipline, *args)
-            if res.returncode != 0:
-                problems.append(f"{args[0]}: {harness.message(res)}")
-        done = repository.publish(d, Path(tmp), _editables(d) / MEMOS)
-    return {**done, "problems": problems}
-
-
-def _editables(d: Path) -> Path:
-    return folders.deliverables(d).parent / repository.EDITABLES
-
-
-def issuable(d: Path) -> List[dict]:
-    """The published documents of a discipline whose harness says it has nothing open: a draft is not offered to be issued."""
-    if not (harness.enabled() and folders.is_harness(d) and folders.is_single(d)):
-        return []
-    found = harness.disciplines(d).get(LOW_VOLTAGE)
-    if not found or _state(found[0]["folder"]) in ("", "draft"):
-        return []
-    return [{"id": f"harness/{LOW_VOLTAGE}/{Path(rel).name}", "name": Path(rel).stem, "discipline": "electrical", "package": LOW_VOLTAGE, "kind": "document",
-             "files": {Path(rel).suffix[1:].lower(): d / rel}} for rel in sorted(repository.published(d)) if is_inside(d, rel)]
-
-
-engineering.register_issuable(issuable)
 
 
 # ---- the folders of this computer, to choose where a project is created

@@ -17,6 +17,8 @@ same project could not be worked on in both. The owner chose this platform as th
 5. **The load list** of the platform is the client's data and feeds the inputs of low voltage (load schedule, supply of each board, length of each circuit). What it does not say stays as the engineer left it, or empty:
    no power factor, phase or method is assumed.
 6. **Publishing never overwrites** a document a person changed. Only what the harness does not consider a draft is offered to be issued.
+7. **The whole project is calculated at once** (2026-12-27): the coordinator runs every discipline, sources first, and delivers the documents of each one as it ends (its ADR 0015). The platform starts it apart, shows how far
+   it went from the file the coordinator keeps, and asks again for the state of the results by itself when a file of the project changes. It no longer publishes documents of a discipline on its own.
 
 ## Consequences
 - Projects made before keep working; those of the harnesses are shown without being written to until something is changed in them.
