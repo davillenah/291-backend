@@ -1,15 +1,18 @@
 """Projects made and calculated by the discipline harnesses. The coordinator and the harness are small stand-ins with the same command lines, so the suite does not need the other repositories."""
 import json
+import os
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 
 from fastapi.testclient import TestClient
 
-from epc.core import folders
+from epc.core import folders, harness
 from epc.core.config import settings
 from epc.main import create_app
+from epc.modules.harness import pipeline
 
 COORDINATOR = '''
 import json, sys
@@ -37,6 +40,29 @@ elif a[0] == "list":
     print(json.dumps([{"id": "291-lv-module", "discipline": "low-voltage", "exists": True, "contract": "1.0", "profiles": []}]))
 elif a[0] == "overview":
     print(json.dumps({"id": a[1], "pending": [{"id": "P-001", "title": "Confirmar la tarifa", "body": ""}]}))
+elif a[0] == "pipeline":
+    d = next((Path(__file__).parent.parent / "projects").rglob(a[1]))
+    w = d / ".harness"
+    if (w / "locked").exists():
+        print("error: documents held open", file=sys.stderr)
+        sys.exit(2)
+    ready = json.loads((w / "es" / "low-voltage" / "inputs" / "load-schedule.json").read_text(encoding="utf-8"))["main_simultaneity"] is not None
+    rel, state = "02_Editables/01_Calculos_y_Memorias/Baja_Tension/MC-01.docx", "draft" if (w / "draft").exists() else "issuable"
+    step = dict(language="es", discipline="low-voltage", source="", at="2026-12-27T10:00:00-03:00")
+    steps = [dict(step, action="run", state="done" if ready else "failed", detail="" if ready else "error: load-schedule.main_simultaneity: expected a number, got None")]
+    if ready:
+        (d / rel).parent.mkdir(parents=True, exist_ok=True)
+        (d / rel).write_bytes(b"made by the harness")
+        (w / "published.json").write_text(json.dumps({"es": {rel: {"discipline": "low-voltage", "kind": "memos", "state": state}}}))
+        steps.append(dict(step, action="publish", state="done", detail="1 written", document_state=state, open=0, written=[rel], kept=[]))
+    (w / "pipeline.json").write_text(json.dumps({"state": "done" if ready else "failed", "started": "2026-12-27T10:00:00-03:00", "finished": "2026-12-27T10:00:09-03:00", "current": None,
+        "disciplines": [{"language": "es", "discipline": "low-voltage"}], "steps": steps, "findings": [], "missing_links": [{"from": "hvac", "to": "low-voltage", "profile": "electrical", "names": [], "loop": False}]}))
+    sys.exit(0 if ready else 1)
+elif a[0] == "status":
+    print(json.dumps({"current": False, "languages": [{"language": "es", "disciplines": [{"discipline": "low-voltage", "state": "stale", "detail": "", "changed": ["load-schedule"]}], "links": []}]}))
+    sys.exit(1)
+elif a[0] == "link":
+    print("linked")
 elif a[0] == "ask":
     print(json.dumps([{"asking": "es/low-voltage", "request": "loads.boards", "reason": "", "status": "gap", "harness": "", "profile": "", "candidates": []}]))
     sys.exit(1)
@@ -88,6 +114,8 @@ class HarnessCase(unittest.TestCase):
         self.c = TestClient(create_app())
 
     def tearDown(self):
+        for t in [*pipeline._active.values(), *pipeline._asking.values()]:
+            t.join()
         for k, v in self.old.items():
             setattr(settings, k, v)
         self.tmp.cleanup()
@@ -119,6 +147,15 @@ class TestCreate(HarnessCase):
         self.assertEqual((shown["name"], shown["client"]), ("Arroyo", "Ford Argentina"))
         self.assertEqual(self.create().status_code, 409)
         self.assertEqual(self.create(client_code="OTHER").status_code, 409)              # the coordinator finds a project by its code alone
+
+    def test_it_can_start_with_disciplines_the_catalog_does_not_have(self):
+        file = self.root / "coordinator" / "harnesses.json"
+        data = json.loads(file.read_text())
+        data["harnesses"]["291-spec-module"] = {"discipline": "tender-specification", "path": "lv"}
+        file.write_text(json.dumps(data) + " ")
+        self.assertEqual(self.c.get("/api/projects/options").json()["harnesses"], ["tender-specification"])
+        made = self.create(disciplines=["electrical"], harnesses=["tender-specification", "low-voltage"]).json()["harness"]
+        self.assertEqual([(x["discipline"], x["started"]) for x in made], [("low-voltage", True), ("tender-specification", True)])
 
     def test_another_base_folder(self):
         base = self.root / "documents"
@@ -288,24 +325,94 @@ class TestCalculate(HarnessCase):
         self.assertEqual(self.c.get(f"{self.URL}/low-voltage/results/other").status_code, 404)
         self.assertEqual(self.c.get(self.URL).json()["disciplines"][0]["last_run"]["ok"], True)
 
-    def test_publish_never_overwrites_what_a_person_changed(self):
-        self.run_ready()
-        rel = "02_Editables/01_Memorias/MC-01.docx"
-        self.assertEqual(self.c.post(f"{self.URL}/low-voltage/publish").json()["written"], [rel])
-        self.assertEqual(self.c.post(f"{self.URL}/low-voltage/publish").json()["written"], [rel])
-        (self.d / rel).write_bytes(b"edited by hand")
-        self.assertEqual(self.c.post(f"{self.URL}/low-voltage/publish").json()["kept"], [rel])
-        self.assertEqual((self.d / rel).read_bytes(), b"edited by hand")
-        self.assertEqual(self.c.get(f"{self.URL}/file", params={"path": rel}).content, b"edited by hand")
+    def ready(self):
+        f = self.d / ".harness" / "es" / "low-voltage" / "inputs" / "load-schedule.json"
+        f.write_text(json.dumps({**self.inputs("load-schedule"), "main_simultaneity": 1}), encoding="utf-8")
+
+    def wait(self, path, done):
+        """What is worked out apart, asked for until it is ready."""
+        for _ in range(200):
+            got = self.c.get(f"{self.URL}/{path}").json()
+            if done(got):
+                return got
+            time.sleep(0.05)
+        self.fail(f"{path}: {got}")
+
+    def run_all(self):
+        r = self.c.post(f"{self.URL}/pipeline")
+        self.assertEqual(r.status_code, 202, r.text)
+        return self.wait("pipeline", lambda x: x["state"] != "running")
+
+    def test_everything_runs_and_the_documents_are_delivered(self):
+        self.assertEqual(self.c.get(f"{self.URL}/pipeline").json()["state"], "never-run")
+        self.ready()
+        got = self.run_all()
+        row = got["disciplines"][0]
+        self.assertEqual((got["state"], row["run"], row["publish"], row["document_state"]), ("done", "done", "done", "issuable"))
+        self.assertEqual(self.c.get(f"{self.URL}/file", params={"path": row["written"][0]}).content, b"made by the harness")
+        self.assertEqual(self.c.get(self.URL).json()["disciplines"][0]["last_run"]["ok"], True)
+
+    def test_what_stops_a_discipline_is_said_with_the_value(self):
+        got = self.run_all()
+        self.assertEqual((got["state"], got["disciplines"][0]["run"]), ("failed", "failed"))
+        self.assertEqual(self.c.get(self.URL).json()["disciplines"][0]["last_run"]["detail"], "load-schedule.main_simultaneity: expected a number, got None")
+
+    def test_a_refusal_of_the_coordinator_is_told(self):
+        (self.d / ".harness" / "locked").write_text("")
+        got = self.run_all()
+        self.assertEqual((got["state"], got["error"]), ("refused", "documents held open"))
+
+    def test_one_at_a_time_and_a_silent_run_was_interrupted(self):
+        f = self.d / ".harness" / "pipeline.json"
+        f.write_text(json.dumps({"state": "running", "steps": []}))
+        self.assertEqual(self.c.post(f"{self.URL}/pipeline").status_code, 409)
+        old = time.time() - 60
+        os.utime(f, (old, old))
+        self.assertEqual(self.c.get(f"{self.URL}/pipeline").json()["state"], "interrupted")
+
+    def test_data_cannot_be_saved_or_calculated_twice_while_a_folder_is_held(self):
+        guard = harness.lock(self.d / ".harness" / "es" / "low-voltage")
+        with guard:
+            self.assertEqual(self.c.post(f"{self.URL}/pipeline").status_code, 409)
+        self.assertEqual(self.run_all()["state"], "failed")                       # and what was held is free again
+
+    def test_a_project_without_disciplines_has_nothing_to_run(self):
+        self.create(project_code="EMPTY", disciplines=["civil"])
+        self.assertEqual(self.c.post("/api/projects/FORD/EMPTY/harness/pipeline").status_code, 409)
+
+    def test_the_state_is_kept_by_itself(self):
+        first = self.c.get(f"{self.URL}/status").json()
+        self.assertTrue(first["checking"])
+        got = self.wait("status", lambda x: not x["checking"])
+        self.assertEqual((got["current"], got["disciplines"][0]["state"], got["disciplines"][0]["changed"]), (False, "stale", ["load-schedule"]))
+        self.ready()
+        self.assertTrue(self.c.get(f"{self.URL}/status").json()["checking"])         # a file changed: it is asked again
+
+    def test_a_discipline_that_waits_for_data_is_not_up_to_date(self):
+        told = {"languages": [{"language": "es", "disciplines": [{"discipline": x, "state": "current", "changed": []} for x in ("hvac", "low-voltage")], "links": [{"source": "hvac", "target": "low-voltage", "state": "not-delivered"}]}]}
+        self.assertEqual([x["state"] for x in pipeline._states(told)], ["current", "stale"])
+
+    def test_only_a_proposed_link_is_declared(self):
+        self.ready()
+        self.run_all()
+        link = {"source": "hvac", "target": "low-voltage", "profile": "electrical"}
+        self.assertEqual(self.c.post(f"{self.URL}/links", json={**link, "profile": "other"}).status_code, 422)
+        self.assertEqual(self.c.post(f"{self.URL}/links", json=link).json()["missing_links"], [])
 
     def test_the_hidden_folder_is_not_served(self):
         for path in (".harness/project.json", "02_Editables/../.harness/project.json", "../HVAC-1/.harness/project.json"):
             self.assertEqual(self.c.get(f"{self.URL}/file", params={"path": path}).status_code, 404, path)
 
     def test_a_published_document_can_be_issued_to_the_folder_in_view(self):
-        self.run_ready()
-        self.c.post(f"{self.URL}/low-voltage/publish")
-        r = self.c.post("/api/projects/FORD/HVAC-1/issuing", json={"emission": "ifa", "client_rev": "00", "internal_rev": "00.0.1", "notes": "", "items": [{"source": "harness/low-voltage/MC-01.docx", "name": "Memoria"}]})
+        self.ready()
+        (self.d / ".harness" / "draft").write_text("")
+        self.run_all()
+        shown = lambda: [c["id"] for c in self.c.get("/api/projects/FORD/HVAC-1/issuing").json()["candidates"] if c["id"].startswith("harness/")]
+        self.assertEqual(shown(), [])                                                 # a draft is not offered
+        (self.d / ".harness" / "draft").unlink()
+        self.run_all()
+        self.assertEqual(shown(), ["harness/es/low-voltage/MC-01"])
+        r = self.c.post("/api/projects/FORD/HVAC-1/issuing", json={"emission": "ifa", "client_rev": "00", "internal_rev": "00.0.1", "notes": "", "items": [{"source": "harness/es/low-voltage/MC-01", "name": "Memoria"}]})
         self.assertIn(r.status_code, (200, 201), r.text)
         self.assertEqual(len(list((self.d / "03_Entregables").rglob("*.docx"))), 1)
         self.assertEqual(list((self.d / "03_Entregables").rglob("*.json")), [])

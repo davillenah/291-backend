@@ -4,6 +4,15 @@ from typing import Callable, List, Optional
 
 from epc.core import folders, harness
 from epc.modules.harness import loads, service
+from epc.modules.harness.pipeline import connect, progress, status
+from epc.modules.harness.pipeline import start as start_pipeline
+from epc.modules.harness.service import file_in_view, missing, module_inputs, module_result, overview, require, results, save_module_inputs, start
+
+
+def note(d: Path, kind: str, title: str, body: str) -> None:
+    """Write an entry in the log of the project (`note` or `pending`)."""
+    require(d)
+    harness.command("log", d.name, "add", kind, title, "--body", body)
 
 
 def low_voltage_folder(d: Path) -> Optional[Path]:
@@ -26,4 +35,5 @@ def register_feed(discipline: str, feed: Callable) -> None:
     service.register_feed(discipline, feed)
 
 
-__all__ = ["low_voltage_folder", "write_loads", "read_loads", "register_feed"]
+__all__ = ["low_voltage_folder", "write_loads", "read_loads", "register_feed", "note", "connect", "progress", "status", "start_pipeline", "file_in_view", "missing", "module_inputs",
+           "module_result", "overview", "require", "results", "save_module_inputs", "start"]
