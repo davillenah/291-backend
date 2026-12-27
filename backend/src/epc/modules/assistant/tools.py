@@ -32,26 +32,32 @@ class Tool(NamedTuple):
     required: List[str]
 
 
+def _place(at, step, path: str) -> None:
+    """Check that `step` exists in `at`; a list may grow by one row."""
+    if isinstance(step, int) != isinstance(at, list) or not isinstance(at, (list, dict)):
+        raise Invalid({path: "no such place in these data"})
+    if isinstance(at, list):
+        if step > len(at):
+            raise Invalid({path: "a list grows one row at a time"})
+        if step == len(at):
+            at.append(None)
+    else:
+        at.setdefault(step, None)
+
+
 def _put(data, path: str, value) -> None:
-    """Set the value of `boards[0].name`. A list may grow by one row; a name that does not exist is refused by the shape of the data when it is saved."""
+    """Set the value of `boards[0].name`. A name that does not exist is refused by the shape of the data when it is saved."""
     steps = [int(i) if i else name for name, i in _STEP.findall(path)]
     if not steps:
         raise Invalid({"path": "empty"})
     at = data
-    for i, step in enumerate(steps):
-        last = i == len(steps) - 1
-        if isinstance(step, int) != isinstance(at, list):
-            raise Invalid({path: "no such place in these data"})
-        if isinstance(at, list) and step == len(at):
-            at.append(None)
-        if isinstance(at, list) and step > len(at):
-            raise Invalid({path: "a list grows one row at a time"})
-        if last:
-            at[step] = value
-            return
-        if (at[step] if isinstance(at, list) else at.get(step)) is None:
-            at[step] = [] if isinstance(steps[i + 1], int) else {}
+    for step, following in zip(steps, steps[1:]):
+        _place(at, step, path)
+        if at[step] is None:
+            at[step] = [] if isinstance(following, int) else {}
         at = at[step]
+    _place(at, steps[-1], path)
+    at[steps[-1]] = value
 
 
 def _state(turn: Turn) -> dict:
