@@ -23,6 +23,7 @@ name = admin: other modules use only its public interface
 type = forbidden
 allow_indirect_imports = True
 source_modules =
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -66,12 +67,60 @@ layers =
     epc.modules.admin.service
     epc.modules.admin.repository
 
+[importlinter:contract:assistant-encapsulated]
+name = assistant: other modules use only its public interface
+type = forbidden
+allow_indirect_imports = True
+source_modules =
+    epc.modules.admin
+    epc.modules.backlog
+    epc.modules.billing
+    epc.modules.catalogs
+    epc.modules.construction
+    epc.modules.coordination
+    epc.modules.deliverables
+    epc.modules.engineering
+    epc.modules.harness
+    epc.modules.identity
+    epc.modules.intake
+    epc.modules.issuing
+    epc.modules.knowledge
+    epc.modules.layout
+    epc.modules.legacy
+    epc.modules.lighting
+    epc.modules.management
+    epc.modules.masterdata
+    epc.modules.norms
+    epc.modules.notifications
+    epc.modules.procurement
+    epc.modules.projects
+    epc.modules.quality
+    epc.modules.receptacles
+    epc.modules.registers
+    epc.modules.reporting
+    epc.modules.requirements
+    epc.modules.schedule
+    epc.modules.sheets
+    epc.modules.sld
+    epc.modules.wbs
+forbidden_modules =
+    epc.modules.assistant.api
+    epc.modules.assistant.service
+
+[importlinter:contract:assistant-layers]
+name = assistant: api -> service -> repository -> models
+type = layers
+layers =
+    epc.modules.assistant.api
+    epc.modules.assistant.service
+
 [importlinter:contract:backlog-encapsulated]
 name = backlog: other modules use only its public interface
 type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.billing
     epc.modules.catalogs
     epc.modules.construction
@@ -122,6 +171,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.construction
@@ -170,6 +220,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -218,6 +269,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -266,6 +318,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -316,6 +369,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -364,6 +418,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -415,6 +470,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -463,6 +519,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -513,6 +570,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -563,6 +621,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -613,6 +672,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -659,6 +719,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -709,6 +770,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -757,6 +819,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -807,6 +870,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -855,6 +919,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -905,6 +970,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -955,6 +1021,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -1003,6 +1070,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -1053,6 +1121,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -1101,6 +1170,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -1151,6 +1221,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -1199,6 +1270,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs
@@ -1249,6 +1321,7 @@ type = forbidden
 allow_indirect_imports = True
 source_modules =
     epc.modules.admin
+    epc.modules.assistant
     epc.modules.backlog
     epc.modules.billing
     epc.modules.catalogs

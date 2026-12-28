@@ -37,3 +37,4 @@ Format: `ADR-NNNN-title.md` with Status, Context, Decision, Consequences. A deci
 | [0031](ADR-0031-receptacles-engine.md) | Receptacles engine and its place in the platform | Accepted |
 | [0032](ADR-0032-single-2d-3d-model.md) | One model of the building, versioned as text; the 3D view is drawn from it and IFC is an output | Proposed |
 | [0033](ADR-0033-discipline-harnesses.md) | Projects made and calculated by the discipline harnesses | Accepted |
+| [0034](ADR-0034-project-assistant.md) | The assistant of a project works only with the actions of the harnesses | Accepted |

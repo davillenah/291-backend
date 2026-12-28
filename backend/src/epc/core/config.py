@@ -35,6 +35,11 @@ def _first(*paths: Path) -> Path:
 PROVIDERS = ("google", "github", "facebook", "linkedin")
 
 
+def _of_this_computer(name: str, env: str) -> bool:
+    """What only makes sense when the platform runs on the computer of the person: on, unless it is production or the variable says otherwise."""
+    return (os.environ.get(name) or ("off" if env == "production" else "on")).lower() == "on"
+
+
 def _coordinator() -> Optional[Path]:
     return Path(os.environ["EPC_COORDINATOR"]) if os.environ.get("EPC_COORDINATOR") else None
 
@@ -62,6 +67,7 @@ class Settings:
     coordinator_dir: Optional[Path] = None      # the coordinator of the discipline harnesses (EPC_COORDINATOR); None = the platform works alone
     harness_python: str = "python"
     folder_browser: bool = True
+    assistant: bool = True      # the chat of a project, with Claude Code of this computer (EPC_ASSISTANT); off in production
     database_url: str = ""      # identity and platform state (EPC_DATABASE_URL); empty = SQLite file in local/
     env: str = "dev"
     role: str = "user"          # "admin" unlocks the technical console; end users never see internals
@@ -114,7 +120,8 @@ class Settings:
             data_dir=Path(os.environ.get("EPC_DATA", local / "data")),
             coordinator_dir=_coordinator(),
             harness_python=os.environ.get("EPC_HARNESS_PYTHON", "python"),
-            folder_browser=(os.environ.get("EPC_FOLDER_BROWSER") or ("off" if env == "production" else "on")).lower() == "on",
+            assistant=_of_this_computer("EPC_ASSISTANT", env),
+            folder_browser=_of_this_computer("EPC_FOLDER_BROWSER", env),
             database_url=os.environ.get("EPC_DATABASE_URL", ""),
             env=env,
             role=os.environ.get("EPC_ROLE", "user"),

@@ -15,7 +15,8 @@ from epc.core.config import settings
 from epc.modules.identity import permissions, service
 
 ANONYMOUS_PATHS = {"/api/health", "/api/me", "/api/auth/login", "/api/auth/signup", "/api/auth/accept-invitation", "/api/auth/invitation", "/api/auth/providers",
-                   "/api/auth/countries", "/api/auth/terms", "/api/auth/company/register", "/api/auth/company/verify", "/api/auth/company/resend"}
+                   "/api/auth/countries", "/api/auth/terms", "/api/auth/company/register", "/api/auth/company/verify", "/api/auth/company/resend",
+                   "/api/assistant/actions"}             # the assistant while it answers: its own key, good for one message and one project, is checked by the route
 ANONYMOUS_PREFIXES = ("/api/auth/oauth/",)           # sign-in and sign-up with a provider: the routes decide what each step needs
 
 

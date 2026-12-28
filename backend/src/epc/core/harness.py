@@ -17,6 +17,7 @@ from epc.core.errors import Failure, Invalid, NotFound
 from epc.core.fsutil import read_json
 
 INDEX = ".projects.json"                 # the projects the coordinator keeps outside its root
+PIPELINE_S = 4 * 3600                     # all the disciplines of a project
 UNASSIGNED = "SIN-CLIENTE"               # the client of a project that names none
 _runner: Callable = subprocess.run
 _locks: Dict[str, threading.Lock] = {}
@@ -98,6 +99,20 @@ def coordinator(command: str, *args: str, answers: Sequence[int] = (0,)):
     raise Failure(message(res))
 
 
+def command(name: str, *args: str) -> str:
+    """What a command of the coordinator that has no JSON says."""
+    res = _run(settings.coordinator_dir, [name, *args], 120)
+    if res.returncode != 0:
+        raise Failure(message(res))
+    return res.stdout
+
+
+def pipeline(d: Path, offline: bool) -> str:
+    """Run the complete pipeline of a project and wait for it. Empty when it ran, whatever came of it (its file says so); otherwise, why it did not."""
+    res = _run(settings.coordinator_dir, ["pipeline", d.name, *(["--offline"] if offline else [])], PIPELINE_S)
+    return "" if res.returncode in (0, 1) else message(res)
+
+
 def call(discipline: str, *args, timeout: int = 300) -> subprocess.CompletedProcess:
     """`python harness.py <args>` in the harness of a discipline. The caller decides what a non-zero exit code means."""
     h = harnesses().get(discipline)
@@ -177,7 +192,7 @@ def data_folder(folder: Path) -> Optional[Path]:
 def disciplines(d: Path) -> Dict[str, List[dict]]:
     """{discipline: [{language, folder}]} of the disciplines that have started in the project."""
     out: Dict[str, List[dict]] = {}
-    places = [(lang, folders.workshop(d) / lang) for lang in folders.languages(d) or [""]]
+    places = folders.language_folders(d)
     for name, h in _registered().items():
         for lang, place in places:
             f = place / h["folder"]

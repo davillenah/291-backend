@@ -18,6 +18,7 @@ from epc.modules.catalogs import api as catalogs_api
 from epc.modules.coordination import api as coordination_api
 from epc.modules.deliverables import api as deliverables_api
 from epc.modules.engineering import api as engineering_api
+from epc.modules.assistant import api as assistant_api
 from epc.modules.harness import api as harness_api
 from epc.modules.identity import api as identity_api
 from epc.modules.identity import public as identity
@@ -46,7 +47,7 @@ PUBLIC_PREFIXES = ("/api/app/", "/api/auth/")            # the end-user surface 
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="EPC-291 API", version="0.5.1")
+    app = FastAPI(title="EPC-291 API", version="0.6.0")
     app.add_middleware(CORSMiddleware, allow_origins=settings.screens,
                        allow_methods=["*"], allow_headers=["*"], allow_credentials=True)
     identity.install_role_guard(app, public_paths=identity.PUBLIC_PATHS | projects.PUBLIC_PATHS,
@@ -82,6 +83,8 @@ def create_app() -> FastAPI:
         app.include_router(module_api.router)
     app.include_router(harness_api.router)                        # the disciplines a project calculates with their harnesses
     app.include_router(harness_api.computer)                      # the folders of this computer, to choose where a project is created
+    app.include_router(assistant_api.router)                      # the chat of a project
+    app.include_router(assistant_api.door)                        # ... and the actions it can do
     app.include_router(legacy_api.router)                          # read-only view of projects in the old folder layout
     app.include_router(engineering_api.org_router)                # the design criteria of the organization
     app.include_router(deliverables_api.catalog_router)          # the documents each discipline delivers
