@@ -3,6 +3,10 @@
 All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.md` (releases are tagged on `main`).
 
 ## [Unreleased]
+
+## [0.6.0] - 2026-12-28
+The whole project from the web, and an assistant that works only with the harnesses.
+
 ### Added
 - A project made with the harnesses is calculated whole, with one action: every discipline in order, and the documents of each one delivered as it ends (HAR-04, HAR-14).
 - The state of the results of each discipline keeps itself up to date, and links between disciplines can be declared from the web.
