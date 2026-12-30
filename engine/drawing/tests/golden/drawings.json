@@ -185,7 +185,7 @@
      "VPORT": 1
     },
     "lines": 26016,
-    "sha256": "deca07f0e5c6f3eb87846f56e0127334e109c478f51aee3004f8a1c9f3e982ba"
+    "sha256": "829a4ab0247aebd93e9ccbd1675305dfdf7190e7aef119db773332da9eb72a28"
    },
    "SLD_T1_H2.svg": {
     "elements": {
@@ -202,7 +202,7 @@
      "tspan": 4
     },
     "lines": 780,
-    "sha256": "b8073bfe811c8bf4eb18ba52558b581dd7260b05b47efbeecb2a4268faaf260b"
+    "sha256": "60e3a978d3c91e52264f45f9e0b4dcf29a8ae96d22aa21a1db595d3e3fcdd22d"
    },
    "SLD_T1_H2_calculo.json": {
     "lines": 41,
@@ -446,7 +446,7 @@
      "VPORT": 1
     },
     "lines": 35734,
-    "sha256": "97498c0514c4ff9430e4024ce3e6fa9b9715cca750721c694ad4a00e411ff149"
+    "sha256": "aad69ab3a0f53a5c42c6d0295f758e6c905ce774a23467db388a79b29e884339"
    },
    "SLD_T1_H1.svg": {
     "elements": {
@@ -463,7 +463,7 @@
      "tspan": 4
     },
     "lines": 1086,
-    "sha256": "edd2e470fc21f628205408e1b7e185bc8c9aa4323ef15c89d741de4228c83e9a"
+    "sha256": "56a8cb1a038e9bf77fa0d61bd7c37d18637177a1b9e9bf3930a6f41dbc9142f9"
    },
    "SLD_T1_H1_calculo.json": {
     "lines": 65,

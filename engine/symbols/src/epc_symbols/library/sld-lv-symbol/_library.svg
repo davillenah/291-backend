@@ -16,7 +16,7 @@
     <line x1="-7.525" y1="12.923" x2="-5.025" y2="12.923" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-10.025" y1="17.629" x2="-8.775" y2="17.629" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-7.525" y1="17.629" x2="-5.025" y2="17.629" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="1.2727" x2="0" y2="3.779" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="0" x2="0" y2="3.779" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="20" x2="0" y2="35" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-12.525" y1="8.217" x2="-7.525" y2="8.217" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-0.775" y1="3.788" x2="0.725" y2="3.788" stroke="#0000ff" stroke-width="0.25" />
@@ -68,7 +68,7 @@
     <line x1="-7.525" y1="12.923" x2="-5.025" y2="12.923" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-10.025" y1="17.629" x2="-8.775" y2="17.629" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-7.525" y1="17.629" x2="-5.025" y2="17.629" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="1.2727" x2="0" y2="3.779" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="0" x2="0" y2="3.779" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="29.412" x2="0" y2="35" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-12.525" y1="8.217" x2="-7.525" y2="8.217" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-0.775" y1="3.788" x2="0.725" y2="3.788" stroke="#0000ff" stroke-width="0.25" />
@@ -134,7 +134,7 @@
     <line x1="-9.809" y1="17.975" x2="-6.544" y2="17.975" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-13.074" y1="24.495" x2="-11.441" y2="24.495" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-9.809" y1="24.495" x2="-6.544" y2="24.495" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="1.632" x2="0" y2="5.235" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="0" x2="0" y2="5.235" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="40.766" x2="0" y2="48.03" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-16.338" y1="11.407" x2="-9.809" y2="11.407" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-8.176" y1="11.407" x2="-6.544" y2="11.407" stroke="#0000ff" stroke-width="0.25" />
@@ -220,7 +220,7 @@
     <line x1="-9.809" y1="17.975" x2="-6.544" y2="17.975" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-13.074" y1="24.495" x2="-11.441" y2="24.495" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-9.809" y1="24.495" x2="-6.544" y2="24.495" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="1.632" x2="0" y2="5.235" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="0" x2="0" y2="5.235" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="27.735" x2="0" y2="35" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-16.338" y1="11.407" x2="-9.809" y2="11.407" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-8.176" y1="11.407" x2="-6.544" y2="11.407" stroke="#0000ff" stroke-width="0.25" />
@@ -982,7 +982,7 @@
     <polygon points="-5.025,15.6 4.975,15.6 4.975,20.4 -5.025,20.4" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <polygon points="-5.025,10.8 4.975,10.8 4.975,15.6 -5.025,15.6" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-10.049" y1="6" x2="-10.049" y2="10.8" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-0.0336" y1="1.3112" x2="-0.0336" y2="4.8048" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-0.0336" y1="0" x2="-0.0336" y2="4.8048" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="20.491" x2="0" y2="35" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-10.025" y1="13.219" x2="-8.775" y2="13.219" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-7.525" y1="13.219" x2="-5.025" y2="13.219" stroke="#0000ff" stroke-width="0.25" />
@@ -1042,7 +1042,7 @@
     <polygon points="-5.025,10.8 4.975,10.8 4.975,15.6 -5.025,15.6" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <polygon points="-5.025,25.2 4.975,25.2 4.975,30 -5.025,30" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-10.049" y1="6" x2="-10.049" y2="10.8" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-0.0336" y1="1.3112" x2="-0.0336" y2="4.8048" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-0.0336" y1="0" x2="-0.0336" y2="4.8048" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="30" x2="0" y2="35" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-10.025" y1="13.219" x2="-8.775" y2="13.219" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-7.525" y1="13.219" x2="-5.025" y2="13.219" stroke="#0000ff" stroke-width="0.25" />
@@ -1134,8 +1134,8 @@
     <line x1="-9.76" y1="31.02" x2="-6.51" y2="31.02" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-13.025" y1="37.539" x2="-11.392" y2="37.539" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-9.76" y1="37.539" x2="-6.51" y2="37.539" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="1.632" x2="0" y2="6.529" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="40.794" x2="0" y2="45.868" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="0" x2="0" y2="6.529" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="40.794" x2="0" y2="47.5" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-16.289" y1="11.412" x2="-9.76" y2="11.412" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-8.127" y1="11.412" x2="-6.51" y2="11.412" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-4.877" y1="11.412" x2="-3.245" y2="11.412" stroke="#0000ff" stroke-width="0.25" />

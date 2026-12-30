@@ -30,8 +30,8 @@
     <line x1="-9.76" y1="31.02" x2="-6.51" y2="31.02" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-13.025" y1="37.539" x2="-11.392" y2="37.539" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-9.76" y1="37.539" x2="-6.51" y2="37.539" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="1.632" x2="0" y2="6.529" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="40.794" x2="0" y2="45.868" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="0" x2="0" y2="6.529" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="40.794" x2="0" y2="47.5" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-16.289" y1="11.412" x2="-9.76" y2="11.412" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-8.127" y1="11.412" x2="-6.51" y2="11.412" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-4.877" y1="11.412" x2="-3.245" y2="11.412" stroke="#0000ff" stroke-width="0.25" />

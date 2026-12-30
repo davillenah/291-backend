@@ -10,7 +10,7 @@
     <polygon points="-5.025,15.6 4.975,15.6 4.975,20.4 -5.025,20.4" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <polygon points="-5.025,10.8 4.975,10.8 4.975,15.6 -5.025,15.6" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-10.049" y1="6" x2="-10.049" y2="10.8" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-0.0336" y1="1.3112" x2="-0.0336" y2="4.8048" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-0.0336" y1="0" x2="-0.0336" y2="4.8048" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="20.491" x2="0" y2="35" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-10.025" y1="13.219" x2="-8.775" y2="13.219" stroke="#0000ff" stroke-width="0.25" />
     <line x1="-7.525" y1="13.219" x2="-5.025" y2="13.219" stroke="#0000ff" stroke-width="0.25" />

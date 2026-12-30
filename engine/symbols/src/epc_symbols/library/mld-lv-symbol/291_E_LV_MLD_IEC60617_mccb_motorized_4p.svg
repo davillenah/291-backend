@@ -35,7 +35,7 @@
     <polygon points="-5.025,27.735 4.975,27.735 4.975,34.264 -5.025,34.264" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <polygon points="-5.025,14.676 4.975,14.676 4.975,21.205 -5.025,21.205" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <polygon points="-5.025,34.265 4.975,34.265 4.975,40.794 -5.025,40.794" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="1.632" x2="0" y2="6.529" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="0" x2="0" y2="6.529" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0" y1="40.794" x2="0" y2="45.868" stroke="#0000ff" stroke-width="0.25" />
     <line x1="0.9679" y1="37.931" x2="3.4089" y2="37.931" stroke="#0000ff" stroke-width="0.25" />
     <line x1="1.3649" y1="38.765" x2="2.9979" y2="38.765" stroke="#0000ff" stroke-width="0.25" />
@@ -53,7 +53,7 @@
     <polygon points="4.975,27.735 14.975,27.735 14.975,34.264 4.975,34.264" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <polygon points="4.975,14.676 14.975,14.676 14.975,21.205 4.975,21.205" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <polygon points="4.975,34.265 14.975,34.265 14.975,40.794 4.975,40.794" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="10" y1="1.632" x2="10" y2="6.529" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="10" y1="0" x2="10" y2="6.529" stroke="#0000ff" stroke-width="0.25" />
     <line x1="10" y1="40.794" x2="10" y2="45.868" stroke="#0000ff" stroke-width="0.25" />
     <line x1="10.9679" y1="37.931" x2="13.4089" y2="37.931" stroke="#0000ff" stroke-width="0.25" />
     <line x1="11.3649" y1="38.765" x2="12.9979" y2="38.765" stroke="#0000ff" stroke-width="0.25" />
@@ -71,7 +71,7 @@
     <polygon points="14.975,27.735 24.975,27.735 24.975,34.264 14.975,34.264" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <polygon points="14.975,14.676 24.975,14.676 24.975,21.205 14.975,21.205" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <polygon points="14.975,34.265 24.975,34.265 24.975,40.794 14.975,40.794" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="20" y1="1.632" x2="20" y2="6.529" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="20" y1="0" x2="20" y2="6.529" stroke="#0000ff" stroke-width="0.25" />
     <line x1="20" y1="40.794" x2="20" y2="45.868" stroke="#0000ff" stroke-width="0.25" />
     <line x1="20.9679" y1="37.931" x2="23.4089" y2="37.931" stroke="#0000ff" stroke-width="0.25" />
     <line x1="21.3649" y1="38.765" x2="22.9979" y2="38.765" stroke="#0000ff" stroke-width="0.25" />
@@ -89,7 +89,7 @@
     <polygon points="24.975,27.735 34.975,27.735 34.975,34.264 24.975,34.264" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <polygon points="24.975,14.676 34.975,14.676 34.975,21.205 24.975,21.205" fill="none" stroke="#0000ff" stroke-width="0.25" />
     <polygon points="24.975,34.265 34.975,34.265 34.975,40.794 24.975,40.794" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="30" y1="1.632" x2="30" y2="6.529" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="30" y1="0" x2="30" y2="6.529" stroke="#0000ff" stroke-width="0.25" />
     <line x1="30" y1="40.794" x2="30" y2="45.868" stroke="#0000ff" stroke-width="0.25" />
     <line x1="30.9679" y1="37.931" x2="33.4089" y2="37.931" stroke="#0000ff" stroke-width="0.25" />
     <line x1="31.3649" y1="38.765" x2="32.9979" y2="38.765" stroke="#0000ff" stroke-width="0.25" />
