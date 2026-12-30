@@ -4,6 +4,12 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ## [Unreleased]
 
+### Added
+- Two single-line symbols from `291-dwg-module`: NH00 fuse-switch-disconnector operated by hand and single-phase marker.
+
+### Changed
+- The emergency stop of the single-line diagram is drawn as a mushroom head with latch and a contact that opens, no longer as a lamp; same identifier and ports.
+
 ## [0.6.0] - 2026-12-28
 The whole project from the web, and an assistant that works only with the harnesses.
 

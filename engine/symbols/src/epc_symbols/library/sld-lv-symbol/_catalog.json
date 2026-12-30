@@ -2671,7 +2671,7 @@
         }
       ],
       "fixed_texts": [
-        "S"
+        "E-STOP"
       ],
       "label_slots": [
         {
@@ -2688,7 +2688,7 @@
           "placeholder": "{circuit}",
           "example": "STOP",
           "x": -6.5,
-          "y": 9.0,
+          "y": 16.0,
           "anchor": "end",
           "size": 1.7
         },
@@ -2697,7 +2697,7 @@
           "placeholder": "{rated_current}",
           "example": "63 A",
           "x": -6.5,
-          "y": 12.0,
+          "y": 19.0,
           "anchor": "end",
           "size": 1.7
         },
@@ -2706,7 +2706,7 @@
           "placeholder": "{manufacturer}",
           "example": "Fabricante",
           "x": -6.5,
-          "y": 15.0,
+          "y": 22.0,
           "anchor": "end",
           "size": 1.7
         }
@@ -3154,6 +3154,98 @@
         "lv_fuse_disconnector_nh00_3p_mld",
         "lv_fuse_disconnector_nh00_4p_mld"
       ]
+    },
+    {
+      "id": "lv_fuse_switch_disconnector_nh00",
+      "file": "291_E_LV_SLD_IEC60617_fuse_switch_disconnector_nh00.svg",
+      "name_es": "Fusible interruptor seccionador NH00 con mando manual",
+      "name_en": "NH00 fuse-switch-disconnector, manually operated",
+      "description": "Fusible NH00 en la cuchilla de un interruptor seccionador con mando manual.",
+      "tags": [
+        "fusible",
+        "NH00",
+        "seccionador",
+        "mando manual"
+      ],
+      "origin": "drawn",
+      "source": "Dibujo propio (291-dwg-module)",
+      "notes": null,
+      "size": {
+        "w": 42.6,
+        "h": 26.2
+      },
+      "viewBox": {
+        "x": -29.4,
+        "y": -1.6,
+        "w": 42.6,
+        "h": 26.2
+      },
+      "ports": [
+        {
+          "id": "top",
+          "x": 0.0,
+          "y": 0.0,
+          "dir": "up"
+        },
+        {
+          "id": "bottom",
+          "x": 0.0,
+          "y": 15.0,
+          "dir": "down"
+        }
+      ],
+      "fixed_texts": [
+        "NH00"
+      ],
+      "label_slots": [
+        {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "-F1",
+          "x": -5.4,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
+        {
+          "key": "poles",
+          "placeholder": "{poles}",
+          "example": "3P",
+          "x": -5.4,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "rated_current",
+          "placeholder": "{rated_current}",
+          "example": "160 A",
+          "x": -5.4,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "breaking_capacity",
+          "placeholder": "{breaking_capacity}",
+          "example": "100 kA",
+          "x": -5.4,
+          "y": 15.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -5.4,
+          "y": 18.0,
+          "anchor": "end",
+          "size": 1.7
+        }
+      ],
+      "diagram_type": "SLD",
+      "mld_equivalent": null
     },
     {
       "id": "lv_fuse_spd_fu",
@@ -7342,6 +7434,65 @@
         }
       ],
       "diagram_type": "SLD"
+    },
+    {
+      "id": "lv_single_phase_marker",
+      "file": "291_E_LV_SLD_IEC60617_single_phase_marker.svg",
+      "name_es": "Marcador monofásico (fase + neutro)",
+      "name_en": "Single-phase marker (phase + neutral)",
+      "description": "Trazos oblicuos con círculo que indican fase más neutro sobre un conductor.",
+      "tags": [
+        "marcador",
+        "monofásico"
+      ],
+      "origin": "drawn",
+      "source": "Dibujo propio (291-dwg-module)",
+      "notes": null,
+      "size": {
+        "w": 40.264,
+        "h": 20.197
+      },
+      "viewBox": {
+        "x": -29.377,
+        "y": -1.597,
+        "w": 40.264,
+        "h": 20.197
+      },
+      "ports": [],
+      "fixed_texts": [
+        "1PH"
+      ],
+      "label_slots": [
+        {
+          "key": "tag",
+          "placeholder": "{tag}",
+          "example": "-Q1",
+          "x": -5.377,
+          "y": 2.2,
+          "anchor": "end",
+          "size": 2.5
+        },
+        {
+          "key": "voltage",
+          "placeholder": "{voltage}",
+          "example": "230 V",
+          "x": -5.377,
+          "y": 9.0,
+          "anchor": "end",
+          "size": 1.7
+        },
+        {
+          "key": "manufacturer",
+          "placeholder": "{manufacturer}",
+          "example": "Fabricante",
+          "x": -5.377,
+          "y": 12.0,
+          "anchor": "end",
+          "size": 1.7
+        }
+      ],
+      "diagram_type": "SLD",
+      "mld_equivalent": null
     },
     {
       "id": "lv_transformer_2w",
