@@ -51,6 +51,19 @@ class TestSymbolLibrary(unittest.TestCase):
                 for slot in s["label_slots"]:
                     self.assertIn(f'data-key="{slot["key"]}"', svg, s["id"])
 
+    def test_the_lead_of_a_breaker_reaches_its_upper_connection_point(self):
+        breakers = {"sld-lv-symbol": ("acb", "acb_lsig", "acb_motorized", "acb_lsig_motorized", "mccb_lsig", "mccb_basic_motorized", "mccb_lsig_motorized"),
+                    "mld-lv-symbol": [f"{kind}_{n}p" for kind in ("acb_motorized", "acb_lsig_motorized") for n in (1, 2, 3, 4)] + ["mccb_motorized_4p"]}
+        for folder, names in breakers.items():
+            for name in names:
+                with self.subTest(symbol=name):
+                    drawing = next(library_dir(folder).glob(f"291_*_IEC60617_{name}.svg")).read_text(encoding="utf-8")
+                    points = re.findall(r'<circle id="port_[^"]+" cx="([^"]+)" cy="0"', drawing)
+                    starts = [float(x) for x in re.findall(r'<line x1="([^"]+)" y1="0" ', drawing)]
+                    self.assertTrue(points)
+                    for x in points:
+                        self.assertTrue(any(abs(float(x) - start) < 0.05 for start in starts), x)
+
     def test_the_emergency_stop_is_a_contact_that_opens_and_keeps_its_ports(self):
         folder = library_dir("sld-lv-symbol")
         rows = {s["id"]: s for s in json.loads((folder / "_catalog.json").read_text(encoding="utf-8-sig"))["symbols"]}
