@@ -12,6 +12,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ### Fixed
 - Sixteen breaker symbols: the upper lead now reaches the connection point, without the 1.3 to 1.6 mm gap; same ports and texts.
+- The tests no longer share or write in the development database: each process creates its own.
 
 ## [0.6.0] - 2026-12-28
 The whole project from the web, and an assistant that works only with the harnesses.
