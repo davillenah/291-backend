@@ -74,10 +74,14 @@ def write_status(d: Path, **values) -> None:
     write_json(status_file(d), {**(read_status(d) or {}), **values})
 
 
+def _issues(d: Path) -> List[dict]:
+    told = read_json(folders.workshop(d) / "issued.json", {}) if folders.is_harness(d) else {}
+    return [x for by_discipline in (told or {}).values() for x in by_discipline.values()]
+
+
 def last_issue(d: Path) -> Optional[dict]:
     """The last revision the harnesses issued to the client, as the coordinator keeps it (`issued.json`): revision, date and how many documents."""
-    told = read_json(folders.workshop(d) / "issued.json", {}) if folders.is_harness(d) else {}
-    issues = [x for by_discipline in (told or {}).values() for x in by_discipline.values()]
+    issues = _issues(d)
     if not issues:
         return None
     last = max(issues, key=lambda x: (x["date"], x["revision"]))

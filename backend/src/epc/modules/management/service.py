@@ -36,11 +36,15 @@ def summary(d: Path) -> dict:
     }
 
 
+def _in_state(ps: List[dict], state: str) -> List[dict]:
+    return [p for p in ps if p["state"] == state]
+
+
 def portfolio() -> dict:
     dirs = projects.list_project_dirs()
     ps = [summary(d) for d in dirs]
     by_id = {projects.project_id(d): d for d in dirs}
-    active, waiting = ([p for p in ps if p["state"] == state] for state in (ACTIVE, WAITING))
+    active, waiting = _in_state(ps, ACTIVE), _in_state(ps, WAITING)
     soon = (today() + dt.timedelta(days=14)).isoformat()
     due_soon = sum(deliverables.due_soon(by_id[p["id"]], soon) for p in active)
     kpis = {
