@@ -6,6 +6,7 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from fastapi.testclient import TestClient
 
@@ -104,6 +105,10 @@ class HarnessCase(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name).resolve()
         self.old = {k: getattr(settings, k) for k in self.KEPT}
+        env = mock.patch.dict(os.environ)             # the projects folder of this computer is not the one of the tests
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("COORDINATOR_PROJECTS", None)
         for name, code in (("coordinator", COORDINATOR), ("lv", HARNESS)):
             (self.root / name).mkdir()
             (self.root / name / "harness.py").write_text(code, encoding="utf-8")

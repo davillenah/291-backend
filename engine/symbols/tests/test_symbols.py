@@ -51,6 +51,15 @@ class TestSymbolLibrary(unittest.TestCase):
                 for slot in s["label_slots"]:
                     self.assertIn(f'data-key="{slot["key"]}"', svg, s["id"])
 
+    def test_the_emergency_stop_is_a_contact_that_opens_and_keeps_its_ports(self):
+        folder = library_dir("sld-lv-symbol")
+        rows = {s["id"]: s for s in json.loads((folder / "_catalog.json").read_text(encoding="utf-8-sig"))["symbols"]}
+        self.assertEqual(rows["lv_emergency_stop"]["fixed_texts"], ["E-STOP"])
+        self.assertEqual([(p["id"], p["y"]) for p in rows["lv_emergency_stop"]["ports"]], [("top", 0.0), ("bottom", 25.0)])
+        for sid, text in (("lv_emergency_stop", "E-STOP"), ("lv_fuse_switch_disconnector_nh00", "NH00"), ("lv_single_phase_marker", "1PH")):
+            self.assertIn(f">{text}<", (folder / rows[sid]["file"]).read_text(encoding="utf-8"))
+            self.assertGreaterEqual(rows[sid]["label_slots"][0]["x"] - rows[sid]["viewBox"]["x"], 10, sid)
+
     def test_the_bars_are_drawn_thicker_than_the_conductors(self):
         """The DXF masters carry no line weight: an SVG made again from them loses it."""
         for kind, name in (("sld-lv-symbol", "LV_SLD_IEC60617_busbar_node"), ("sld-lv-symbol", "LV_SLD_IEC60617_busbar_coupler"), ("sld-lv-symbol", "LV_SLD_IEC60617_earth_bar"),

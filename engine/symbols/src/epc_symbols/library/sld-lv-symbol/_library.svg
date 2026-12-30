@@ -702,16 +702,23 @@
     </symbol>
     <symbol id="lv_emergency_stop" viewBox="-30.5 -1.6 38.5 33.2" overflow="visible">
       <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
-    <line x1="0" y1="0" x2="0" y2="2.5" stroke="#0000ff" stroke-width="0.25" />
-    <polygon points="4.5,7 4.4589,7.6106 4.3392,8.1962 4.1463,8.7515 3.8856,9.2711 3.5623,9.7497 3.1819,10.1819 2.7497,10.5623 2.2711,10.8856 1.7515,11.1463 1.1962,11.3392 0.6106,11.4589 0,11.5 -0.6106,11.4589 -1.1962,11.3392 -1.7515,11.1463 -2.2711,10.8856 -2.7497,10.5623 -3.1819,10.1819 -3.5623,9.7497 -3.8856,9.2711 -4.1463,8.7515 -4.3392,8.1962 -4.4589,7.6106 -4.5,7 -4.4589,6.3894 -4.3392,5.8038 -4.1463,5.2485 -3.8856,4.7289 -3.5623,4.2503 -3.1819,3.8181 -2.7497,3.4377 -2.2711,3.1144 -1.7515,2.8537 -1.1962,2.6608 -0.6106,2.5411 0,2.5 0.6106,2.5411 1.1962,2.6608 1.7515,2.8537 2.2711,3.1144 2.7497,3.4377 3.1819,3.8181 3.5623,4.2503 3.8856,4.7289 4.1463,5.2485 4.3392,5.8038 4.4589,6.3894 4.5,7" fill="none" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-2.475" y1="4.525" x2="2.475" y2="9.475" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="2.475" y1="4.525" x2="-2.475" y2="9.475" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="11.5" x2="0" y2="13" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="-1.961" y1="13" x2="1.961" y2="13" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="20" x2="-3.922" y2="13" stroke="#0000ff" stroke-width="0.25" />
-    <line x1="0" y1="20" x2="0" y2="25" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="0" x2="0" y2="6" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="6" x2="2.4" y2="6" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="25" x2="0" y2="14" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="14" x2="2.7" y2="5" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-11.5" y1="7" x2="-11.5" y2="12.2" stroke="#0000ff" stroke-width="0.25" />
+    <path d="M-11.5 7 A2.6 2.6 0 0 0 -11.5 12.2" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="-8.1,9.6 -5.7,9.6 -6.9,11.7" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-11.5" y1="9.6" x2="-9.6" y2="9.6" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-9" y1="9.6" x2="-8.1" y2="9.6" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-5.7" y1="9.6" x2="-4.4" y2="9.6" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-3.6" y1="9.6" x2="-2" y2="9.6" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.2" y1="9.6" x2="1.32" y2="9.6" stroke="#0000ff" stroke-width="0.25" />
+    <circle cx="4.6" cy="9.6" r="1.5" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="3.6" y1="9.6" x2="5.6" y2="9.6" stroke="#0000ff" stroke-width="0.25" />
+    <polyline points="4.8,9 5.6,9.6 4.8,10.2" fill="none" stroke="#0000ff" stroke-width="0.25" />
       </g>
-  <text font-family="Arial, sans-serif" x="-6.5" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">S</text>
+  <text font-family="Arial, sans-serif" x="-6.5" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">E-STOP</text>
     </symbol>
     <symbol id="lv_energy_meter_kwh" viewBox="-41.27 -1.6 49.27 31.429" overflow="visible">
       <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
@@ -762,6 +769,21 @@
     <line x1="-1.632" y1="21.068" x2="1.632" y2="21.068" stroke="#0000ff" stroke-width="0.25" />
       </g>
   <text font-family="Arial, sans-serif" x="-3.632" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">NH00</text>
+    </symbol>
+    <symbol id="lv_fuse_switch_disconnector_nh00" viewBox="-29.4 -1.6 42.6 26.2" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="0" y1="0" x2="0" y2="4" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.25" y1="4" x2="1.25" y2="4" stroke="#0000ff" stroke-width="0.25" />
+    <circle cx="0" cy="4.8" r="0.8" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-3.4" y1="4.4" x2="0" y2="12" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="0" y1="12" x2="0" y2="15" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="0.275,10.165 -1.849,5.418 -3.675,6.235 -1.551,10.982" fill="none" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-1.1" y1="8.2" x2="0.5" y2="8.2" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="1.3" y1="8.2" x2="2.9" y2="8.2" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="3.7" y1="8.2" x2="5.2" y2="8.2" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="5.2" y1="9.5" x2="5.2" y2="6.9" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-5.4" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">NH00</text>
     </symbol>
     <symbol id="lv_fuse_spd_fu" viewBox="-28.647 -1.6 36.647 48.2" overflow="visible">
       <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
@@ -1513,6 +1535,14 @@
     <polygon points="2.887,1.26 2.8755,1.089 2.8421,0.925 2.7881,0.7695 2.7152,0.624 2.6248,0.49 2.5184,0.369 2.3974,0.2625 2.2634,0.172 2.1179,0.099 1.9623,0.045 1.7982,0.0115 1.627,0 1.4572,0.0115 1.2942,0.045 1.1395,0.099 0.9948,0.172 0.8614,0.2625 0.7409,0.369 0.6348,0.49 0.5446,0.624 0.4718,0.7695 0.4179,0.925 0.3845,1.089 0.373,1.26 0.3845,1.4299 0.4179,1.5929 0.4718,1.7476 0.5446,1.8925 0.6348,2.026 0.7409,2.1466 0.8614,2.2529 0.9948,2.3432 1.1395,2.4161 1.2942,2.47 1.4572,2.5035 1.627,2.515 1.7982,2.5035 1.9623,2.47 2.1179,2.4161 2.2634,2.3432 2.3974,2.2529 2.5184,2.1466 2.6248,2.026 2.7152,1.8925 2.7881,1.7476 2.8421,1.5929 2.8755,1.4299 2.887,1.26" fill="none" stroke="#0000ff" stroke-width="0.25" />
       </g>
   <text font-family="Arial, sans-serif" x="-5.377" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">3PH</text>
+    </symbol>
+    <symbol id="lv_single_phase_marker" viewBox="-29.377 -1.597 40.264 20.197" overflow="visible">
+      <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
+    <line x1="-3.377" y1="6.265" x2="1.623" y2="3.765" stroke="#0000ff" stroke-width="0.25" />
+    <line x1="-3.377" y1="3.765" x2="0.505" y2="1.824" stroke="#0000ff" stroke-width="0.25" />
+    <polygon points="2.887,1.26 2.876,1.096 2.844,0.935 2.791,0.779 2.719,0.632 2.627,0.495 2.519,0.371 2.395,0.263 2.258,0.171 2.111,0.099 1.955,0.046 1.794,0.014 1.63,0.003 1.466,0.014 1.305,0.046 1.149,0.099 1.002,0.171 0.865,0.263 0.741,0.371 0.633,0.495 0.541,0.632 0.469,0.779 0.416,0.935 0.384,1.096 0.373,1.26 0.384,1.424 0.416,1.585 0.469,1.741 0.541,1.888 0.633,2.025 0.741,2.149 0.865,2.257 1.001,2.349 1.149,2.421 1.305,2.474 1.466,2.506 1.63,2.517 1.794,2.506 1.955,2.474 2.111,2.421 2.258,2.349 2.395,2.257 2.519,2.149 2.627,2.025 2.719,1.889 2.791,1.741 2.844,1.585 2.876,1.424" fill="none" stroke="#0000ff" stroke-width="0.25" />
+      </g>
+  <text font-family="Arial, sans-serif" x="-5.377" y="6" font-size="1.7" text-anchor="end" font-weight="bold" fill="#0000ff">1PH</text>
     </symbol>
     <symbol id="lv_transformer_2w" viewBox="-31 -1.6 39 42.21" overflow="visible">
       <g fill="none" stroke-linecap="butt" stroke-linejoin="round" font-family="Arial, sans-serif">
