@@ -804,6 +804,7 @@ forbidden_modules =
     epc.modules.management.api
     epc.modules.management.service
     epc.modules.management.repository
+    epc.modules.management.models
 
 [importlinter:contract:management-layers]
 name = management: api -> service -> repository -> models
@@ -812,6 +813,7 @@ layers =
     epc.modules.management.api
     epc.modules.management.service
     epc.modules.management.repository
+    epc.modules.management.models
 
 [importlinter:contract:masterdata-encapsulated]
 name = masterdata: other modules use only its public interface

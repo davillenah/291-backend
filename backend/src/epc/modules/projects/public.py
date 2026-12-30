@@ -44,6 +44,16 @@ def read_status(d: Path) -> dict:
     return repository.read_status(d)
 
 
+def write_status(d: Path, **values) -> None:
+    """Change some data of the state of a project; what is not named stays."""
+    repository.write_status(d, **values)
+
+
+def last_issue(d: Path) -> Optional[dict]:
+    """The last revision the harnesses issued to the client (None when there is none)."""
+    return repository.last_issue(d)
+
+
 def start_discipline(d: Path, discipline: str) -> dict:
     """Start the project of a discipline harness inside a project."""
     return service.start_discipline(d, discipline)
@@ -62,5 +72,5 @@ def project_tree(project_id: str, area: str, depth: int, formats: dict) -> dict:
     return service.tree(project_id, area, depth, formats)
 
 
-__all__ = ["PUBLIC_PATHS", "PUBLIC_POST_PATHS", "get_project_dir", "list_project_dirs", "project_id", "read_meta", "read_status",
+__all__ = ["PUBLIC_PATHS", "PUBLIC_POST_PATHS", "get_project_dir", "list_project_dirs", "project_id", "read_meta", "read_status", "write_status", "last_issue",
            "project_count", "project_tree", "emissions_allowed", "end_phase", "start_discipline", "platform_discipline"]

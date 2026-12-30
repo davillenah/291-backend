@@ -4,7 +4,7 @@ What the end user sees comes only from these files; everything else stays intern
 
 | File | Content | Written by |
 |---|---|---|
-| `05-management/project-status.json` | state (active/closed), progress_pct, health (on_track/at_risk/delayed), phase, manager, location, start, due, next_milestone, milestones[] | engineer / platform |
+| `05-management/project-status.json` | state (active / waiting_client: issued for tender, the next step is of the client / closed), tender (sent_on, revision, note: the last emission for tender), progress_pct, health (on_track/at_risk/delayed), phase, manager, location, start, due, next_milestone, milestones[] | engineer / platform (`PUT /api/projects/{id}/state`) |
 | `05-management/deliverables.json` | list of deliverables: id, code, name, discipline, format, status (planned/in_progress/in_review/delivered), revision, due, delivered_on, file (path under `deliverables/`) | platform (publish step) |
 | `01-input/intake/INT-nnnn.json` | one record per piece of information sent by the user or client: kind (voice_of_customer, user_story, document, meeting_note, report), title, text, source, author, created, status (received, analyzing, structured), attachments[] | user (web form) |
 | `00-setup/requirements.json` | structured requirements derived from intake: id, statement, type, priority, discipline, acceptance[], open_questions[], source_intake[], status | Claude analysis (hidden from the user) |
