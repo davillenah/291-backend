@@ -6,6 +6,7 @@ All notable changes. Format: Keep a Changelog; versions follow `docs/BRANCHING.m
 
 ### Added
 - Two single-line symbols from `291-dwg-module`: NH00 fuse-switch-disconnector operated by hand and single-phase marker.
+- A project can be **issued for tender, waiting for the client**: `PUT /api/projects/{id}/state` with the date, the revision and what was sent. It is no longer counted as closed in the portfolio, and the detail proposes the last revision the harnesses issued.
 
 ### Changed
 - The emergency stop of the single-line diagram is drawn as a mushroom head with latch and a contact that opens, no longer as a lamp; same identifier and ports.

@@ -9,14 +9,17 @@ from typing import Tuple
 
 from epc.core import folders, ids
 from epc.core.fsutil import is_inside, safe_file, today
-from epc.core.errors import NotFound
+from epc.core.errors import Invalid, NotFound
 from epc.modules.deliverables import public as deliverables
 from epc.modules.intake import public as intake
 from epc.modules.management import repository
+from epc.modules.management.models import StateIn
 from epc.modules.projects import public as projects
 from epc.modules.requirements import public as requirements
 
 HEALTH_ORDER = {"delayed": 0, "at_risk": 1, "on_track": 2}
+ACTIVE, WAITING, CLOSED = "active", "waiting_client", "closed"     # waiting: issued for tender, the next step is of the client
+STATE_ORDER = {ACTIVE: 0, WAITING: 1}
 
 
 def summary(d: Path) -> dict:
@@ -25,7 +28,7 @@ def summary(d: Path) -> dict:
         "id": projects.project_id(d), "name": meta.get("project_name") or meta.get("project_code") or d.name,
         "client": meta.get("client", projects.project_id(d).split("/")[0]), "code": meta.get("project_code", d.name), "disciplines": meta.get("disciplines", []),
         "subdisciplines": meta.get("subdisciplines", {}), "element_types": meta.get("element_types", {}),
-        "methodology": meta.get("methodology"), "state": st.get("state", "active"), "phase": st.get("phase") or meta.get("phase"), "end_phase": meta.get("end_phase"),
+        "methodology": meta.get("methodology"), "state": st.get("state", ACTIVE), "tender": st.get("tender"), "phase": st.get("phase") or meta.get("phase"), "end_phase": meta.get("end_phase"),
         "progress": st.get("progress_pct", 0), "health": st.get("health", "on_track"), "manager": st.get("manager", ""),
         "location": st.get("location", ""), "start": st.get("start"), "due": st.get("due"), "next_milestone": st.get("next_milestone"),
         "updated": st.get("updated"), "created": meta.get("created"),
@@ -37,17 +40,17 @@ def portfolio() -> dict:
     dirs = projects.list_project_dirs()
     ps = [summary(d) for d in dirs]
     by_id = {projects.project_id(d): d for d in dirs}
-    active = [p for p in ps if p["state"] == "active"]
+    active, waiting = ([p for p in ps if p["state"] == state] for state in (ACTIVE, WAITING))
     soon = (today() + dt.timedelta(days=14)).isoformat()
     due_soon = sum(deliverables.due_soon(by_id[p["id"]], soon) for p in active)
     kpis = {
-        "total": len(ps), "active": len(active), "closed": len(ps) - len(active),
+        "total": len(ps), "active": len(active), "waiting": len(waiting), "closed": len(ps) - len(active) - len(waiting),
         "on_track": sum(1 for p in active if p["health"] == "on_track"), "at_risk": sum(1 for p in active if p["health"] == "at_risk"),
         "delayed": sum(1 for p in active if p["health"] == "delayed"),
         "deliverables_delivered": sum(p["deliverables"]["delivered"] for p in ps), "deliverables_total": sum(p["deliverables"]["total"] for p in ps),
-        "deliverables_due_soon": due_soon, "inputs_open": sum(p["inputs"]["open"] for p in active),
+        "deliverables_due_soon": due_soon, "inputs_open": sum(p["inputs"]["open"] for p in active + waiting),
     }
-    ps.sort(key=lambda p: (p["state"] != "active", HEALTH_ORDER.get(p["health"], 3), p["due"] or "9999"))
+    ps.sort(key=lambda p: (STATE_ORDER.get(p["state"], 2), HEALTH_ORDER.get(p["health"], 3), p["due"] or "9999"))
     return {"kpis": kpis, "projects": ps, "today": today().isoformat()}
 
 
@@ -55,7 +58,21 @@ def detail(d: Path) -> dict:
     s = summary(d)
     s["milestones"] = projects.read_status(d).get("milestones", [])
     s["requirements_count"] = requirements.count(d)
+    s["last_issue"] = projects.last_issue(d)
     return s
+
+
+def set_state(d: Path, change: StateIn) -> dict:
+    """Move a project between active, issued for tender (waiting for the client) and closed. What was sent stays written when it goes on."""
+    values = {"state": change.state, "updated": today().isoformat()}
+    if change.state == WAITING:
+        if not change.sent_on:
+            raise Invalid("the date of the emission is required")
+        if change.sent_on > today():
+            raise Invalid("the date of the emission cannot be in the future")
+        values["tender"] = {"sent_on": change.sent_on.isoformat(), "revision": change.revision.strip(), "note": change.note.strip()}
+    projects.write_status(d, **values)
+    return detail(d)
 
 
 def reports(d: Path) -> list:

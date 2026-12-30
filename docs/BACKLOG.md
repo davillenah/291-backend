@@ -270,6 +270,7 @@ Van después de la disciplina eléctrica, salvo que una tarea eléctrica las nec
 - [ ] **HAR-15** Mostrar en la web la comparación entre dos corridas del pipeline (qué documentos cambiaron y por qué).
 - [x] (2026-12-27) **HAR-16** Asistente del proyecto: un chat que cumple lo que se pide en palabras con las acciones del harness y nada más (sin consola, sin editor, sin scripts), con opciones para permitirle cambiar datos, calcular y consultar servicios externos. Usa Claude Code de la computadora (ADR-0034).
 - [ ] **HAR-17** Adjuntar archivos desde el chat: hoy se dejan en la carpeta de información de entrada del proyecto.
+- [x] (2026-12-30) **HAR-18** Estado «emitido para licitar, en espera del cliente», con la fecha, la revisión y lo enviado; el proyecto propone la última revisión que emitieron los harness. Pantallas en `291-frontend`.
 
 ## En espera / más adelante
 Nada de esto se hace hasta que el dueño lo pida.

@@ -69,6 +69,22 @@ def read_status(d: Path) -> dict:
     return read_json(status_file(d), {})
 
 
+def write_status(d: Path, **values) -> None:
+    """Change some data of the state of a project; what is not named stays."""
+    write_json(status_file(d), {**(read_status(d) or {}), **values})
+
+
+def last_issue(d: Path) -> Optional[dict]:
+    """The last revision the harnesses issued to the client, as the coordinator keeps it (`issued.json`): revision, date and how many documents."""
+    told = read_json(folders.workshop(d) / "issued.json", {}) if folders.is_harness(d) else {}
+    issues = [x for by_discipline in (told or {}).values() for x in by_discipline.values()]
+    if not issues:
+        return None
+    last = max(issues, key=lambda x: (x["date"], x["revision"]))
+    same = [x for x in issues if (x["date"], x["revision"]) == (last["date"], last["revision"])]
+    return {"revision": last["revision"], "date": last["date"], "documents": sum(len(x["names"]) for x in same)}
+
+
 def jurisdictions() -> List[dict]:
     out = []
     base = settings.engine / "jurisdictions"
