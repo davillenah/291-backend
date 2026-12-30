@@ -5,7 +5,7 @@ schedule, risks and change control will grow here.
 """
 import datetime as dt
 from pathlib import Path
-from typing import Tuple
+from typing import List, Tuple
 
 from epc.core import folders, ids
 from epc.core.fsutil import is_inside, safe_file, today
